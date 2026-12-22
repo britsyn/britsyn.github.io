@@ -61,3 +61,12 @@ test('Red Square crowd keeps the default hero spawn and forward view corridor cl
   assert.equal(pointInRing(RED_SQUARE_START[0], RED_SQUARE_START[1], RED_SQUARE_POLYGON), true);
   assert.equal(RED_SQUARE_START_HEADING_DEG, 128);
 });
+
+test('crowd spawn clearance tracks the actual START_PLACES red-square position', async () => {
+  const { START_PLACES } = await import('../src/data/landmarks.ts');
+  const { latLonToWorld } = await import('../src/geo/coords.ts');
+  const rs = START_PLACES.find(p => p.id === 'red-square')!;
+  const [sx, sz] = latLonToWorld(rs.lat, rs.lon);
+  const err = Math.hypot(RED_SQUARE_START[0] - sx, RED_SQUARE_START[1] - sz);
+  assert.ok(err < 1.0, `RED_SQUARE_START drifted ${err.toFixed(2)} m from START_PLACES red-square (${sx.toFixed(1)},${sz.toFixed(1)})`);
+});

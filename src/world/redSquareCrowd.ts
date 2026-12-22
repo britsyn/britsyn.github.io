@@ -26,7 +26,7 @@ export const RED_SQUARE_POLYGON: Vec2[] = [
 ];
 
 /** Curated hero start position (START_PLACES red-square, world x/z). */
-export const RED_SQUARE_START: Vec2 = [175.2, 177.9];
+export const RED_SQUARE_START: Vec2 = [171.57, 181.92];
 /** Hero start heading (degrees, 0 = north / -Z): the default camera looks SE down the square. */
 export const RED_SQUARE_START_HEADING_DEG = 128;
 const START_FORWARD: Vec2 = [Math.sin(RED_SQUARE_START_HEADING_DEG * Math.PI / 180), -Math.cos(RED_SQUARE_START_HEADING_DEG * Math.PI / 180)];
