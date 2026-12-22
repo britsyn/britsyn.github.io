@@ -25,4 +25,4 @@ See [CHECKPOINT.md](CHECKPOINT.md) for the earlier pause snapshot (35 calls, 20 
 ## Round 4 additions — 16:11 MSK
 - Bike route planner: `tools/geo/build_routing.py` → 249,944-node/261,673-edge graph; menu route mode + A*; route chip + minimap/big-map line; tests/routing.test.ts and UI route-check.
 - Hardware-GPU benchmark (Apple M2 ANGLE Metal): 60.02 FPS default / 60.07 low / 60.03 mobile-emulated idle (3×10s); after movement 56.17/54.28/55.95 with one 200–300 ms hitch (data/benchmarks/gpu-run.json).
-- Tests 32/32. Final live build `index-BNva3umS.js` (deploy commit 584732d) after GUM/Bolshoi heading fix; route build was `index-B7Td6Qks.js` (62266b6). ACCEPTANCE and FINAL_EVALUATION got lead addenda; underlying verdict remains PARTIAL.
+- Tests 32/32. Final live build `index-CGB0d1Ed.js` (deploy commit c007275) after determinism fingerprint + search fix; prior route build B7Td6Qks (62266b6), heading fix BNva3umS (584732d). ACCEPTANCE and FINAL_EVALUATION got lead addenda; underlying verdict remains PARTIAL.

@@ -1,14 +1,14 @@
 {
   "v": 1,
   "agent": "095 Geographic Accuracy Testing",
-  "generated": "2026-12-22T12:28:07.342Z",
+  "generated": "2026-12-22T13:26:57.644Z",
   "command": "node tools/qa/geography-check.mjs",
-  "elapsedMs": 2254,
-  "ok": false,
+  "elapsedMs": 969,
+  "ok": true,
   "summary": {
     "checks": 14,
-    "pass": 12,
-    "fail": 2
+    "pass": 14,
+    "fail": 0
   },
   "table": [
     {
@@ -86,28 +86,19 @@
     {
       "id": "search_items_inside_coverage",
       "check": "All search index items fall inside the world tile extent",
-      "result": "FAIL",
-      "detail": "4998/5000 inside listed non-empty tiles; outside 2 -> \"Калужское шоссе\" (55.560766,37.443143) tx -11 tz 21; \"Осташковское шоссе\" (55.921571,37.663881) tx 2 tz -19"
+      "result": "PASS",
+      "detail": "5000/5000 inside listed non-empty tiles; outside 0 -> "
     },
     {
       "id": "georeferenced_landmark_corpus_500plus",
       "check": "500+ georeferenced landmarks (curated + search) inside non-empty tiles",
-      "result": "FAIL",
-      "detail": "5030 georeferenced points (>=500); 5028/5030 inside non-empty tiles; 2 outside"
+      "result": "PASS",
+      "detail": "5030 georeferenced points (>=500); 5030/5030 inside non-empty tiles; 0 outside"
     }
   ],
-  "failures": [
-    {
-      "id": "search_items_inside_coverage",
-      "detail": "4998/5000 inside listed non-empty tiles; outside 2 -> \"Калужское шоссе\" (55.560766,37.443143) tx -11 tz 21; \"Осташковское шоссе\" (55.921571,37.663881) tx 2 tz -19"
-    },
-    {
-      "id": "georeferenced_landmark_corpus_500plus",
-      "detail": "5030 georeferenced points (>=500); 5028/5030 inside non-empty tiles; 2 outside"
-    }
-  ],
+  "failures": [],
   "warnings": [
-    "50/5000 search items are outside manifest.coverage bbox (40 street, 9 park, 1 water) but 48 of them are inside the snapped world extent; counted only via the extent coverage check."
+    "48/5000 search items are outside manifest.coverage bbox (40 street, 9 park, 1 water) but 48 of them are inside the snapped world extent; counted only via the extent coverage check."
   ],
   "landmarkCorpus": {
     "curatedEntries": 30,
@@ -117,8 +108,8 @@
     "totalGeoreferenced": 5030,
     "requirementAtLeast": 500,
     "meets500Plus": true,
-    "insideNonEmptyTiles": 5028,
-    "outsideNonEmptyTiles": 2,
+    "insideNonEmptyTiles": 5030,
+    "outsideNonEmptyTiles": 0,
     "note": "No 500+ curated landmark dataset exists. Per lead clarification the georeferenced corpus is 30 curated entries plus the 5000-item search dataset = 5030. landmarks.ts actually has 17 LANDMARKS + 13 START_PLACES = 30 entries (lead said 29)."
   },
   "checks": [
@@ -2335,44 +2326,17 @@
     {
       "id": "search_items_inside_coverage",
       "title": "All search index items fall inside the world tile extent",
-      "status": "FAIL",
-      "detail": "4998/5000 inside listed non-empty tiles; outside 2 -> \"Калужское шоссе\" (55.560766,37.443143) tx -11 tz 21; \"Осташковское шоссе\" (55.921571,37.663881) tx 2 tz -19",
+      "status": "PASS",
+      "detail": "5000/5000 inside listed non-empty tiles; outside 0 -> ",
       "evidence": {
         "total": 5000,
-        "insideExtent": 4998,
-        "outsideExtentCount": 2,
-        "outsideExtent": [
-          {
-            "index": 449,
-            "n": "Калужское шоссе",
-            "k": "street",
-            "lat": 55.560766,
-            "lon": 37.443143,
-            "worldX": -10897.3,
-            "worldZ": 21686.8,
-            "tx": -11,
-            "tz": 21,
-            "tileExists": false,
-            "beyondExtentM": 182.8
-          },
-          {
-            "index": 1796,
-            "n": "Осташковское шоссе",
-            "k": "street",
-            "lat": 55.921571,
-            "lon": 37.663881,
-            "worldX": 2914.7,
-            "worldZ": -18432.9,
-            "tx": 2,
-            "tz": -19,
-            "tileExists": false,
-            "beyondExtentM": 0.9
-          }
-        ],
-        "insideManifestBbox": 4950,
-        "outsideManifestBbox": 50,
+        "insideExtent": 5000,
+        "outsideExtentCount": 0,
+        "outsideExtent": [],
+        "insideManifestBbox": 4952,
+        "outsideManifestBbox": 48,
         "outsideManifestBboxKinds": {
-          "street": 40,
+          "street": 38,
           "park": 9,
           "water": 1
         }
@@ -2381,41 +2345,14 @@
     {
       "id": "georeferenced_landmark_corpus_500plus",
       "title": "500+ georeferenced landmarks (curated + search) inside non-empty tiles",
-      "status": "FAIL",
-      "detail": "5030 georeferenced points (>=500); 5028/5030 inside non-empty tiles; 2 outside",
+      "status": "PASS",
+      "detail": "5030 georeferenced points (>=500); 5030/5030 inside non-empty tiles; 0 outside",
       "evidence": {
         "curatedEntries": 30,
         "searchItems": 5000,
         "total": 5030,
-        "insideNonEmptyTiles": 5028,
-        "outside": [
-          {
-            "index": 449,
-            "n": "Калужское шоссе",
-            "k": "street",
-            "lat": 55.560766,
-            "lon": 37.443143,
-            "worldX": -10897.3,
-            "worldZ": 21686.8,
-            "tx": -11,
-            "tz": 21,
-            "tileExists": false,
-            "beyondExtentM": 182.8
-          },
-          {
-            "index": 1796,
-            "n": "Осташковское шоссе",
-            "k": "street",
-            "lat": 55.921571,
-            "lon": 37.663881,
-            "worldX": 2914.7,
-            "worldZ": -18432.9,
-            "tx": 2,
-            "tz": -19,
-            "tileExists": false,
-            "beyondExtentM": 0.9
-          }
-        ]
+        "insideNonEmptyTiles": 5030,
+        "outside": []
       }
     }
   ],
@@ -2453,6 +2390,6 @@
     "The curated arrays contain 30 entries (17 LANDMARKS + 13 START_PLACES), not 29. Seven ids occur in both arrays.",
     "The 500+ georeferenced-landmark requirement is covered by the 30 curated entries plus the 5000 search items (5030 total). There is no other landmark dataset in the repo.",
     "PAIR_SANITY windows are broad plausibility bands, not survey tolerances; the independent formula agreement is checked separately (haversine vs spherical law of cosines < 0.01 m).",
-    "Search coverage is measured against the world tile extent (the area actually served). 50 search items are also outside the raw manifest coverage bbox, incl. the 2 outside the extent; the UI now filters nonexistent-tile search items."
+    "Search coverage is measured against the world tile extent (the area actually served). 48 search items are also outside the raw manifest coverage bbox, incl. the 0 outside the extent; the UI now filters nonexistent-tile search items."
   ]
 }

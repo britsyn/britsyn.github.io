@@ -1,0 +1,64 @@
+{
+  "v": 1,
+  "agent": "lead coverage audit",
+  "generated": "2026-12-22T13:28:17.313Z",
+  "ok": true,
+  "checks": [
+    {
+      "id": "manifest_bbox_to_tile_extent",
+      "pass": true,
+      "detail": "tile extent covers manifest bbox; world extent {\"minX\":-19456,\"minZ\":-18432,\"maxX\":17408,\"maxZ\":21504}; width 36864m, height 39936m; area 1472.2 km2"
+    },
+    {
+      "id": "mkad_named_geometry_inside_extent",
+      "pass": true,
+      "detail": "922 MKAD-named road records, 3353 vertices, 115 distinct names, 222971 m polyline length; outside extent 0; bounds x -15621.8..14153.4, z -17273.9..20457.9; lat 55.5718..55.9111, lon 37.372..37.8395"
+    },
+    {
+      "id": "mkad_margin_to_extent",
+      "pass": true,
+      "detail": "margins from every MKAD-named vertex to the tile extent: {\"westM\":3834.2,\"eastM\":3254.6,\"northM\":1158.1,\"southM\":1046.1}"
+    },
+    {
+      "id": "released_boundary_declared",
+      "pass": true,
+      "detail": "Released boundary is the snapped BBBike Moscow extract bbox (not a point-in-polygon MKAD polygon); documented in manifest.coverage and docs/COVERAGE.md."
+    }
+  ],
+  "summary": {
+    "checks": 4,
+    "pass": 4,
+    "fail": 0
+  },
+  "mkad": {
+    "records": 922,
+    "points": 3353,
+    "distinctNames": 115,
+    "polylineLengthM": 222970.5,
+    "boundsWorld": {
+      "minX": -15621.8,
+      "maxX": 14153.4,
+      "minZ": -17273.9,
+      "maxZ": 20457.9
+    },
+    "margins": {
+      "westM": 3834.2,
+      "eastM": 3254.6,
+      "northM": 1158.1,
+      "southM": 1046.1
+    }
+  },
+  "tileExtent": {
+    "minX": -19456,
+    "minZ": -18432,
+    "maxX": 17408,
+    "maxZ": 21504
+  },
+  "manifestCoverage": {
+    "minLat": 55.566,
+    "maxLat": 55.916,
+    "minLon": 37.322,
+    "maxLon": 37.881,
+    "note": "BBBike Moscow OSM extract bbox (37.322..37.881 lon, 55.566..55.916 lat); world extent snapped outwards to whole 1024 m tiles. Tile coordinates are local tangent-plane metres: x east, z south from lat0=55.7558 lon0=37.6173."
+  }
+}

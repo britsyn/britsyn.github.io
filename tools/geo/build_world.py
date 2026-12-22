@@ -44,7 +44,7 @@ import shapely
 from buildings import classify_style
 from crs import (
     TILE_SIZE, COVERAGE_LAT_MAX, COVERAGE_LAT_MIN, COVERAGE_LON_MAX,
-    COVERAGE_LON_MIN, lonlat_to_world, snap_extent_to_tiles, world_to_lonlat,
+    COVERAGE_LON_MIN, lonlat_to_world, snap_extent_to_tiles, world_to_lonlat, tile_of,
 )
 from heights import estimate_height
 from overview import render_overview
@@ -878,7 +878,11 @@ def build(args):
         lat = e["lat"] / e["n"]
         lon = e["lon"] / e["n"]
         search.add_ru_en(name, e.get("en"), "metro", lat, lon, 9500)
-    search_doc = search.finalize()
+    valid_tiles = {(e["tx"], e["tz"]) for e in tile_entries}
+    def _search_tile_ok(lat, lon):
+        sx, sz = lonlat_to_world(lon, lat)
+        return tile_of(sx, sz) in valid_tiles
+    search_doc = search.finalize(accept=_search_tile_ok)
     search_path = out / "search.json"
     search_bytes = json.dumps(search_doc, ensure_ascii=False,
                               separators=(",", ":")).encode("utf-8")

@@ -58,9 +58,10 @@ class SearchIndex:
     def count(self):
         return len(self.cand)
 
-    def finalize(self):
+    def finalize(self, accept=None):
+        candidates = [it for it in self.cand.values() if accept is None or accept(float(it["lat"]), float(it["lon"]))]
         groups = defaultdict(list)
-        for it in self.cand.values():
+        for it in candidates:
             groups[it["k"]].append(it)
         for g in groups.values():
             g.sort(key=lambda it: (-it["score"], it["n"].casefold()))
@@ -81,7 +82,7 @@ class SearchIndex:
 
         # fill remaining Russian-name slots by score
         target_ru = self.cap - 500
-        leftovers = sorted((it for it in self.cand.values()
+        leftovers = sorted((it for it in candidates
                             if (it["k"], it["n"].casefold()) not in chosen_keys),
                            key=lambda it: (-it["score"], it["n"].casefold()))
         for it in leftovers:

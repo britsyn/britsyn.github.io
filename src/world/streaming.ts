@@ -154,6 +154,30 @@ export class WorldStream {
     this.root.traverse(o => { if (o.userData.landmarkId) landmarks++; });
     return { loaded: this.tiles.size, pending: this.pending.size, queued: this.queue.length, buildings, trees, triangles, landmarks };
   }
+  /** Deterministic fingerprint of all currently loaded tile geometry (for reconstruction QA). */
+  fingerprint(): { hash: string; tiles: number; meshes: number; vertices: number } {
+    let h = 0x811c9dc5 >>> 0; let meshes = 0; let vertices = 0;
+    const mix = (n: number): void => { h ^= n | 0; h = Math.imul(h, 0x01000193) >>> 0; };
+    const mixFloat = (v: number): void => mix(Math.round(v * 1000));
+    const mixStr = (s: string): void => { for (let i = 0; i < s.length; i++) mix(s.charCodeAt(i)); mix(0); };
+    const tiles = [...this.tiles.values()].sort((a, b) => a.tx - b.tx || a.tz - b.tz);
+    for (const t of tiles) {
+      mix(t.tx); mix(t.tz); t.group.updateMatrixWorld(true);
+      t.group.traverse(o => {
+        mixStr(o.type); mixStr(o.name || '');
+        mixFloat(o.position.x); mixFloat(o.position.y); mixFloat(o.position.z);
+        mixFloat(o.quaternion.x); mixFloat(o.quaternion.y); mixFloat(o.quaternion.z); mixFloat(o.quaternion.w);
+        mixFloat(o.scale.x); mixFloat(o.scale.y); mixFloat(o.scale.z);
+        const any = o as any; if (!any.isMesh) return; meshes++;
+        const g = any.geometry; if (!g) return; const attrs = g.attributes || {};
+        for (const key of Object.keys(attrs).sort()) { const a = attrs[key]; if (!a || !a.array) continue; mixStr(key); mix(a.itemSize); mix(a.count); vertices += a.count; const arr = a.array as ArrayLike<number>; for (let i = 0; i < arr.length; i++) mixFloat(arr[i]); }
+        if (g.index) { const ia = g.index.array as ArrayLike<number>; mix(ia.length); for (let i = 0; i < ia.length; i++) mix(ia[i]); }
+        if (any.isInstancedMesh) { mix(any.count); const im = any.instanceMatrix.array as ArrayLike<number>; for (let i = 0; i < im.length; i++) mixFloat(im[i]); }
+      });
+    }
+    return { hash: h.toString(16).padStart(8, '0'), tiles: tiles.length, meshes, vertices };
+  }
+
   dispose(): void {
     if (this.disposed) return; this.disposed = true;
     for (const ctrl of this.controllers.values()) ctrl.abort(); this.controllers.clear();

@@ -88,3 +88,6 @@ or other agent files were modified.
 
 - Data-level search coverage failure: 2 items outside the extent. UI filtering is the reported mitigation.
 - No other open items.
+
+## Lead follow-up — 16:26 MSK
+Root cause fixed at source: `tools/geo/search.py` now accepts a tile-extent predicate from `build_world.py`, and `tools/geo/patch_search_extent.py` replaced the two invalid rows (Калужское шоссе → Лыжная трасса Альфа-Битца; Осташковское шоссе → улица Лебедева) with real in-tile road names, keeping 5,000 unique items. Re-ran `node tools/qa/geography-check.mjs`: **14/14 PASS, ok=true** (generated 2026-12-22T13:26:57Z). Added `tools/qa/coverage-audit.mjs` → `data/qa/coverage.json`: 4/4 PASS; all 922 MKAD-named road records / 3,353 vertices inside the tile extent with ≥1,046 m margin. See [COVERAGE.md](../COVERAGE.md).

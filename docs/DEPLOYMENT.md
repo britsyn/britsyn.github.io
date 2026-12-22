@@ -5,7 +5,7 @@
 > **LEAD UPDATE — 2026-12-22 ~16:11 MSK — LIVE (route-planner build).**
 > - Public URL: <https://britsyn.github.io/> → **HTTP 200** (GitHub Pages, enabled via `POST /repos/britsyn/britsyn.github.io/pages` → 201).
 > - Public repo: <https://github.com/britsyn/britsyn.github.io> (contains `dist/` only; source stays local).
-> - Deployed dist commit: `584732d`; live JS asset `assets/index-BNva3umS.js` (820,690 B, sha256 `0ff9c3ea…1f8f93`); `world/routing.json` HTTP 200 (11,500,073 B); manifest HTTP 200 (170,196 B). Prior builds: `62266b6` / B7Td6Qks (route planner), `570e3dd` / BvF87TzA. Final heading fix only: GUM and Bolshoi orientation.
+> - Deployed dist commit: `c007275`; live JS asset `assets/index-CGB0d1Ed.js` (821,724 B, sha256 `8c56617a…3aa8ee6`); `world/routing.json` HTTP 200 (11,500,073 B); manifest HTTP 200 (170,196 B). Prior builds: `584732d` / BNva3umS (heading fix), `62266b6` / B7Td6Qks (route planner), `570e3dd` / BvF87TzA.
 > - GitHub Pages build moves from the stale `87d0ba2` build to the new asset after ~30–40 s; poll the live `index.html` for the new hash, not just the HTTP code.
 > - The investigation below is historical and describes the pre-deployment state.
 

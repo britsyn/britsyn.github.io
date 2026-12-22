@@ -1,6 +1,6 @@
 # KNOWN ISSUES — BIKE MOSCOW
 
-Updated: 2026-12-22 after the resumed QA wave + route planner + hardware-GPU run (final build `index-BNva3umS.js`, live at https://britsyn.github.io/; hardware benchmark measured prior route build B7Td6Qks).
+Updated: 2026-12-22 after the resumed QA wave + route planner + hardware-GPU run (final build `index-CGB0d1Ed.js`, live at https://britsyn.github.io/).
 Verdict: working playable MVP; acceptance is **PARTIAL**. See docs/ACCEPTANCE.md, docs/agent-reports/005-acceptance.md, and docs/FINAL_EVALUATION.md.
 
 ## Closed in this session
@@ -21,7 +21,7 @@ Verdict: working playable MVP; acceptance is **PARTIAL**. See docs/ACCEPTANCE.md
 
 | ID | Sev | Area | Issue | Status / evidence |
 |---|---|---|---|---|
-| K-001 | S2 | Coverage | Released coverage is the BBBike OSM extract bbox (lat 55.566–55.916, lon 37.322–37.881; 1404 tiles), not an audited MKAD polygon. | Open; documented in manifest/ACCEPTANCE. |
+| K-001 | S2 | Coverage | Released boundary is the tile-aligned BBBike bbox (36×39 = 1,404 tiles; 1,472.2 km²), not a cadastral MKAD polygon. Audit: 14/14 geography checks; all 922 MKAD-named road records (3,353 vertices) inside extent with ≥1,046 m margin; no point-in-polygon area audit. | Boundary declared; audited extent in docs/COVERAGE.md. |
 | K-002 | S2 | Landmarks | Procedural landmark models are stylised, not survey reconstructions; 17 curated LANDMARKS, 13 START_PLACES. Some authored landmark models sit at offsets from their real footprints; OSM colliders remain for excluded buildings (164 invisible collider issue reported by 068; 1/17 centres free). | Accepted by design; report 068. |
 | K-003 | S2 | Data | 1.55% of building heights measured; 101,183 levels-derived; 94,683 fallback. Building holes dropped; tunnels omitted; green areas overlap; tree placement 4.56% in road corridors; 250/tile cap flattens forest density. | Documented in DATA_SOURCES.md; reports 057/062. |
 | K-004 | S2 | Performance | Hardware Apple M2 via ANGLE Metal (final B7Td6Qks build): 60.02 / 60.07 / 60.03 FPS idle (3×10 s; desktop default / low / mobile-emulated); after 20 s movement 56.17 / 54.28 / 55.95 with one 200–300 ms streaming hitch. SwiftShader lab: 1.91 FPS; FCP 2072 ms; playable 3592 ms; 188 calls / 867,501 tris; heap 36.2 MiB. Real mid-range/real phone unmeasured; stable 60 across movement not fully established. | Measured with caveats; BENCHMARKS.md |

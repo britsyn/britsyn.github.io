@@ -43,7 +43,7 @@ On touch devices a joystick, brake and **R · с места** button appear; swi
 - SRTM 1-arc-second elevation (NASA, public domain): 257×257 resampled field, 108.4–260.5 m.
 - Heights: 3,085 measured OSM heights (1.55%); 101,183 levels-derived; 94,683 deterministic fallback. 1.55% measured is an honest limitation, not hidden. Building holes are dropped; `tunnel=yes` roads are omitted.
 - Routing graph: `tools/geo/build_routing.py` → `public/world/routing.json` (11.5 MB, lazy-loaded): 249,944 nodes / 261,673 undirected edges in the largest connected component, classes 0–5,7,8,10 weighted for cycling. `tests/routing.test.ts` checks A* across five city destinations.
-- Coverage is the whole BBBike Moscow extract bbox, snapped to whole 1024 m tiles. A separate point-in-polygon MKAD boundary audit has not been completed.
+- Coverage is the whole BBBike Moscow extract bbox, snapped to whole 1024 m tiles (1,472.2 km²). The boundary is declared as that tile extent, not a cadastral MKAD polygon. `node tools/qa/coverage-audit.mjs` (→ [docs/COVERAGE.md](docs/COVERAGE.md)) confirms all 922 MKAD-named road records (3,353 vertices) lie inside it with at least 1,046 m margin. `geography-check` is 14/14 after fixing the two out-of-extent search rows at source.
 - All 3D landmark models, facade textures, UI graphics and audio are original/procedural code. No map tiles, photos, or third-party models are shipped.
 - Data provenance: [DATA_SOURCES.md](DATA_SOURCES.md), [ASSET_LICENSES.md](ASSET_LICENSES.md), [public/world/attribution.txt](public/world/attribution.txt).
 

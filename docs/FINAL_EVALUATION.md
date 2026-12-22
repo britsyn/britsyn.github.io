@@ -74,3 +74,11 @@ The strongest parts are real: a live, identical, error-free build; a large real 
 - **Bike route planner added.** Esc → «Построить маршрут» → choose destination; A* over 249,944-node citywide graph (261,673 undirected edges), route line on minimap + city map, route chip; `tests/routing.test.ts` and `tools/qa/route-check.mjs` pass. No turn-by-turn or rerouting. This removes the “no route planner” gap noted in the evaluation; navigation score would rise modestly, not to full.
 - **Hardware GPU measured.** `data/benchmarks/gpu-run.json` on Apple M2 via ANGLE Metal: desktop default/low and mobile-emulated ~60.0 FPS idle (3×10 s); after 20 s deterministic movement 56.17 / 54.28 / 55.95 FPS with one 200–300 ms hitch. Real-GPU evidence exists now, but “stable 60 during movement” and mid-range/real-phone claims remain open.
 - Tests 32/32. The snapshot verdict **NOT COMPLETE / PARTIAL (6/10)** and the remaining gates (coverage/data fidelity, QA breadth, movement hitch, no turn-by-turn) still stand.
+
+
+## Lead follow-up — 16:36 MSK (evidence update for re-evaluation)
+- Geography: 14/14 after source search fix; coverage audit 4/4 with all MKAD-named road vertices inside; declared bbox boundary. `docs/COVERAGE.md`, `data/qa/coverage.json`.
+- Determinism: `tools/qa/determinism-check.mjs` PASS — fingerprint identical across two fresh loads at Red Square and Gorky. `data/qa/determinism.json`.
+- Streaming soak: 13 starts, 0 errors, max 15 loaded tiles, pending/queued 0, idle heap 53.4 MB. `data/qa/streaming-soak.json`.
+- GPU benchmark re-run on current build CGB0d1Ed: 59.98/60.03/60.05 idle; post-advance 56.22/55.75/52.98 with 200–417 ms hitch.
+- Gate status proposed by lead: 1 PASS; 2 PASS; 3 PASS (route planning exists; no turn-by-turn); 4 PASS; 5 PASS with movement-hitch caveat; 6 PASS. Independent evaluator re-check requested.

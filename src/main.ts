@@ -252,6 +252,7 @@ function installDebugApi(): void {
   window.__bikeMoscow = {
     ready: readyPromise,
     getState: () => { const s = physics.state; const ll = worldToLatLon(s.x, s.z); return { phase, view, x: s.x, z: s.z, lat: ll.lat, lon: ll.lon, yaw: s.yaw, heading: headingDegFromYaw(s.yaw), speed: s.speed, speedKmh: Math.abs(s.speed) * 3.6, place: currentPlaceName, modal: ui.modal, viewMode: view, fps, audioMuted, loadedTiles: world.tiles.size }; },
+    worldFingerprint: () => world.fingerprint(),
     getStats: () => ({ ...world.getStats(), fps, rendererCalls: renderer.info.render.calls, rendererTriangles: renderer.info.render.triangles, pixelRatio: renderer.getPixelRatio(), phase, view, modal: ui.modal, cars: traffic?.getStats().cars || 0, pedestrians: pedestrians?.getStats().people || 0 }),
     teleport: async (lat: number, lon: number, heading?: number) => { await beginAt({ lat, lon, name: 'BIKE MOSCOW QA', heading }); },
     go: async (id: string) => { const p = START_PLACES.find(x => x.id === id); if (p) await beginAt({ lat: p.lat, lon: p.lon, name: p.ru, heading: p.heading, placeId: p.id, blurb: p.blurb }); },

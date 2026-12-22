@@ -1,0 +1,185 @@
+{
+  "v": 1,
+  "agent": "lead streaming soak",
+  "generated": "2026-12-22T13:30:30.752Z",
+  "ok": true,
+  "places": 13,
+  "rows": [
+    {
+      "id": "red-square",
+      "ms": 2593,
+      "loaded": 9,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 4219,
+      "trees": 1270,
+      "place": "Красная площадь",
+      "phase": "ride",
+      "heap": 79927827
+    },
+    {
+      "id": "zaryadye",
+      "ms": 2598,
+      "loaded": 9,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 4219,
+      "trees": 1270,
+      "place": "Зарядье",
+      "phase": "ride",
+      "heap": 94608925
+    },
+    {
+      "id": "bolshoi",
+      "ms": 2642,
+      "loaded": 12,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 5958,
+      "trees": 1900,
+      "place": "Театральная площадь",
+      "phase": "ride",
+      "heap": 84473669
+    },
+    {
+      "id": "christ-saviour",
+      "ms": 2684,
+      "loaded": 14,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 6738,
+      "trees": 2134,
+      "place": "Храм Христа Спасителя",
+      "phase": "ride",
+      "heap": 131141436
+    },
+    {
+      "id": "arbat",
+      "ms": 2624,
+      "loaded": 15,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 6601,
+      "trees": 2358,
+      "place": "Арбат",
+      "phase": "ride",
+      "heap": 135620256
+    },
+    {
+      "id": "patriarch",
+      "ms": 2644,
+      "loaded": 15,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 6968,
+      "trees": 2465,
+      "place": "Патриаршие пруды",
+      "phase": "ride",
+      "heap": 110658242
+    },
+    {
+      "id": "gorky",
+      "ms": 2654,
+      "loaded": 14,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 4918,
+      "trees": 1903,
+      "place": "Парк Горького",
+      "phase": "ride",
+      "heap": 107195974
+    },
+    {
+      "id": "luzhniki",
+      "ms": 2667,
+      "loaded": 13,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 1758,
+      "trees": 2332,
+      "place": "Лужники",
+      "phase": "ride",
+      "heap": 127448926
+    },
+    {
+      "id": "moscow-city",
+      "ms": 2689,
+      "loaded": 10,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 2034,
+      "trees": 1536,
+      "place": "Москва-Сити",
+      "phase": "ride",
+      "heap": 139419721
+    },
+    {
+      "id": "msu",
+      "ms": 2666,
+      "loaded": 9,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 873,
+      "trees": 1966,
+      "place": "МГУ",
+      "phase": "ride",
+      "heap": 155361208
+    },
+    {
+      "id": "vdnkh",
+      "ms": 2711,
+      "loaded": 9,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 1894,
+      "trees": 1605,
+      "place": "ВДНХ",
+      "phase": "ride",
+      "heap": 67888463
+    },
+    {
+      "id": "ostankino",
+      "ms": 2677,
+      "loaded": 13,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 2985,
+      "trees": 2828,
+      "place": "Останкино",
+      "phase": "ride",
+      "heap": 96647714
+    },
+    {
+      "id": "sokolniki",
+      "ms": 2664,
+      "loaded": 10,
+      "pending": 0,
+      "queued": 0,
+      "buildings": 1964,
+      "trees": 2227,
+      "place": "Сокольники",
+      "phase": "ride",
+      "heap": 119096682
+    }
+  ],
+  "after": {
+    "loaded": 10,
+    "pending": 0,
+    "queued": 0,
+    "place": "Сокольники",
+    "phase": "ride"
+  },
+  "idle": {
+    "loaded": 10,
+    "pending": 0,
+    "queued": 0,
+    "heap": 53449661
+  },
+  "memory": {
+    "beforeBytes": 103622910,
+    "afterBytes": 119096682,
+    "idleBytes": 53449661
+  },
+  "maxLoaded": 15,
+  "pageErrors": []
+}
