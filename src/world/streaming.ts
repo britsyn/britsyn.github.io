@@ -9,6 +9,7 @@ import { createLandmark } from './landmarks';
 import { latLonToWorld, tileOf } from '../geo/coords';
 import { buildStreetFurniture, disposeStreetFurniture } from './streetFurniture';
 import { buildStreetLabels, disposeStreetLabels } from './streetLabels';
+import { buildRedSquarePaving } from './redSquare';
 
 export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; furnitureStats?: Record<string, number>; }
 export interface WorldStats { loaded: number; pending: number; queued: number; buildings: number; trees: number; triangles: number; landmarks: number; }
@@ -96,6 +97,10 @@ export class WorldStream {
     let furniture: THREE.Group | undefined; let labels: THREE.Group | undefined;
     try { furniture = buildStreetFurniture(data, this.terrain, tx, tz); if (furniture.children.length) built.group.add(furniture); else furniture = undefined; } catch (err) { console.warn('furniture failed', tx, tz, err); }
     try { labels = buildStreetLabels(data, this.terrain, tx, tz); if (labels.children.length) built.group.add(labels); else labels = undefined; } catch (err) { console.warn('labels failed', tx, tz, err); }
+    // Red Square granite paving (OSM relation 1577673). The whole square lies in tile 0_0.
+    if (tx === 0 && tz === 0) {
+      try { built.group.add(buildRedSquarePaving(this.terrain)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
+    }
     for (const landmark of this.landmarksByTile.get(key) || []) {
       try {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
