@@ -17,6 +17,7 @@ import { conformGroupToGround } from './grounding';
 import { buildRedSquareNecropolis } from './redSquareNecropolis';
 import { buildZaryadyeVarvarka } from './zaryadyeVarvarka';
 import { buildKitayGorod } from './kitayGorod';
+import { buildAlexanderGarden, inAlexanderGarden, isAlexanderGardenPath, isAlexanderGardenGreen } from './alexanderGarden';
 
 export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; props?: THREE.Group; furnitureStats?: Record<string, number>; }
 export interface WorldStats { loaded: number; pending: number; queued: number; buildings: number; trees: number; triangles: number; landmarks: number; }
@@ -150,17 +151,39 @@ export class WorldStream {
     if (res.status === 404) return null; if (!res.ok) throw new Error('tile ' + tx + '_' + tz + ' HTTP ' + res.status);
     const data = await res.json() as RawTile; if (!data || data.v !== 1) throw new Error('bad tile ' + tx + '_' + tz);
     if (this.disposed || Math.max(Math.abs(tx - this.centerTx), Math.abs(tz - this.centerTz)) > this.keepRadius + 1) return null;
-    const built = buildTileGroup(data, this.terrain, tx, tz); built.group.position.set(tx * TILE_SIZE, 0, tz * TILE_SIZE);
+    // Alexander Garden (tile -1_0): the dedicated module rebuilds the garden lawn, paths
+    // and trees with terrain-accurate geometry, so the generic tile pass gets a filtered
+    // copy (no coarse OSM trees/footpaths/green sheets inside the garden).
+    let tileData = data;
+    if (tx === -1 && tz === 0) {
+      const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
+      tileData = {
+        ...data,
+        trees: data.trees ? data.trees.filter(t => !inAlexanderGarden(ox + t[0], oz + t[1])) : data.trees,
+        roads: data.roads.filter(r => !isAlexanderGardenPath(r.p.map(p => [p[0] + ox, p[1] + oz] as [number, number]), r.c || 0)),
+        green: data.green.filter(g => !isAlexanderGardenGreen(g.o.map(p => [p[0] + ox, p[1] + oz] as [number, number]))),
+      };
+    }
+    const built = buildTileGroup(tileData, this.terrain, tx, tz); built.group.position.set(tx * TILE_SIZE, 0, tz * TILE_SIZE);
     const key = tx + '_' + tz;
     let furniture: THREE.Group | undefined; let labels: THREE.Group | undefined; let props: THREE.Group | undefined;
-    try { furniture = buildStreetFurniture(data, this.terrain, tx, tz); if (furniture.children.length) built.group.add(furniture); else furniture = undefined; } catch (err) { console.warn('furniture failed', tx, tz, err); }
-    try { labels = buildStreetLabels(data, this.terrain, tx, tz); if (labels.children.length) built.group.add(labels); else labels = undefined; } catch (err) { console.warn('labels failed', tx, tz, err); }
+    try { furniture = buildStreetFurniture(tileData, this.terrain, tx, tz); if (furniture.children.length) built.group.add(furniture); else furniture = undefined; } catch (err) { console.warn('furniture failed', tx, tz, err); }
+    try { labels = buildStreetLabels(tileData, this.terrain, tx, tz); if (labels.children.length) built.group.add(labels); else labels = undefined; } catch (err) { console.warn('labels failed', tx, tz, err); }
     // Red Square granite paving (OSM relation 1577673). The whole square lies in tile 0_0.
     if (tx === 0 && tz === 0) {
       try { built.group.add(buildRedSquarePaving(this.terrain, data.water)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
       try { built.group.add(buildRedSquareNecropolis(this.terrain)); } catch (err) { console.warn('red square necropolis failed', err); this.errors.push('red square necropolis: ' + String(err)); }
       try { built.group.add(buildZaryadyeVarvarka(this.terrain)); } catch (err) { console.warn('zaryadye/varvarka failed', err); this.errors.push('zaryadye/varvarka: ' + String(err)); }
       try { built.group.add(buildKitayGorod(this.terrain)); } catch (err) { console.warn('kitay-gorod failed', err); this.errors.push('kitay-gorod: ' + String(err)); }
+    }
+    // Alexander Garden landscape along the western Kremlin wall (tile -1_0).
+    // Build in world metres, then shift back to the tile-local frame of built.group.
+    if (tx === -1 && tz === 0) {
+      try {
+        const garden = buildAlexanderGarden(this.terrain, data, tx, tz);
+        garden.position.set(-tx * TILE_SIZE, 0, -tz * TILE_SIZE);
+        built.group.add(garden);
+      } catch (err) { console.warn('alexander garden failed', err); this.errors.push('alexander garden: ' + String(err)); }
     }
     try { const builtProps = buildRedSquareProps(tx, tz, this.terrain); if (builtProps && builtProps.children.length) { props = builtProps; built.group.add(builtProps); } } catch (err) { console.warn('red square props failed', tx, tz, err); }
     for (const landmark of this.landmarksByTile.get(key) || []) {
