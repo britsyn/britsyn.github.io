@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   RED_SQUARE_OUTER, RED_SQUARE_HOLES, pointInRedSquare, triangulateRedSquare,
   generatePavingTextures, generateMacroOverlay, buildRedSquarePaving, getRedSquareBounds,
-  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry,
+  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry, inKremlinWallStrip,
 } from '../src/world/redSquare';
 import type { TerrainSampler } from '../src/world/terrain';
 
@@ -111,4 +111,25 @@ test('Saint Basil apron covers the podium surround, road loop and suppresses gre
     assert.ok(Number.isFinite(pos.getX(i)) && Number.isFinite(pos.getY(i)) && Number.isFinite(pos.getZ(i)));
     assert.ok(pos.getY(i) > 150.02 && pos.getY(i) < 150.04);
   }
+});
+
+test('Kremlin-wall necropolis strip covers the gap between wall and square polygon', () => {
+  // Points between the wall line and the OSM Red Square polygon boundary (~50 m gap).
+  assert.equal(inKremlinWallStrip(155, 199), true);  // near polygon boundary at the necropolis
+  assert.equal(inKremlinWallStrip(180, 200), true);  // mid-strip near Senatskaya
+  assert.equal(inKremlinWallStrip(200, 240), true);  // wall-side terrace
+  assert.equal(inKremlinWallStrip(260, 360), true);  // by Spasskaya
+  assert.equal(inKremlinWallStrip(100, 300), false); // inside the Kremlin
+  assert.equal(inKremlinWallStrip(365, 364), false); // St Basil (outside the 60 m band)
+  const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
+  const uv = (x: number, z: number): [number, number] => [x / 6, z / 6];
+  const geo = buildApronGeometry(terrain, uv);
+  const pos = geo.getAttribute('position') as import('three').BufferAttribute;
+  // The strip geometry must contain vertices inside the gap near (155,199)-(211,249).
+  let nearGap = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    if (x > 140 && x < 220 && z > 190 && z < 260) nearGap++;
+  }
+  assert.ok(nearGap > 20, 'strip vertices near the wall gap: ' + nearGap);
 });
