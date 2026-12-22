@@ -25,7 +25,7 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'seven-mid', kind: 'sevenSisters', ru: 'Здание МИД России', en: 'Ministry of Foreign Affairs', lat: 55.74583, lon: 37.58417, heading: 0, seed: 25, scale: 0.95, blurb: 'Дом-высотка со шпилем на Смоленской-Сенной площади.', era: '1953' },
   { id: 'seven-redgates', kind: 'sevenSisters', ru: 'Высотка на Красных Воротах', en: 'Red Gates Building', lat: 55.769393, lon: 37.649534, heading: 0, seed: 26, scale: 0.86, blurb: 'Административное здание у станции метро «Красные Ворота».', era: '1952' },
   { id: 'kazan-cathedral', kind: 'kazanCathedral', ru: 'Казанский собор', en: 'Kazan Cathedral', lat: 55.755471, lon: 37.619203, heading: -0.846, seed: 31, blurb: 'Воссозданный собор Казанской иконы Божией Матери на углу Красной площади и Никольской улицы.', era: '1630-е; 1993' },
-  { id: 'resurrection-gates', kind: 'resurrectionGates', ru: 'Воскресенские ворота', en: 'Resurrection Gates', lat: 55.755666, lon: 37.618038, heading: 0.699, seed: 32, blurb: 'Двухарочные Иверские ворота Китайгородской стены с шатровыми башнями.', era: '1535; 1680; 1995' },
+  { id: 'resurrection-gates', kind: 'resurrectionGates', ru: 'Воскресенские ворота', en: 'Resurrection Gates', lat: 55.755646, lon: 37.617997, heading: 0.699, seed: 32, blurb: 'Двухарочные Иверские ворота Китайгородской стены с шатровыми башнями.', era: '1535; 1680; 1995' },
   { id: 'iberian-chapel', kind: 'iberianChapel', ru: 'Иверская часовня', en: 'Iberian Chapel', lat: 55.755721, lon: 37.617903, heading: 3.841, seed: 33, blurb: 'Часовня Иверской иконы Божией Матери у Воскресенских ворот.', era: 'кон. XVII в.; 1995' },
 ];
 
@@ -114,7 +114,7 @@ export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
   { lat: 55.74583, lon: 37.58417, r: 90 },
   { lat: 55.769393, lon: 37.649534, r: 85 },
   { lat: 55.755471, lon: 37.619203, r: 21 }, // Kazan Cathedral
-  { lat: 55.755666, lon: 37.618038, r: 20 }, // Resurrection Gates
+  { lat: 55.755646, lon: 37.617997, r: 23 }, // Resurrection Gates
   { lat: 55.755721, lon: 37.617903, r: 8 }, // Iberian Chapel
 ];
 
@@ -184,12 +184,13 @@ export function isRedSquarePavingGreen(localRing: Vec2[], ox: number, oz: number
 export const LANDMARK_COLLIDER_SKIP_NAMES: ReadonlySet<string> = new Set(['Воскресенские ворота']);
 
 export const LANDMARK_COLLIDERS: Vec2[][] = [
-  // Resurrection Gates: outer piers, central pier, low side wings (arch passages stay open)
-  [[33.11, 18.08], [36.25, 15.44], [43.97, 24.63], [40.83, 27.26]],
-  [[39.85, 12.42], [44.75, 8.30], [52.47, 17.48], [47.57, 21.60]],
-  [[48.35, 5.27], [51.48, 2.63], [59.21, 11.82], [56.07, 14.46]],
-  [[31.09, 23.44], [34.91, 20.22], [40.32, 26.65], [36.49, 29.87]],
-  [[53.29, 4.78], [57.11, 1.56], [62.52, 7.99], [58.69, 11.21]],
+  // Resurrection Gates (anchor at the gatehouse bbox centre, heading 0.699 rad):
+  // outer piers, central pier and low side wings. Both arch passages stay open.
+  [[30.58, 20.20], [33.72, 17.56], [41.44, 26.75], [38.31, 29.39]],
+  [[37.32, 14.54], [42.22, 10.42], [49.94, 19.60], [45.04, 23.72]],
+  [[45.82, 7.39], [48.96, 4.76], [56.68, 13.94], [53.54, 16.58]],
+  [[28.56, 25.56], [32.39, 22.34], [37.79, 28.77], [33.96, 31.99]],
+  [[50.76, 6.90], [54.59, 3.68], [59.99, 10.11], [56.16, 13.33]],
 ];
 
 export const LANDMARK_HEADING_DEG = 0;

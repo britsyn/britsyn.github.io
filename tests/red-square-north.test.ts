@@ -20,7 +20,9 @@ test('north Red Square landmarks are registered at their measured coordinates', 
   assert.ok(Math.abs(kx - 119.1) < 2 && Math.abs(kz - 36.5) < 2, 'Kazan centroid off');
   const gates = LANDMARKS.find((l) => l.kind === 'resurrectionGates')!;
   const [gx, gz] = latLonToWorld(gates.lat, gates.lon);
-  assert.ok(Math.abs(gx - 46.2) < 2 && Math.abs(gz - 14.9) < 2, 'Gates centroid off');
+  // The gatehouse anchor is the real main-block centre (OSM centroid shifted -3.3 m
+  // along the gate line so the chapel sits between the arches as in reality).
+  assert.ok(Math.abs(gx - 43.6) < 2 && Math.abs(gz - 17.1) < 2, 'Gates anchor off');
   const chapel = LANDMARKS.find((l) => l.kind === 'iberianChapel')!;
   const [cx, cz] = latLonToWorld(chapel.lat, chapel.lon);
   assert.ok(Math.abs(cx - 37.7) < 1.5 && Math.abs(cz - 8.8) < 1.5, 'Chapel centroid off');
@@ -38,7 +40,8 @@ test('OSM placeholders for the three buildings are excluded from the generic ext
 
 test('Resurrection Gates keep both arch passages passable while piers are solid', () => {
   assert.ok(LANDMARK_COLLIDER_SKIP_NAMES.has('Воскресенские ворота'));
-  const blocked = (lx: number, lz: number, ry = 0.699, cx = 46.159, cz = 14.949): boolean => {
+  // Model local frame: main block x in [-12, 12], depth z in [-6, 6].
+  const blocked = (lx: number, lz: number, ry = 0.699, cx = 43.631, cz = 17.071): boolean => {
     const x = cx + lx * Math.cos(ry) + lz * Math.sin(ry);
     const z = cz - lx * Math.sin(ry) + lz * Math.cos(ry);
     return LANDMARK_COLLIDERS.some((poly) => pointInPolygon(x, z, poly));
