@@ -551,23 +551,23 @@ const SB_TEX_ROOF = sbCanvasTex((ctx, S) => {
 
 // Materials local to Saint Basil's (prefixed sb; cached through paint()).
 const SB = {
-  brick: paint('sbBrick', 0x9c3f2c, { roughness: 0.93, map: SB_TEX_BRICK }),
-  brickDeep: paint('sbBrickDeep', 0x7a2d20, { roughness: 0.94, map: SB_TEX_BRICK }),
-  brickWarm: paint('sbBrickWarm', 0xb4553c, { roughness: 0.92, map: SB_TEX_BRICK }),
-  white: paint('sbWhite', 0xf1ebdd, { roughness: 0.82, map: SB_TEX_STONE }),
-  cream: paint('sbCream', 0xe4d8bf, { roughness: 0.86, map: SB_TEX_STONE }),
+  brick: paint('brick', 0x9c3f2c, { roughness: 0.93 }),
+  brickDeep: paint('brickDark', 0x7a2d20, { roughness: 0.94 }),
+  brickWarm: paint('brickLight', 0xb4553c, { roughness: 0.92 }),
+  white: paint('white', 0xf1ebdd, { roughness: 0.82 }),
+  cream: paint('cream', 0xe4d8bf, { roughness: 0.86 }),
   green: paint('sbGreen', 0x2f6b4e, { roughness: 0.42, metalness: 0.18, map: SB_TEX_ROOF }),
   greenLight: paint('sbGreenLight', 0x4d9a70, { roughness: 0.4, metalness: 0.18, map: SB_TEX_ROOF }),
   gold: paint('sbGold', 0xe2ae3f, { roughness: 0.3, metalness: 0.55 }),
   goldLight: paint('sbGoldLight', 0xf7d47c, { roughness: 0.26, metalness: 0.5 }),
   blue: paint('sbBlue', 0x2a6b9f, { roughness: 0.42, metalness: 0.16 }),
   red: paint('sbRed', 0xb32b28, { roughness: 0.44, metalness: 0.12 }),
-  whiteGlaze: paint('sbWhiteGlaze', 0xf4f0e5, { roughness: 0.34, metalness: 0.05, map: SB_TEX_STONE }),
+  whiteGlaze: paint('white', 0xf4f0e5, { roughness: 0.34, metalness: 0.05 }),
   ochre: paint('sbOchre', 0xdca434, { roughness: 0.44, metalness: 0.15 }),
-  glass: paint('sbGlass', 0x1e2a31, { roughness: 0.34, metalness: 0.25 }),
-  arcade: paint('sbArcade', 0x303c42, { roughness: 0.38, metalness: 0.32 }),
+  glass: paint('window', 0x1e2a31, { roughness: 0.34, metalness: 0.25 }),
+  arcade: paint('windowWarm', 0x303c42, { roughness: 0.38, metalness: 0.32 }),
   door: paint('sbDoor', 0x3b2b1e, { roughness: 0.72 }),
-  roof: paint('sbRoof', 0x35594a, { roughness: 0.78, map: SB_TEX_ROOF }),
+  roof: paint('roofGreen', 0x35594a, { roughness: 0.78 }),
   stoneGrey: paint('sbStoneGrey', 0x8f8a7c, { roughness: 0.92, map: SB_TEX_STONE }),
 };
 

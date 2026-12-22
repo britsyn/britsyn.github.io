@@ -135,27 +135,27 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
     metalness: o.metalness ?? 0,
   });
   if (o.map) m.map = o.map;
-  m.name = 'mtr_' + name;
+  m.name = name.startsWith('lm_') ? name : 'mtr_' + name;
   matCache.set(name, m);
   return m;
 }
 
 const M = {
-  brick: paint('brick', 0x9c4533, { roughness: 0.92, map: TEX_BRICK }),
-  brickWarm: paint('brickWarm', 0xb35a41, { roughness: 0.91, map: TEX_BRICK }),
-  brickDeep: paint('brickDeep', 0x7c3224, { roughness: 0.94, map: TEX_BRICK }),
-  white: paint('white', 0xf0e7d4, { roughness: 0.82, map: TEX_STONE }),
-  whiteWarm: paint('whiteWarm', 0xe2d5b9, { roughness: 0.86, map: TEX_STONE }),
+  brick: paint('lm_brick', 0x9c4533, { roughness: 0.92, map: TEX_BRICK }),
+  brickWarm: paint('lm_brickLight', 0xb35a41, { roughness: 0.91, map: TEX_BRICK }),
+  brickDeep: paint('lm_brickDark', 0x7c3224, { roughness: 0.94, map: TEX_BRICK }),
+  white: paint('lm_white', 0xf0e7d4, { roughness: 0.82, map: TEX_STONE }),
+  whiteWarm: paint('lm_whiteWarm', 0xe2d5b9, { roughness: 0.86, map: TEX_STONE }),
   stoneGrey: paint('stoneGrey', 0x9a9488, { roughness: 0.9, map: TEX_STONE }),
-  glass: paint('glass', 0x25323a, { roughness: 0.34, metalness: 0.28 }),
-  shopGlass: paint('shopGlass', 0x302f2a, { roughness: 0.38, metalness: 0.22 }),
+  glass: paint('lm_window', 0x25323a, { roughness: 0.34, metalness: 0.28 }),
+  shopGlass: paint('lm_windowWarm', 0x302f2a, { roughness: 0.38, metalness: 0.22 }),
   door: paint('door', 0x3c2a1d, { roughness: 0.72 }),
-  roofGreen: paint('roofGreen', 0x3a6150, { roughness: 0.66, map: TEX_ROOF }),
-  roofDark: paint('roofDark', 0x2f4c41, { roughness: 0.7, map: TEX_ROOF }),
+  roofGreen: paint('lm_roofGreen', 0x3a6150, { roughness: 0.66, map: TEX_ROOF }),
+  roofDark: paint('lm_roofDark', 0x2f4c41, { roughness: 0.7, map: TEX_ROOF }),
   gold: paint('gold', 0xd9ad4c, { roughness: 0.3, metalness: 0.55 }),
   goldLight: paint('goldLight', 0xf0cd76, { roughness: 0.28, metalness: 0.5 }),
   iron: paint('iron', 0x3f4346, { roughness: 0.6, metalness: 0.35 }),
-  slate: paint('slate', 0x3b4044, { roughness: 0.8, map: TEX_ROOF }),
+  slate: paint('lm_slate', 0x3b4044, { roughness: 0.8, map: TEX_ROOF }),
 };
 
 type Mat = THREE.Material;
