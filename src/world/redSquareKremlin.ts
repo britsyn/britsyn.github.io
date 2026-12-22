@@ -716,22 +716,34 @@ function buildSpasskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: K
 }
 
 function buildTsarskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
-  // Small open belvedere tower on the wall line.
-  const hw = 2.7;
-  box(gb, M.brick, hw * 2, 8.6, hw * 2, 0, 0, 0);
-  cornerPilasters(gb, M, hw, 0, 8.6, 0.55, M.stone);
-  towerBand(gb, M, hw, 8.4, 0.42);
-  // open arched gallery
+  // Small tented turret standing on the wall top (OSM height 16 m; the wall at this
+  // stretch is ~18 m, so the turret body rises from the wall walk and reads against the sky).
+  const hw = 2.45;
+  const baseY = 15.2;
+  box(gb, M.brick, hw * 2, 5.3, hw * 2, 0, baseY, 0);
+  cornerPilasters(gb, M, hw, baseY, 5.2, 0.5, M.stone);
+  towerBand(gb, M, hw, 20.4, 0.4);
+  // open arched belvedere: four white stone piers with dark openings between
   for (let k = 0; k < 4; k++) {
     const a = (k * PI) / 2;
     const nx = Math.sin(a), nz = Math.cos(a);
-    box(gb, M.stone, hw + 0.25, 0.5, hw + 0.25, 0, 10.6, 0);
-    box(gb, M.stone, 1.1, 2.2, 1.1, nx * (hw - 0.1), 8.9, nz * (hw - 0.1));
-    faceBox(gb, M.glass, 1.25, 2.25, nx * (hw + 0.02), 8.85, nz * (hw + 0.02), a, 0.16);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      box(gb, M.stone, 0.62, 2.5, 0.62, sx * (hw - 0.3), 20.8, sz * (hw - 0.3));
+    }
+    faceBox(gb, M.glass, 1.8, 2.1, nx * (hw + 0.01), 20.95, nz * (hw + 0.01), a, 0.12);
   }
-  cone(gb, M.roof, hw * 1.05, 5.0, 0, 11.1, 0, 4, PI / 4);
-  cyl(gb, M.gold, 0.07, 0.16, 1.1, 0, 15.7, 0, 6);
-  sphere(gb, M.gold, 0.16, 0, 16.9, 0, 6, 4);
+  box(gb, M.stone, hw * 2 + 0.4, 0.45, hw * 2 + 0.4, 0, 23.25, 0);
+  // tent roof, gold finial
+  cone(gb, M.roof, hw * 1.18, 4.9, 0, 23.7, 0, 4, PI / 4);
+  for (let k = 0; k < 4; k++) {
+    const a = (k * PI) / 2 + PI / 4;
+    const rib = new THREE.CylinderGeometry(0.06, 0.16, 5.0, 5);
+    rib.translate(0, 2.5, 0); rib.rotateX(-0.85); rib.rotateY(a);
+    rib.translate(Math.sin(a) * 0.95, 23.7, Math.cos(a) * 0.95);
+    gb.add(rib, M.goldDark, 'keep');
+  }
+  cyl(gb, M.gold, 0.06, 0.16, 1.2, 0, 28.55, 0, 6);
+  sphere(gb, M.gold, 0.17, 0, 29.9, 0, 6, 4);
   parts.push(...transformParts(gb, tx, tz, yaw));
 }
 

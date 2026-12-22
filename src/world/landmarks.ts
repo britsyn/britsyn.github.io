@@ -2216,11 +2216,11 @@ function buildKremlin(b: Builder, rng: Rng): void {
   addBox(b, C.gold, 140.4, 0.22, 20.4, 130, 20.42, 215);
   for (let i = 0; i < 15; i++) {
     const x = 64 + i * 9.4;
-    addBox(b, C.white, 0.82, 19.0, 0.45, x - 4.7, 0.8, 245.15);
-    for (const yy of [4.2, 10.4, 16.2]) addWindow(b, C.white, C.window, 3.7, 3.2, x, yy, 245.0);
+    addBox(b, C.white, 0.82, 19.0, 0.45, x - 4.7, 0.8, 225.15);
+    for (const yy of [4.2, 10.4, 16.2]) addWindow(b, C.white, C.window, 3.7, 3.2, x, yy, 225.0);
   }
-  addPediment(b, C.white, 24, 4.0, 2.2, 130, 20.5, 244.2);
-  addMedallion(b, C.gold, 1.3, 130, 22.5, 246.5);
+  addPediment(b, C.white, 24, 4.0, 2.2, 130, 20.5, 224.2);
+  addMedallion(b, C.gold, 1.3, 130, 22.5, 226.5);
   for (const gx of [78, 182]) {
     addCyl(b, C.white, 2.4, 2.7, 3.2, gx, 21.0, 215, 8);
     addOnion(b, C.gold, 2.5, 3.6, gx, 24.2, 215, 12);
@@ -2230,7 +2230,7 @@ function buildKremlin(b: Builder, rng: Rng): void {
   addBox(b, C.ochre, 70, 20, 22, 175, 0, -90);
   addBox(b, C.whiteWarm, 70.7, 0.55, 22.7, 175, 19.5, -90);
   addBox(b, C.roofGreen, 70.2, 0.7, 22.2, 175, 20.2, -90);
-  for (let i = 0; i < 7; i++) for (const yy of [5.0, 12.0]) addWindow(b, C.white, C.window, 3.6, 3.4, 158 + i * 9.0, yy, -109.0);
+  for (let i = 0; i < 7; i++) for (const yy of [5.0, 12.0]) addWindow(b, C.white, C.window, 3.6, 3.4, 158 + i * 9.0, yy, -100.9);
   addCyl(b, C.white, 8.4, 9.4, 4.5, 175, 20.8, -90, 16);
   addHemi(b, C.roofGreen, 9.4, 175, 25.3, -90, 16, 6, 0.86);
   addSphere(b, C.gold, 0.45, 175, 33.4, -90, 8, 6);
