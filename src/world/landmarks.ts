@@ -18,6 +18,7 @@ import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquar
 import { createHistoricalMuseum } from './redSquareMuseum';
 import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
+import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
 import { createRedSquareGum } from './redSquareGum';
 
 const TAU = Math.PI * 2;
@@ -36,6 +37,8 @@ export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
   gum: 28,
   historicalMuseum: 47,
   middleRows: 24,
+  hotelMoskva: HOTEL_MOSKVA_APPROX_HEIGHT,
+  okhotnyRyad: OKHOTNY_RYAD_APPROX_HEIGHT,
   christSaviour: 105,
   bolshoi: 36,
   msu: 300,
@@ -2598,6 +2601,9 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   if (kind === 'leninMausoleum' || kind === 'lobnoyeMesto' || kind === 'mininPozharsky') return createRedSquareSouth(kind, opts);
   // Detailed, textured, self-contained module for the State Historical Museum (Red Square north end).
   if (kind === 'historicalMuseum') return createHistoricalMuseum(opts);
+  // Manezhnaya Square edge: detailed Hotel Moskva + low Okhotny Ryad glass dome.
+  if (kind === 'hotelMoskva') return createHotelMoskva(opts);
+  if (kind === 'okhotnyRyad') return createOkhotnyRyad(opts);
   // Detailed textured GUM arcade (east side of Red Square).
   if (kind === 'gum') return createRedSquareGum(opts);
   if (kind === 'middleRows') return createMiddleRows(opts);
