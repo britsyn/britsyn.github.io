@@ -35,3 +35,13 @@ test('landmarkBaseY follows the lowest terrain point under the rotated footprint
   // Rotated 90deg: local x +/-40 maps to world Z, local z +/-5 maps to world X (615..625).
   assert.ok(Math.abs(yRot - (slope.heightAt(615, 220) - 0.38)) < 0.05, `rotated base follows world X span: ${yRot.toFixed(2)} vs ${(slope.heightAt(615, 220) - 0.38).toFixed(2)}`);
 });
+
+test('landmarkBaseY with followTerrain seats at the entry ground instead of the min under a huge footprint', () => {
+  // A 700 m-wide terrain-following model (Kremlin): footprint corners are 250 m lower on the slope.
+  // Min-over-footprint would bury the entry side 200 m underground; followTerrain must seat at entry.
+  const entry = groundMeshHeightAt(slope, 620, 220);
+  const yFollow = landmarkBaseY(slope, 620, 220, [800, 800], 0, 1, true);
+  assert.ok(Math.abs(yFollow - (entry - 0.08)) < 1e-6, `followTerrain base ${yFollow.toFixed(2)} seats at entry ${entry.toFixed(2)}`);
+  const yMin = landmarkBaseY(slope, 620, 220, [800, 800], 0);
+  assert.ok(yMin < yFollow - 10, 'without followTerrain the min-footprint rule sinks the model on the slope');
+});

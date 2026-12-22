@@ -76,3 +76,29 @@ test('Kremlin perimeter follows SRTM terrain so the river-side walls/towers no l
     setActiveTerrain(new TerrainSampler({ v: 1, width: 2, height: 2, minX: -100, maxX: 100, minZ: -100, maxZ: 100, heights: [0, 0, 0, 0], base: 0, source: 'test' }));
   }
 });
+
+test('Kremlin seating: followTerrain keeps the Red Square side at ground and the river-side walls on the slope', async () => {
+  const { landmarkBaseY } = await import('../src/world/streaming.ts');
+  const { latLonToWorld } = await import('../src/geo/coords.ts');
+  const { LANDMARKS } = await import('../src/data/landmarks.ts');
+  const tj = JSON.parse(fs.readFileSync('public/world/terrain.json', 'utf8'));
+  const terrain = new TerrainSampler(tj);
+  setActiveTerrain(terrain);
+  try {
+    const def = LANDMARKS.find((l) => l.id === 'kremlin')!;
+    const [wx, wz] = latLonToWorld(def.lat, def.lon);
+    const g = createLandmark('kremlin', { seed: 2 });
+    assert.equal(g.userData.followTerrain, true, 'kremlin is flagged as a terrain-following model');
+    const base = landmarkBaseY(terrain, wx, wz, g.userData.footprint as number[], def.heading || 0, 1, g.userData.followTerrain === true);
+    // Entry (Red Square / Alexander Garden side) terrain is ~150 m: base must be ~149.6, NOT ~126.
+    assert.ok(base > 148.5 && base < 150.5, `kremlin base ${base.toFixed(1)} sits at entry ground, not at the river-side minimum`);
+    // The lowest perimeter base lands within ~3 m of the rendered ground at the SE/river corner (V8
+    // world = 378.3, 677.7 -> terrain ~127.3 - 0.3 ground drop). Nothing floats, nothing is buried 20 m.
+    const bb = bboxOf(g);
+    const worldMin = base + bb.min.y;
+    const riverGround = terrain.heightAt(378.3, 677.7) - 0.3;
+    assert.ok(Math.abs(worldMin - riverGround) < 3.5, `river-side wall base ${worldMin.toFixed(1)} vs ground ${riverGround.toFixed(1)}`);
+  } finally {
+    setActiveTerrain(new TerrainSampler({ v: 1, width: 2, height: 2, minX: -100, maxX: 100, minZ: -100, maxZ: 100, heights: [0, 0, 0, 0], base: 0, source: 'test' }));
+  }
+});

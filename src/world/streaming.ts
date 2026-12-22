@@ -27,7 +27,12 @@ interface QueueTask { key: string; tx: number; tz: number; resolve: (t: LoadedTi
 export function landmarkBaseY(
   terrain: TerrainSampler, wx: number, wz: number,
   footprint: number[] | undefined, heading: number, scale = 1,
+  followTerrain = false,
 ): number {
+  // Models whose geometry already follows the SRTM terrain (e.g. the Kremlin perimeter walls and
+  // towers, which step down a 23 m hill) are seated at the rendered ground height at their entry;
+  // using the minimum over the whole footprint would bury the high side 20+ m underground.
+  if (followTerrain) return groundMeshHeightAt(terrain, wx, wz) - 0.08;
   let minH = groundMeshHeightAt(terrain, wx, wz);
   const c = Math.cos(heading), s = Math.sin(heading);
   const pts: [number, number][] = [];
@@ -141,7 +146,7 @@ export class WorldStream {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
         applyLandmarkPhotoMaterials(m);
         const [wx, wz] = latLonToWorld(landmark.lat, landmark.lon);
-        m.position.set(wx - tx * TILE_SIZE, landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, landmark.heading || 0, landmark.scale || 1), wz - tz * TILE_SIZE);
+        m.position.set(wx - tx * TILE_SIZE, landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, landmark.heading || 0, landmark.scale || 1, m.userData.followTerrain === true), wz - tz * TILE_SIZE);
         m.rotation.y = landmark.heading || 0; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
       } catch (err) { console.warn('landmark failed', landmark.id, err); this.errors.push('landmark ' + landmark.id + ': ' + String(err)); }
     }

@@ -2593,6 +2593,9 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   const group = b.finish(kind, kind === 'kremlin');
   group.userData.kind = kind;
   group.userData.seed = seed;
+  // Large terrain-following model: its parts sample SRTM themselves and span a 23 m hill, so the
+  // landmark must be seated at its entry ground height (not at the min terrain under its huge bbox).
+  if (kind === 'kremlin') group.userData.followTerrain = true;
   const rawScale = opts.scale === undefined ? 1 : Number(opts.scale);
   const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
   group.userData.unscaledHeight = group.userData.height;
