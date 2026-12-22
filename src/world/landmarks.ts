@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandmarkKind } from '../types';
 import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
+import { createHistoricalMuseum } from './redSquareMuseum';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -2488,6 +2489,8 @@ function buildKremlin(b: Builder, rng: Rng): void {
  */
 export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): THREE.Group {
   if (kind === 'leninMausoleum' || kind === 'lobnoyeMesto' || kind === 'mininPozharsky') return createRedSquareSouth(kind, opts);
+  // Detailed, textured, self-contained module for the State Historical Museum (Red Square north end).
+  if (kind === 'historicalMuseum') return createHistoricalMuseum(opts);
   const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
   const rng = mulberry32(seed);
   const b = new Builder();
@@ -2495,7 +2498,6 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
     case 'gum': buildGum(b, rng); break;
-    case 'historicalMuseum': buildHistoricalMuseum(b, rng); break;
     case 'christSaviour': buildChristSaviour(b); break;
     case 'bolshoi': buildBolshoi(b); break;
     case 'msu': buildMSU(b, rng); break;

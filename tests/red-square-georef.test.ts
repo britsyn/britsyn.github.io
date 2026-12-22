@@ -26,9 +26,10 @@ test('GUM landmark sits on its OSM footprint (centroid ~237, 143) with facade on
 
 test('Historical Museum front faces Red Square (SE) and sits on its OSM footprint', () => {
   const frontX = Math.sin(hist.heading), frontZ = Math.cos(hist.heading);
-  assert.ok(frontX > 0.6 && frontZ > 0.5, `front should face SE, got (${frontX.toFixed(2)}, ${frontZ.toFixed(2)})`);
+  assert.ok(frontX > 0.5 && frontZ > 0.5, `front should face SE, got (${frontX.toFixed(2)}, ${frontZ.toFixed(2)})`);
   const [x, z] = latLonToWorld(hist.lat, hist.lon);
-  assert.ok(x > 45 && x < 70 && z > 55 && z < 85, `history origin (${x.toFixed(1)}, ${z.toFixed(1)})`);
+  // Merged with the detailed bike-06 model placement (40,60, heading 0.628) on the OSM footprint.
+  assert.ok(x > 35 && x < 70 && z > 50 && z < 85, `history origin (${x.toFixed(1)}, ${z.toFixed(1)})`);
 });
 
 test('GUM exclusion box hides the OSM GUM centroid but not neighbouring buildings', () => {
