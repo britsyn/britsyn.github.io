@@ -9,8 +9,9 @@ import { createLandmark } from './landmarks';
 import { latLonToWorld, tileOf } from '../geo/coords';
 import { buildStreetFurniture, disposeStreetFurniture } from './streetFurniture';
 import { buildStreetLabels, disposeStreetLabels } from './streetLabels';
+import { buildRedSquareProps, disposeRedSquareProps } from './redSquareProps';
 
-export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; furnitureStats?: Record<string, number>; }
+export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; props?: THREE.Group; furnitureStats?: Record<string, number>; }
 export interface WorldStats { loaded: number; pending: number; queued: number; buildings: number; trees: number; triangles: number; landmarks: number; }
 
 interface QueueTask { key: string; tx: number; tz: number; resolve: (t: LoadedTile | null) => void; }
@@ -93,9 +94,10 @@ export class WorldStream {
     if (this.disposed || Math.max(Math.abs(tx - this.centerTx), Math.abs(tz - this.centerTz)) > this.keepRadius + 1) return null;
     const built = buildTileGroup(data, this.terrain, tx, tz); built.group.position.set(tx * TILE_SIZE, 0, tz * TILE_SIZE);
     const key = tx + '_' + tz;
-    let furniture: THREE.Group | undefined; let labels: THREE.Group | undefined;
+    let furniture: THREE.Group | undefined; let labels: THREE.Group | undefined; let props: THREE.Group | undefined;
     try { furniture = buildStreetFurniture(data, this.terrain, tx, tz); if (furniture.children.length) built.group.add(furniture); else furniture = undefined; } catch (err) { console.warn('furniture failed', tx, tz, err); }
     try { labels = buildStreetLabels(data, this.terrain, tx, tz); if (labels.children.length) built.group.add(labels); else labels = undefined; } catch (err) { console.warn('labels failed', tx, tz, err); }
+    try { const builtProps = buildRedSquareProps(tx, tz, this.terrain); if (builtProps && builtProps.children.length) { props = builtProps; built.group.add(builtProps); } } catch (err) { console.warn('red square props failed', tx, tz, err); }
     for (const landmark of this.landmarksByTile.get(key) || []) {
       try {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
@@ -104,12 +106,13 @@ export class WorldStream {
         m.rotation.y = landmark.heading || 0; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
       } catch (err) { console.warn('landmark failed', landmark.id, err); this.errors.push('landmark ' + landmark.id + ': ' + String(err)); }
     }
-    const tile: LoadedTile = { key, tx, tz, group: built.group, data, stats: built.stats, loadedAt: performance.now(), furniture, labels, furnitureStats: furniture?.userData.streetFurniture };
+    const tile: LoadedTile = { key, tx, tz, group: built.group, data, stats: built.stats, loadedAt: performance.now(), furniture, labels, props, furnitureStats: furniture?.userData.streetFurniture };
     return tile;
   }
 
   private disposeLoadedTile(tile: LoadedTile): void {
     try { if (tile.labels) disposeStreetLabels(tile.labels); } catch { /* best effort */ }
+    try { if (tile.props) disposeRedSquareProps(tile.props); } catch { /* best effort */ }
     try { if (tile.furniture) disposeStreetFurniture(tile.furniture); } catch { /* best effort */ }
     disposeTileGroup(tile.group);
   }
