@@ -31,7 +31,7 @@ export const LANDMARKS: LandmarkDef[] = [
 
 /** Real gateways for fly-to / teleport. Headings: 0 north, 90 east, 180 south, 270 west. */
 export const START_PLACES: PlaceDef[] = [
-  { id: 'red-square', ru: 'Красная площадь', en: 'Red Square', lat: 55.75373, lon: 37.62076, heading: 140, blurb: 'Сердце Москвы: Кремль слева, ГУМ справа, собор впереди.' },
+  { id: 'red-square', ru: 'Красная площадь', en: 'Red Square', lat: 55.754164, lon: 37.620042, heading: 128, blurb: 'Сердце Москвы: ГУМ слева, Кремль справа, собор Василия Блаженного впереди.' },
   { id: 'zaryadye', ru: 'Зарядье', en: 'Zaryadye Park', lat: 55.75121, lon: 37.62895, heading: 260, blurb: 'Парк с парящим мостом и видом на Кремль.' },
   { id: 'bolshoi', ru: 'Театральная площадь', en: 'Theatre Square', lat: 55.76013, lon: 37.61861, heading: 170, blurb: 'Большой театр и фонтан у колоннады.' },
   { id: 'christ-saviour', ru: 'Храм Христа Спасителя', en: 'Christ the Saviour', lat: 55.74455, lon: 37.60551, heading: 20, blurb: 'Патриарший мост, белые стены и золотой купол.' },
@@ -74,6 +74,11 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
   // right in front of the Kremlin wall. Pedestrian square, so no collider.
   { cx: 194.75, cz: 311.25, halfU: 3.4, halfV: 73.5, ang: 136 * D, noCollision: true },
+  // OSM building 196 'Никольская башня' (h=70.4): its cleaned-ring centroid (33.1,141.7)
+  // sits ~1 m outside the convex Kremlin hull, so the raw centroid exclusion missed it and
+  // a 70 m dark grid tower rendered over the detailed gate tower. Its footprint is inside
+  // the hull edge; replaced by the detailed redSquareKremlin Nikolskaya tower.
+  { cx: 32.0, cz: 142.8, halfU: 17, halfV: 17, ang: 0, noCollision: true },
 ];
 
 /**
