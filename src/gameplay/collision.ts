@@ -1,7 +1,7 @@
 import type { RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
 import { TILE_SIZE } from '../config';
 import { KREMLIN_HULL_WORLD } from '../data/landmarks';
-import { RED_SQUARE_SOUTH_COLLIDERS } from '../world/redSquareSouth';
+import { RED_SQUARE_SOUTH_COLLIDERS, isRedSquareSouthReplacedBuilding } from '../world/redSquareSouth';
 
 const CELL = 64;
 const GRID = 16;
@@ -52,6 +52,8 @@ export class CollisionWorld {
       if (!b.p || b.p.length < 3) continue;
       let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
       for (const p of b.p) { const x = p[0] + ox, z = p[1] + oz; if (x < minX) minX = x; if (x > maxX) maxX = x; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
+      // The detailed Red Square models replace these OSM extrusions; skip their coarse colliders.
+      if (isRedSquareSouthReplacedBuilding((minX + maxX) / 2, (minZ + maxZ) / 2)) continue;
       const idx = buildings.length;
       buildings.push({ p: b.p.map(p => [p[0] + ox, p[1] + oz] as Vec2), minX, minZ, maxX, maxZ });
       const c0 = Math.max(0, Math.floor((minX - ox) / CELL)), c1 = Math.min(GRID - 1, Math.floor((maxX - ox) / CELL));

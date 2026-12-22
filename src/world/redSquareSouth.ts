@@ -593,6 +593,21 @@ function circlePoly(lat: number, lon: number, radius: number, seg = 16): Vec2[] 
   return pts;
 }
 
+/**
+ * True when the centroid of an OSM building is the raw extrusion replaced by one of our
+ * detailed models (Mausoleum / Lobnoye Mesto). Rendering drops those extrusions through
+ * EXCLUSION_CIRCLES; CollisionWorld must drop the same ones so no invisible collider remains
+ * behind the new geometry (the new objects carry their own exact colliders below).
+ */
+export function isRedSquareSouthReplacedBuilding(cx: number, cz: number): boolean {
+  const m = RED_SQUARE_SOUTH_SITES.leninMausoleum;
+  const [mx, mz] = latLonToWorld(m.lat, m.lon);
+  if ((cx - mx) ** 2 + (cz - mz) ** 2 < 26 * 26) return true;
+  const l = RED_SQUARE_SOUTH_SITES.lobnoyeMesto;
+  const [lx, lz] = latLonToWorld(l.lat, l.lon);
+  return (cx - lx) ** 2 + (cz - lz) ** 2 < 12 * 12;
+}
+
 /** Hard collision footprints for the three Red Square objects (world metres). */
 export const RED_SQUARE_SOUTH_COLLIDERS: Vec2[][] = (() => {
   const m = RED_SQUARE_SOUTH_SITES.leninMausoleum;

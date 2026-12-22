@@ -75,3 +75,24 @@ test('Red Square south ensemble: hard collision blocks the three objects and kee
   const [px, pz] = latLonToWorld(RED_SQUARE_SOUTH_SITES.mininPozharsky.lat, RED_SQUARE_SOUTH_SITES.mininPozharsky.lon);
   assert.equal(c.isBlocked(px + 6, pz, 0.45), false, 'paving beside the Minin-Pozharsky pedestal must be free');
 });
+
+test('Red Square south ensemble: raw OSM buildings replaced by the models are skipped in collision', () => {
+  // Synthetic tile containing a coarse OSM extrusion around the Mausoleum site plus a control block.
+  const [mx, mz] = latLonToWorld(RED_SQUARE_SOUTH_SITES.leninMausoleum.lat, RED_SQUARE_SOUTH_SITES.leninMausoleum.lon);
+  const tx = Math.floor(mx / 1024), tz = Math.floor(mz / 1024);
+  const ox = tx * 1024, oz = tz * 1024;
+  const raw = (x0: number, z0: number, x1: number, z1: number) => [[x0 - ox, z0 - oz], [x1 - ox, z0 - oz], [x1 - ox, z1 - oz], [x0 - ox, z1 - oz]] as [number, number][];
+  const tile = {
+    v: 1 as const, tx, tz, size: 1024 as const,
+    buildings: [
+      { p: raw(mx - 10, mz - 10, mx + 6, mz + 8), h: 26, s: 1, n: 'Мавзолей В. И. Ленина' },
+      { p: raw(mx + 60, mz - 20, mx + 80, mz + 20), h: 10, s: 1, n: 'Control building' },
+    ],
+    roads: [], water: [], green: [],
+  };
+  const world = new CollisionWorld();
+  world.addTile(tile, tx, tz);
+  // (mx-9, mz+7) lies inside the coarse OSM box but outside the detailed model's own footprint.
+  assert.equal(world.isInsideBuilding(mx - 9, mz + 7, 0.45), false, 'replaced OSM extrusion must not keep an invisible collider');
+  assert.equal(world.isInsideBuilding(mx + 70, mz, 0.45), true, 'ordinary OSM buildings still collide');
+});
