@@ -203,14 +203,14 @@ export class WorldStream {
         // legacy interior plaza/lawns/trees, cathedrals, palaces all carry their
         // own terrain offsets) and Moscow City (per-tower terrain-fitted bases).
         try {
-          if (landmark.kind !== 'kremlin' && landmark.kind !== 'moscowCity') {
+          if (landmark.kind !== 'kremlin' && landmark.kind !== 'moscowCity' && m.userData.noConform !== true) {
             conformGroupToGround(m, wx, wz, heading, this.terrain, { baseY, sink: 0.15 });
           }
         } catch (err) { console.warn('landmark terrain conform failed', landmark.id, err); }
         // Terrain-following stone plinth for flat-podium models on slopes (no-op
         // once the base is conformed above; kept as a safety net for odd cases).
         let foundation: THREE.Mesh | null = null;
-        if (landmark.kind !== 'kremlin') {
+        if (landmark.kind !== 'kremlin' && m.userData.noConform !== true) {
           try {
             foundation = buildLandmarkFoundation(m, {
               terrain: this.terrain, wx, wz, placeY: baseY,

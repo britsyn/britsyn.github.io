@@ -19,7 +19,7 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'bolshoi', kind: 'bolshoi', ru: 'Большой театр', en: 'Bolshoi Theatre', lat: 55.76013, lon: 37.61861, heading: 0, seed: 6, blurb: 'Колоннада, квадрига Аполлона и Театральная площадь.', era: '1825' },
   { id: 'msu', kind: 'msu', ru: 'Главное здание МГУ', en: 'Moscow State University', lat: 55.70306, lon: 37.53056, heading: 0, seed: 7, blurb: 'Сталинская высотка на Воробьёвых горах со шпилем в небо.', era: '1953' },
   { id: 'moscow-city', kind: 'moscowCity', ru: 'Москва-Сити', en: 'Moscow City', lat: 55.74950, lon: 37.53899, heading: 0, seed: 8, blurb: 'Стеклянный деловой кластер на Пресненской набережной.', era: '2000–наши дни' },
-  { id: 'vdnkh', kind: 'vdnkh', ru: 'ВДНХ, главный вход', en: 'VDNKh Main Entrance', lat: 55.826276, lon: 37.637609, heading: 0, seed: 9, blurb: 'Триумфальная арка и сталинские павильоны Выставки достижений.', era: '1939' },
+  { id: 'vdnkh', kind: 'vdnkh', ru: 'ВДНХ, главный вход', en: 'VDNKh Main Entrance', lat: 55.826276, lon: 37.637609, heading: 0.78, seed: 9, blurb: 'Триумфальная арка и сталинские павильоны Выставки достижений.', era: '1939' },
   { id: 'ostankino', kind: 'ostankino', ru: 'Останкинская башня', en: 'Ostankino Tower', lat: 55.81972, lon: 37.61167, heading: 0, seed: 10, blurb: '540-метровая телебашня — самый высокий силуэт города.', era: '1967' },
   { id: 'luzhniki', kind: 'luzhniki', ru: 'Большая спортивная арена «Лужники»', en: 'Luzhniki Stadium', lat: 55.71574, lon: 37.55377, heading: 0, seed: 11, blurb: 'Овальная арена и белое кольцо трибун в излучине реки.', era: '1956' },
   { id: 'seven-ukraina', kind: 'sevenSisters', ru: 'Гостиница «Украина»', en: 'Hotel Ukraina', lat: 55.75164, lon: 37.56615, heading: 0, seed: 21, scale: 0.95, blurb: 'Одна из семи сталинских высоток, на Кутузовском проспекте.', era: '1957' },
@@ -251,6 +251,14 @@ export const LANDMARK_COLLIDERS: Vec2[][] = [
   [[45.82, 7.39], [48.96, 4.76], [56.68, 13.94], [53.54, 16.58]],
   [[28.56, 25.56], [32.39, 22.34], [37.79, 28.77], [33.96, 31.99]],
   [[50.76, 6.90], [54.59, 3.68], [59.99, 10.11], [56.16, 13.33]],
+  // Alexander Garden memorials (src/world/alexanderGarden.ts, tile -1_0):
+  // Tomb of the Unknown Soldier wall (left/right), eternal-flame slab, Grotto «Ruins», Romanov Obelisk base.
+  [[-75.29, 102.7], [-79.7, 112.34], [-80.7, 111.88], [-76.29, 102.24]],
+  [[-78.38, 105.13], [-79.88, 108.4], [-83.15, 106.91], [-81.65, 103.63]],
+  [[-115.89, 222.08], [-121.38, 234.08], [-126.11, 231.92], [-120.62, 219.92]],
+  [[-156.9, 230.2], [-151.5, 230.2], [-151.5, 235.6], [-156.9, 235.6]],
+  // Luzhniki Grand Sports Arena outer plinth (ellipse 288 x 244 m).
+  [[-3831.20, 4454.50], [-3836.11, 4486.08], [-3850.49, 4515.50], [-3873.38, 4540.77], [-3903.20, 4560.16], [-3937.93, 4572.34], [-3975.20, 4576.50], [-4012.47, 4572.34], [-4047.20, 4560.16], [-4077.02, 4540.77], [-4099.91, 4515.50], [-4114.29, 4486.08], [-4119.20, 4454.50], [-4114.29, 4422.92], [-4099.91, 4393.50], [-4077.02, 4368.23], [-4047.20, 4348.84], [-4012.47, 4336.66], [-3975.20, 4332.50], [-3937.93, 4336.66], [-3903.20, 4348.84], [-3873.38, 4368.23], [-3850.49, 4393.50], [-3836.11, 4422.92]],
   // MSU main building (world centre -5427.48, 5864.43; heading 0): solid central tower,
   // portico/grand stairs, front and rear wings and rear central block as separate convex
   // footprints, so the building is solid while the esplanade and side avenues stay rideable.

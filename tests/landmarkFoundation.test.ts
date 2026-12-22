@@ -54,7 +54,9 @@ test('buildLandmarkFoundation grounds a box model on a slope and skips a flat on
 });
 
 test('real large landmarks on a slope generate a retaining skirt from their own base outline', async () => {
-  const ids = ['gum', 'middle-rows', 'st-basil', 'msu', 'luzhniki', 'bolshoi'];
+  // luzhniki is excluded: its high-fidelity rebuild carries a deep retaining plinth
+  // and sets userData.noConform so neither conformGroupToGround nor the global skirt applies.
+  const ids = ['gum', 'middle-rows', 'st-basil', 'msu', 'bolshoi'];
   for (const id of ids) {
     const def = LANDMARKS.find((l) => l.id === id)!;
     assert.ok(def, 'landmark def ' + id);

@@ -288,6 +288,7 @@ export function buildKazanCathedral(b: Builder, _rng: Rng): void {
   const WALL_TOP = 8.3;
 
   // -- plinth and main body -------------------------------------------------
+  addBox(b, M.stoneDark, 2 * HW + 0.5, 1.25, 2 * HD + 0.5, 0, -1.2, 0);
   addBox(b, M.white, 2 * HW + 0.7, 1.15, 2 * HD + 0.7, 0, 0, 0);
   addBox(b, M.stone, 2 * HW + 0.95, 0.28, 2 * HD + 0.95, 0, 0, 0);
   addBox(b, M.terracotta, 2 * HW, WALL_TOP - 1.0, 2 * HD, 0, 1.0, 0);
@@ -652,6 +653,9 @@ export function buildIberianChapel(b: Builder, _rng: Rng): void {
   }
 
   // -- plinth + mint walls ---------------------------------------------------
+  // foundation skirt: the chapel sits on the gentle garden slope; a 1.2 m buried stone base
+  // closes the ~0.5 m downhill gap reported by the landmark base audit.
+  addBox(b, M.stoneDark, 2 * HW + 0.55, 1.25, 2 * HD + 0.55, 0, -1.2, 0);
   addBox(b, M.white, 2 * HW + 0.7, 1.05, 2 * HD + 0.7, 0, 0, 0);
   addBox(b, M.stone, 2 * HW + 0.92, 0.2, 2 * HD + 0.92, 0, 0, 0);
   addBox(b, M.mint, 2 * HW, 3.1, 2 * HD, 0, 1.05, 0);

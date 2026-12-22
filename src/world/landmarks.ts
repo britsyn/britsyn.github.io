@@ -15,6 +15,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { LandmarkKind } from '../types';
 import { buildKazanCathedral, buildResurrectionGates, buildIberianChapel } from './redSquareNorth';
 import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
+import { createVdnkhArch, createOstankinoTower, createLuzhnikiArena } from './expoTowerArena';
 import { createHistoricalMuseum } from './redSquareMuseum';
 import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
@@ -2544,15 +2545,16 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   if (kind === 'middleRows') return createMiddleRows(opts);
   // High-poly Cathedral of Christ the Saviour (less angular, smooth ribbed gold domes).
   if (kind === 'christSaviour') return createChristSaviour(opts);
+  // Lane 7 high-fidelity rebuilds: VDNKh main entrance, Ostankino Tower, Luzhniki Stadium.
+  if (kind === 'vdnkh') return createVdnkhArch(opts);
+  if (kind === 'ostankino') return createOstankinoTower(opts);
+  if (kind === 'luzhniki') return createLuzhnikiArena(opts);
   const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
   const rng = mulberry32(seed);
   const b = new Builder();
   switch (kind) {
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
-    case 'vdnkh': buildVDNKH(b, rng); break;
-    case 'ostankino': buildOstankino(b); break;
-    case 'luzhniki': buildLuzhniki(b, rng); break;
     case 'zaryadye': buildZaryadye(b, rng); break;
     case 'kazanCathedral': buildKazanCathedral(b, rng); break;
     case 'resurrectionGates': buildResurrectionGates(b, rng); break;
