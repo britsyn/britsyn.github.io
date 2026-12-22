@@ -7,8 +7,9 @@ import {
   GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
   getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
 } from '../render/facadeMaterials';
-import { isLandmarkExcluded, pointInPoly2D } from '../data/landmarks';
+import { isLandmarkExcluded, isRedSquarePavingGreen, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
+import { pointInRedSquare } from './redSquare';
 
 const GROUND_DROP = 0.3;
 const GREEN_LIFT = 0.02;
@@ -225,7 +226,9 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
   // Green land cover from OSM (parks, forests, gardens, grass).
   const green = new Batch();
   for (let i = 0; i < tile.green.length; i++) {
-    const g = tile.green[i]; const color = GREEN_COLORS[(g.k ?? 0) % GREEN_COLORS.length];
+    const g = tile.green[i];
+    if (isRedSquarePavingGreen(g.o, ox, oz)) continue; // Red Square is paving, not grass (OSM relation 1577673 mis-ingest)
+    const color = GREEN_COLORS[(g.k ?? 0) % GREEN_COLORS.length];
     addPolygonSurface(green, g, terrain, ox, oz, GREEN_LIFT, color);
   }
   const greenMesh = green.build(getGreenMaterial(), true); if (greenMesh) { greenMesh.name = 'green'; group.add(greenMesh); }
@@ -242,6 +245,15 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     const pts = road.p || []; if (pts.length < 2) return;
     const cls = Math.max(0, Math.min(ROAD_COLORS.length - 1, road.c | 0));
     const width = Math.max(0.7, road.w || 3);
+    // Red Square is one continuous granite-sett plaza (see redSquare.ts): suppress the OSM
+    // service/footway ribbons that criss-cross it so the paving is not cut by grey strips.
+    if (tx === 0 && tz === 0 && cls >= 6 && pts.length >= 2) {
+      let inside = 0;
+      for (let k = 0; k < pts.length - 1; k++) {
+        if (pointInRedSquare(ox + (pts[k][0] + pts[k + 1][0]) / 2, oz + (pts[k][1] + pts[k + 1][1]) / 2)) inside++;
+      }
+      if (inside * 2 >= pts.length - 1) return;
+    }
     if (cls <= 5) addRoadRibbon(roads, pts, width + (cls <= 4 ? 4.8 : 2.5), SIDEWALK_LIFT, SIDEWALK_COLOR, terrain, ox, oz);
     addRoadRibbon(roads, pts, width, ROAD_LIFT, ROAD_COLORS[cls], terrain, ox, oz);
     if (cls <= 4 && width >= 6) addCenterDashes(markings, pts, MARK_LIFT, terrain, ox, oz, hash32(tx, tz, i));

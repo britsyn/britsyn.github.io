@@ -15,6 +15,8 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { LandmarkKind } from '../types';
 import { buildKazanCathedral, buildResurrectionGates, buildIberianChapel } from './redSquareNorth';
 import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
+import { createHistoricalMuseum } from './redSquareMuseum';
+import { redSquareKremlinParts } from './redSquareKremlin';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -447,136 +449,331 @@ function addTowerStar(b: Builder, mat: Mat, r: number, x: number, y: number, z: 
 
 // ---------------------------------------------------------------- Saint Basil
 
-function buildSaintBasil(b: Builder): void {
-  // Broad white podium with shallow steps facing south (+Z).
-  addBox(b, C.white, 30, 1.0, 25, 0, 0, 0);
-  addBox(b, C.whiteWarm, 12, 0.55, 1.5, 0, 0.0, 13.0);
-  addBox(b, C.whiteWarm, 10.5, 0.3, 1.5, 0, 0.0, 14.4);
-  addBox(b, C.white, 30.6, 0.3, 25.6, 0, 0.78, 0);
+// Materials local to Saint Basil's (prefixed sb; cached through paint()).
+const SB = {
+  brick: paint('sbBrick', 0x9c3f2c, { roughness: 0.93 }),
+  brickDeep: paint('sbBrickDeep', 0x7a2d20, { roughness: 0.94 }),
+  brickWarm: paint('sbBrickWarm', 0xb4553c, { roughness: 0.92 }),
+  white: paint('sbWhite', 0xf1ebdd, { roughness: 0.82 }),
+  cream: paint('sbCream', 0xe4d8bf, { roughness: 0.86 }),
+  green: paint('sbGreen', 0x2f6b4e, { roughness: 0.42, metalness: 0.18 }),
+  greenLight: paint('sbGreenLight', 0x4d9a70, { roughness: 0.4, metalness: 0.18 }),
+  gold: paint('sbGold', 0xe2ae3f, { roughness: 0.3, metalness: 0.55 }),
+  goldLight: paint('sbGoldLight', 0xf7d47c, { roughness: 0.26, metalness: 0.5 }),
+  blue: paint('sbBlue', 0x2a6b9f, { roughness: 0.42, metalness: 0.16 }),
+  red: paint('sbRed', 0xb32b28, { roughness: 0.44, metalness: 0.12 }),
+  whiteGlaze: paint('sbWhiteGlaze', 0xf4f0e5, { roughness: 0.34, metalness: 0.05 }),
+  ochre: paint('sbOchre', 0xdca434, { roughness: 0.44, metalness: 0.15 }),
+  glass: paint('sbGlass', 0x1e2a31, { roughness: 0.34, metalness: 0.25 }),
+  arcade: paint('sbArcade', 0x303c42, { roughness: 0.38, metalness: 0.32 }),
+  door: paint('sbDoor', 0x3b2b1e, { roughness: 0.72 }),
+  roof: paint('sbRoof', 0x35594a, { roughness: 0.78 }),
+  stoneGrey: paint('sbStoneGrey', 0x8f8a7c, { roughness: 0.92 }),
+};
 
-  // Red-brick cross-in-plan body: long axis N-S, wider arms on the X axis.
-  addBox(b, C.brick, 27, 7.8, 17.5, 0, 1.0, 0);
-  addBox(b, C.brickLight, 17.5, 7.8, 25, 0, 1.0, 0);
-  addBox(b, C.brickDark, 27.4, 0.7, 17.9, 0, 1.0, 0);
-  addBox(b, C.brickDark, 17.9, 0.7, 25.4, 0, 1.0, 0);
-  // White string courses and cornice band.
-  addBox(b, C.white, 27.8, 0.35, 18.3, 0, 4.75, 0);
-  addBox(b, C.white, 18.3, 0.35, 25.8, 0, 4.75, 0);
-  addBox(b, C.white, 27.9, 0.5, 18.4, 0, 8.35, 0);
-  addBox(b, C.white, 18.4, 0.5, 25.9, 0, 8.35, 0);
-  // White corner pilasters at the arm ends.
-  for (const sx of [-1, 1]) {
-    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 13.0, 1.2, 8.2);
-    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 13.0, 1.2, -8.2);
-    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 8.5, 1.2, 12.1);
-    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 8.5, 1.2, -12.1);
-  }
-
-  // South porch and the great west door (z = +12.5).
-  addBox(b, C.cream, 8.4, 4.6, 2.9, 0, 1.0, 14.0);
-  addBox(b, C.white, 8.9, 0.45, 3.4, 0, 5.35, 14.0);
-  addPyramid(b, C.roofGreen, 4.6, 2.05, 0, 5.8, 14.0);
-  addSphere(b, C.gold, 0.35, 0, 7.95, 14.0, 8, 6);
-  addCross(b, C.goldLight, 0, 8.05, 14.0, 1.6);
-  addArchedWindow(b, C.white, C.window, 2.7, 3.9, 0, 1.05, 15.45);
-  for (const sx of [-1, 1]) {
-    addCyl(b, C.white, 0.32, 0.36, 4.3, sx * 3.7, 1.0, 15.5, 8);
-    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 5.7, 3.0, 12.5);
-    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 11.2, 3.1, 8.75);
-  }
-  addArchedWindow(b, C.white, C.window, 3.2, 5.1, 0, 1.05, 12.5);
-  addArchedWindow(b, C.white, C.window, 1.6, 2.8, 0, 3.1, -12.5);
-  for (const sx of [-1, 1]) {
-    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 5.6, 3.0, -12.5);
-    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 13.5, 3.1, 3.2, sx * PI / 2);
-    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 13.5, 3.1, -3.2, sx * PI / 2);
-  }
-
-  // Drum-and-dome churches: four large diagonal + four smaller cardinal.
-  const large = [45, 135, 225, 315];
-  const small = [0, 90, 180, 270];
-  const domeBase = 8.8;
-  for (let i = 0; i < 4; i++) {
-    const a = (large[i] * PI) / 180;
-    const x = Math.cos(a) * 9.55, z = Math.sin(a) * 7.85;
-    addBasilDome(b, x, z, i + 1, true, domeBase);
-  }
-  for (let i = 0; i < 4; i++) {
-    const a = (small[i] * PI) / 180;
-    const x = Math.cos(a) * 10.0, z = Math.sin(a) * 8.25;
-    addBasilDome(b, x, z, i + 5, false, domeBase);
-  }
-
-  // Central tent tower (Church of the Intercession): octagonal brick shaft.
-  addCyl(b, C.brick, 5.2, 5.6, 22.2, 0, domeBase, 0, 8);
-  addCyl(b, C.white, 5.55, 5.7, 0.55, 0, 13.8, 0, 8);
-  addCyl(b, C.white, 5.45, 5.55, 0.55, 0, 20.6, 0, 8);
-  addCyl(b, C.white, 5.7, 5.8, 0.65, 0, 30.3, 0, 8);
-  // Tall slit windows in the shaft, one on every other facet.
-  for (let k = 0; k < 8; k++) {
-    const a = (k * PI) / 4 + PI / 8;
-    addBox(b, C.window, 0.42, 3.4, 0.16, Math.sin(a) * 5.1, 15.0, Math.cos(a) * 5.1, a);
-    addBox(b, C.window, 0.42, 3.0, 0.16, Math.sin(a) * 5.0, 23.5, Math.cos(a) * 5.0, a);
-  }
-  // Stepped octagonal tent roof in alternating green/cream bands.
-  const tent = [
-    [5.8, 5.2, 4.3],
-    [5.2, 4.5, 4.0],
-    [4.5, 3.6, 4.2],
-    [3.6, 2.7, 4.4],
-    [2.7, 1.8, 4.6],
-    [1.8, 1.05, 3.5],
+/** Interpolated onion profile point: [radius fraction, height fraction]. */
+function sbOnionAt(t: number): [number, number] {
+  const f = Math.max(0, Math.min(1, t)) * ONION_SPANS;
+  const i = Math.min(ONION_SPANS - 1, Math.floor(f));
+  const u = f - i;
+  return [
+    ONION_PROFILE[i][0] * (1 - u) + ONION_PROFILE[i + 1][0] * u,
+    ONION_PROFILE[i][1] * (1 - u) + ONION_PROFILE[i + 1][1] * u,
   ];
-  let ty = 31.0;
-  for (let i = 0; i < tent.length; i++) {
-    const row = tent[i];
-    addCyl(b, i % 2 === 0 ? C.roofGreen : C.cream, row[1], row[0], row[2], 0, ty, 0, 8);
-    ty += row[2];
-  }
-  addCyl(b, C.white, 1.15, 1.3, 2.2, 0, ty, 0, 8);
-  addOnion(b, C.gold, 1.65, 3.6, 0, ty + 2.15, 0, 18);
-  addSphere(b, C.goldLight, 0.2, 0, ty + 5.8, 0, 8, 6);
-  addCross(b, C.goldLight, 0, ty + 5.9, 0, 3.0);
+}
 
-  // A few tiny corner pinnacles give the roof line its busy silhouette.
-  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    addCyl(b, C.brick, 0.48, 0.62, 2.6, sx * 8.0, domeBase, sz * 7.3, 6);
-    addCone(b, C.roofGreen, 0.82, 2.2, sx * 8.0, domeBase + 2.6, sz * 7.3, 6);
-    addSphere(b, C.gold, 0.16, sx * 8.0, domeBase + 4.95, sz * 7.3, 6, 5);
+/** Onion dome with twisted (spiral) ribs — the famous green/gold swirl domes. */
+function addOnionSpiral(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: number, y0: number, z: number, ribs = 12, twist = 2.0, rows = 22): void {
+  const stepA = TAU / ribs;
+  for (let k = 0; k < ribs; k++) {
+    const pos: number[] = [];
+    const a0 = k * stepA;
+    const push = (t: number, a: number): void => {
+      const [rr, yy] = sbOnionAt(t);
+      pos.push(x + Math.sin(a) * rr * r, y0 + yy * h, z + Math.cos(a) * rr * r);
+    };
+    for (let j = 0; j < rows; j++) {
+      const t0 = j / rows, t1 = (j + 1) / rows;
+      const A0 = a0 + twist * t0, A1 = a0 + stepA + twist * t0;
+      const B0 = a0 + twist * t1, B1 = a0 + stepA + twist * t1;
+      push(t0, A0); push(t0, A1); push(t1, B1);
+      push(t0, A0); push(t1, B1); push(t1, B0);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+    g.computeVertexNormals();
+    b.add(g, k % 2 === 0 ? mA : mB);
   }
 }
 
-/** One of the eight onion-domed side churches of Saint Basil. */
-function addBasilDome(b: Builder, x: number, z: number, style: number, big: boolean, y0: number): void {
-  const dr = big ? 2.2 : 1.6;
-  const drumH = big ? 8.5 : 6.3;
-  const r = big ? 2.85 : 2.05;
-  const h = big ? 5.7 : 4.35;
-  const drumMat = big ? C.white : C.brickLight;
-  addCyl(b, drumMat, dr, dr * 1.06, drumH, x, y0, z, 8);
-  addCyl(b, C.white, dr + 0.28, dr + 0.32, 0.5, x, y0, z, 8);
-  addCyl(b, C.white, dr + 0.14, dr + 0.14, 0.34, x, y0 + drumH - 0.42, z, 8);
-  // Dark slit windows on four sides of the drum.
-  for (let k = 0; k < 4; k++) {
-    const a = (k * PI) / 2 + PI / 4;
-    addBox(b, C.window, 0.36, big ? 2.4 : 1.8, 0.14, x + Math.sin(a) * dr * 0.93, y0 + drumH * 0.3, z + Math.cos(a) * dr * 0.93, a);
+/** Keel (ogee) arch panel — the kokoshnik shape used on the church crowns. */
+function sbKeelShape(w: number, h: number): THREE.Shape {
+  const sh = new THREE.Shape();
+  sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.lineTo(w / 2, h * 0.34);
+  sh.quadraticCurveTo(w * 0.45, h * 0.74, 0, h);
+  sh.quadraticCurveTo(-w * 0.45, h * 0.74, -w / 2, h * 0.34);
+  sh.closePath();
+  return sh;
+}
+
+/** Ring of kokoshnik gables standing tangentially around a cylinder; optional coloured inset. */
+function addKokoshnikRing(b: Builder, mat: Mat, innerMat: Mat | null, cx: number, cy: number, cz: number, r: number, count: number, w: number, h: number, phase = 0, depth = 0.44): void {
+  const base = new THREE.ExtrudeGeometry(sbKeelShape(w, h), { depth, bevelEnabled: false, curveSegments: 5 });
+  base.translate(0, 0, -depth / 2);
+  let inner: THREE.BufferGeometry | null = null;
+  if (innerMat) {
+    inner = new THREE.ExtrudeGeometry(sbKeelShape(w * 0.64, h * 0.68), { depth: 0.18, bevelEnabled: false, curveSegments: 5 });
+    inner.translate(0, h * 0.04, depth / 2 - 0.03);
   }
-  const dy = y0 + drumH;
-  const kind = style % 4;
-  const bigStyle = big;
-  if (bigStyle) {
-    if (style === 1) addOnionBanded(b, [C.roofGreen, C.goldLight, C.roofGreen, C.goldLight], r, h, x, dy, z, 4, 16);
-    else if (style === 2) addOnionStriped(b, C.red, C.white, r, h, x, dy, z, 8, 16);
-    else if (style === 3) addOnionStriped(b, C.blue, C.goldLight, r, h, x, dy, z, 8, 16);
-    else addOnionStriped(b, C.roofGreen, C.goldLight, r, h, x, dy, z, 8, 16);
+  for (let i = 0; i < count; i++) {
+    const a = phase + (i / count) * TAU;
+    const ox = cx + Math.sin(a) * r, oz = cz + Math.cos(a) * r;
+    const g = base.clone(); g.rotateY(a); g.translate(ox, cy, oz); b.add(g, mat);
+    if (inner && innerMat) { const gi = inner.clone(); gi.rotateY(a); gi.translate(ox, cy, oz); b.add(gi, innerMat); }
+  }
+  base.dispose(); if (inner) inner.dispose();
+}
+
+/** One of the eight onion-domed side churches (four large diagonal, four smaller cardinal). */
+function addBasilChurch(b: Builder, x: number, z: number, y0: number, style: number, big: boolean): void {
+  const baseR = big ? 4.05 : 3.15;
+  const baseH = big ? 5.6 : 4.9;
+  const drR = big ? 2.95 : 2.1;
+  const drH = big ? 8.4 : 6.4;
+  const onR = big ? 3.75 : 2.65;
+  const onH = big ? 8.6 : 5.8;
+
+  // Octagonal brick base with white string courses and a dark plinth.
+  addCyl(b, style % 2 === 0 ? SB.brick : SB.brickWarm, baseR * 0.97, baseR, baseH, x, y0, z, 8);
+  addCyl(b, SB.brickDeep, baseR + 0.16, baseR + 0.24, 0.6, x, y0, z, 8);
+  addCyl(b, SB.white, baseR + 0.13, baseR + 0.13, 0.3, x, y0 + baseH * 0.47, z, 8);
+  addCyl(b, SB.white, baseR + 0.2, baseR + 0.2, 0.4, x, y0 + baseH - 0.42, z, 8);
+
+  // Arched windows with white surrounds on each of the eight facets.
+  const faceD = baseR * Math.cos(PI / 8) * 0.96;
+  for (let k = 0; k < 8; k++) {
+    const a = PI / 8 + (k * PI) / 4;
+    addArchedWindow(b, SB.white, SB.glass, big ? 1.45 : 1.1, big ? 2.9 : 2.3, x + Math.sin(a) * faceD, y0 + 1.35, z + Math.cos(a) * faceD, a);
+  }
+
+  // Lower kokoshnik tier (white keel gables with coloured glazed inserts).
+  const tierCol = big ? [SB.green, SB.red, SB.blue, SB.ochre][style % 4] : [SB.green, SB.gold, SB.red, SB.blue][style % 4];
+  const kok1Y = y0 + baseH - 0.55;
+  addKokoshnikRing(b, SB.white, tierCol, x, kok1Y, z, baseR + 0.14, 8, big ? 3.3 : 2.5, big ? 2.75 : 2.15, PI / 8, 0.46);
+
+  // Octagonal drum with white corner ribs and tall slit windows.
+  const drumY = kok1Y + (big ? 2.25 : 1.85);
+  addCyl(b, SB.brickWarm, drR * 0.96, drR, drH, x, drumY, z, 8);
+  const drumFace = drR * Math.cos(PI / 8) * 0.97;
+  for (let k = 0; k < 8; k++) {
+    const a = PI / 8 + (k * PI) / 4;
+    addBox(b, SB.white, big ? 1.3 : 1.0, big ? 3.0 : 2.3, 0.22, x + Math.sin(a) * (drumFace + 0.02), drumY + drH * 0.3, z + Math.cos(a) * (drumFace + 0.02), a);
+    addBox(b, SB.glass, big ? 0.8 : 0.58, big ? 2.45 : 1.85, 0.16, x + Math.sin(a) * (drumFace + 0.14), drumY + drH * 0.3 + 0.15, z + Math.cos(a) * (drumFace + 0.14), a);
+    const aV = (k * PI) / 4;
+    addCyl(b, SB.white, big ? 0.3 : 0.22, big ? 0.32 : 0.24, drH * 0.96, x + Math.sin(aV) * (drR * 0.9), drumY, z + Math.cos(aV) * (drR * 0.9), 4);
+  }
+  addCyl(b, SB.white, drR + 0.17, drR + 0.17, 0.42, x, drumY + drH - 0.4, z, 8);
+
+  // Upper kokoshnik tier around the dome's neck.
+  const kok2Y = drumY + drH - 0.35;
+  addKokoshnikRing(b, SB.white, big ? SB.green : SB.gold, x, kok2Y, z, drR + 0.12, 8, big ? 2.2 : 1.7, big ? 1.75 : 1.35, PI / 8, 0.34);
+
+  // Onion dome with a glazed white/gold base ring.
+  const onY = drumY + drH + 0.35;
+  addCyl(b, SB.white, onR * 0.5, onR * 0.62, 0.5, x, onY - 0.18, z, 12);
+  if (big) {
+    if (style === 0) addOnionSpiral(b, SB.green, SB.gold, onR, onH, x, onY, z, 10, 2.1, 22);
+    else if (style === 1) addOnionStriped(b, SB.red, SB.whiteGlaze, onR, onH, x, onY, z, 12, 24);
+    else if (style === 2) addOnionStriped(b, SB.blue, SB.whiteGlaze, onR, onH, x, onY, z, 12, 24);
+    else addOnionBanded(b, [SB.gold, SB.green, SB.gold, SB.greenLight, SB.gold, SB.green], onR, onH, x, onY, z, 6, 20);
   } else {
-    if (style === 5) addOnionStriped(b, C.roofGreen, C.goldLight, r, h, x, dy, z, 8, 16);
-    else if (style === 6) addOnionBanded(b, [C.red, C.cream, C.red, C.cream], r, h, x, dy, z, 4, 16);
-    else if (style === 7) addOnionStriped(b, C.blue, C.white, r, h, x, dy, z, 8, 16);
-    else addOnionBanded(b, [C.gold, C.roofGreen, C.gold, C.roofGreen], r, h, x, dy, z, 4, 16);
+    if (style === 4) addOnionSpiral(b, SB.green, SB.whiteGlaze, onR, onH, x, onY, z, 8, -2.0, 18);
+    else if (style === 5) addOnionBanded(b, [SB.red, SB.gold, SB.red, SB.gold], onR, onH, x, onY, z, 5, 18);
+    else if (style === 6) addOnionStriped(b, SB.blue, SB.whiteGlaze, onR, onH, x, onY, z, 10, 20);
+    else addOnionStriped(b, SB.greenLight, SB.gold, onR, onH, x, onY, z, 10, 20);
   }
-  addSphere(b, C.goldLight, big ? 0.2 : 0.16, x, dy + h + 0.05, z, 8, 6);
-  addCross(b, C.goldLight, x, dy + h + 0.15, z, big ? 2.9 : 2.4);
+
+  // Finial: gold ball, stem and Orthodox cross.
+  const topY = onY + onH;
+  for (let k = 0; k < 8; k++) {
+    const a = (k + 0.5) * PI / 4;
+    addSphere(b, SB.goldLight, big ? 0.17 : 0.13, x + Math.sin(a) * onR * 0.42, onY + 0.05, z + Math.cos(a) * onR * 0.42, 6, 5);
+  }
+  addSphere(b, SB.gold, big ? 0.34 : 0.26, x, topY + 0.08, z, 10, 7);
+  addCyl(b, SB.goldLight, 0.08, 0.14, big ? 1.5 : 1.1, x, topY + 0.22, z, 6);
+  addCross(b, SB.goldLight, x, topY + (big ? 0.45 : 0.35), z, big ? 3.6 : 2.8);
+}
+
+function buildSaintBasil(b: Builder): void {
+  // ---- Site: granite steps and podium. Overall footprint ~64 x 57 m matches OSM footprint.
+  addBox(b, SB.stoneGrey, 64, 0.5, 54, 0, 0, 0);
+  addBox(b, SB.cream, 61, 0.6, 51, 0, 0.5, 0);
+  addBox(b, SB.white, 58.8, 0.36, 48.8, 0, 1.0, 0);
+
+  const HX = 29, HZ = 24, GY0 = 1.15, GH = 6.85, TOP = GY0 + GH; // gallery 1.15..8.0
+  // ---- Ground gallery (gulbishche): brick ring with arched arcade on all four sides.
+  addBox(b, SB.brick, HX * 2, GH, 4.8, 0, GY0, -(HZ - 2.4));
+  addBox(b, SB.brick, HX * 2, GH, 4.8, 0, GY0, HZ - 2.4);
+  addBox(b, SB.brick, 4.8, GH, (HZ - 4.8) * 2, -(HX - 2.4), GY0, 0);
+  addBox(b, SB.brick, 4.8, GH, (HZ - 4.8) * 2, HX - 2.4, GY0, 0);
+  // Inner core so the gallery does not read as a hollow fence from the air.
+  addBox(b, SB.brickDeep, 45, GH, 34, 0, GY0, 0);
+  // Plinth, cornices and terrace deck (churches stand on it at TY).
+  addBox(b, SB.brickDeep, 58.9, 1.0, 48.9, 0, GY0 - 0.05, 0);
+  addBox(b, SB.white, 59.2, 0.42, 49.2, 0, TOP - 0.55, 0);
+  addBox(b, SB.white, 59.8, 0.52, 49.8, 0, TOP - 0.05, 0);
+  addBox(b, SB.cream, 59.4, 0.4, 49.4, 0, TOP + 0.05, 0);
+  const TY = TOP + 0.45;
+
+  // Arcade bays on north/south faces (11 bays) and east/west faces (9 bays).
+  const nsBays = 11, nsW = (HX * 2) / nsBays;
+  for (let i = 0; i < nsBays; i++) {
+    const bx = -HX + nsW * (i + 0.5);
+    addArchedWindow(b, SB.white, SB.arcade, 2.7, 4.45, bx, 1.95, HZ + 0.01);
+    addArchedWindow(b, SB.white, SB.arcade, 2.7, 4.45, bx, 1.95, -(HZ + 0.01), PI);
+    if (i > 0) {
+      const px = -HX + nsW * i;
+      addBox(b, SB.white, 0.7, 6.2, 0.55, px, 1.45, HZ + 0.2);
+      addBox(b, SB.white, 0.7, 6.2, 0.55, px, 1.45, -(HZ + 0.2));
+    }
+  }
+  const ewBays = 9, ewW = (HZ * 2) / ewBays;
+  for (let i = 0; i < ewBays; i++) {
+    const bz = -HZ + ewW * (i + 0.5);
+    addArchedWindow(b, SB.white, SB.arcade, 2.7, 4.45, HX + 0.01, 1.95, bz, PI / 2);
+    addArchedWindow(b, SB.white, SB.arcade, 2.7, 4.45, -(HX + 0.01), 1.95, bz, -PI / 2);
+    if (i > 0) {
+      const pz = -HZ + ewW * i;
+      addBox(b, SB.white, 0.55, 6.2, 0.7, HX + 0.2, 1.45, pz);
+      addBox(b, SB.white, 0.55, 6.2, 0.7, -(HX + 0.2), 1.45, pz);
+    }
+  }
+  // White string course above the arcade.
+  addBox(b, SB.white, 58.8, 0.22, 0.34, 0, 5.95, HZ + 0.08);
+  addBox(b, SB.white, 58.8, 0.22, 0.34, 0, 5.95, -(HZ + 0.08));
+  addBox(b, SB.white, 0.34, 0.22, 48.8, HX + 0.08, 5.95, 0);
+  addBox(b, SB.white, 0.34, 0.22, 48.8, -(HX + 0.08), 5.95, 0);
+  // White dentil frieze under the cornice.
+  for (let x = -28.5; x <= 28.5; x += 1.5) {
+    addBox(b, SB.white, 0.55, 0.34, 0.24, x, 7.05, HZ + 0.12);
+    addBox(b, SB.white, 0.55, 0.34, 0.24, x, 7.05, -(HZ + 0.12));
+  }
+  for (let z = -23.5; z <= 23.5; z += 1.5) {
+    addBox(b, SB.white, 0.24, 0.34, 0.55, HX + 0.12, 7.05, z);
+    addBox(b, SB.white, 0.24, 0.34, 0.55, -(HX + 0.12), 7.05, z);
+  }
+  // West portal (faces the Kremlin): white portal, wooden door and a green keel gable.
+  addArchedWindow(b, SB.white, SB.door, 2.6, 4.1, -(HX + 0.32), 1.95, 0, -PI / 2);
+  addKokoshnikRing(b, SB.white, SB.green, -(HX + 0.1), 6.5, 0, 0, 1, 3.4, 2.05, -PI / 2, 0.42);
+
+  // ---- North porch (main entrance facing Red Square, local -Z) with two tent roofs and steps.
+  addBox(b, SB.brick, 15, 7.0, 5.6, 0, 0.55, -(HZ + 2.8));
+  addBox(b, SB.brickDeep, 15.2, 0.9, 5.8, 0, 0.55, -(HZ + 2.8));
+  addBox(b, SB.white, 15.6, 0.5, 6.2, 0, 7.35, -(HZ + 2.8));
+  addArchedWindow(b, SB.white, SB.door, 4.4, 5.5, 0, 1.4, -(HZ + 5.62), PI);
+  for (const sx of [-1, 1]) addArchedWindow(b, SB.white, SB.door, 1.9, 3.5, sx * 5.0, 1.4, -(HZ + 5.62), PI);
+  addBox(b, SB.stoneGrey, 16.5, 0.28, 1.4, 0, 0.66, -(HZ + 6.4));
+  addBox(b, SB.stoneGrey, 17.5, 0.28, 1.4, 0, 0.38, -(HZ + 6.9));
+  addBox(b, SB.stoneGrey, 18.5, 0.26, 1.4, 0, 0.12, -(HZ + 7.4));
+  for (const sx of [-1, 1]) {
+    addPyramid(b, SB.roof, 2.5, 4.2, sx * 4.8, 7.85, -(HZ + 2.8));
+    addSphere(b, SB.gold, 0.22, sx * 4.8, 12.15, -(HZ + 2.8), 8, 6);
+    addCross(b, SB.goldLight, sx * 4.8, 12.28, -(HZ + 2.8), 1.5);
+  }
+
+  // ---- South porch (smaller) with a tent roof.
+  addBox(b, SB.brick, 10, 5.7, 4.2, 0, 0.55, HZ + 2.1);
+  addBox(b, SB.brickDeep, 10.2, 0.85, 4.4, 0, 0.55, HZ + 2.1);
+  addBox(b, SB.white, 10.6, 0.42, 4.8, 0, 6.0, HZ + 2.1);
+  addArchedWindow(b, SB.white, SB.door, 3.2, 4.4, 0, 1.15, HZ + 4.22);
+  addPyramid(b, SB.roof, 2.6, 3.8, 0, 6.45, HZ + 2.0);
+  addSphere(b, SB.gold, 0.2, 0, 10.35, HZ + 2.0, 8, 6);
+  addCross(b, SB.goldLight, 0, 10.48, HZ + 2.0, 1.4);
+
+  // ---- Four corner turrets on the gallery corners.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    addCyl(b, SB.brickWarm, 1.0, 1.2, 4.4, sx * 26.3, TY, sz * 21.3, 8);
+    addCyl(b, SB.white, 1.35, 1.45, 0.4, sx * 26.3, TY + 4.2, sz * 21.3, 8);
+    addCone(b, SB.roof, 1.45, 3.0, sx * 26.3, TY + 4.6, sz * 21.3, 8);
+    addSphere(b, SB.gold, 0.2, sx * 26.3, TY + 7.75, sz * 21.3, 6, 5);
+    addCross(b, SB.goldLight, sx * 26.3, TY + 7.88, sz * 21.3, 1.3);
+  }
+
+  // ---- Four large diagonal churches and four smaller cardinal churches.
+  const largePos: Array<[number, number]> = [[15.4, 11.4], [-15.4, 11.4], [-15.4, -11.4], [15.4, -11.4]];
+  for (let i = 0; i < 4; i++) addBasilChurch(b, largePos[i][0], largePos[i][1], TY, i, true);
+  const smallPos: Array<[number, number]> = [[22.3, 0], [-22.3, 0], [0, 16.8], [0, -16.8]];
+  for (let i = 0; i < 4; i++) addBasilChurch(b, smallPos[i][0], smallPos[i][1], TY, i + 4, false);
+
+  // ---- Central Church of the Intercession: octagonal pillar, three kokoshnik tiers, 31 m tent, gold onion.
+  addCyl(b, SB.brick, 6.0, 6.35, 6.0, 0, TY, 0, 8);
+  addCyl(b, SB.brickDeep, 6.5, 6.6, 0.6, 0, TY, 0, 8);
+  addCyl(b, SB.white, 6.34, 6.42, 0.45, 0, TY + 5.55, 0, 8);
+  const cFace = 6.3 * Math.cos(PI / 8) * 0.96;
+  for (let k = 0; k < 8; k++) {
+    const a = PI / 8 + (k * PI) / 4;
+    addArchedWindow(b, SB.white, SB.glass, 2.1, 3.8, Math.sin(a) * cFace, TY + 1.15, Math.cos(a) * cFace, a);
+  }
+  // Hidden core behind the three stepped kokoshnik tiers.
+  addCyl(b, SB.brickDeep, 4.9, 5.1, 6.6, 0, TY + 5.5, 0, 8);
+  const tiers: Array<[number, number, number, number, Mat]> = [
+    [TY + 5.7, 6.45, 4.9, 3.5, SB.green],
+    [TY + 7.9, 5.75, 4.1, 3.0, SB.red],
+    [TY + 9.9, 5.05, 3.35, 2.6, SB.blue],
+  ];
+  for (let t = 0; t < tiers.length; t++) {
+    const [cy, rr, ww, hh, inner] = tiers[t];
+    addKokoshnikRing(b, SB.white, inner, 0, cy, 0, rr, 8, ww, hh, PI / 8, 0.5);
+  }
+
+  // Stepped octagonal tent in alternating green glazes, white trim rings and gilded hip ridges.
+  const tentY = TY + 12.25;
+  const tentRows: Array<[number, number, number, Mat]> = [
+    [5.05, 4.55, 4.4, SB.green], [4.55, 4.05, 4.2, SB.greenLight], [4.05, 3.52, 4.3, SB.green],
+    [3.52, 2.98, 4.4, SB.greenLight], [2.98, 2.44, 4.5, SB.green], [2.44, 1.88, 4.65, SB.greenLight],
+    [1.88, 1.28, 4.65, SB.green],
+  ];
+  let ty = tentY;
+  for (let i = 0; i < tentRows.length; i++) {
+    const [rb, rt, hh, mm] = tentRows[i];
+    addCyl(b, mm, rt, rb, hh, 0, ty, 0, 8);
+    addCyl(b, SB.white, rb + 0.1, rb + 0.12, 0.2, 0, ty - 0.1, 0, 8);
+    ty += hh;
+  }
+  for (let k = 0; k < 8; k++) {
+    const a = (k * PI) / 4;
+    addStrut(b, SB.white, 0.15, Math.sin(a) * 5.12, tentY, Math.cos(a) * 5.12, Math.sin(a) * 1.32, ty, Math.cos(a) * 1.32, 5);
+  }
+  // Small gilded dormer windows ("slukhi") on the tent facets.
+  for (const wy of [tentY + 6.2, tentY + 14.2]) {
+    const frac = (wy - tentY) / (ty - tentY);
+    const rr = 5.05 + (1.28 - 5.05) * frac;
+    for (let k = 0; k < 8; k++) {
+      const a = PI / 8 + (k * PI) / 4;
+      const d = rr * Math.cos(PI / 8) + 0.08;
+      addBox(b, SB.white, 1.05, 1.9, 0.24, Math.sin(a) * d, wy, Math.cos(a) * d, a);
+      addBox(b, SB.glass, 0.62, 1.4, 0.2, Math.sin(a) * (d + 0.14), wy + 0.15, Math.cos(a) * (d + 0.14), a);
+      addPyramid(b, SB.gold, 0.52, 0.75, Math.sin(a) * d, wy + 1.9, Math.cos(a) * d);
+    }
+  }
+
+  // Top lantern, golden onion, ball and tall Orthodox cross (~65 m total).
+  addCyl(b, SB.white, 1.18, 1.32, 2.9, 0, ty, 0, 8);
+  for (let k = 0; k < 8; k++) {
+    const a = PI / 8 + (k * PI) / 4;
+    const d = 1.3 * Math.cos(PI / 8) + 0.03;
+    addBox(b, SB.glass, 0.5, 1.35, 0.14, Math.sin(a) * d, ty + 0.85, Math.cos(a) * d, a);
+  }
+  addCyl(b, SB.gold, 1.34, 1.5, 0.34, 0, ty + 2.85, 0, 8);
+  addCyl(b, SB.white, 1.2, 1.34, 0.32, 0, ty + 3.15, 0, 8);
+  const onY = ty + 3.35;
+  addCyl(b, SB.gold, 0.72, 0.86, 0.45, 0, onY, 0, 12);
+  addOnion(b, SB.gold, 1.85, 4.5, 0, onY + 0.35, 0, 20);
+  const topY = onY + 0.35 + 4.5;
+  addSphere(b, SB.gold, 0.34, 0, topY + 0.1, 0, 10, 7);
+  addCyl(b, SB.goldLight, 0.08, 0.14, 1.2, 0, topY + 0.2, 0, 6);
+  addCross(b, SB.goldLight, 0, topY + 0.5, 0, 5.0);
 }
 
 // ---------------------------------------------------------------- GUM
@@ -2107,7 +2304,9 @@ function buildKremlin(b: Builder, rng: Rng): void {
   merlonProto.translate(0, 0, -0.34);
 
   // Red-brick walls: 5.6 m thick, ~18 m high, with dovetail crenellations.
-  for (let i = 0; i < V.length; i++) {
+  // The Red Square-facing east wall (vertices V0..V8) is replaced by the detailed
+  // redSquareKremlin module below (real OSM tower coordinates, textures, embrasures).
+  for (let i = 8; i < V.length; i++) {
     const a = V[i], c = V[(i + 1) % V.length];
     const dx = c[0] - a[0], dz = c[1] - a[1];
     const len = Math.sqrt(dx * dx + dz * dz);
@@ -2137,37 +2336,17 @@ function buildKremlin(b: Builder, rng: Rng): void {
     [255.6, 221.1], [86.5, 242.5], [-81.7, 266.0], [-224.5, 359.0], [-348.6, 325.7],
     [-316.1, 165.9], [-250.4, 8.7], [-204.1, -121.9], [-147.7, -282.6],
   ];
+  // East-side towers (indices 0..5) are built by the detailed redSquareKremlin module;
+  // the remaining towers stand on the south/west/north wall segments.
   towerPts.forEach(([tx, tz], i) => {
+    if (i < 6) return;
     if (i === 0 || i === 5 || i === 10) addKremlinRoundTower(b, tx, tz, 7.0, 27, i === 5 ? C.starGold : null);
     else addKremlinSquareTower(b, tx, tz, 9.4 + (i % 3) * 0.45, 21 + (i % 4) * 2, -1, i === 1 || i === 8 ? C.starGold : null);
   });
 
-  // Spasskaya tower: red-brick shaft, clock tier, green tent and ruby star.
-  {
-    const sx = 205.7, sz = -66.7;
-    addBox(b, C.brick, 14, 27, 14, sx, 0, sz);
-    addBox(b, C.brickDark, 14.8, 1.8, 14.8, sx, 0, sz);
-    addBox(b, C.brickLight, 14.2, 0.45, 14.2, sx, 24.8, sz);
-    addBox(b, C.white, 14.5, 0.45, 14.5, sx, 26.35, sz);
-    addArchedWindow(b, C.white, C.window, 5.8, 10.4, sx + 7.0, 0.55, sz, PI / 2);
-    addBox(b, C.brick, 11.5, 15.0, 11.5, sx, 27, sz);
-    addBox(b, C.white, 12.2, 0.45, 12.2, sx, 41.2, sz);
-    addBox(b, C.brickLight, 12.0, 0.35, 12.0, sx, 27.2, sz);
-    addKremlinClock(b, sx + 5.86, 34.5, sz, PI / 2, 3.15);
-    addKremlinClock(b, sx - 5.86, 34.5, sz, -PI / 2, 3.15);
-    addKremlinClock(b, sx, 34.5, sz + 5.86, 0, 3.15);
-    addKremlinClock(b, sx, 34.5, sz - 5.86, PI, 3.15);
-    // four corner pinnacles around the clock tier
-    for (const ax of [-1, 1]) for (const az of [-1, 1]) {
-      addBox(b, C.white, 1.5, 3.2, 1.5, sx + ax * 5.2, 42.0, sz + az * 5.2);
-      addCone(b, C.roofGreen, 1.05, 2.8, sx + ax * 5.2, 45.2, sz + az * 5.2, 4);
-    }
-    addCyl(b, C.brick, 4.9, 5.5, 7.0, sx, 42, sz, 8);
-    addCyl(b, C.white, 5.9, 5.9, 0.35, sx, 48.5, sz, 8);
-    addCone(b, C.roofGreen, 5.4, 12.0, sx, 49.0, sz, 8);
-    addCyl(b, C.gold, 0.28, 0.52, 4.4, sx, 61.0, sz, 8);
-    addTowerStar(b, C.starRed, 3.3, sx, 68.1, sz, 0.7);
-  }
+  // Detailed Red Square-facing wall + Spasskaya, Nikolskaya, Senatskaya, Corner Arsenalnaya,
+  // Tsarskaya, Nabatnaya, Konstantino-Eleninskaya and Beklemishevskaya towers.
+  for (const part of redSquareKremlinParts()) b.add(part.geo, part.mat);
 
   // ---- Interior: yellow/cream palaces and white cathedrals with gold domes.
   // Dormition Cathedral
@@ -2297,6 +2476,8 @@ function buildKremlin(b: Builder, rng: Rng): void {
  */
 export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): THREE.Group {
   if (kind === 'leninMausoleum' || kind === 'lobnoyeMesto' || kind === 'mininPozharsky') return createRedSquareSouth(kind, opts);
+  // Detailed, textured, self-contained module for the State Historical Museum (Red Square north end).
+  if (kind === 'historicalMuseum') return createHistoricalMuseum(opts);
   const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
   const rng = mulberry32(seed);
   const b = new Builder();
@@ -2304,7 +2485,6 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
     case 'gum': buildGum(b, rng); break;
-    case 'historicalMuseum': buildHistoricalMuseum(b, rng); break;
     case 'christSaviour': buildChristSaviour(b); break;
     case 'bolshoi': buildBolshoi(b); break;
     case 'msu': buildMSU(b, rng); break;

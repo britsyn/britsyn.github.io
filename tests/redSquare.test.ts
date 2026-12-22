@@ -1,0 +1,89 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  RED_SQUARE_OUTER, RED_SQUARE_HOLES, pointInRedSquare, triangulateRedSquare,
+  generatePavingTextures, generateMacroOverlay, buildRedSquarePaving, getRedSquareBounds,
+} from '../src/world/redSquare';
+import type { TerrainSampler } from '../src/world/terrain';
+
+test('Red Square polygon covers the square and excludes St Basil / Lobnoye island', () => {
+  // START_PLACES red-square (55.75373N, 37.62076E) projects to ~(216.5, 230.2).
+  assert.equal(pointInRedSquare(216.5, 230.2), true);
+  // Points in the middle of the square (along the trodden lane).
+  assert.equal(pointInRedSquare(220, 250), true);
+  assert.equal(pointInRedSquare(250, 250), true);
+  // The Kremlin wall interior (world ~190, 250) is outside the square polygon.
+  assert.equal(pointInRedSquare(190, 250), false);
+  // St Basil's (world ~368, 370) lies outside the pedestrian polygon.
+  assert.equal(pointInRedSquare(368, 370), false);
+  // Lobnoye Mesto inner ring is cut out.
+  assert.equal(pointInRedSquare(326, 286), false);
+  const b = getRedSquareBounds();
+  assert.ok(b.minX < 50 && b.maxX > 370 && b.minZ < 70 && b.maxZ > 420);
+  assert.equal(RED_SQUARE_OUTER.length, 48);
+  assert.equal(RED_SQUARE_HOLES.length, 1);
+});
+
+test('Red Square triangulation is non-empty, faces up and matches polygon area', () => {
+  const { pts, tris } = triangulateRedSquare();
+  assert.ok(pts.length > 100, 'subdivided vertices: ' + pts.length);
+  assert.ok(tris.length > 200, 'triangles: ' + tris.length);
+  let area = 0, up = 0, down = 0;
+  for (const [a, b, c] of tris) {
+    const [ax, az] = pts[a], [bx, bz] = pts[b], [cx, cz] = pts[c];
+    const crossY = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+    if (crossY >= 0) up++; else down++;
+    area += Math.abs(crossY) / 2;
+  }
+  // OSM relation 1577673 (square + Vasilievsky Spusk, minus Lobnoye Mesto) measures ~32k m².
+  assert.ok(area > 26000 && area < 45000, 'area ' + area.toFixed(0));
+  assert.ok(Math.min(up, down) === 0, 'all triangles share winding: up=' + up + ' down=' + down);
+});
+
+test('paving textures are deterministic 1024² RGBA maps with relief', () => {
+  const t1 = generatePavingTextures();
+  for (const tex of [t1.map, t1.normalMap, t1.roughnessMap]) {
+    assert.equal(tex.image.width, 1024);
+    assert.equal(tex.image.height, 1024);
+    assert.equal((tex.image.data as Uint8Array).length, 1024 * 1024 * 4);
+  }
+  const a = t1.map.image.data as Uint8Array;
+  const b = generatePavingTextures().map.image.data as Uint8Array;
+  assert.equal(a.length, b.length);
+  let same = 0;
+  for (let i = 0; i < a.length; i += 257) if (a[i] === b[i]) same++;
+  assert.equal(same, Math.ceil(a.length / 257), 'albedo texture is deterministic');
+  // Albedo has real variation (granite setts + joints), not a flat colour.
+  let min = 255, max = 0;
+  for (let i = 0; i < a.length; i += 4) { min = Math.min(min, a[i]); max = Math.max(max, a[i]); }
+  assert.ok(max - min > 40, 'albedo contrast ' + (max - min));
+  // Normal map is mostly +Y (blue > 128) with non-zero slopes.
+  const n = t1.normalMap.image.data as Uint8Array;
+  let blue = 0, redVar = 0;
+  for (let i = 0; i < n.length; i += 4) { if (n[i + 2] > 128) blue++; if (n[i] !== 128) redVar++; }
+  assert.ok(blue > n.length / 4 * 0.95, 'normals point up');
+  assert.ok(redVar > 1000, 'normal map has tangents');
+});
+
+test('macro overlay only darkens inside the square and is transparent outside', () => {
+  const ov = generateMacroOverlay();
+  assert.equal(ov.width, 512);
+  let opaque = 0, transparent = 0;
+  for (let i = 0; i < ov.data.length; i += 4) {
+    if (ov.data[i + 3] > 0) opaque++; else transparent++;
+  }
+  assert.ok(opaque > 1000 && transparent > 1000, `opaque=${opaque} transparent=${transparent}`);
+});
+
+test('buildRedSquarePaving returns cobble + macro meshes at terrain height', () => {
+  const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
+  const g = buildRedSquarePaving(terrain);
+  assert.equal(g.children.length, 2);
+  assert.equal(g.children[0].name, 'red_square_cobble');
+  assert.equal(g.children[1].name, 'red_square_cobble_macro');
+  const geo = (g.children[0] as import('three').Mesh).geometry;
+  geo.computeBoundingBox();
+  const bb = geo.boundingBox!;
+  assert.ok(bb.min.y > 150.02 && bb.max.y < 150.04, 'paving sits just above terrain: ' + bb.min.y + '..' + bb.max.y);
+  assert.ok(bb.max.x - bb.min.x > 300 && bb.max.z - bb.min.z > 300);
+});

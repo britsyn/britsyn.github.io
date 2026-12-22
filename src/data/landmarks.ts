@@ -4,10 +4,10 @@ const D = Math.PI / 180;
 
 /** Curated landmark positions. Geometry is an original stylised model (inferred), placed at measured coordinates. */
 export const LANDMARKS: LandmarkDef[] = [
-  { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75247, lon: 37.62316, heading: 0, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
+  { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75253, lon: 37.62314, heading: -0.2787, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
   { id: 'kremlin', kind: 'kremlin', ru: 'Московский Кремль', en: 'Moscow Kremlin', lat: 55.75162, lon: 37.61812, heading: 0, seed: 2, blurb: 'Красные стены, башни и соборы на Боровицком холме.', era: 'XV–XIX века' },
-  { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.75470, lon: 37.62144, heading: -Math.PI / 2, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
-  { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75532, lon: 37.61788, heading: Math.PI, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
+  { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.754515, lon: 37.621088, heading: -42 * D, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
+  { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75526, lon: 37.61794, heading: 0.628, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
   { id: 'lenin-mausoleum', kind: 'leninMausoleum', ru: 'Мавзолей В. И. Ленина', en: "Lenin's Mausoleum", lat: 55.75378, lon: 37.61997, heading: 2.476, seed: 31, blurb: 'Чёрный лабрадор и красный гранит у Кремлёвской стены, 1930 год.', era: '1930' },
   { id: 'lobnoye-mesto', kind: 'lobnoyeMesto', ru: 'Лобное место', en: 'Lobnoye Mesto', lat: 55.75323, lon: 37.62250, heading: -0.635, seed: 32, blurb: 'Круглый белокаменный помост у собора Василия Блаженного.', era: 'XVI век' },
   { id: 'minin-pozharsky', kind: 'mininPozharsky', ru: 'Памятник Минину и Пожарскому', en: 'Monument to Minin and Pozharsky', lat: 55.75280, lon: 37.62262, heading: -2.304, seed: 33, blurb: 'Бронзовый монумент народным героям 1612 года, 1818 год.', era: '1818' },
@@ -48,13 +48,58 @@ export const START_PLACES: PlaceDef[] = [
 
 export interface ExclusionCircle { lat: number; lon: number; r: number }
 
+/**
+ * Oriented footprint exclusion boxes in world metres, matching the actual OSM
+ * footprint of a curated landmark. Prefer these over circles for long buildings:
+ * a circle that covers GUM also erases ~10 neighbouring buildings around it.
+ * ang is the rotation of the box's u axis in the x/z plane (radians).
+ */
+export interface ExclusionBox { cx: number; cz: number; halfU: number; halfV: number; ang: number; noCollision?: boolean }
+export const EXCLUSION_BOXES: ExclusionBox[] = [
+  // OSM way for GUM: rotated rectangle ~266 x 100 m, long axis 42 deg from +x.
+  { cx: 258.5, cz: 121.3, halfU: 134, halfV: 51, ang: 42 * D },
+  // OSM State Historical Museum (detailed model replaces it; replaced circle
+  // so neighbouring Kazan Cathedral / Resurrection Gate / Iberian Chapel are not erased).
+  { cx: 28.5, cz: 53.9, halfU: 60.3, halfV: 28.8, ang: 45 * D, noCollision: true },
+  // OSM Lenin Mausoleum (replaced by the planned detailed landmark).
+  { cx: 163.0, cz: 228.0, halfU: 22, halfV: 18, ang: 42 * D, noCollision: true },
+  // OSM Lobnoye Mesto (small stone platform; detailed landmark planned by south module).
+  { cx: 325.3, cz: 286.9, halfU: 8, halfV: 9.5, ang: 34 * D, noCollision: true },
+  // Two unlabelled 4 m style-5 OSM boxes hugging the Kremlin wall outside the
+  // relation hull: their arched facade strips render as a stray arcade in front
+  // of the detailed wall. Their real structures belong to the Kremlin model.
+  { cx: 108.9, cz: 188.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
+  { cx: 212.6, cz: 277.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
+  // OSM building 198 in tile 0_0: a 144 m x 4.4 m style-0 slab created from the
+  // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
+  // right in front of the Kremlin wall. Pedestrian square, so no collider.
+  { cx: 194.75, cz: 311.25, halfU: 3.4, halfV: 73.5, ang: 136 * D, noCollision: true },
+];
+
+/**
+ * World-metre outer ring of OSM relation 1577673 (Red Square, place=square,
+ * highway=pedestrian, surface=sett), as ingested into tile 0_0 green polygon #254.
+ * Used to drop the bogus green/grass rendering of the square until the paving
+ * module paints it; source of truth remains OSM relation 1577673.
+ */
+export const RED_SQUARE_PAVING_WORLD: Vec2[] = [
+  [31.5,153.7], [122.6,236.5], [138.7,251.6], [139.9,250.3], [141.0,249.1], [148.2,255.7],
+  [147.1,256.9], [146.2,257.8], [245.0,360.7], [246.0,361.8], [246.8,360.9], [248.1,359.5],
+  [249.4,358.1], [250.7,356.7], [251.8,355.4], [251.5,355.1], [252.7,353.8], [254.1,355.1],
+  [253.8,355.4], [254.8,356.2], [255.7,355.2], [256.0,355.6], [256.2,355.3], [256.8,354.7],
+  [257.0,354.4], [257.6,353.9], [257.8,353.6], [258.3,353.0], [258.6,352.7], [259.1,352.2],
+  [259.4,351.9], [259.9,351.3], [260.2,351.0], [259.9,350.7], [261.1,349.4], [261.5,341.2],
+  [254.8,335.4], [253.3,334.1], [251.8,332.8], [236.9,319.9], [235.6,318.8], [234.4,317.7],
+  [233.0,316.6], [235.9,313.3], [173.8,259.8], [172.8,258.9], [171.7,258.0], [167.1,254.0],
+  [138.7,228.7], [138.3,229.2], [135.1,226.4], [133.9,225.4], [132.5,224.2], [69.7,170.1],
+  [68.4,168.9], [67.1,167.8], [63.9,165.1], [66.2,162.5], [51.4,149.5], [50.1,148.3],
+  [48.7,147.1], [42.3,141.5], [38.5,145.2], [38.3,145.5], [39.0,146.1], [37.9,147.2],
+  [31.5,153.7],
+];
+
 /** Circles around curated landmarks: the detailed original model replaces the plain OSM extrusion. */
 export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
-  { lat: 55.75247, lon: 37.62316, r: 62 }, // Saint Basil's
-  { lat: 55.75378, lon: 37.61997, r: 26 }, // Lenin's Mausoleum (replaces OSM extrusion)
-  { lat: 55.75323, lon: 37.62250, r: 12 }, // Lobnoye Mesto (replaces OSM extrusion)
-  { lat: 55.75470, lon: 37.62144, r: 155 }, // GUM
-  { lat: 55.75532, lon: 37.61788, r: 88 }, // Historical Museum
+  { lat: 55.75253, lon: 37.62314, r: 62 }, // Saint Basil's
   { lat: 55.74452, lon: 37.60551, r: 90 }, // Christ the Saviour
   { lat: 55.76013, lon: 37.61861, r: 85 }, // Bolshoi
   { lat: 55.70306, lon: 37.53056, r: 210 }, // MSU
@@ -93,9 +138,41 @@ export function pointInPoly2D(x: number, z: number, poly: Vec2[]): boolean {
   }
   return inside;
 }
+export function pointInExclusionBox(x: number, z: number, b: ExclusionBox): boolean {
+  const dx = x - b.cx, dz = z - b.cz; const c = Math.cos(b.ang), s = Math.sin(b.ang);
+  const u = dx * c + dz * s; const v = -dx * s + dz * c;
+  return Math.abs(u) <= b.halfU && Math.abs(v) <= b.halfV;
+}
+/** Oriented footprint of the detailed State Historical Museum model (collision, not just exclusion). */
+export const MUSEUM_FOOTPRINT_WORLD: Vec2[] = (() => {
+  const [cx, cz] = latLonToWorld(55.75526, 37.61794);
+  const h = 0.628, hw = 34.4, hd = 42.6;
+  const local: [number, number][] = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+  return local.map(([lx, lz]) => [cx + lx * Math.cos(h) + lz * Math.sin(h), cz - lx * Math.sin(h) + lz * Math.cos(h)] as Vec2);
+})();
+
 export function isLandmarkExcluded(x: number, z: number): boolean {
+  for (const b of EXCLUSION_BOXES) if (pointInExclusionBox(x, z, b)) return true;
   for (const c of EXCLUSION_CIRCLES_WORLD) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
   return pointInPoly2D(x, z, KREMLIN_HULL_WORLD);
+}
+/** Excluded OSM footprints that must not keep an invisible collider (replaced by nothing or by a landmark with its own collider). */
+export function isLandmarkExcludedNoCollision(x: number, z: number): boolean {
+  for (const b of EXCLUSION_BOXES) if (b.noCollision && pointInExclusionBox(x, z, b)) return true;
+  return false;
+}
+
+function ringArea2D(poly: Vec2[]): number {
+  let a = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+  return Math.abs(a) * 0.5;
+}
+/** True if a tile-local green ring (with tile origin) is the mis-ingested Red Square paving polygon. */
+export function isRedSquarePavingGreen(localRing: Vec2[], ox: number, oz: number): boolean {
+  if (!localRing || localRing.length < 40) return false;
+  if (ringArea2D(localRing) < 3000) return false;
+  let cx = 0, cz = 0; for (const p of localRing) { cx += p[0]; cz += p[1]; } cx /= localRing.length; cz /= localRing.length;
+  return pointInPoly2D(cx + ox, cz + oz, RED_SQUARE_PAVING_WORLD);
 }
 
 /**

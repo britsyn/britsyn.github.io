@@ -1,0 +1,464 @@
+/**
+ * BIKE MOSCOW 2.0 — Red Square granite sett (брусчатка) paving.
+ *
+ * A dedicated, faithful paving surface for the Red Square plaza instead of the
+ * generic beige ground noise. Everything is procedural and deterministic:
+ *   - polygon from OpenStreetMap relation 1577673 ("Красная площадь",
+ *     area:highway=pedestrian, surface=sett, ODbL), outer ring + one inner hole,
+ *     projected to world metres with the app's latLonToWorld();
+ *   - 1024² granite-sett albedo/normal/roughness maps repeated every 6 m,
+ *     rows aligned to the square's long axis;
+ *   - non-repeating macro overlay: contact shading along the surrounding walls
+ *     (GUM, Kremlin wall, Historical Museum), trodden central lane, stains.
+ *
+ * No external assets; pure procedural textures generated once into DataTextures.
+ * Hooked into WorldStream for tile 0_0 (the whole square lies inside tile 0_0).
+ */
+
+import * as THREE from 'three';
+import type { TerrainSampler } from './terrain';
+
+export type Ring = ReadonlyArray<readonly [number, number]>;
+
+/** OSM relation 1577673 outer ring (world metres, x east / z south), simplified to 0.6 m. */
+export const RED_SQUARE_OUTER: Ring = [
+  [375.2, 320.5], [369.2, 329.2], [357.4, 323.6], [341.2, 318.8], [327.2, 319.0], [315.0, 326.4],
+  [314.2, 328.0], [314.5, 331.3], [343.7, 409.7], [301.2, 423.2], [275.9, 353.7], [270.3, 357.9],
+  [262.3, 351.0], [261.1, 349.4], [267.9, 340.7], [242.0, 317.8], [254.6, 303.3], [246.7, 296.4],
+  [249.6, 293.1], [205.9, 254.9], [211.3, 248.7], [154.9, 199.4], [148.9, 206.4], [89.3, 154.3],
+  [86.4, 157.7], [78.3, 150.6], [75.1, 154.2], [70.9, 150.5], [68.1, 153.7], [47.0, 135.3],
+  [45.7, 136.8], [39.3, 130.8], [52.7, 116.7], [57.7, 116.4], [60.6, 114.1], [107.6, 65.0],
+  [118.4, 73.5], [184.9, 131.9], [187.4, 131.8], [254.8, 191.9], [256.0, 195.6], [303.2, 237.6],
+  [307.5, 240.9], [310.7, 241.9], [318.5, 239.3], [316.3, 242.6], [322.3, 253.9], [348.9, 286.0],
+];
+
+/** OSM relation 1577673 inner ring: the Lobnoye Mesto island cut out of the paving. */
+export const RED_SQUARE_HOLES: Ring[] = [[
+  [332.1, 285.8], [331.0, 289.1], [328.3, 291.3], [323.7, 291.2], [322.6, 293.4], [319.2, 290.6],
+  [321.2, 289.1], [320.2, 286.9], [320.6, 283.4], [323.9, 280.2], [326.1, 279.8], [329.5, 280.8],
+  [331.6, 283.5],
+]];
+
+export const PAVING_LIFT = 0.028;
+const OVERLAY_LIFT = 0.004;
+const TILE_M = 6; // metres per cobble texture repeat
+const TEX_SIZE = 1024;
+const ROWS = 64; // 9.375 cm rows
+const COLS = 32; // 18.75 cm setts, running bond
+const ROW_H = TEX_SIZE / ROWS;
+const COL_W = TEX_SIZE / COLS;
+const SUBDIVIDE_M = 12; // max triangle edge for terrain fit
+const AXIS_ANGLE = Math.atan2(170, 150); // square long axis (NW -> SE), ~48.6°
+
+const BOUNDS = (() => {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const [x, z] of RED_SQUARE_OUTER) {
+    minX = Math.min(minX, x); maxX = Math.max(maxX, x);
+    minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+  }
+  return { minX, maxX, minZ, maxZ };
+})();
+
+// ------------------------------------------------------------------ helpers
+
+function hash2(x: number, y: number, salt: number): number {
+  let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(salt | 0, 2147483647);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+function smoothstep(a: number, b: number, x: number): number {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+
+/** Smooth value noise in [0,1) on an integer lattice; periodic not required. */
+function valueNoise(x: number, y: number, salt: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const a = hash2(ix, iy, salt), b = hash2(ix + 1, iy, salt);
+  const c = hash2(ix, iy + 1, salt), d = hash2(ix + 1, iy + 1, salt);
+  return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy;
+}
+
+function fbm(x: number, y: number, salt: number, octaves = 4): number {
+  let v = 0, amp = 0.5, f = 1, norm = 0;
+  for (let i = 0; i < octaves; i++) {
+    v += amp * valueNoise(x * f, y * f, salt + i * 17);
+    norm += amp; amp *= 0.5; f *= 2.03;
+  }
+  return v / norm;
+}
+
+function polyArea(ring: Ring): number {
+  let a = 0;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
+  return a * 0.5;
+}
+
+export function pointInRing(x: number, z: number, ring: Ring): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const xi = ring[i][0], zi = ring[i][1], xj = ring[j][0], zj = ring[j][1];
+    if ((zi > z) !== (zj > z) && x < ((xj - xi) * (z - zi)) / (zj - zi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+export function pointInRedSquare(x: number, z: number): boolean {
+  if (!pointInRing(x, z, RED_SQUARE_OUTER)) return false;
+  for (const h of RED_SQUARE_HOLES) if (pointInRing(x, z, h)) return false;
+  return true;
+}
+
+function distToSegment(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
+  const dx = bx - ax, dz = bz - az; const l2 = dx * dx + dz * dz;
+  let t = l2 > 1e-9 ? ((px - ax) * dx + (pz - az) * dz) / l2 : 0;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+}
+
+function distToRings(x: number, z: number): number {
+  let d = Infinity;
+  const visit = (ring: Ring): void => {
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      d = Math.min(d, distToSegment(x, z, a[0], a[1], b[0], b[1]));
+    }
+  };
+  visit(RED_SQUARE_OUTER); for (const h of RED_SQUARE_HOLES) visit(h);
+  return d;
+}
+
+// ------------------------------------------------------------- textures
+
+interface PavingTextures { map: THREE.DataTexture; normalMap: THREE.DataTexture; roughnessMap: THREE.DataTexture; }
+
+/**
+ * Generates the three 1024² granite-sett maps. Pure + deterministic: only uses
+ * integer hashes, so it also runs in Node unit tests.
+ */
+export function generatePavingTextures(): PavingTextures {
+  const n = TEX_SIZE * TEX_SIZE;
+  const mapData = new Uint8Array(n * 4);
+  const roughData = new Uint8Array(n * 4);
+  const heights = new Float32Array(n);
+
+  // Granite palette in sRGB [r,g,b] with relative weights.
+  const palette: [number, number, number][] = [
+    [120, 113, 102], [128, 121, 109], [112, 106, 97], [134, 126, 114],
+    [104, 98, 90], [124, 114, 102], [138, 130, 118], [96, 91, 86],
+    [126, 116, 104], [116, 110, 102],
+  ];
+
+  for (let y = 0; y < TEX_SIZE; y++) {
+    const row = Math.floor(y / ROW_H);
+    const ly = y - row * ROW_H;
+    const rowOffset = (row % 2) * (COL_W / 2);
+    // Slight row-to-row tonal drift (real setts came from different batches).
+    const rowDrift = (hash2(row, 7, 91) - 0.5) * 8;
+    for (let x = 0; x < TEX_SIZE; x++) {
+      const ux = x + rowOffset;
+      const col = Math.floor(ux / COL_W) % COLS;
+      const lx = ux - Math.floor(ux / COL_W) * COL_W;
+      const idx = y * TEX_SIZE + x;
+
+      const edge = Math.min(lx, COL_W - lx, ly, ROW_H - ly); // px from block boundary
+      const jointW = 1.15;
+      const joint = smoothstep(jointW - 0.55, jointW + 0.55, edge); // 0 in joint, 1 on stone
+      const bevel = smoothstep(0.8, 3.6, edge);
+
+      const h1 = hash2(col, row, 11), h2 = hash2(col, row, 23), h3 = hash2(col, row, 37), h4 = hash2(col, row, 53);
+      const pal = palette[Math.floor(h1 * palette.length) % palette.length];
+      const tone = 0.94 + h2 * 0.12;
+
+      // Per-pixel granite grain + a medium mottle so stones are not flat fills.
+      const grain = (hash2(x, y, 5) - 0.5) * 10;
+      const mottle = (valueNoise(x / 7.5, y / 7.5, 71 + ((col * 31 + row * 17) & 1023)) - 0.5) * 13;
+      const crystal = hash2(x, y, 97) > 0.972 ? 14 : 0;
+
+      let r = pal[0] * tone + rowDrift + grain + mottle + crystal;
+      let g = pal[1] * tone + rowDrift + grain + mottle + crystal;
+      let b = pal[2] * tone + rowDrift + grain + mottle + crystal - 3;
+      // Joints: dark, damp mortar/dirt.
+      const jr = 47 + grain * 0.35, jg = 44 + grain * 0.35, jb = 40 + grain * 0.35;
+      r = jr + (r - jr) * joint; g = jg + (g - jg) * joint; b = jb + (b - jb) * joint;
+      mapData[idx * 4] = Math.max(0, Math.min(255, r));
+      mapData[idx * 4 + 1] = Math.max(0, Math.min(255, g));
+      mapData[idx * 4 + 2] = Math.max(0, Math.min(255, b));
+      mapData[idx * 4 + 3] = 255;
+
+      // Photoreal roughness: mostly rough granite, a few rain-polished setts, rough joints.
+      const polished = h3 > 0.90 ? 0.5 : 0.74 + h4 * 0.18;
+      const rough = 0.96 + (polished - 0.96) * bevel;
+      const rv = Math.round(Math.max(0, Math.min(1, rough)) * 255);
+      roughData[idx * 4] = rv; roughData[idx * 4 + 1] = rv; roughData[idx * 4 + 2] = rv; roughData[idx * 4 + 3] = 255;
+
+      // Relief: flat-ish rounded stone tops, bevels down to the joints.
+      const top = 0.72 + h4 * 0.28;
+      const micro = (hash2(x, y, 61) - 0.5) * 0.05;
+      heights[idx] = 0.18 + joint * bevel * top + micro;
+    }
+  }
+
+  // Normal map from finite differences of the height field.
+  const normData = new Uint8Array(n * 4);
+  const strength = 2.4;
+  for (let y = 0; y < TEX_SIZE; y++) {
+    const y0 = (y + TEX_SIZE - 1) % TEX_SIZE, y1 = (y + 1) % TEX_SIZE;
+    for (let x = 0; x < TEX_SIZE; x++) {
+      const x0 = (x + TEX_SIZE - 1) % TEX_SIZE, x1 = (x + 1) % TEX_SIZE;
+      // Repeating texture: seams must wrap, so sample with modulo.
+      const dx = (heights[y * TEX_SIZE + x1] - heights[y * TEX_SIZE + x0]) * strength;
+      const dy = (heights[y1 * TEX_SIZE + x] - heights[y0 * TEX_SIZE + x]) * strength;
+      let nx = -dx, ny = -dy, nz = 1;
+      const il = 1 / Math.hypot(nx, ny, nz); nx *= il; ny *= il; nz *= il;
+      const idx = (y * TEX_SIZE + x) * 4;
+      normData[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      normData[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      normData[idx + 2] = Math.round((nz * 0.5 + 0.5) * 255);
+      normData[idx + 3] = 255;
+    }
+  }
+
+  const make = (data: Uint8Array, srgb: boolean): THREE.DataTexture => {
+    const t = new THREE.DataTexture(data, TEX_SIZE, TEX_SIZE, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+    t.generateMipmaps = true; t.anisotropy = 8;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
+  };
+  return { map: make(mapData, true), normalMap: make(normData, false), roughnessMap: make(roughData, false) };
+}
+
+// ------------------------------------------------------------- macro overlay
+
+const OVERLAY_SIZE = 512;
+interface OverlayData { data: Uint8Array; width: number; height: number; }
+
+/** Non-repeating contact shading, trodden lane and stains over the square bbox. */
+export function generateMacroOverlay(): OverlayData {
+  const W = OVERLAY_SIZE, H = OVERLAY_SIZE;
+  const data = new Uint8Array(W * H * 4);
+  const spanX = BOUNDS.maxX - BOUNDS.minX, spanZ = BOUNDS.maxZ - BOUNDS.minZ;
+  // Central walking axis from NW (Historical Museum) to SE (St Basil's side).
+  const ax0x = 150, ax0z = 110, ax1x = 345, ax1z = 400;
+  const alx = ax1x - ax0x, alz = ax1z - ax0z, al2 = alx * alx + alz * alz;
+
+  for (let py = 0; py < H; py++) {
+    const z = BOUNDS.minZ + (py + 0.5) / H * spanZ;
+    for (let px = 0; px < W; px++) {
+      const x = BOUNDS.minX + (px + 0.5) / W * spanX;
+      const idx = (py * W + px) * 4;
+      if (!pointInRedSquare(x, z)) { data[idx + 3] = 0; continue; }
+
+      // Contact shade near walls/edges: 5–7 m falloff, darker along the north-east (GUM) side.
+      const d = distToRings(x, z);
+      const contact = 1 - smoothstep(0.4, 7.5, d);
+      // Micro-occlusion in joints/pits baked as gentle grime (fbm, two scales).
+      const grime = fbm(x / 26, z / 26, 301, 3);
+      const patch = fbm(x / 7, z / 7, 419, 2);
+
+      // Trodden lane: slightly lighter, slightly polished-looking wear along the axis.
+      const t = Math.max(0, Math.min(1, ((x - ax0x) * alx + (z - ax0z) * alz) / al2));
+      const qx = ax0x + alx * t, qz = ax0z + alz * t;
+      const laneDist = Math.hypot(x - qx, z - qz);
+      const lane = (1 - smoothstep(8, 34, laneDist)) * smoothstep(0, 0.12, t) * (1 - smoothstep(0.88, 1, t));
+
+      // Compose one RGBA overlay: dark grime/contact (rgb dark), wear lane (rgb warm light).
+      const dark = contact * 0.72 + (grime > 0.54 ? (grime - 0.54) * 0.9 : 0) + (patch > 0.62 ? (patch - 0.62) * 0.45 : 0);
+      const light = lane * 0.16 + (patch < 0.36 ? (0.36 - patch) * 0.3 : 0);
+
+      let r = 34, g = 30, b = 26, a = Math.min(0.7, dark);
+      if (light > 0 && light >= dark * 0.5) {
+        // Warm sunlit / worn granite along the lane: blend toward pale stone.
+        r = 200; g = 190; b = 172; a = Math.min(0.32, light);
+      }
+      data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = Math.round(a * 255);
+    }
+  }
+  return { data, width: W, height: H };
+}
+
+// ------------------------------------------------------------- geometry
+
+type Tri = [number, number, number];
+
+/** Triangulate the outer ring with holes, then subdivide long edges so the surface follows terrain. */
+export function triangulateRedSquare(): { pts: [number, number][]; tris: Tri[] } {
+  const outer = RED_SQUARE_OUTER.map(p => [p[0], p[1]] as [number, number]);
+  const holeRings = RED_SQUARE_HOLES.map(h => h.map(p => [p[0], p[1]] as [number, number]));
+  // THREE.ShapeUtils expects a consistently-oriented contour and opposite holes.
+  const ensureCCW = (r: [number, number][]): [number, number][] => (polyArea(r) < 0 ? r.slice().reverse() : r);
+  const ensureCW = (r: [number, number][]): [number, number][] => (polyArea(r) > 0 ? r.slice().reverse() : r);
+  const contour = ensureCCW(outer);
+  const holes = holeRings.map(ensureCW);
+  const cv = contour.map(p => new THREE.Vector2(p[0], p[1]));
+  const hv = holes.map(h => h.map(p => new THREE.Vector2(p[0], p[1])));
+  let faces: number[][] = [];
+  try { faces = THREE.ShapeUtils.triangulateShape(cv, hv); } catch { faces = []; }
+  const allPts: [number, number][] = contour.concat(...holes);
+  if (!faces.length) {
+    // Fallback: fan of the outer ring (holes ignored, still renders).
+    for (let i = 1; i < contour.length - 1; i++) faces.push([0, i, i + 1]);
+  }
+  const tris: Tri[] = [];
+  for (const f of faces) {
+    const a = allPts[f[0]], b = allPts[f[1]], c = allPts[f[2]];
+    if (a && b && c) tris.push([a[0], a[1], b[0], b[1], c[0], c[1]] as unknown as Tri);
+  }
+  // Subdivide for terrain fit, sharing midpoints through a cache.
+  const midCache = new Map<string, [number, number]>();
+  const midpoint = (a: [number, number], b: [number, number]): [number, number] => {
+    const k = a[0] < b[0] || (a[0] === b[0] && a[1] <= b[1]) ? `${a[0]},${a[1]}|${b[0]},${b[1]}` : `${b[0]},${b[1]}|${a[0]},${a[1]}`;
+    let m = midCache.get(k);
+    if (!m) { m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; midCache.set(k, m); }
+    return m;
+  };
+  let queue: [number, number, number, number, number, number][] = tris as unknown as [number, number, number, number, number, number][];
+  const out: [number, number, number, number, number, number][] = [];
+  const maxLen = SUBDIVIDE_M;
+  while (queue.length) {
+    const t = queue.pop()!;
+    const a: [number, number] = [t[0], t[1]], b: [number, number] = [t[2], t[3]], c: [number, number] = [t[4], t[5]];
+    const ab = Math.hypot(a[0] - b[0], a[1] - b[1]), bc = Math.hypot(b[0] - c[0], b[1] - c[1]), ca = Math.hypot(c[0] - a[0], c[1] - a[1]);
+    if (Math.max(ab, bc, ca) > maxLen && out.length + queue.length < 20000) {
+      const mab = midpoint(a, b), mbc = midpoint(b, c), mca = midpoint(c, a);
+      queue.push(
+        [a[0], a[1], mab[0], mab[1], mca[0], mca[1]],
+        [mab[0], mab[1], b[0], b[1], mbc[0], mbc[1]],
+        [mca[0], mca[1], mbc[0], mbc[1], c[0], c[1]],
+        [mab[0], mab[1], mbc[0], mbc[1], mca[0], mca[1]],
+      );
+    } else out.push(t);
+  }
+  // Return as {pts, tris} for tests: build vertex list from unique rounded coords.
+  const vmap = new Map<string, number>();
+  const pts: [number, number][] = [];
+  const itris: Tri[] = [];
+  for (const t of out) {
+    const ids: number[] = [];
+    for (let k = 0; k < 3; k++) {
+      const x = t[k * 2], z = t[k * 2 + 1];
+      const key = x.toFixed(2) + ',' + z.toFixed(2);
+      let id = vmap.get(key);
+      if (id === undefined) { id = pts.length; vmap.set(key, id); pts.push([x, z]); }
+      ids.push(id);
+    }
+    if (ids[0] !== ids[1] && ids[1] !== ids[2] && ids[0] !== ids[2]) itris.push([ids[0], ids[1], ids[2]]);
+  }
+  return { pts, tris: itris };
+}
+
+function buildGeometry(
+  pts: [number, number][], tris: Tri[], terrain: TerrainSampler, lift: number,
+  uvOf: (x: number, z: number) => [number, number],
+): THREE.BufferGeometry {
+  const pos = new Float32Array(pts.length * 3);
+  const nor = new Float32Array(pts.length * 3);
+  const uv = new Float32Array(pts.length * 2);
+  for (let i = 0; i < pts.length; i++) {
+    const [x, z] = pts[i];
+    pos[i * 3] = x; pos[i * 3 + 1] = terrain.heightAt(x, z) + lift; pos[i * 3 + 2] = z;
+    nor[i * 3 + 1] = 1;
+    const [u, v] = uvOf(x, z); uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
+  // Winding: make sure each triangle faces up (+Y) for our x-east / z-south plane.
+  const idx: number[] = [];
+  for (const [a, b, c] of tris) {
+    const ax = pts[a][0], az = pts[a][1], bx = pts[b][0], bz = pts[b][1], cx = pts[c][0], cz = pts[c][1];
+    // Top face normal +Y requires clockwise order when viewed from above with x right, z down:
+    // (b-a) x (c-a) has y component = (bz-az)*(cx-ax) - (bx-ax)*(cz-az); flip if negative.
+    const cross = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+    if (cross >= 0) idx.push(a, b, c); else idx.push(a, c, b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
+}
+
+// ------------------------------------------------------------- materials / entry
+
+let sharedPaving: THREE.MeshStandardMaterial | null = null;
+let sharedOverlay: THREE.MeshBasicMaterial | null = null;
+let sharedTextures: PavingTextures | null = null;
+let sharedTri: { pts: [number, number][]; tris: Tri[] } | null = null;
+
+export function getRedSquareTriangulation(): { pts: [number, number][]; tris: Tri[] } {
+  if (!sharedTri) sharedTri = triangulateRedSquare();
+  return sharedTri;
+}
+
+function pavingMaterial(): THREE.MeshStandardMaterial {
+  if (!sharedPaving) {
+    sharedTextures = generatePavingTextures();
+    sharedPaving = new THREE.MeshStandardMaterial({
+      map: sharedTextures.map,
+      normalMap: sharedTextures.normalMap,
+      normalScale: new THREE.Vector2(1.0, 1.0),
+      roughnessMap: sharedTextures.roughnessMap,
+      roughness: 1.0,
+      metalness: 0.0,
+      color: 0xffffff,
+      dithering: true,
+    });
+    sharedPaving.name = 'red_square_paving';
+  }
+  return sharedPaving;
+}
+
+function overlayMaterial(): THREE.MeshBasicMaterial {
+  if (!sharedOverlay) {
+    const ov = generateMacroOverlay();
+    const t = new THREE.DataTexture(ov.data, ov.width, ov.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+    t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+    sharedOverlay = new THREE.MeshBasicMaterial({
+      map: t, transparent: true, depthWrite: false, toneMapped: true,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+    });
+    sharedOverlay.name = 'red_square_paving_macro';
+    sharedOverlay.userData.sharedOverlayTexture = t;
+  }
+  return sharedOverlay;
+}
+
+export interface RedSquarePaving { group: THREE.Group; triangles: number; stats: { triangles: number; vertices: number } }
+
+/**
+ * Build the Red Square paving group (cobblestone mesh + macro overlay) in world
+ * coordinates. Intended for tile 0_0, which covers the whole square.
+ */
+export function buildRedSquarePaving(terrain: TerrainSampler): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'red_square_paving';
+  const { pts, tris } = getRedSquareTriangulation();
+  const cos = Math.cos(AXIS_ANGLE), sin = Math.sin(AXIS_ANGLE);
+  // Rotate cobble rows onto the square's long axis, repeated every TILE_M metres.
+  const uvCobble = (x: number, z: number): [number, number] => {
+    const s = x * cos + z * sin, t = -x * sin + z * cos;
+    return [s / TILE_M, t / TILE_M];
+  };
+  const cobble = new THREE.Mesh(buildGeometry(pts, tris, terrain, PAVING_LIFT, uvCobble), pavingMaterial());
+  cobble.name = 'red_square_cobble'; cobble.receiveShadow = true; cobble.castShadow = false;
+  group.add(cobble);
+
+  const spanX = BOUNDS.maxX - BOUNDS.minX, spanZ = BOUNDS.maxZ - BOUNDS.minZ;
+  const uvMacro = (x: number, z: number): [number, number] => [
+    (x - BOUNDS.minX) / spanX, (z - BOUNDS.minZ) / spanZ,
+  ];
+  const overlay = new THREE.Mesh(buildGeometry(pts, tris, terrain, PAVING_LIFT + OVERLAY_LIFT, uvMacro), overlayMaterial());
+  overlay.name = 'red_square_cobble_macro'; overlay.renderOrder = 1;
+  group.add(overlay);
+  group.userData.redSquarePaving = { triangles: tris.length, vertices: pts.length };
+  return group;
+}
+
+export function getRedSquareBounds(): { minX: number; maxX: number; minZ: number; maxZ: number } { return { ...BOUNDS }; }
