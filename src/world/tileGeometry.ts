@@ -219,7 +219,18 @@ export function buildingBaseY(
 ): number {
   let minH = gY;
   for (const p of ring) { const hh = terrain.heightAt(ox + p[0], oz + p[1]); if (hh < minH) minH = hh; }
-  return minH - 0.55;
+  return Math.min(gY - 0.55, minH - 0.75);
+}
+
+/** Rendered ground-mesh height (16x16 bilinear grid, GROUND_DROP below terrain) at world (x,z). */
+export function groundMeshHeightAt(terrain: TerrainSampler, x: number, z: number): number {
+  const tx = Math.floor(x / TILE_SIZE), tz = Math.floor(z / TILE_SIZE);
+  const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
+  const gx = Math.max(0, Math.min(15.999, (x - ox) / 64)), gz = Math.max(0, Math.min(15.999, (z - oz) / 64));
+  const ix = Math.floor(gx), iz = Math.floor(gz); const fx = gx - ix, fz = gz - iz;
+  const gh = (i: number, j: number): number => terrain.heightAt(ox + i * 64, oz + j * 64) - GROUND_DROP;
+  const a = gh(ix, iz), b = gh(ix + 1, iz), c = gh(ix, iz + 1), d = gh(ix + 1, iz + 1);
+  return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
 }
 
 export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: number, tz: number): { group: THREE.Group; stats: TileBuildStats } {

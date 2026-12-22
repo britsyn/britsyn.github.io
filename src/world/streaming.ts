@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { LandmarkDef, RawTile, SearchFile, WorldManifest } from '../types';
 import { STREAM_KEEP_RADIUS, STREAM_RADIUS, TILE_SIZE } from '../config';
 import type { TerrainSampler } from './terrain';
-import { buildTileGroup, disposeTileGroup, type TileBuildStats } from './tileGeometry';
+import { buildTileGroup, disposeTileGroup, groundMeshHeightAt, type TileBuildStats } from './tileGeometry';
 import type { CollisionWorld } from '../gameplay/collision';
 import { LANDMARKS } from '../data/landmarks';
 import { createLandmark } from './landmarks';
@@ -20,16 +20,15 @@ export interface WorldStats { loaded: number; pending: number; queued: number; b
 interface QueueTask { key: string; tx: number; tz: number; resolve: (t: LoadedTile | null) => void; }
 
 /**
- * Grounded base Y for a landmark: minimum terrain height sampled over its rotated footprint
- * corners/edge midpoints (fallback 8 m radius) minus 0.38 m. The tile ground mesh sits 0.3 m
- * below the terrain sampler, so this buries the base slightly below the lowest surrounding
- * ground and prevents models from floating on slopes or on bare terrain.
+ * Grounded base Y for a landmark: minimum rendered ground-mesh height sampled over its rotated
+ * footprint corners/edge midpoints (fallback 8 m radius) minus 0.08 m, so the base sits just
+ * under the lowest surrounding ground and never floats on slopes or bare terrain.
  */
 export function landmarkBaseY(
   terrain: TerrainSampler, wx: number, wz: number,
   footprint: number[] | undefined, heading: number, scale = 1,
 ): number {
-  let minH = terrain.heightAt(wx, wz);
+  let minH = groundMeshHeightAt(terrain, wx, wz);
   const c = Math.cos(heading), s = Math.sin(heading);
   const pts: [number, number][] = [];
   const fw = footprint && footprint[0] > 0 ? footprint[0] * (scale === 1 ? 1 : 1) : 0;
@@ -44,10 +43,10 @@ export function landmarkBaseY(
   }
   for (const [lx, lz] of pts) {
     const dx = lx * c + lz * s, dz = -lx * s + lz * c;
-    const hh = terrain.heightAt(wx + dx, wz + dz);
+    const hh = groundMeshHeightAt(terrain, wx + dx, wz + dz);
     if (hh < minH) minH = hh;
   }
-  return minH - 0.38;
+  return minH - 0.08;
 }
 
 export class WorldStream {
