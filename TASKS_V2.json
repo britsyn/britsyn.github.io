@@ -5,7 +5,7 @@
   "status": "phase_0a_passed_phase_1_ready",
   "generated_by": "ops-v2",
   "generated_at": "2026-12-22T13:57:18.152Z",
-  "updated_at": "2026-12-22T15:16:26.990Z",
+  "updated_at": "2026-12-22T15:18:26.220Z",
   "authority": [
     "MASTER_GOAL_V2.md §6 (Phase 0A and D01–D20)",
     "MASTER_GOAL_V2.md §10 (persistent project management)",
@@ -1628,17 +1628,17 @@
       "group": "Phase 1 · Technical Foundation",
       "title": "Invisible collider elimination and collision reconciliation",
       "priority": "P0",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p1-01-colliders",
+      "owner_type": "subagent",
+      "actual_agent": "p1-01-colliders",
       "owner_role_ids": [
         "087",
         "088",
         "020"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-38",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20",
         "D03"
@@ -1662,7 +1662,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.170Z"
     },
     {
       "task_id": "P1-02",
@@ -1712,15 +1712,15 @@
       "group": "Phase 1 · Technical Foundation",
       "title": "Road seam correction",
       "priority": "P0",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p1-03-seams",
+      "owner_type": "subagent",
+      "actual_agent": "p1-03-seams",
       "owner_role_ids": [
         "089"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-39",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20",
         "P0-06"
@@ -1744,7 +1744,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.182Z"
     },
     {
       "task_id": "P1-04",
@@ -1753,15 +1753,15 @@
       "group": "Phase 1 · Technical Foundation",
       "title": "True distance-based LOD system",
       "priority": "P0",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p1-04-lod",
+      "owner_type": "subagent",
+      "actual_agent": "p1-04-lod",
       "owner_role_ids": [
         "077"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-40",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20"
       ],
@@ -1782,7 +1782,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.188Z"
     },
     {
       "task_id": "P1-05",
@@ -1867,15 +1867,15 @@
       "group": "Phase 1 · Technical Foundation",
       "title": "Automated visual regression suite v2",
       "priority": "P0",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p1-07-visual",
+      "owner_type": "subagent",
+      "actual_agent": "p1-07-visual",
       "owner_role_ids": [
         "096"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-41",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20",
         "P0-02"
@@ -1895,7 +1895,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.195Z"
     },
     {
       "task_id": "P1-08",
@@ -1904,15 +1904,15 @@
       "group": "Phase 1 · Technical Foundation",
       "title": "Autonomous robot cyclist expansion",
       "priority": "P0",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p1-08-robot",
+      "owner_type": "subagent",
+      "actual_agent": "p1-08-robot",
       "owner_role_ids": [
         "094"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-42",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20"
       ],
@@ -1931,7 +1931,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.200Z"
     },
     {
       "task_id": "P1-09",
@@ -1979,16 +1979,16 @@
       "group": "Phase 1 · Technical Foundation",
       "title": "V2 performance budgets and profiling harness",
       "priority": "P1",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p1-10-performance",
+      "owner_type": "subagent",
+      "actual_agent": "p1-10-performance",
       "owner_role_ids": [
         "086",
         "097"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-43",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20",
         "P0-03"
@@ -2007,7 +2007,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.205Z"
     },
     {
       "task_id": "P1-11",
@@ -2060,17 +2060,17 @@
       "group": "Phase 2 · Architectural Transformation",
       "title": "Architectural profile loader and family generator framework",
       "priority": "P0",
-      "owner": null,
-      "owner_type": "unassigned_role_pool",
-      "actual_agent": null,
+      "owner": "p2-01-architecture",
+      "owner_type": "subagent",
+      "actual_agent": "p2-01-architecture",
       "owner_role_ids": [
         "001",
         "017",
         "020"
       ],
-      "board_task_id": null,
+      "board_task_id": "task-44",
       "board_revision": null,
-      "status": "backlog_blocked_by_phase_0a_gate",
+      "status": "in_progress",
       "dependencies": [
         "D20",
         "D10",
@@ -2099,7 +2099,7 @@
       "verification_evidence": null,
       "integration_status": "not_started",
       "requires_phase_0a_pass": true,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:18:26.210Z"
     },
     {
       "task_id": "P2-02",
