@@ -40,9 +40,114 @@ export const RED_SQUARE_SOUTH_SITES = {
   mininPozharsky: { lat: 55.75280, lon: 37.62262, heading: -2.304, radius: 2.15 },
 } as const;
 
+// ---------------------------------------------------------------- procedural detail maps
+
+const TEX_CACHE = new Map<string, { map: THREE.Texture | null; bump: THREE.Texture | null }>();
+
+type DetailKind = 'granite-black' | 'granite-red' | 'stone-white' | 'bronze';
+
+function seedRng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+function coarseField(size: number, cells: number, seed: number): Float32Array {
+  const rng = seedRng(seed); const grid = new Float32Array(cells * cells);
+  for (let i = 0; i < grid.length; i++) grid[i] = rng();
+  const out = new Float32Array(size * size);
+  const g = (ix: number, iy: number): number => grid[((iy % cells) + cells) % cells * cells + (((ix % cells) + cells) % cells)];
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const fx = (x / size) * cells, fy = (y / size) * cells;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy); const tx = fx - x0, ty = fy - y0;
+    const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+    const a = g(x0, y0) + (g(x0 + 1, y0) - g(x0, y0)) * sx;
+    const b = g(x0, y0 + 1) + (g(x0 + 1, y0 + 1) - g(x0, y0 + 1)) * sx;
+    out[y * size + x] = a + (b - a) * sy;
+  }
+  return out;
+}
+
+/**
+ * Small seamless procedural albedo + bump maps for the polished granites, white limestone and
+ * bronze patina. Average value is ~1.0 so the tuned material colours (and shade legibility)
+ * stay intact; only the surface gets flecks / mottling / micro-relief. Node-safe: outside a
+ * DOM these return null and the models keep their flat colours.
+ */
+function makeDetailTexture(kind: DetailKind): { map: THREE.Texture | null; bump: THREE.Texture | null } {
+  const cached = TEX_CACHE.get(kind); if (cached) return cached;
+  const none = { map: null, bump: null };
+  if (typeof document === 'undefined') { TEX_CACHE.set(kind, none); return none; }
+  const SIZE = 256;
+  const canvas = document.createElement('canvas'); canvas.width = SIZE; canvas.height = SIZE;
+  const bumpCanvas = document.createElement('canvas'); bumpCanvas.width = SIZE; bumpCanvas.height = SIZE;
+  const ctx = canvas.getContext('2d'); const bctx = bumpCanvas.getContext('2d');
+  if (!ctx || !bctx) { TEX_CACHE.set(kind, none); return none; }
+  const img = ctx.createImageData(SIZE, SIZE); const bimg = bctx.createImageData(SIZE, SIZE);
+  const rng = seedRng(kind.length * 7919 + 13);
+  const coarseA = coarseField(SIZE, 6, 101); const coarseB = coarseField(SIZE, 16, 202);
+  const c01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const ca = coarseA[i] - 0.5, cb = coarseB[i] - 0.5; const r = rng(), r2 = rng();
+    let v = 1.0, tr = 1, tg = 1, tb = 1, bump = 0.5;
+    if (kind === 'granite-black') {
+      v = 1.0 + ca * 0.14 + cb * 0.07 + (r - 0.5) * 0.28;
+      if (r2 < 0.03) { v += 0.30; tr = 0.86; tg = 0.93; tb = 1.08; } // labradorite flash
+      else if (r2 < 0.06) v -= 0.26;
+      bump = 0.5 + (r - 0.5) * 0.42 + ca * 0.24;
+    } else if (kind === 'granite-red') {
+      v = 1.0 + ca * 0.15 + cb * 0.05 + (r - 0.5) * 0.26;
+      if (r2 < 0.05) { v += 0.26; tr = 1.06; tg = 0.92; tb = 0.9; } else if (r2 < 0.10) v -= 0.24;
+      bump = 0.5 + (r - 0.5) * 0.36 + ca * 0.28;
+    } else if (kind === 'stone-white') {
+      v = 1.0 + ca * 0.075 + cb * 0.05 + (r - 0.5) * 0.06;
+      if (r2 < 0.02) v -= 0.12;
+      tr = 1.0; tg = 0.985; tb = 0.955;
+      bump = 0.5 + ca * 0.35 + cb * 0.2 + (r - 0.5) * 0.1;
+    } else {
+      v = 1.0 + ca * 0.16 + cb * 0.1 + (r - 0.5) * 0.07;
+      tr = 0.94; tg = 1.02; tb = 0.93;
+      if (r2 < 0.04) { v += 0.12; tr = 1.05; tg = 1.0; tb = 0.95; }
+      bump = 0.5 + cb * 0.4 + (r - 0.5) * 0.12;
+    }
+    v = c01(v); const o = i * 4;
+    img.data[o] = Math.round(255 * c01(v * tr));
+    img.data[o + 1] = Math.round(255 * c01(v * tg));
+    img.data[o + 2] = Math.round(255 * c01(v * tb));
+    img.data[o + 3] = 255;
+    const bv = Math.round(255 * c01(bump));
+    bimg.data[o] = bv; bimg.data[o + 1] = bv; bimg.data[o + 2] = bv; bimg.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0); bctx.putImageData(bimg, 0, 0);
+  const map = new THREE.CanvasTexture(canvas);
+  map.name = 'rs_' + kind + '_diff'; map.colorSpace = THREE.SRGBColorSpace;
+  map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4;
+  const bump = new THREE.CanvasTexture(bumpCanvas);
+  bump.name = 'rs_' + kind + '_bump'; bump.colorSpace = THREE.NoColorSpace;
+  bump.wrapS = bump.wrapT = THREE.RepeatWrapping; bump.anisotropy = 4;
+  const res = { map, bump };
+  TEX_CACHE.set(kind, res);
+  return res;
+}
+
+/** Box-projected UVs in metres (same projection as landmarkMaterials) so texel density is constant. */
+function applyBoxUVs(geometry: THREE.BufferGeometry, tile: number): void {
+  const pos = geometry.getAttribute('position'); const nor = geometry.getAttribute('normal');
+  if (!pos || !nor) return;
+  const uv = new Float32Array(pos.count * 2); const inv = 1 / tile;
+  for (let i = 0; i < pos.count; i++) {
+    const nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i);
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    let u: number, v: number;
+    if (Math.abs(ny) > 0.72) { u = x * inv; v = z * inv; }
+    else { const l = Math.hypot(nx, nz) || 1; const tx = nz / l, tz = -nx / l; u = (x * tx + z * tz) * inv; v = y * inv; }
+    uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
+  geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
 // ---------------------------------------------------------------- materials
 
-type PaintOpts = { roughness?: number; metalness?: number; emissive?: number; emissiveIntensity?: number };
+type PaintOpts = { roughness?: number; metalness?: number; emissive?: number; emissiveIntensity?: number; tex?: DetailKind; tile?: number };
 const materialCache = new Map<string, THREE.MeshStandardMaterial>();
 
 function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStandardMaterial {
@@ -57,6 +162,11 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
     emissiveIntensity: o.emissiveIntensity ?? 0,
   });
   m.name = 'rs_' + name;
+  if (o.tex) {
+    const t = makeDetailTexture(o.tex);
+    if (t.map) { m.map = t.map; m.userData.tile = o.tile ?? 1.6; }
+    if (t.bump) { m.bumpMap = t.bump; m.bumpScale = 0.045; }
+  }
   materialCache.set(key, m);
   return m;
 }
@@ -66,20 +176,20 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
 // whole building read as a black silhouette; these values keep polished-granite character while
 // remaining legible under ambient + hemisphere light.
 const M = {
-  blackGranite: paint('blackGranite', 0x4d4b55, { roughness: 0.5, metalness: 0.07, emissive: 0x222226, emissiveIntensity: 0.6 }),
-  blackGraniteSoft: paint('blackGraniteSoft', 0x5e5c68, { roughness: 0.56, metalness: 0.05, emissive: 0x212125, emissiveIntensity: 0.55 }),
-  redGranite: paint('redGranite', 0x963a3c, { roughness: 0.5, metalness: 0.05, emissive: 0x2c0b0c, emissiveIntensity: 0.55 }),
-  redGraniteDark: paint('redGraniteDark', 0x742b2d, { roughness: 0.54, metalness: 0.04, emissive: 0x200809, emissiveIntensity: 0.5 }),
-  redGraniteLight: paint('redGraniteLight', 0xba4844, { roughness: 0.48, metalness: 0.05, emissive: 0x341011, emissiveIntensity: 0.55 }),
-  letterRed: paint('letterRed', 0xa6342a, { roughness: 0.46, metalness: 0.04, emissive: 0x3a0c08, emissiveIntensity: 0.12 }),
-  whiteStone: paint('whiteStone', 0xe2dccb, { roughness: 0.88 }),
-  whiteStoneShade: paint('whiteStoneShade', 0xcac3b0, { roughness: 0.9 }),
-  whiteStoneWarm: paint('whiteStoneWarm', 0xefe8d6, { roughness: 0.86 }),
-  bronze: paint('bronze', 0x55695b, { roughness: 0.52, metalness: 0.32 }),
-  bronzeLight: paint('bronzeLight', 0x78906f, { roughness: 0.48, metalness: 0.3 }),
-  bronzeDark: paint('bronzeDark', 0x37453c, { roughness: 0.58, metalness: 0.28 }),
-  pedestalGranite: paint('pedestalGranite', 0x92605b, { roughness: 0.5, metalness: 0.05, emissive: 0x240c0c, emissiveIntensity: 0.45 }),
-  pedestalTop: paint('pedestalTop', 0xa16c66, { roughness: 0.48, metalness: 0.05, emissive: 0x280d0d, emissiveIntensity: 0.45 }),
+  blackGranite: paint('blackGranite', 0x4d4b55, { roughness: 0.5, metalness: 0.07, emissive: 0x222226, emissiveIntensity: 0.6, tex: 'granite-black', tile: 1.8 }),
+  blackGraniteSoft: paint('blackGraniteSoft', 0x5e5c68, { roughness: 0.56, metalness: 0.05, emissive: 0x212125, emissiveIntensity: 0.55, tex: 'granite-black', tile: 1.8 }),
+  redGranite: paint('redGranite', 0x963a3c, { roughness: 0.5, metalness: 0.05, emissive: 0x2c0b0c, emissiveIntensity: 0.55, tex: 'granite-red', tile: 1.6 }),
+  redGraniteDark: paint('redGraniteDark', 0x742b2d, { roughness: 0.54, metalness: 0.04, emissive: 0x200809, emissiveIntensity: 0.5, tex: 'granite-red', tile: 1.6 }),
+  redGraniteLight: paint('redGraniteLight', 0xba4844, { roughness: 0.48, metalness: 0.05, emissive: 0x341011, emissiveIntensity: 0.55, tex: 'granite-red', tile: 1.6 }),
+  letterRed: paint('letterRed', 0xb8342c, { roughness: 0.46, metalness: 0.04, emissive: 0x4a0d09, emissiveIntensity: 0.19 }),
+  whiteStone: paint('whiteStone', 0xe2dccb, { roughness: 0.88, tex: 'stone-white', tile: 2.2 }),
+  whiteStoneShade: paint('whiteStoneShade', 0xcac3b0, { roughness: 0.9, tex: 'stone-white', tile: 2.2 }),
+  whiteStoneWarm: paint('whiteStoneWarm', 0xefe8d6, { roughness: 0.86, tex: 'stone-white', tile: 2.2 }),
+  bronze: paint('bronze', 0x55695b, { roughness: 0.52, metalness: 0.32, tex: 'bronze', tile: 1.0 }),
+  bronzeLight: paint('bronzeLight', 0x78906f, { roughness: 0.48, metalness: 0.3, tex: 'bronze', tile: 1.0 }),
+  bronzeDark: paint('bronzeDark', 0x37453c, { roughness: 0.58, metalness: 0.28, tex: 'bronze', tile: 1.0 }),
+  pedestalGranite: paint('pedestalGranite', 0x92605b, { roughness: 0.5, metalness: 0.05, emissive: 0x240c0c, emissiveIntensity: 0.45, tex: 'granite-red', tile: 1.5 }),
+  pedestalTop: paint('pedestalTop', 0xa16c66, { roughness: 0.48, metalness: 0.05, emissive: 0x280d0d, emissiveIntensity: 0.45, tex: 'granite-red', tile: 1.5 }),
   gold: paint('gold', 0xe0b858, { roughness: 0.36, metalness: 0.45 }),
   door: paint('door', 0x1a1f24, { roughness: 0.48, metalness: 0.1 }),
   plaque: paint('plaque', 0x242229, { roughness: 0.45, metalness: 0.1 }),
@@ -176,6 +286,9 @@ class SB {
       const merged = mergeGeometries(geos, false);
       if (!merged) throw new Error('RedSquareSouth merge failed: ' + name);
       for (const g of geos) g.dispose();
+      const std = material as THREE.MeshStandardMaterial;
+      const tile = std.userData && std.userData.tile as number | undefined;
+      if (tile && std.map) applyBoxUVs(merged, tile);
       const mesh = new THREE.Mesh(merged, material);
       mesh.name = name + ':' + material.name;
       mesh.castShadow = true;
@@ -352,6 +465,8 @@ function buildLeninMausoleum(b: SB): void {
   addBox(b, M.bronzeLight, 0.07, 0.9, 0.1, 0.35, plinthTop + 1.6, bodyFront + 0.29);
 
   // Ten-column black labradorite portico (5 columns either side of a wide central portal).
+  // A darker recessed wall plane behind the columns gives the colonnade relief in flat shade.
+  addBox(b, M.plaque, 23.5, 4.35, 0.08, 0, plinthTop + 0.34, bodyFront + 0.02);
   const colZ = bodyFront + 0.34;
   for (const side of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
@@ -392,15 +507,22 @@ function buildLeninMausoleum(b: SB): void {
   }
 
   // Stepped black labradorite pyramid above the entablature.
+  // Each step gets a readable red-granite string course (0.32-0.44 m) so the stepped pyramid
+  // still separates into tiers from the 110 m canonical mausoleum viewpoint, not a grey box.
   const tier2Y = porticoTop + 1.28;
-  addBox(b, M.redGraniteDark, 20.9, 0.28, 11.4, 0, tier2Y, -0.55);
-  addBox(b, M.blackGranite, 20.5, 2.7, 11.0, 0, tier2Y + 0.28, -0.55);
-  const tier3Y = tier2Y + 2.98;
-  addBox(b, M.redGraniteDark, 16.6, 0.24, 8.6, 0, tier3Y, -0.95);
-  addBox(b, M.blackGranite, 16.2, 1.2, 8.2, 0, tier3Y + 0.24, -0.95);
-  const tier4Y = tier3Y + 1.44;
-  addBox(b, M.redGraniteDark, 11.9, 0.22, 5.6, 0, tier4Y, -1.35);
-  addBox(b, M.blackGranite, 11.5, 0.62, 5.2, 0, tier4Y + 0.22, -1.35);
+  addBox(b, M.redGranite, 20.9, 0.44, 11.4, 0, tier2Y, -0.55);
+  addBox(b, M.redGraniteLight, 20.94, 0.08, 11.44, 0, tier2Y + 0.44, -0.55);
+  addBox(b, M.blackGranite, 20.5, 2.7, 11.0, 0, tier2Y + 0.52, -0.55);
+  const tier3Y = tier2Y + 0.52 + 2.7;
+  addBox(b, M.redGranite, 16.6, 0.38, 8.6, 0, tier3Y, -0.95);
+  addBox(b, M.redGraniteLight, 16.64, 0.07, 8.64, 0, tier3Y + 0.38, -0.95);
+  addBox(b, M.blackGranite, 16.2, 1.2, 8.2, 0, tier3Y + 0.45, -0.95);
+  const tier4Y = tier3Y + 0.45 + 1.2;
+  addBox(b, M.redGranite, 11.9, 0.32, 5.6, 0, tier4Y, -1.35);
+  addBox(b, M.redGraniteLight, 11.94, 0.06, 5.64, 0, tier4Y + 0.32, -1.35);
+  addBox(b, M.blackGranite, 11.5, 0.62, 5.2, 0, tier4Y + 0.38, -1.35);
+  // Thin black coping slab with a warm edge reading against the sky.
+  addBox(b, M.redGraniteDark, 11.8, 0.1, 5.5, 0, tier4Y + 1.0, -1.35);
 
   // Rear retaining wall connecting the mausoleum to the Kremlin wall / necropolis.
   addBox(b, M.redGraniteDark, 23.0, 3.2, 12.0, 0, plinthTop - 0.3, -13.0);

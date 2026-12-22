@@ -281,24 +281,24 @@ export function generatePavingTextures(): PavingTextures {
       // Slight raggedness of the hand-cut joints.
       const ragged = (hash2(col * 131 + row, 71, 409) - 0.5) * 1.4;
       const edge = Math.min(lx, bw - 1 - lx, ly, ROW_H - 1 - ly) + ragged; // px from block boundary
-      const jointW = 1.15;
+      const jointW = 1.0;
       const joint = smoothstep(jointW - 0.55, jointW + 0.55, edge); // 0 in joint, 1 on stone
       const bevel = smoothstep(0.8, 3.6, edge);
 
       const h1 = hash2(col + row * 131, row, 11), h2 = hash2(col + row * 131, row, 23), h3 = hash2(col + row * 131, row, 37), h4 = hash2(col + row * 131, row, 53);
       const pal = palette[Math.floor(h1 * palette.length) % palette.length];
-      const tone = 0.94 + h2 * 0.12;
+      const tone = 0.95 + h2 * 0.10;
 
       // Per-pixel granite grain + a medium mottle so stones are not flat fills.
-      const grain = (hash2(x, y, 5) - 0.5) * 10;
-      const mottle = (valueNoise(x / 7.5, y / 7.5, 71 + ((col * 31 + row * 17) & 1023)) - 0.5) * 13;
+      const grain = (hash2(x, y, 5) - 0.5) * 8;
+      const mottle = (valueNoise(x / 7.5, y / 7.5, 71 + ((col * 31 + row * 17) & 1023)) - 0.5) * 11;
       const crystal = hash2(x, y, 97) > 0.972 ? 14 : 0;
 
       let r = pal[0] * tone + rowDrift + grain + mottle + crystal;
       let g = pal[1] * tone + rowDrift + grain + mottle + crystal;
       let b = pal[2] * tone + rowDrift + grain + mottle + crystal - 3;
       // Joints: dark, damp mortar/dirt.
-      const jr = 47 + grain * 0.35, jg = 44 + grain * 0.35, jb = 40 + grain * 0.35;
+      const jr = 57 + grain * 0.35, jg = 53 + grain * 0.35, jb = 48 + grain * 0.35;
       r = jr + (r - jr) * joint; g = jg + (g - jg) * joint; b = jb + (b - jb) * joint;
       mapData[idx * 4] = Math.max(0, Math.min(255, r));
       mapData[idx * 4 + 1] = Math.max(0, Math.min(255, g));
@@ -320,7 +320,7 @@ export function generatePavingTextures(): PavingTextures {
 
   // Normal map from finite differences of the height field.
   const normData = new Uint8Array(n * 4);
-  const strength = 2.4;
+  const strength = 1.7;
   for (let y = 0; y < TEX_SIZE; y++) {
     const y0 = (y + TEX_SIZE - 1) % TEX_SIZE, y1 = (y + 1) % TEX_SIZE;
     for (let x = 0; x < TEX_SIZE; x++) {
@@ -520,7 +520,7 @@ function pavingMaterial(): THREE.MeshStandardMaterial {
     sharedPaving = new THREE.MeshStandardMaterial({
       map: sharedTextures.map,
       normalMap: sharedTextures.normalMap,
-      normalScale: new THREE.Vector2(1.0, 1.0),
+      normalScale: new THREE.Vector2(0.8, 0.8),
       roughnessMap: sharedTextures.roughnessMap,
       roughness: 1.0,
       metalness: 0.0,

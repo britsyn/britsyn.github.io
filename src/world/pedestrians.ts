@@ -33,7 +33,7 @@ const MAX_DT = 0.1;
 const ARM_X = 0.225;
 const LEG_X = 0.088;
 const SHOULDER_HEIGHT = 1.40;
-const NEAR_VIEWER_HIDE_RADIUS = 2.4;
+const NEAR_VIEWER_HIDE_RADIUS = 5.0;
 
 interface PathRec {
   pts: Float32Array;

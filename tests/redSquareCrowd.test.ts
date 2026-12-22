@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRedSquareCrowd, pointInRing, RED_SQUARE_POLYGON, RED_SQUARE_START, RED_SQUARE_START_CLEARANCE } from '../src/world/redSquareCrowd.ts';
+import { buildRedSquareCrowd, inHeroStartClearance, inViewpointClearance, pointInRing, RED_SQUARE_POLYGON, RED_SQUARE_START, RED_SQUARE_START_CLEARANCE, VIEWPOINT_CLEARANCE_RADIUS } from '../src/world/redSquareCrowd.ts';
+import { latLonToWorld } from '../src/geo/coords.ts';
 
 test('Red Square crowd is deterministic and capped', () => {
   const a = buildRedSquareCrowd(null);
@@ -80,4 +81,23 @@ test('crowd spawn clearance tracks the actual START_PLACES red-square position',
   const [sx, sz] = latLonToWorld(rs.lat, rs.lon);
   const err = Math.hypot(RED_SQUARE_START[0] - sx, RED_SQUARE_START[1] - sz);
   assert.ok(err < 1.0, `RED_SQUARE_START drifted ${err.toFixed(2)} m from START_PLACES red-square (${sx.toFixed(1)},${sz.toFixed(1)})`);
+});
+
+test('canonical Red Square QA viewpoints keep a 5.5 m idle-clearance bubble', () => {
+  const plan = buildRedSquareCrowd(null);
+  const coords: [number, number][] = [
+    [55.75373, 37.62076], [55.75310, 37.62180], [55.75400, 37.62030],
+    [55.75355, 37.62240], [55.75270, 37.62220], [55.75337, 37.62098],
+  ];
+  for (const idle of plan.idles) {
+    assert.equal(inHeroStartClearance(idle.x, idle.z) || inViewpointClearance(idle.x, idle.z), false,
+      `idle inside start/viewpoint clearance at ${idle.x.toFixed(1)},${idle.z.toFixed(1)}`);
+  }
+  for (const [lat, lon] of coords) {
+    const v = latLonToWorld(lat, lon);
+    for (const idle of plan.idles) {
+      const d = Math.hypot(idle.x - v[0], idle.z - v[1]);
+      assert.ok(d >= VIEWPOINT_CLEARANCE_RADIUS - 0.05, `idle ${d.toFixed(2)} m from viewpoint ${lat},${lon}`);
+    }
+  }
 });

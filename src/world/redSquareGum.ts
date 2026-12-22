@@ -317,6 +317,7 @@ interface MSet {
   trunk: THREE.MeshStandardMaterial;
   leaf: THREE.MeshStandardMaterial;
   leafDark: THREE.MeshStandardMaterial;
+  leafLight: THREE.MeshStandardMaterial;
   planter: THREE.MeshStandardMaterial;
 }
 
@@ -350,8 +351,9 @@ function getMaterials(): MSet {
     iron: std('iron', 0x2b2c2a, { metalness: 0.55, roughness: 0.55 }),
     globe: std('globe', 0xfff2d2, { emissive: 0xffe3ad, emissiveIntensity: 0.55, roughness: 0.4 }),
     trunk: std('trunk', 0x4a3a2a, { roughness: 0.95 }),
-    leaf: std('leaf', 0x5f8244, { roughness: 0.92 }),
-    leafDark: std('leafDark', 0x46653a, { roughness: 0.93 }),
+    leaf: std('leaf', 0x557a3e, { roughness: 0.94 }),
+    leafDark: std('leafDark', 0x3c5a31, { roughness: 0.95 }),
+    leafLight: std('leafLight', 0x6a8f4a, { roughness: 0.93 }),
     planter: std('planter', 0x8d877b, { roughness: 0.9 }),
   };
   return matCache;
@@ -914,26 +916,48 @@ function buildFrontDetails(b: LB, M: MSet): void {
       cap.translate(x + sx * 0.82, 4.64, z); b.add(cap, M.iron);
     }
   }
-  // planter trees
+  // planter linden trees: irregular multi-cluster crowns (no smooth spheres)
   const treeX = [-90, -54, -18, 18, 54, 90];
   for (let k = 0; k < treeX.length; k++) {
     const x = treeX[k], z = 23.9;
+    const tr = mulberry32(0x7000 + k * 131);
     addBox(b, M.planter, 2.3, 0.62, 2.3, x, 0, z);
     addBox(b, M.white, 2.45, 0.14, 2.45, x, 0.62, z);
-    const trunk = new THREE.CylinderGeometry(0.13, 0.18, 2.0, 7);
-    trunk.translate(x, 1.6, z); b.add(trunk, M.trunk);
-    const clusters: [number, number, number, number][] = [
-      [0, 3.1, 0, 1.35], [-0.85, 2.8, 0.35, 1.0], [0.8, 2.85, -0.3, 1.05], [0.15, 3.9, 0.1, 0.95],
-    ];
-    for (let c = 0; c < clusters.length; c++) {
-      const [dx, dy, dz, r] = clusters[c];
-      const g = new THREE.IcosahedronGeometry(r, 1);
-      g.scale(1, 0.85, 1);
-      g.translate(x + dx, dy, z + dz);
-      b.add(g, c % 2 === 0 ? M.leaf : M.leafDark);
+    // dark soil + rim
+    addBox(b, M.trunk, 1.95, 0.08, 1.95, x, 0.72, z);
+    const h = 2.15 + tr() * 0.35;
+    const trunk = new THREE.CylinderGeometry(0.1, 0.17, h, 7);
+    trunk.translate(x, 0.74 + h / 2, z); b.add(trunk, M.trunk);
+    // a few branches fanning into the crown
+    for (let br = 0; br < 3; br++) {
+      const a = (br / 3) * TAU + tr() * 0.8;
+      const bl = 0.9 + tr() * 0.5;
+      const bg = new THREE.CylinderGeometry(0.045, 0.075, bl, 5);
+      bg.rotateZ(0.55 + tr() * 0.25);
+      bg.rotateY(a);
+      bg.translate(x + Math.sin(a) * 0.3, 0.74 + h + bl * 0.25, z + Math.cos(a) * 0.3);
+      b.add(bg, M.trunk);
     }
-    // small jitter to vary silhouettes deterministically
-    if (rng() > 0.5) addBox(b, M.iron, 0.05, 0.5, 0.05, x + 0.7, 0.62, z + 0.7);
+    // crown: 10 overlapping flattened icosahedra on a slight ellipsoid, seeded per tree
+    const cy = 0.74 + h + 0.85;
+    const mats = [M.leaf, M.leafDark, M.leafLight, M.leaf, M.leafDark];
+    for (let c = 0; c < 9; c++) {
+      const a = c * 2.399963 + tr() * 0.5; // golden-angle spiral around the crown
+      const tier = c / 8;
+      const rr = (0.25 + tier * 1.05) * (0.75 + tr() * 0.35);
+      const dy = (0.25 - tier) * 1.55 + (tr() - 0.5) * 0.45;
+      const r = 0.55 + tr() * 0.42;
+      const g = new THREE.IcosahedronGeometry(r, 2);
+      g.scale(1.08 + tr() * 0.18, 0.78 + tr() * 0.2, 0.95 + tr() * 0.2);
+      g.rotateY(tr() * TAU);
+      g.translate(x + Math.cos(a) * rr, cy + dy, z + Math.sin(a) * rr);
+      b.add(g, mats[(c + k) % mats.length]);
+    }
+    // a darker underside clump to ground the crown
+    const under = new THREE.IcosahedronGeometry(0.72, 2);
+    under.scale(1.25, 0.6, 1.15);
+    under.translate(x + (tr() - 0.5) * 0.5, cy - 0.9, z + (tr() - 0.5) * 0.5);
+    b.add(under, M.leafDark);
   }
 }
 

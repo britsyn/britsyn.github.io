@@ -209,6 +209,30 @@ export function updateTileGeometryTime(time: number): void {
 
 export interface TileBuildStats { buildingsDrawn: number; buildingsReplaced: number; roads: number; trees: number; triangles: number; }
 
+/**
+ * Wall bottom for one OSM building: lowest terrain height over the ring vertices minus 0.55 m.
+ * The ground mesh sits 0.3 m below the terrain sampler, so this keeps every corner at or below
+ * the local ground even on slopes (a centroid-only bottom floated on the downhill side).
+ */
+export function buildingBaseY(
+  terrain: TerrainSampler, ox: number, oz: number, ring: readonly [number, number][], gY: number,
+): number {
+  let minH = gY;
+  for (const p of ring) { const hh = terrain.heightAt(ox + p[0], oz + p[1]); if (hh < minH) minH = hh; }
+  return Math.min(gY - 0.55, minH - 0.75);
+}
+
+/** Rendered ground-mesh height (16x16 bilinear grid, GROUND_DROP below terrain) at world (x,z). */
+export function groundMeshHeightAt(terrain: TerrainSampler, x: number, z: number): number {
+  const tx = Math.floor(x / TILE_SIZE), tz = Math.floor(z / TILE_SIZE);
+  const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
+  const gx = Math.max(0, Math.min(15.999, (x - ox) / 64)), gz = Math.max(0, Math.min(15.999, (z - oz) / 64));
+  const ix = Math.floor(gx), iz = Math.floor(gz); const fx = gx - ix, fz = gz - iz;
+  const gh = (i: number, j: number): number => terrain.heightAt(ox + i * 64, oz + j * 64) - GROUND_DROP;
+  const a = gh(ix, iz), b = gh(ix + 1, iz), c = gh(ix, iz + 1), d = gh(ix + 1, iz + 1);
+  return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
+}
+
 export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: number, tz: number): { group: THREE.Group; stats: TileBuildStats } {
   const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
   const group = new THREE.Group(); group.name = 'tile_' + tx + '_' + tz;
@@ -272,7 +296,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     if (isLandmarkExcluded(ox + cx, oz + cz) || isRingTouchingKremlinHull(ring, ox, oz)) { stats.buildingsReplaced++; return; }
     const style = Math.max(0, Math.min(7, b.s | 0)); const batch = wallBatches[style];
     const h = Math.max(3, Math.min(360, b.h || 12)); const gY = terrain.heightAt(ox + cx, oz + cz);
-    const bottom = gY - 0.55, top = gY + h;
+    const bottom = buildingBaseY(terrain, ox, oz, ring, gY), top = gY + h;
     const tint = pickBuildingTint(style, tx, tz, index);
     const uOffset = (hash32(tx * 7 + 13, tz * 11 + 5, index) % 1000) / 125;
     let cum = 0;
@@ -331,7 +355,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       arr.forEach((t, j) => {
         const gy = terrain.heightAt(ox + t[0], oz + t[1]);
-        dummy.position.set(t[0], gy, t[1]); dummy.rotation.set(0, (hash32(tx, tz, t[3] + 99) % 6283) / 1000, 0);
+        dummy.position.set(t[0], gy - 0.3, t[1]); dummy.rotation.set(0, (hash32(tx, tz, t[3] + 99) % 6283) / 1000, 0);
         dummy.scale.setScalar(Math.max(0.65, Math.min(1.65, t[2] || 1))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
         const v = 0.88 + ((hash32(tx, tz, t[3] + 43) % 100) / 100) * 0.24; im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
       });

@@ -150,23 +150,36 @@ float valueNoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-// 4-octave value-noise FBM with rotation (cloud mass shapes).
-float fbm4(vec2 p) {
+// 2-octave detail / secondary sample (cheap).
+float fbm2(vec2 p) {
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  return 0.6667 * valueNoise(p) + 0.3333 * valueNoise(rot * p * 2.11 + vec2(5.3, 1.7));
+}
+
+// 3-octave detail layer for eroded cloud edges.
+float fbm3(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
   mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 3; i++) {
     sum += amp * valueNoise(p);
-    p = rot * p * 2.03 + vec2(17.1, 9.3);
+    p = rot * p * 2.07 + vec2(5.3, 1.7);
     amp *= 0.5;
   }
   return sum;
 }
 
-// 2-octave detail / secondary sample (cheap).
-float fbm2(vec2 p) {
+// 5-octave base mass: enough low-frequency structure for distinct cloud towers.
+float fbm5(vec2 p) {
+  float sum = 0.0;
+  float amp = 0.5;
   mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  return 0.6667 * valueNoise(p) + 0.3333 * valueNoise(rot * p * 2.11 + vec2(5.3, 1.7));
+  for (int i = 0; i < 5; i++) {
+    sum += amp * valueNoise(p);
+    p = rot * p * 2.03 + vec2(17.1, 9.3);
+    amp *= 0.52;
+  }
+  return sum;
 }
 
 float starField(vec3 dir) {
@@ -211,31 +224,42 @@ void main() {
   float sunDisc = smoothstep(0.99972, 0.99992, sunDot) * sunUp;
   sky += sunColor * sunDisc * (2.6 * sunIntensity + 0.5);
 
-  // Cumulus cloud deck: billowy mass shape + fine detail + fake directional self-shadow.
+  // Cumulus cloud deck: domain-warped billowy masses, eroded fine edges and
+  // directional self-shadowing toward the sun for sculpted, lit cloud forms.
   float cloudAlpha = 0.0;
   if (h > 0.002) {
     vec2 wind = vec2(time * cloudSpeed, time * cloudSpeed * 0.35);
-    vec2 plane = dir.xz / (h + 0.10);
+    vec2 plane = dir.xz / (h + 0.12);
     plane = plane * cloudScale + wind;
-    float base = fbm4(plane);
-    float detail = fbm2(plane * 3.3 + vec2(3.1, 7.7) + wind * 1.5);
+
+    // Domain warp breaks the lattice-like noise blobs into ragged cumulus shapes
+    // (2 cheap value-noise taps; kept within the ~12 noise-calls/pixel budget).
+    vec2 warp = vec2(
+      valueNoise(plane * 0.62 + vec2(4.2, 1.7)),
+      valueNoise(plane * 0.62 + vec2(19.3, 7.9))
+    ) - 0.5;
+    vec2 q = plane + warp * 0.55;
+
+    float base = fbm5(q);
+    float detail = fbm2(q * 3.4 + vec2(3.1, 7.7) + wind * 1.8);
     float shape = base * 0.80 + detail * 0.20;
     float threshold = 1.0 - cloudCoverage;
-    float density = smoothstep(threshold, threshold + 0.15, shape);
+    float density = smoothstep(threshold, threshold + 0.085, shape);
 
-    // Sample the cloud shape offset toward the sun to estimate sunlit vs shaded side.
-    vec2 sunStep = sunAz * 0.16;
-    float shapeSun = fbm2((plane + sunStep) * 1.15 + vec2(11.3, 4.9));
-    float lit = clamp(0.58 + (shape - shapeSun) * 1.9 + detail * 0.22, 0.0, 1.0);
+    // Sample the cloud mass offset toward the sun to estimate sunlit vs shaded side.
+    float shapeSun = fbm3(q + sunAz * 0.30 + vec2(0.0, 0.02));
+    float lit = clamp(0.52 + (shape - shapeSun) * 2.6 + detail * 0.28, 0.0, 1.0);
 
-    vec3 cloudTint = mix(cloudShadow, cloudColor, smoothstep(0.18, 0.92, lit));
-    cloudTint *= 0.86 + 0.20 * lit;
+    vec3 cloudTint = mix(cloudShadow, cloudColor, smoothstep(0.12, 0.86, lit));
+    cloudTint *= 0.80 + 0.26 * lit;
+    // Warm sun-facing crown where the cloud looks toward the sun.
+    cloudTint = mix(cloudTint, sunColor * 1.12, 0.20 * pow(sunDot, 4.0) * lit);
     // Silver lining where thin cloud edges catch the sun.
     float rim = density * (1.0 - density) * 4.0;
-    cloudTint += sunColor * rim * (0.12 + 0.42 * pow(sunDot, 6.0)) * sunIntensity;
+    cloudTint += sunColor * rim * (0.10 + 0.50 * pow(sunDot, 5.0)) * sunIntensity;
 
-    float horizonFade = smoothstep(0.0, 0.20, h);
-    cloudAlpha = density * horizonFade * 0.94;
+    float horizonFade = smoothstep(0.0, 0.16, h);
+    cloudAlpha = density * horizonFade * 0.96;
     sky = mix(sky, cloudTint, cloudAlpha);
   }
 
