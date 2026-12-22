@@ -96,3 +96,16 @@ test('Red Square south ensemble: raw OSM buildings replaced by the models are sk
   assert.equal(world.isInsideBuilding(mx - 9, mz + 7, 0.45), false, 'replaced OSM extrusion must not keep an invisible collider');
   assert.equal(world.isInsideBuilding(mx + 70, mz, 0.45), true, 'ordinary OSM buildings still collide');
 });
+
+test('Lenin Mausoleum: the «ЛЕНИН» frieze is deep-red granite, not a glowing neon sign', () => {
+  const g = createLandmark('leninMausoleum', { seed: 1 });
+  let found = 0;
+  g.traverse((o) => {
+    const mesh = o as { isMesh?: boolean; material?: { name?: string; emissiveIntensity?: number; color?: { r: number; g: number; b: number } } };
+    if (!mesh.isMesh || !mesh.material || mesh.material.name !== 'rs_letterRed') return;
+    found++;
+    assert.ok((mesh.material.emissiveIntensity ?? 0) <= 0.2, 'inscription must not glow like a neon sign');
+    assert.ok((mesh.material.color?.r ?? 0) > 0.35 && (mesh.material.color?.g ?? 1) < 0.35, 'inscription is deep red granite');
+  });
+  assert.ok(found >= 1, 'mausoleum exposes the red-granite inscription material');
+});

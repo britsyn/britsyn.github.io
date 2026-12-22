@@ -66,12 +66,14 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
 // whole building read as a black silhouette; these values keep polished-granite character while
 // remaining legible under ambient + hemisphere light.
 const M = {
-  blackGranite: paint('blackGranite', 0x3a3842, { roughness: 0.42, metalness: 0.08 }),
-  blackGraniteSoft: paint('blackGraniteSoft', 0x4e4c57, { roughness: 0.5, metalness: 0.05 }),
+  // Polished grey-black labradorite with a slight warm/grey sheen (not pure black in shade).
+  blackGranite: paint('blackGranite', 0x34323a, { roughness: 0.38, metalness: 0.06 }),
+  blackGraniteSoft: paint('blackGraniteSoft', 0x46444e, { roughness: 0.46, metalness: 0.04 }),
   redGranite: paint('redGranite', 0x7c2b2c, { roughness: 0.42, metalness: 0.05 }),
   redGraniteDark: paint('redGraniteDark', 0x5b2022, { roughness: 0.46, metalness: 0.04 }),
   redGraniteLight: paint('redGraniteLight', 0x9f3d38, { roughness: 0.42, metalness: 0.05 }),
-  letterRed: paint('letterRed', 0xdc3a2c, { roughness: 0.4, metalness: 0.05, emissive: 0x8a140c, emissiveIntensity: 0.85 }),
+  // Deep-red polished granite (quartzite) — no neon glow; the inscription must read as stone.
+  letterRed: paint('letterRed', 0xa6342a, { roughness: 0.46, metalness: 0.04, emissive: 0x3a0c08, emissiveIntensity: 0.12 }),
   whiteStone: paint('whiteStone', 0xe2dccb, { roughness: 0.88 }),
   whiteStoneShade: paint('whiteStoneShade', 0xcac3b0, { roughness: 0.9 }),
   whiteStoneWarm: paint('whiteStoneWarm', 0xefe8d6, { roughness: 0.86 }),
@@ -207,9 +209,15 @@ function addBlockLetter(b: SB, mat: Mat, ch: string, x0: number, y0: number, w: 
   };
   const s = stroke;
   if (ch === 'Л') {
-    add(0, 0, s, h);
+    // Cyrillic Л: vertical right stem, top bar, and a slanted left leg with a small foot
+    // (the old glyph was two verticals + a top bar, which read as «П» -> «ПЕНИН»).
     add(w - s, 0, s, h);
     add(0, h - s, w, s);
+    const leg = new THREE.BoxGeometry(s, h, depth);
+    leg.rotateZ(0.22);
+    leg.translate(x0 + s * 0.55 + Math.sin(0.22) * h * 0.5, y0 + h / 2, z);
+    b.add(leg, mat);
+    add(0, 0, s * 1.9, s); // short foot at the bottom-left
   } else if (ch === 'Е') {
     add(0, 0, s, h);
     add(0, h - s, w, s);
