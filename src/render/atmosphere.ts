@@ -68,27 +68,27 @@ interface AtmospherePreset {
 
 const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
   afternoon: {
-    sunLightScale: 2.8, // sky sunIntensity 1.0  -> 2.8
-    hemiSky: 0xbcd4e8,
-    hemiGround: 0x6b6452,
-    hemiIntensity: 1.0,
-    ambientColor: 0xc5d5e3,
-    ambientIntensity: 0.14,
-    exposure: 1.0,
-    fogDensity: 0.00042,
+    sunLightScale: 3.25, // sky sunIntensity 1.0  -> 3.25
+    hemiSky: 0xa9c8ee,
+    hemiGround: 0x8a7e66,
+    hemiIntensity: 0.72,
+    ambientColor: 0xa9bdd4,
+    ambientIntensity: 0.06,
+    exposure: 1.04,
+    fogDensity: 0.00030,
     shadowMapSize: 2048,
-    shadowBias: -0.00035,
-    shadowNormalBias: 0.22,
+    shadowBias: -0.0003,
+    shadowNormalBias: 0.25,
   },
   golden: {
-    sunLightScale: 2.4, // sky sunIntensity 1.25 -> 3.0
+    sunLightScale: 2.9, // sky sunIntensity 1.25 -> 3.6
     hemiSky: 0xffc999,
     hemiGround: 0x6a4d3a,
-    hemiIntensity: 0.78,
+    hemiIntensity: 0.6,
     ambientColor: 0xffc896,
-    ambientIntensity: 0.12,
+    ambientIntensity: 0.08,
     exposure: 1.05,
-    fogDensity: 0.00052,
+    fogDensity: 0.00042,
     shadowMapSize: 1024,
     shadowBias: -0.0007,
     shadowNormalBias: 0.4,

@@ -148,16 +148,59 @@ export function getRoofMaterial(): THREE.MeshStandardMaterial {
   return roofMat;
 }
 
+/** Seamless periodic value noise (period p lattice cells) for tiling ground texture. */
+function periodicNoise(x: number, y: number, p: number, seed: number): number {
+  const xi = Math.floor(x), yi = Math.floor(y);
+  const tx = x - xi, ty = y - yi;
+  const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+  const h = (ix: number, iy: number): number => {
+    let n = Math.imul(((ix % p) + p) % p + 1, 374761393) ^ Math.imul(((iy % p) + p) % p + 1, 668265263) ^ Math.imul(seed + 1, 2147483647);
+    n = Math.imul(n ^ (n >>> 13), 1274126177);
+    return ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+  };
+  const a = h(xi, yi), b = h(xi + 1, yi), c = h(xi, yi + 1), d = h(xi + 1, yi + 1);
+  return (a + (b - a) * sx) + ((c + (d - c) * sx) - (a + (b - a) * sx)) * sy;
+}
+
 let groundMat: THREE.MeshLambertMaterial | null = null;
+/**
+ * Base ground material for uncovered urban ground (courtyards, soil, old paving).
+ * 256² seamless sRGB texture: neutral warm-grey aggregate with multi-scale mottling
+ * (large patches + mid blotches + fine grain) so the aerial view no longer reads as a
+ * flat olive/beige sheet. Repeats every 16 m (tileGeometry sets uv = x/16, z/16).
+ */
 export function getGroundMaterial(): THREE.MeshLambertMaterial {
   if (!groundMat) {
-    const ctx = canvas2d(128);
-    const img = ctx.createImageData(128, 128);
-    let seed = 9;
-    for (let i = 0; i < 128 * 128; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; const n = 198 + (seed >>> 24) % 36; img.data[i * 4] = n; img.data[i * 4 + 1] = n; img.data[i * 4 + 2] = n - 6; img.data[i * 4 + 3] = 255; }
+    const S = 256;
+    const ctx = canvas2d(S);
+    const img = ctx.createImageData(S, S);
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const u = x / S, v = y / S;
+      const big = periodicNoise(u * 4, v * 4, 4, 11);
+      const mid = periodicNoise(u * 13, v * 13, 13, 23);
+      const fine = periodicNoise(u * 41, v * 41, 41, 37);
+      // deterministic per-pixel grit
+      let n = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ 0x9e3779b9;
+      n = Math.imul(n ^ (n >>> 13), 1274126177);
+      const grit = ((n ^ (n >>> 16)) >>> 0) / 4294967295;
+      // Luminance: soft large patches, mid mottling, fine stone grain.
+      const lum = 0.935 + (big - 0.5) * 0.13 + (mid - 0.5) * 0.085 + (fine - 0.5) * 0.055 + (grit - 0.5) * 0.075;
+      // Colour drift: warmer earth in some patches, cooler grey in others.
+      const warm = (periodicNoise(u * 6 + 0.3, v * 6 + 0.7, 6, 53) - 0.5) * 0.10 + (mid - 0.5) * 0.05;
+      const r = Math.max(0, Math.min(255, Math.round(177 * lum * (1 + warm * 0.55))));
+      const g = Math.max(0, Math.min(255, Math.round(171 * lum * (1 + warm * 0.22))));
+      const b = Math.max(0, Math.min(255, Math.round(160 * lum * (1 - warm * 0.35))));
+      const i = (y * S + x) * 4;
+      img.data[i] = r; img.data[i + 1] = g; img.data[i + 2] = b; img.data[i + 3] = 255;
+    }
     ctx.putImageData(img, 0, 0);
-    const tex = new THREE.CanvasTexture(ctx.canvas); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = 2;
-    groundMat = new THREE.MeshLambertMaterial({ color: 0xb5ae9c, map: tex });
+    const tex = new THREE.CanvasTexture(ctx.canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.anisotropy = 4;
+    tex.generateMipmaps = true;
+    tex.needsUpdate = true;
+    groundMat = new THREE.MeshLambertMaterial({ color: 0xffffff, map: tex });
   }
   return groundMat;
 }

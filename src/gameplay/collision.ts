@@ -1,6 +1,7 @@
 import type { RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
 import { TILE_SIZE } from '../config';
 import { KREMLIN_HULL_WORLD, LANDMARK_COLLIDERS, LANDMARK_COLLIDER_SKIP_NAMES } from '../data/landmarks';
+import { RED_SQUARE_SOUTH_COLLIDERS, isRedSquareSouthReplacedBuilding } from '../world/redSquareSouth';
 
 const CELL = 64;
 const GRID = 16;
@@ -39,7 +40,7 @@ export function circleIntersectsPolygon(cx: number, cz: number, r: number, poly:
 export class CollisionWorld {
   readonly tiles = new Map<string, CollisionTile>();
   /** All loaded tiles plus optional hard world borders and landmark colliders. */
-  private extraPolys: Vec2[][] = [KREMLIN_HULL_WORLD, ...LANDMARK_COLLIDERS];
+  private extraPolys: Vec2[][] = [KREMLIN_HULL_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS, ...LANDMARK_COLLIDERS];
   private extraBoxes = this.extraPolys.flat().reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
 
   addTile(tile: RawTile, tx: number, tz: number): CollisionTile {
@@ -52,6 +53,8 @@ export class CollisionWorld {
       if (b.n && LANDMARK_COLLIDER_SKIP_NAMES.has(b.n)) continue;
       let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
       for (const p of b.p) { const x = p[0] + ox, z = p[1] + oz; if (x < minX) minX = x; if (x > maxX) maxX = x; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
+      // The detailed Red Square models replace these OSM extrusions; skip their coarse colliders.
+      if (isRedSquareSouthReplacedBuilding((minX + maxX) / 2, (minZ + maxZ) / 2)) continue;
       const idx = buildings.length;
       buildings.push({ p: b.p.map(p => [p[0] + ox, p[1] + oz] as Vec2), minX, minZ, maxX, maxZ });
       const c0 = Math.max(0, Math.floor((minX - ox) / CELL)), c1 = Math.min(GRID - 1, Math.floor((maxX - ox) / CELL));

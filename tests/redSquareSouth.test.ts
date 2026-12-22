@@ -1,0 +1,98 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { createLandmark } from '../src/world/landmarks.ts';
+import {
+  RED_SQUARE_SOUTH_APPROX_HEIGHT,
+  RED_SQUARE_SOUTH_COLLIDERS,
+  RED_SQUARE_SOUTH_SITES,
+  createRedSquareSouth,
+  type RedSquareSouthKind,
+} from '../src/world/redSquareSouth.ts';
+import { CollisionWorld } from '../src/gameplay/collision.ts';
+import { LANDMARKS } from '../src/data/landmarks.ts';
+import { latLonToWorld } from '../src/geo/coords.ts';
+
+const KINDS: RedSquareSouthKind[] = ['leninMausoleum', 'lobnoyeMesto', 'mininPozharsky'];
+
+test('Red Square south ensemble: all three landmarks build with real geometry', () => {
+  for (const kind of KINDS) {
+    const g = createLandmark(kind, { seed: 1 });
+    assert.ok(g.children.length >= 3, `${kind} should have multiple material meshes`);
+    const tris = g.userData.triangles as number;
+    assert.ok(tris > 500, `${kind} should be detailed (got ${tris} triangles)`);
+    const h = g.userData.height as number;
+    assert.ok(h > 2 && h < 15, `${kind} height ${h} in metres is plausible`);
+    assert.ok(Math.abs(h - RED_SQUARE_SOUTH_APPROX_HEIGHT[kind]) < 2.5, `${kind} height near metadata`);
+  }
+});
+
+test('Red Square south ensemble: deterministic geometry (no RNG / clock)', () => {
+  for (const kind of KINDS) {
+    const a = createRedSquareSouth(kind);
+    const b = createRedSquareSouth(kind);
+    assert.equal(a.userData.triangles, b.userData.triangles);
+    assert.deepEqual(a.userData.footprint, b.userData.footprint);
+    assert.deepEqual(a.userData.height, b.userData.height);
+  }
+});
+
+test('Red Square south ensemble: landmark registry places them at surveyed OSM coordinates', () => {
+  const expected: Record<string, { lat: number; lon: number; heading: number }> = {
+    'lenin-mausoleum': { lat: 55.75378, lon: 37.61997, heading: 2.476 },
+    'lobnoye-mesto': { lat: 55.75323, lon: 37.62250, heading: -0.635 },
+    'minin-pozharsky': { lat: 55.75280, lon: 37.62262, heading: -2.304 },
+  };
+  for (const [id, e] of Object.entries(expected)) {
+    const def = LANDMARKS.find(l => l.id === id);
+    assert.ok(def, `missing LANDMARKS entry ${id}`);
+    assert.equal(def!.lat, e.lat);
+    assert.equal(def!.lon, e.lon);
+    assert.ok(Math.abs((def!.heading || 0) - e.heading) < 1e-6);
+    assert.ok(typeof def!.ru === 'string' && def!.ru.length > 3, 'Cyrillic name present');
+  }
+});
+
+test('Red Square south ensemble: sites match the registry entries', () => {
+  assert.equal(RED_SQUARE_SOUTH_SITES.leninMausoleum.lat, 55.75378);
+  assert.equal(RED_SQUARE_SOUTH_SITES.lobnoyeMesto.lon, 37.62250);
+  assert.equal(RED_SQUARE_SOUTH_SITES.mininPozharsky.lat, 55.75280);
+});
+
+test('Red Square south ensemble: hard collision blocks the three objects and keeps the square ridable', () => {
+  const c = new CollisionWorld();
+  for (const kind of KINDS) {
+    const [x, z] = latLonToWorld(RED_SQUARE_SOUTH_SITES[kind].lat, RED_SQUARE_SOUTH_SITES[kind].lon);
+    assert.equal(c.isBlocked(x, z, 0.45), true, `${kind} must block the rider at its centre`);
+  }
+  assert.equal(RED_SQUARE_SOUTH_COLLIDERS.length, 3);
+  // The Red Square start point and the open paving east of the Mausoleum stay free.
+  const [sx, sz] = latLonToWorld(55.75373, 37.62076);
+  assert.equal(c.isBlocked(sx, sz, 0.45), false, 'Red Square start must remain free');
+  const [mx, mz] = latLonToWorld(RED_SQUARE_SOUTH_SITES.leninMausoleum.lat, RED_SQUARE_SOUTH_SITES.leninMausoleum.lon);
+  assert.equal(c.isBlocked(mx + 20, mz, 0.45), false, 'paving 20 m east of the Mausoleum must be free');
+  // St Basil's approach in front of the monument (5 m to its side) is not swallowed by the pedestal.
+  const [px, pz] = latLonToWorld(RED_SQUARE_SOUTH_SITES.mininPozharsky.lat, RED_SQUARE_SOUTH_SITES.mininPozharsky.lon);
+  assert.equal(c.isBlocked(px + 6, pz, 0.45), false, 'paving beside the Minin-Pozharsky pedestal must be free');
+});
+
+test('Red Square south ensemble: raw OSM buildings replaced by the models are skipped in collision', () => {
+  // Synthetic tile containing a coarse OSM extrusion around the Mausoleum site plus a control block.
+  const [mx, mz] = latLonToWorld(RED_SQUARE_SOUTH_SITES.leninMausoleum.lat, RED_SQUARE_SOUTH_SITES.leninMausoleum.lon);
+  const tx = Math.floor(mx / 1024), tz = Math.floor(mz / 1024);
+  const ox = tx * 1024, oz = tz * 1024;
+  const raw = (x0: number, z0: number, x1: number, z1: number) => [[x0 - ox, z0 - oz], [x1 - ox, z0 - oz], [x1 - ox, z1 - oz], [x0 - ox, z1 - oz]] as [number, number][];
+  const tile = {
+    v: 1 as const, tx, tz, size: 1024 as const,
+    buildings: [
+      { p: raw(mx - 10, mz - 10, mx + 6, mz + 8), h: 26, s: 1, n: 'Мавзолей В. И. Ленина' },
+      { p: raw(mx + 60, mz - 20, mx + 80, mz + 20), h: 10, s: 1, n: 'Control building' },
+    ],
+    roads: [], water: [], green: [],
+  };
+  const world = new CollisionWorld();
+  world.addTile(tile, tx, tz);
+  // (mx-9, mz+7) lies inside the coarse OSM box but outside the detailed model's own footprint.
+  assert.equal(world.isInsideBuilding(mx - 9, mz + 7, 0.45), false, 'replaced OSM extrusion must not keep an invisible collider');
+  assert.equal(world.isInsideBuilding(mx + 70, mz, 0.45), true, 'ordinary OSM buildings still collide');
+});

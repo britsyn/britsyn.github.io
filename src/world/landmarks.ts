@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandmarkKind } from '../types';
 import { buildKazanCathedral, buildResurrectionGates, buildIberianChapel } from './redSquareNorth';
+import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -43,6 +44,7 @@ export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
   resurrectionGates: 33,
   iberianChapel: 11,
   genericChurch: 25,
+  ...RED_SQUARE_SOUTH_APPROX_HEIGHT,
 };
 
 // ---------------------------------------------------------------- randomness
@@ -2294,6 +2296,7 @@ function buildKremlin(b: Builder, rng: Rng): void {
  * @returns THREE.Group centred at the origin, ground at y=0, front toward +Z
  */
 export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): THREE.Group {
+  if (kind === 'leninMausoleum' || kind === 'lobnoyeMesto' || kind === 'mininPozharsky') return createRedSquareSouth(kind, opts);
   const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
   const rng = mulberry32(seed);
   const b = new Builder();
