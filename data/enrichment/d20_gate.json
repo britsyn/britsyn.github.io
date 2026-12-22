@@ -1,0 +1,953 @@
+{
+ "schema": "bike-moscow.d20-data-gate.v1",
+ "rubric": "D20-RUBRIC-1.0",
+ "contract": "D20-GATE-CONTRACT-1.0",
+ "tool": "tools/qa/data_gate_check.py",
+ "generatedAt": "2026-12-22T15:15:26Z",
+ "mode": "gate",
+ "variant": "enrichment-sidecar-v2",
+ "reviewer": "d20-independent-gate (D20)",
+ "independence": "D20 read-only recomputation from inputs and exported bytes; producer claims verified, never trusted",
+ "verdict": {
+  "status": "PASS",
+  "blockingFailures": [],
+  "blockingPartialOrNotRun": [],
+  "summary": {
+   "total": 31,
+   "PASS": 31,
+   "FAIL": 0,
+   "PARTIAL": 0,
+   "NOT_RUN": 0,
+   "INFO": 0
+  }
+ },
+ "export": {
+  "manifest": "data/enrichment/export/v2/manifest.json",
+  "exportDir": "data/enrichment/export/v2",
+  "counts": {
+   "tiles": 1404,
+   "buildings": 198951,
+   "roads": 479461,
+   "water": 2548,
+   "green": 86566,
+   "trees": 276843,
+   "items": 198951,
+   "enrichedItems": 198951
+  },
+  "contentHash": {
+   "declared": "sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250",
+   "recomputedCandidates": {
+    "d20_canonical": "sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250",
+    "concat_sorted_tile_sha256_hex": "sha256:bd625668fabf81e4edb770e9a74041a9d845be0bb6333b037c0b94ee5ad8ca6c",
+    "manifest_tiles_json": "sha256:9463e4942099918c83020f3947d08bcf5af6afdbdf312633c4d86ba9c5299511",
+    "tile_key_bytes": "sha256:54b8f282c46ffd72f5ce9af150b253c64566cc91af4a1755b14de77d6656e88c"
+   },
+   "matched": [
+    "d20_canonical"
+   ]
+  },
+  "countsDelta": {
+   "buildings": 0
+  },
+  "tileIssues": {
+   "sha_bad": 0,
+   "bytes_bad": 0,
+   "base_sha_bad": 0,
+   "base_count_bad": 0,
+   "items_alignment_bad": 0,
+   "missing_tile": 0,
+   "parse_bad": 0,
+   "entry_count_bad": 0,
+   "dataVersion_bad": 0,
+   "enriched_count_bad": 0,
+   "gh_bad": 0,
+   "tile_base_v_bad": 0
+  }
+ },
+ "checks": [
+  {
+   "id": "A-01",
+   "title": "Raw input hashes still match D20 recorded values (PBF, DEM)",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "pbf=518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9 dem=63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba"
+  },
+  {
+   "id": "A-02",
+   "title": "Manifest base records worldManifestSha256 = actual SHA-256 of public/world/manifest.json (binds inputs via manifest.inputs)",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "declared=471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3; actual=471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3; tileSize=1024; tileCount=1404"
+  },
+  {
+   "id": "A-03",
+   "title": "Baseline hash drift acknowledged: manifest anchor 31e6… and current tree a5fb… recorded (search.json patch / routing.json); not misrepresented",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "declaredAnchorMentioned=True; currentTreeMentioned=True"
+  },
+  {
+   "id": "B-01",
+   "title": "Baseline public/world unchanged (release hash a5fb48e1…) and v2 export staged outside it",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "current=sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c; exportDir=data/enrichment/export/v2"
+  },
+  {
+   "id": "C-01",
+   "title": "D18 ManifestDocument structure: schema bm-enrichment.manifest/2.0, v=2, schemaVersion, dataVersion, generatedAt, base, sources, tiles, counts, hash",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "schema=bm-enrichment.manifest/2.0; v=2; missingKeys=[]; dataVersion=2026-12-22.1"
+  },
+  {
+   "id": "D-01",
+   "title": "Export covers all 1,404 baseline tiles (ManifestDocument.tiles keys = baseline tile set) and tile docs exist",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "manifestTiles=1404; baselineTiles=1404; missing=0; extra=0; unknownFiles=0; missingDocs=0"
+  },
+  {
+   "id": "D-02",
+   "title": "Index alignment: items.length == base.buildings == baseline tile buildings for every tile; total 198,951; base.sha256 equals current baseline tile bytes; metadata equals manifest",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "items=198951; baselineBuildings=198951; tileIssues={'sha_bad': 0, 'bytes_bad': 0, 'base_sha_bad': 0, 'base_count_bad': 0, 'items_alignment_bad': 0, 'missing_tile': 0, 'parse_bad': 0, 'entry_count_bad': 0, 'dataVersion_bad': 0, 'enriched_count_bad': 0, 'gh_bad': 0, 'tile_base_v_bad': 0}; geoHeaderOk=True"
+  },
+  {
+   "id": "D-03",
+   "title": "Loader compatibility: v1 public/world untouched and valid; a versioned enrichment loader (D18 sidecar) exists in src; app build/load verified separately (I-03)",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "v1UntouchedAndValid=True; enrichmentLoaderRefs=['src/world/enrichment.ts']"
+  },
+  {
+   "id": "D-04",
+   "title": "Every item has a stable valid bid (BuildingId pattern); missing=0 invalid=0; duplicates allowed only across tiles per schema",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "missing=0; invalid=0; distinctBids=198951; totalItems=198951; repeatedAcrossTiles=0; ghMissing=0"
+  },
+  {
+   "id": "D-05",
+   "title": "D18 geomHash (gh) independently recomputed from the aligned baseline tile polygon equals item.gh for every item",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "gh_ok=198951; gh_bad=0; totalItems=198951; formula=sha256(\"x.x,z.z\\n...\")[:12] over baseline tile-local p"
+  },
+  {
+   "id": "E-01",
+   "title": "Measured enrichment gains over baseline (0%): series, facade colour, roof shape/colour and ≥2 other field groups are non-null in exported items",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "series=19293 (9.70%); family=19753; facade_colour=27895 (14.02%); roof_shape=37966; roof_colour=23551; roof_material=23355; other={'year': 31364, 'material': 22720, 'architecture': 198951, 'floors': 103474, 'address': 125167, 'use': 198951, 'height': 104268, 'family': 19753}; all={'architecture': 100.0, 'floors': 52.01, 'height': 52.41, 'address': 62.91, 'use': 100.0, 'roof_shape': 19.08, 'name': 4.51, 'series': 9.7, 'family': 9.93, 'facade_colour': 14.02, 'year': 15.76, 'roof_colour': 11.84, 'roof_material': 11.74, 'material': 11.42}"
+  },
+  {
+   "id": "E-02",
+   "title": "Field gains plausible vs raw OSM tag carriers (no field >1.5× raw carrier count without an external source)",
+   "status": "PASS",
+   "blocking": false,
+   "evidence": "series raw 22015, building:colour 65416, roof:shape 46490, roof:colour 28240, start_date 30799, building:material 26437; anomalies=[]"
+  },
+  {
+   "id": "E-03",
+   "title": "Per-attribute provenance per D18: prov[F] exists for every non-null factual field; prov keys match non-null fields; e in measured|source-reported|derived; source resolves in register",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "fieldsWithProv=948439; missing=0; extra=0; invalid=0; unresolvedSource=0; evidence={'source-reported': 645220, 'derived': 300134, 'measured': 3085}; sources={'openstreetmap': 948439}; examples=[]"
+  },
+  {
+   "id": "F-01",
+   "title": "Source register exists with a machine-readable list and status per source",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "entries=10; statuses={'integrated': 2, 'evaluated': 3, 'reference-only': 5}; url missing=0; licence missing=0; attribution missing=0; evidence missing=0",
+   "details": {
+    "statuses": {
+     "integrated": 2,
+     "evaluated": 3,
+     "reference-only": 5
+    }
+   }
+  },
+  {
+   "id": "F-02",
+   "title": "Every integrated source records a licence that permits reuse/attribution",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "integrated=2; integrated-without-licence=[]"
+  },
+  {
+   "id": "F-03",
+   "title": "Unavailable/rejected sources are not claimed as integrated",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "statuses recorded: {'integrated': 2, 'evaluated': 3, 'reference-only': 5}; D20 cross-check uses summary per-source contribution when present"
+  },
+  {
+   "id": "E-04",
+   "title": "Structured enrichment summary with before/after, per-field, per-district, matching and per-source contributions; totals match independent measurements",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "summary=data/enrichment/enrichment_summary.json; missingBlocks=[]; beforeMatchesBaseline=True; afterMatchesMeasured=True",
+   "details": {
+    "keywordChecks": {
+     "before_after": true,
+     "before_matches_baseline": true,
+     "after_matches_measured": true,
+     "byField": true,
+     "byGeography": true,
+     "uniqueMatches": true,
+     "unmatched": true,
+     "duplicates": true,
+     "conflicts": true,
+     "exclusions": true,
+     "inferred": true,
+     "perSource": true,
+     "sizeImpact": true
+    }
+   }
+  },
+  {
+   "id": "E-06",
+   "title": "Summary byField counts equal independently measured non-null counts for every field",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "fieldsCompared=17; mismatches={}"
+  },
+  {
+   "id": "E-05",
+   "title": "Size impact recorded in summary and consistent with measured bytes",
+   "status": "PASS",
+   "blocking": false,
+   "evidence": "measured={'baselineTileBytes': 94823667, 'exportTileBytes': 302803819, 'exportAllBytes': 303048532, 'deltaTileBytes': 207980152}"
+  },
+  {
+   "id": "G-01",
+   "title": "DATA_ENRICHMENT.md and DATA_GATE.md exist",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "DATA_ENRICHMENT=docs/data/DATA_ENRICHMENT.md; DATA_GATE=docs/data/DATA_GATE.md; schemaDoc=docs/data/ENRICHMENT_SCHEMA_V2.md"
+  },
+  {
+   "id": "G-02",
+   "title": "DATA_GATE.md contains verdict/reviewer/hash/command/input-version/unresolved evidence",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "missingTokens=[]; length=8148"
+  },
+  {
+   "id": "G-03",
+   "title": "DATA_SOURCES.md and ASSET_LICENSES.md updated for v2 enrichment source register",
+   "status": "PASS",
+   "blocking": false,
+   "evidence": "DATA_SOURCES updated=True; ASSET_LICENSES updated=True"
+  },
+  {
+   "id": "H-01",
+   "title": "Independent profile audit contains at least 100 building profiles",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "samples=147"
+  },
+  {
+   "id": "H-02",
+   "title": "Audit is geographically distributed: centre/residential/periphery ≥25 each, all four quadrants ≥15, ≥12 ring×quadrant cells",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "macro={'centre': 28, 'residential': 61, 'periphery': 58}; quadrants={'NE': 29, 'NW': 48, 'SE': 28, 'SW': 42}; cells=16; bands={'centre': 28, 'inner': 28, 'outer': 33, 'periphery': 58}"
+  },
+  {
+   "id": "H-03",
+   "title": "Audit includes tricky addresses (≥10 with корпус/строение/литера/владение/slash/letter suffix) and series variants (≥6 variant tokens incl. П44 vs П44Т, II-18 variants, I-511 ambiguity)",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "trickyAddressSamples=147; trickySeriesTokens=['1-410 (общежития)', '1-515-04/9ЮЛ', '1605АМ-04', 'I-511', 'II-18-01/МИ', 'II-49/Ю вариант', 'II-68-01/16Ю-2/78', 'Башня Вулыха', 'И-209A', 'КОПЭ-85', 'П-44', 'П44М', 'П44Т']"
+  },
+  {
+   "id": "H-04",
+   "title": "Every audited profile carries source evidence and a verdict; building IDs resolve to the v2 export",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "missingEvidence=0; noVerdict=0; buildingIdsResolved=147; unresolved=0; missing sample IDs=[]",
+   "details": {
+    "verdicts": {
+     "match": 139,
+     "match_with_uncertainty": 6,
+     "unresolved_ambiguous": 2
+    }
+   }
+  },
+  {
+   "id": "C-02",
+   "title": "Per-tile SHA-256/bytes match manifest entries and disk; base.sha256 binds current baseline tile bytes; expected tile set matches",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "shaBad=0; bytesBad=0; baseShaBad=0; baseCountBad=0; itemsAlignmentBad=0; parseBad=0; dataVersionBad=0; enrichedCountBad=0"
+  },
+  {
+   "id": "C-03",
+   "title": "Declared manifest hash is independently recomputable from exported bytes (D20 canonical / tile-key-bytes / tile-sha concat / manifest tiles JSON)",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "declared=sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250; recomputedCandidates={'d20_canonical': 'sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250', 'concat_sorted_tile_sha256_hex': 'sha256:bd625668fabf81e4edb770e9a74041a9d845be0bb6333b037c0b94ee5ad8ca6c', 'manifest_tiles_json': 'sha256:9463e4942099918c83020f3947d08bcf5af6afdbdf312633c4d86ba9c5299511', 'tile_key_bytes': 'sha256:54b8f282c46ffd72f5ce9af150b253c64566cc91af4a1755b14de77d6656e88c'}; matched=['d20_canonical']"
+  },
+  {
+   "id": "I-01",
+   "title": "Deterministic rebuild from recorded inputs reproduced byte-identical export (≥2 runs, inputs unchanged)",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "runs=2; hashes=['sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250', 'sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250']; filesIdentical=True; inputsUnchanged=True; exitCodes=[0, 0]"
+  },
+  {
+   "id": "I-02",
+   "title": "Automated tests (address matching, series aliases, missing values, tile seams, loader compatibility, regression) pass",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "commands=['npm test', '.venv/bin/python -m unittest discover -s tools/geo/enrich -p \"test_*.py\"']; exitCodes=[0, 0]"
+  },
+  {
+   "id": "I-03",
+   "title": "Existing app still builds (tsc + vite) with v2 loader changes",
+   "status": "PASS",
+   "blocking": true,
+   "evidence": "exitCode=0; seconds=3.6"
+  }
+ ],
+ "baseline": {
+  "worldDir": "public/world",
+  "commit": "08cf4c2",
+  "manifestCommit": "11fc79a",
+  "declared": {
+   "counts": {
+    "tiles": 1404,
+    "buildings": 198951,
+    "roads": 479461,
+    "water": 2548,
+    "green": 86566,
+    "trees": 276843,
+    "measuredHeights": 3085,
+    "inferredHeights": 195866
+   },
+   "hash": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+   "generated": "2026-12-22T11:59:41Z",
+   "tileSize": 1024
+  },
+  "independentlyMeasured": {
+   "counts": {
+    "buildings": 198951,
+    "roads": 479461,
+    "water": 2548,
+    "green": 86566,
+    "trees": 276843,
+    "tiles": 1404
+   },
+   "tileFiles": 1404,
+   "tileCount": 1404,
+   "tileBytes": 94823667,
+   "vCounter": {
+    "1": 1404
+   },
+   "buildingFieldCounts": {
+    "p": 198951,
+    "h": 198951,
+    "s": 198951,
+    "n": 8977
+   },
+   "styleCounts": {
+    "2": 123439,
+    "4": 32671,
+    "3": 21139,
+    "5": 9670,
+    "6": 878,
+    "7": 51,
+    "0": 10185,
+    "1": 918
+   },
+   "heightRange": {
+    "count": 198951,
+    "min": 1.5,
+    "max": 540.0,
+    "nonPositive": 0,
+    "nonFinite": 0
+   },
+   "geometryIssues": {},
+   "parseErrors": 0
+  },
+  "countsMatchManifest": true,
+  "hash": {
+   "declared": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+   "recomputedCurrentTree": "sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c",
+   "match": false,
+   "anchorReconstruction": {
+    "ok": true,
+    "hash": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+    "declared": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+    "match": true,
+    "commit": "11fc79a"
+   },
+   "driftCauses": [
+    "public/world/search.json changed after manifest (commit 0481b43, +9 bytes, search extent patch)",
+    "public/world/routing.json added later (commit 6dad44c) and is not covered by compute_release_hash",
+    "manifest.json + data/processed/validation.json were not regenerated"
+   ]
+  },
+  "sidecars": {
+   "manifest.json": {
+    "bytes": 170196,
+    "sha256": "471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3",
+    "mtime": "2026-12-22T12:01:21Z"
+   },
+   "terrain.json": {
+    "bytes": 396744,
+    "sha256": "4c4cd8f344bc6a10ead00b91f9a999f94cfc1d45d326f7b59ee7cb5222099adb",
+    "mtime": "2026-12-22T12:01:17Z"
+   },
+   "search.json": {
+    "bytes": 489821,
+    "sha256": "28902b8b5d3695ea8c18ebdf6f7802746cbc90387053c64961f3ac5d1d00583a",
+    "mtime": "2026-12-22T13:26:56Z"
+   },
+   "overview.png": {
+    "bytes": 4376106,
+    "sha256": "9ef12e71180ea231c6348cd9a65101b685a4a4a00cdba5d15be6d78207c0f465",
+    "mtime": "2026-12-22T12:01:21Z"
+   },
+   "attribution.txt": {
+    "bytes": 832,
+    "sha256": "031fd4e162f43f5c451c39c2d84a43a56e99f6e4b25c0f8ae20abf2961706183",
+    "mtime": "2026-12-22T12:01:21Z"
+   },
+   "routing.json": {
+    "bytes": 11500073,
+    "sha256": "fe4ace7e863ad67dcda56d9f7dd5cef8f1616520fc33d8e7afad72912366fc0f",
+    "mtime": "2026-12-22T13:04:36Z"
+   }
+  },
+  "inputs": {
+   "pbf": {
+    "exists": true,
+    "bytes": 85994364,
+    "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+    "matches_recorded": true,
+    "matches_manifest_inputs": true
+   },
+   "dem": {
+    "exists": true,
+    "bytes": 4975519,
+    "sha256": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba",
+    "matches_recorded": true,
+    "matches_manifest_inputs": true
+   }
+  },
+  "stats": {
+   "countsMatch": true,
+   "issues": [
+    "stats.sizes.searchBytes=489812 stale vs actual 489821",
+    "validation.json hash block claims match=true but recorded computed=sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589 != current sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c"
+   ]
+  },
+  "enrichmentFieldCoverage": {
+   "extraKeyDistinct": 0,
+   "extraTop": [],
+   "groupCounts": {},
+   "note": "baseline has no series/facade/roof/address/stable-id fields: all target enrichment gains start at 0"
+  },
+  "stableIds": {
+   "present": 0,
+   "note": "baseline tiles expose no stable building identifier; v2 must add one"
+  },
+  "strata": {
+   "bands": {
+    "outer": 45433,
+    "periphery": 104373,
+    "centre": 19697,
+    "inner": 29448
+   },
+   "quadrants": {
+    "NW": 54630,
+    "SW": 55067,
+    "NE": 38785,
+    "SE": 50469
+   },
+   "macro": {
+    "residential": 74881,
+    "periphery": 104373,
+    "centre": 19697
+   },
+   "cross": {
+    "outer|NW": 12800,
+    "periphery|NW": 28638,
+    "outer|SW": 10599,
+    "periphery|SW": 34361,
+    "centre|NW": 5315,
+    "inner|NW": 7877,
+    "centre|SW": 4042,
+    "inner|SW": 6065,
+    "centre|NE": 5279,
+    "outer|NE": 10032,
+    "periphery|NE": 15095,
+    "inner|NE": 8379,
+    "centre|SE": 5061,
+    "outer|SE": 12002,
+    "periphery|SE": 26279,
+    "inner|SE": 7127
+   },
+   "definition": "centroid distance from world origin lat0=55.7558 lon0=37.6173 (x east, z south), whole 1024 m tiles"
+  },
+  "rawPbfScan": {
+   "method": "pyosmium SimpleHandler; ways+relations having a building or building:part tag; tag counted if key present",
+   "recorded_at": "2026-12-22T14:05:00Z",
+   "ways": 1101606,
+   "relations": 118069,
+   "building_or_part_entities": 230035,
+   "building_part_entities": 30473,
+   "tag_counts": {
+    "addr:housenumber": 123654,
+    "addr:street": 114840,
+    "addr:place": 9107,
+    "building:levels": 121718,
+    "building:colour": 65416,
+    "roof:shape": 46490,
+    "roof:colour": 28240,
+    "roof:material": 26270,
+    "building:material": 26437,
+    "design:ref": 23225,
+    "design:ref ways": 22235,
+    "design:ref relations": 990,
+    "design:ref distinct": 1232,
+    "start_date": 30799,
+    "height": 15226,
+    "min_height": 8176,
+    "roof:levels": 2464,
+    "roof:height": 4646,
+    "building:architecture": 2754,
+    "building:use": 435
+   },
+   "addr_housenumber_heuristics": {
+    "contains_letter": 80512,
+    "explicit_suffix_word": 68070,
+    "contains_slash": 6383
+   },
+   "cross_check_series_observations": "matches series_observations.json: 22015 building features + 1210 building:part-only = 23225 design:ref; 1210+22015 exact",
+   "top_design_ref": [
+    [
+     "II-18-01/12",
+     1200
+    ],
+    [
+     "II-18-01/МИ вариант «Б»",
+     672
+    ],
+    [
+     "И-209А",
+     619
+    ],
+    [
+     "1-511-4/М",
+     534
+    ],
+    [
+     "П3-2/16",
+     432
+    ],
+    [
+     "II-68-01/16Ю-2/78",
+     421
+    ],
+    [
+     "1-511-3/М",
+     397
+    ],
+    [
+     "II-14",
+     343
+    ],
+    [
+     "П44-1/17 тип 1",
+     340
+    ],
+    [
+     "1-515-4/М",
+     303
+    ],
+    [
+     "Башня Вулыха",
+     303
+    ],
+    [
+     "II-68-01/16Ю",
+     290
+    ],
+    [
+     "II-49-04/Ю вариант «Д»",
+     289
+    ],
+    [
+     "СМ-6",
+     274
+    ],
+    [
+     "1-410",
+     268
+    ],
+    [
+     "II-14-33",
+     239
+    ],
+    [
+     "П43/16",
+     230
+    ],
+    [
+     "1-515-04/9ЮЛ",
+     226
+    ],
+    [
+     "1-510-4/М23",
+     212
+    ],
+    [
+     "1-410-9",
+     210
+    ],
+    [
+     "И-209",
+     204
+    ],
+    [
+     "II-49-06/Ю вариант «Д»",
+     192
+    ],
+    [
+     "П44Т-1/17 тип 1",
+     192
+    ],
+    [
+     "II-01",
+     187
+    ],
+    [
+     "1-515-4/М37",
+     161
+    ],
+    [
+     "1-515-3/Ю37",
+     158
+    ],
+    [
+     "II-18-11/МИ вариант «Б»",
+     156
+    ],
+    [
+     "1605АМ/12",
+     153
+    ],
+    [
+     "П44-1/16 тип 1",
+     128
+    ],
+    [
+     "1605АМ-04/12Ю",
+     128
+    ]
+   ],
+   "tricky_series": [
+    {
+     "pair": "П44-1/17 тип 1|П44Т-1/17 тип 1",
+     "rule": "subseries П44Т must NOT collapse into П44"
+    },
+    {
+     "pair": "II-18-01/12|II-18-01/МИ вариант «Б»",
+     "rule": "variant suffix preserved; family II-18 only at family level"
+    },
+    {
+     "pair": "I-511-4/М|1-511-4/М",
+     "rule": "I-prefix vs digit-1 is ambiguous; never auto-merge"
+    },
+    {
+     "pair": "И-209А|И-209A",
+     "rule": "script-lookalike safe alias (517+2)"
+    },
+    {
+     "pair": "П-44|П44",
+     "rule": "punctuation-safe alias (82+48)"
+    },
+    {
+     "pair": "П44Т|П-44Т|П44-Т",
+     "rule": "punctuation-safe alias (44+4+1), keep distinct from П44"
+    },
+    {
+     "pair": "II-49/Ю вариант «Д»|II-49/Ю вариант Д",
+     "rule": "quote-safe alias (56+1)"
+    },
+    {
+     "pair": "КОПЭ-85;КТЖС-2;КТЖС-5",
+     "rule": "multi-series: unresolved, never pick one series"
+    },
+    {
+     "pair": "1-410 (общежития);Тип IV",
+     "rule": "parenthetical note is not a series; Тип IV is not a series"
+    },
+    {
+     "pair": "Башня Вулыха",
+     "rule": "named building label, not a series"
+    },
+    {
+     "pair": "1-515-04/9ЮЛ|1-515-4/М",
+     "rule": "leading zero and suffix variants preserved"
+    },
+    {
+     "pair": "II-68-01/16Ю-2/78",
+     "rule": "complex multi-part token not truncated"
+    }
+   ],
+   "tricky_address_rules": [
+    "suffix words: корпус/корп./кор/стр./строение/литера/лит./владение/вл.",
+    "slash house numbers (e.g. 12/34), letter suffixes (12А, 12Б), leading zeros",
+    "never conflate корпус / строение / литера / владение; do not join by proximity"
+   ]
+  },
+  "rawEvidence": {
+   "pbfSha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+   "demSha256": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba",
+   "scanMethod": "pyosmium SimpleHandler; ways+relations having a building or building:part tag; tag counted if key present"
+  },
+  "networkSpotChecks": {
+   "fetchedAt": "2026-12-22T14:22:00Z",
+   "checks": [
+    {
+     "url": "https://www.openstreetmap.org/copyright",
+     "httpStatus": 200,
+     "chars": 21371,
+     "finding": "OpenStreetMap data licensed under ODbL 1.0 (OSMF); attribution and share-alike required"
+    },
+    {
+     "url": "https://docs.overturemaps.org/attribution/",
+     "httpStatus": 200,
+     "finding": "Overture attribution/citation required; some datasets are OSM-derived and retain OSM/ODbL attribution"
+    }
+   ],
+   "note": "spot check of primary terms only; D19 source_register.json remains the audited register; not legal advice"
+  },
+  "driftDiagnosis": {
+   "drift": true,
+   "anchorMatch": true,
+   "documentedInInputIntegrity": true,
+   "acceptedForGateOnlyIfAcknowledged": true
+  }
+ },
+ "audit": {
+  "path": "data/enrichment/d20_profile_audit.json",
+  "n": 147,
+  "fieldNames": [
+   "address",
+   "addressQuality",
+   "addressRaw",
+   "band",
+   "buildingId",
+   "checks",
+   "export",
+   "failedChecks",
+   "index",
+   "kind",
+   "notes",
+   "osmId",
+   "provenance",
+   "quadrant",
+   "reason",
+   "sampleId",
+   "sourceEvidence",
+   "stratum",
+   "tile",
+   "uncertainties",
+   "verdict"
+  ],
+  "samples": 147,
+  "foundBuildingIds": 147,
+  "missingBuildingIds": 0,
+  "unknownGeo": 0,
+  "bandCounts": {
+   "centre": 28,
+   "inner": 28,
+   "outer": 33,
+   "periphery": 58
+  },
+  "quadrantCounts": {
+   "NE": 29,
+   "NW": 48,
+   "SE": 28,
+   "SW": 42
+  },
+  "cellsPopulated": 16,
+  "missingEvidence": 0,
+  "noVerdict": 0,
+  "verdicts": {
+   "match": 139,
+   "match_with_uncertainty": 6,
+   "unresolved_ambiguous": 2
+  },
+  "trickyAddressSamples": 147,
+  "trickySeriesTokens": [
+   "1-410 (общежития)",
+   "1-515-04/9ЮЛ",
+   "1605АМ-04",
+   "I-511",
+   "II-18-01/МИ",
+   "II-49/Ю вариант",
+   "II-68-01/16Ю-2/78",
+   "Башня Вулыха",
+   "И-209A",
+   "КОПЭ-85",
+   "П-44",
+   "П44М",
+   "П44Т"
+  ],
+  "macroCounts": {
+   "centre": 28,
+   "residential": 61,
+   "periphery": 58
+  },
+  "checks": [
+   {
+    "id": "H-01",
+    "title": "Independent profile audit contains at least 100 building profiles",
+    "status": "PASS",
+    "blocking": true,
+    "evidence": "samples=147"
+   },
+   {
+    "id": "H-02",
+    "title": "Audit is geographically distributed: centre/residential/periphery ≥25 each, all four quadrants ≥15, ≥12 ring×quadrant cells",
+    "status": "PASS",
+    "blocking": true,
+    "evidence": "macro={'centre': 28, 'residential': 61, 'periphery': 58}; quadrants={'NE': 29, 'NW': 48, 'SE': 28, 'SW': 42}; cells=16; bands={'centre': 28, 'inner': 28, 'outer': 33, 'periphery': 58}"
+   },
+   {
+    "id": "H-03",
+    "title": "Audit includes tricky addresses (≥10 with корпус/строение/литера/владение/slash/letter suffix) and series variants (≥6 variant tokens incl. П44 vs П44Т, II-18 variants, I-511 ambiguity)",
+    "status": "PASS",
+    "blocking": true,
+    "evidence": "trickyAddressSamples=147; trickySeriesTokens=['1-410 (общежития)', '1-515-04/9ЮЛ', '1605АМ-04', 'I-511', 'II-18-01/МИ', 'II-49/Ю вариант', 'II-68-01/16Ю-2/78', 'Башня Вулыха', 'И-209A', 'КОПЭ-85', 'П-44', 'П44М', 'П44Т']"
+   },
+   {
+    "id": "H-04",
+    "title": "Every audited profile carries source evidence and a verdict; building IDs resolve to the v2 export",
+    "status": "PASS",
+    "blocking": true,
+    "evidence": "missingEvidence=0; noVerdict=0; buildingIdsResolved=147; unresolved=0; missing sample IDs=[]",
+    "details": {
+     "verdicts": {
+      "match": 139,
+      "match_with_uncertainty": 6,
+      "unresolved_ambiguous": 2
+     }
+    }
+   }
+  ]
+ },
+ "summaryFile": "data/enrichment/enrichment_summary.json",
+ "summaryKeywordChecks": {
+  "before_after": true,
+  "before_matches_baseline": true,
+  "after_matches_measured": true,
+  "byField": true,
+  "byGeography": true,
+  "uniqueMatches": true,
+  "unmatched": true,
+  "duplicates": true,
+  "conflicts": true,
+  "exclusions": true,
+  "inferred": true,
+  "perSource": true,
+  "sizeImpact": true
+ },
+ "sourceRegister": {
+  "entries": 10,
+  "statuses": {
+   "integrated": 2,
+   "evaluated": 3,
+   "reference-only": 5
+  },
+  "missing": {
+   "url": 0,
+   "licence": 0,
+   "attribution": 0,
+   "evidence": 0
+  },
+  "integratedWithoutLicence": [],
+  "path": "data/enrichment/source_register.json"
+ },
+ "sizeImpact": {
+  "baselineTileBytes": 94823667,
+  "exportTileBytes": 302803819,
+  "exportAllBytes": 303048532,
+  "deltaTileBytes": 207980152
+ },
+ "rebuild": {
+  "requested": true,
+  "runs": [
+   {
+    "run": 1,
+    "exitCode": 0,
+    "seconds": 59.3,
+    "canonicalHash": "sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250",
+    "filesIdentical": true,
+    "manifestHashOk": true,
+    "manifestEntriesOk": true,
+    "outputTail": ".3s\n[export] slots missing 0 hash leftovers 0\n[export] wrote 1404 tile docs 302803819 bytes; enriched 198951\n[export] DONE sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250 in 55.1s\n\n[export] manifest coverage {'series': 19293, 'family': 19753, 'facade_colour': 27895, 'roof_shape': 37966, 'roof_colour': 23551, 'roof_material': 23355, 'year': 31364, 'material': 22720, 'architecture': 198951, 'floors': 103474, 'height': 104268, 'address': 125167, 'use': 198951, 'name': 8977}\n"
+   },
+   {
+    "run": 2,
+    "exitCode": 0,
+    "seconds": 96.2,
+    "canonicalHash": "sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250",
+    "filesIdentical": true,
+    "manifestHashOk": true,
+    "manifestEntriesOk": true,
+    "outputTail": ".8s\n[export] slots missing 0 hash leftovers 0\n[export] wrote 1404 tile docs 302803819 bytes; enriched 198951\n[export] DONE sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250 in 84.0s\n\n[export] manifest coverage {'series': 19293, 'family': 19753, 'facade_colour': 27895, 'roof_shape': 37966, 'roof_colour': 23551, 'roof_material': 23355, 'year': 31364, 'material': 22720, 'architecture': 198951, 'floors': 103474, 'height': 104268, 'address': 125167, 'use': 198951, 'name': 8977}\n"
+   }
+  ],
+  "inputsUnchanged": true,
+  "deterministicAcrossRuns": true,
+  "allFilesIdentical": true
+ },
+ "tests": {
+  "ran": true,
+  "results": [
+   {
+    "cmd": "npm test",
+    "exitCode": 0,
+    "seconds": 6.6,
+    "tail": "ithout an instant stop, then it stops (56.442459ms)\n✔ dt is clamped: huge frames match 0.05 s and tiny frames match 0.001 s (1.580166ms)\n✔ routing graph is a valid compact connected component (3.471083ms)\n✔ A* finds plausible bike routes across Moscow from Red Square (133.619792ms)\n✔ WorldStream.dispose aborts an in-flight fetch and settles the pending request (7.157958ms)\n✔ WorldStream.prune radius follows viewRadius (low quality no longer keeps a radius-3 keep ring) (0.581458ms)\nℹ tests 35\nℹ suites 0\nℹ pass 35\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3483.367709\n\nnpm notice\nnpm notice New minor version of npm available! 11.6.0 -> 11.21.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3\nnpm notice To update run: npm install -g npm@11.21.3\nnpm notice\n"
+   },
+   {
+    "cmd": ".venv/bin/python -m unittest discover -s tools/geo/enrich -p \"test_*.py\"",
+    "exitCode": 0,
+    "seconds": 0.5,
+    "tail": "\n......................................................................\n----------------------------------------------------------------------\nRan 70 tests in 0.180s\n\nOK\n"
+   }
+  ],
+  "allPass": true
+ },
+ "build": {
+  "ran": true,
+  "exitCode": 0,
+  "seconds": 3.6,
+  "tail": "\n> bike-moscow@0.1.0 build\n> tsc --noEmit && vite build\n\nvite v8.4.5 building client environment for production...\ntransforming...\n✓ 35 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.81 kB │ gzip:   0.50 kB\ndist/assets/index-D6ZIhDrB.css   19.47 kB │ gzip:   4.89 kB\ndist/assets/index-CGB0d1Ed.js   821.72 kB │ gzip: 227.79 kB\n\n✓ built in 2.00s\n\nnpm notice\nnpm notice New minor version of npm available! 11.6.0 -> 11.21.3\nnpm notice Changelog: https://github.com/npm/cli/releases/tag/v11.21.3\nnpm notice To update run: npm install -g npm@11.21.3\nnpm notice\n"
+ },
+ "files": {
+  "docEnrichment": "docs/data/DATA_ENRICHMENT.md",
+  "docGate": "docs/data/DATA_GATE.md",
+  "sourceRegister": "data/enrichment/source_register.json",
+  "schema": "docs/data/ENRICHMENT_SCHEMA_V2.md"
+ },
+ "commands": [
+  "/Users/artembritsyn/anaconda3/bin/python3 tools/qa/data_gate_check.py --mode gate --out data/enrichment/d20_gate.json --rebuild-cmd .venv/bin/python tools/geo/enrich/build_export_v2.py --out data/enrichment/export/v2 --rebuild-runs 2 --run-tests --tests-cmd npm test --tests-cmd .venv/bin/python -m unittest discover -s tools/geo/enrich -p \"test_*.py\" --run-build"
+ ],
+ "limitations": [
+  "D18 sidecar: items index-aligned to v1 tiles; bid may repeat across tiles (one building, several tiles). gh formula is not re-derived here; alignment checked via item index and base.sha256.",
+  "PASS requires no blocking FAIL/PARTIAL/NOT_RUN; rebuild executed ≥2×, tests and build run."
+ ],
+ "blockers": []
+}
