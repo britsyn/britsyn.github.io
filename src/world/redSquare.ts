@@ -107,6 +107,35 @@ export function inKremlinWallStrip(x: number, z: number): boolean {
   return false;
 }
 
+// ------------------------------------------------------------------ GUM arcade strip
+/**
+ * Sidewalk strip between the GUM SW facade and the OSM Red Square pedestrian polygon.
+ * The relation 1577673 outer ring stops ~8-10 m short of the arcade, leaving a flat
+ * beige band at the foot of GUM (visible from the mausoleum/north views). Pave from
+ * 2 m inside the arcade line (hidden under the building) out 20 m across the gap;
+ * overlaps the OSM paving slightly with the same texture/UV so no seam shows.
+ */
+const GUM_STRIP_A: [number, number] = [133.9, 71.6];
+const GUM_STRIP_B: [number, number] = [296.5, 223.8];
+const GUM_STRIP_BACK = 2;
+const GUM_STRIP_OUT = 20;
+
+function gumStripNormal(): [number, number] {
+  return stripNormal(GUM_STRIP_A[0], GUM_STRIP_A[1], GUM_STRIP_B[0], GUM_STRIP_B[1]);
+}
+
+/** True inside the granite strip that joins the square paving to the GUM arcade. */
+export function inGumStrip(x: number, z: number): boolean {
+  const ax = GUM_STRIP_A[0], az = GUM_STRIP_A[1];
+  const dx = GUM_STRIP_B[0] - ax, dz = GUM_STRIP_B[1] - az; const l2 = dx * dx + dz * dz;
+  const t = l2 > 1e-9 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+  if (t < 0 || t > 1) return false;
+  const qx = ax + dx * t, qz = az + dz * t;
+  const n = gumStripNormal();
+  const signed = (x - qx) * n[0] + (z - qz) * n[1];
+  return signed >= -GUM_STRIP_BACK && signed <= GUM_STRIP_OUT;
+}
+
 const OVERLAY_LIFT = 0.004;
 const TILE_M = 6; // metres per cobble texture repeat
 const TEX_SIZE = 1024;
@@ -622,6 +651,31 @@ export function buildApronGeometry(
     const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
     addTri(a[0], a[1], b[0], b[1], c[0], c[1]);
     addTri(a[0], a[1], c[0], c[1], d[0], d[1]);
+  }
+
+  // 4) Granite strip joining the square to the GUM arcade (closes the bare band
+  // between the OSM polygon NE edge and the GUM SW facade).
+  {
+    const gdx = GUM_STRIP_B[0] - GUM_STRIP_A[0], gdz = GUM_STRIP_B[1] - GUM_STRIP_A[1];
+    const glen = Math.hypot(gdx, gdz); const gn = Math.max(1, Math.round(glen / 6));
+    const gnorm = gumStripNormal();
+    const GRINGS = 6;
+    const gg: [number, number][][] = [];
+    for (let i = 0; i <= gn; i++) {
+      const t = i / gn;
+      const px = GUM_STRIP_A[0] + gdx * t, pz = GUM_STRIP_A[1] + gdz * t;
+      const row: [number, number][] = [];
+      for (let j = 0; j <= GRINGS; j++) {
+        const off = -GUM_STRIP_BACK + (GUM_STRIP_OUT + GUM_STRIP_BACK) * (j / GRINGS);
+        row.push([px + gnorm[0] * off, pz + gnorm[1] * off]);
+      }
+      gg.push(row);
+    }
+    for (let i = 0; i < gg.length - 1; i++) for (let j = 0; j < GRINGS; j++) {
+      const a = gg[i][j], b = gg[i + 1][j], c = gg[i + 1][j + 1], d = gg[i][j + 1];
+      addTri(a[0], a[1], b[0], b[1], c[0], c[1]);
+      addTri(a[0], a[1], c[0], c[1], d[0], d[1]);
+    }
   }
 
   const g = new THREE.BufferGeometry();

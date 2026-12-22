@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   RED_SQUARE_OUTER, RED_SQUARE_HOLES, pointInRedSquare, triangulateRedSquare,
   generatePavingTextures, generateMacroOverlay, buildRedSquarePaving, getRedSquareBounds,
-  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry, inKremlinWallStrip,
+  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry, inKremlinWallStrip, inGumStrip,
 } from '../src/world/redSquare';
 import type { TerrainSampler } from '../src/world/terrain';
 
@@ -132,4 +132,23 @@ test('Kremlin-wall necropolis strip covers the gap between wall and square polyg
     if (x > 140 && x < 220 && z > 190 && z < 260) nearGap++;
   }
   assert.ok(nearGap > 20, 'strip vertices near the wall gap: ' + nearGap);
+});
+
+
+test('GUM arcade strip closes the bare band between the OSM polygon edge and the GUM facade', () => {
+  // Canonical harness mausoleum camera point that used to sit 3-4 m outside the paving polygon.
+  assert.equal(inGumStrip(225.3, 155.7), true);
+  assert.equal(inGumStrip(215, 170), true);
+  assert.equal(inGumStrip(0, 0), false);
+  assert.equal(inGumStrip(365, 364), false); // St Basil
+  const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
+  const uv = (x: number, z: number): [number, number] => [x / 6, z / 6];
+  const geo = buildApronGeometry(terrain, uv);
+  const pos = geo.getAttribute('position') as import('three').BufferAttribute;
+  let nearGum = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    if (x > 200 && x < 260 && z > 130 && z < 200) nearGum++;
+  }
+  assert.ok(nearGum > 30, 'GUM strip vertices near the facade gap: ' + nearGum);
 });

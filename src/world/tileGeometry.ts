@@ -9,7 +9,7 @@ import {
 } from '../render/facadeMaterials';
 import { isLandmarkExcluded, isRedSquarePavingGreen, isRingTouchingKremlinHull, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
-import { pointInRedSquare, inStBasilApron, inKremlinWallStrip } from './redSquare';
+import { pointInRedSquare, inStBasilApron, inKremlinWallStrip, inGumStrip } from './redSquare';
 
 const GROUND_DROP = 0.3;
 const GREEN_LIFT = 0.02;
@@ -252,7 +252,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       let covered = 0;
       for (let k = 0; k < pts.length - 1; k++) {
         const mx = ox + (pts[k][0] + pts[k + 1][0]) / 2, mz = oz + (pts[k][1] + pts[k + 1][1]) / 2;
-        if (pointInRedSquare(mx, mz) || inStBasilApron(mx, mz) || inKremlinWallStrip(mx, mz)) covered++;
+        if (pointInRedSquare(mx, mz) || inStBasilApron(mx, mz) || inKremlinWallStrip(mx, mz) || inGumStrip(mx, mz)) covered++;
       }
       if (covered * 2 >= pts.length - 1) return;
     }
