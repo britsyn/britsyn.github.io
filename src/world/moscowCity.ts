@@ -64,21 +64,24 @@ let mcMats: McMats | null = null;
 function M(): McMats {
   if (mcMats) return mcMats;
   const tex = curtainTex();
+  // Material names: lm_glass*/lm_steel/lm_gold/lm_granite/lm_cs_trim opt into @bike-11's photo-PBR
+  // landmark pass (curtain-wall glass, brushed metal, gold, granite); the procedural canvas textures
+  // below remain as the fallback when those keys are unknown. Bronze glass and the beacon stay custom.
   const glass = (name: string, color: number, rough = 0.26, metal = 0.55) => {
-    const m = new THREE.MeshStandardMaterial({ name: 'mc_' + name, map: tex, color, roughness: rough, metalness: metal, envMapIntensity: 0.85 });
+    const m = new THREE.MeshStandardMaterial({ name, map: tex, color, roughness: rough, metalness: metal, envMapIntensity: 0.85 });
     return m;
   };
-  const std = (name: string, color: number, o: THREE.MeshStandardMaterialParameters = {}) => { const m = new THREE.MeshStandardMaterial({ color, ...o }); m.name = 'mc_' + name; return m; };
+  const std = (name: string, color: number, o: THREE.MeshStandardMaterialParameters = {}) => { const m = new THREE.MeshStandardMaterial({ color, ...o }); m.name = name; return m; };
   mcMats = {
     glass: {
-      blue: glass('glassBlue', 0x6389a8), silver: glass('glassSilver', 0xb7c4cd, 0.24, 0.55), teal: glass('glassTeal', 0x5f8a8d),
-      bronze: glass('glassBronze', 0xa86f40, 0.32, 0.45), dark: glass('glassDark', 0x3c4c5c, 0.26, 0.55), green: glass('glassGreen', 0x6c9186, 0.28, 0.45),
+      blue: glass('lm_glassBlue', 0x6389a8), silver: glass('lm_glassSilver', 0xb7c4cd, 0.24, 0.55), teal: glass('lm_glassTeal', 0x5f8a8d),
+      bronze: glass('mc_glassBronze', 0xa86f40, 0.32, 0.45), dark: glass('lm_glassDark', 0x3c4c5c, 0.26, 0.55), green: glass('mc_glassGreen', 0x6c9186, 0.28, 0.45),
     },
-    steel: std('steel', 0xc4c8cc, { metalness: 0.72, roughness: 0.34 }),
-    concrete: std('concrete', 0xa39e96, { roughness: 0.9 }),
-    stone: std('stone', 0x827c74, { roughness: 0.86, metalness: 0.02 }),
-    gold: std('gold', 0xd8b055, { metalness: 0.7, roughness: 0.3 }),
-    beacon: std('beacon', 0xff4433, { emissive: 0xcc2211, emissiveIntensity: 1.0, roughness: 0.5 }),
+    steel: std('lm_steel', 0xc4c8cc, { metalness: 0.72, roughness: 0.34 }),
+    concrete: std('lm_cs_trim', 0xa39e96, { roughness: 0.9 }),
+    stone: std('lm_granite', 0x827c74, { roughness: 0.86, metalness: 0.02 }),
+    gold: std('lm_gold', 0xd8b055, { metalness: 0.7, roughness: 0.3 }),
+    beacon: std('mc_beacon', 0xff4433, { emissive: 0xcc2211, emissiveIntensity: 1.0, roughness: 0.5 }),
   };
   return mcMats;
 }
