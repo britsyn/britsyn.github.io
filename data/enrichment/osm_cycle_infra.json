@@ -1,0 +1,3014 @@
+{
+ "schema": "bike-moscow.osm-cycle-infra.v1",
+ "generated_at_utc": "2026-12-22T14:22:39Z",
+ "agent": "osm-cycle (task-37)",
+ "phase": "Phase 0A data research - no rendering",
+ "source": {
+  "path": "data/raw/Moscow.osm.pbf",
+  "bytes": 85994364,
+  "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+  "extract_timestamp": "2026-12-19T00:00:00Z",
+  "generator": "https://download.BBBike.org",
+  "url": "https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf",
+  "licence": "ODbL 1.0 - (c) OpenStreetMap contributors",
+  "attribution": "https://www.openstreetmap.org/copyright"
+ },
+ "method": {
+  "units": "great-circle metres (haversine, R=6371008.8 m) over OSM node geometry",
+  "cycling_network_classes": [
+   "dedicated_cycleway",
+   "shared_path_designated",
+   "onroad_cycle_lane",
+   "onroad_cycle_track"
+  ],
+  "class_rules": {
+   "dedicated_cycleway": "highway=cycleway (bicycle!=no|dismount)",
+   "onroad_cycle_track": "cycleway[|:left|:right|:both]=track|opposite_track on a non-cycleway highway",
+   "onroad_cycle_lane": "cycleway[|:left|:right|:both] in lane/opposite_lane/shared_lane/... or cycleway:*:lane present",
+   "shared_path_designated": "highway=path|footway|pedestrian|bridleway with bicycle=designated",
+   "shared_path_permitted": "same path classes with bicycle=yes|permissive|official (reported separately, not in network total)",
+   "bicycle_access_other": "other highway with bicycle=designated|yes|permissive|official (reported separately)",
+   "cycleway_blocked": "highway=cycleway with bicycle=no|dismount (reported separately)"
+  },
+  "overlap_rule": "one way is counted once in the highest class; left+right/both cycleway tags are not double-counted",
+  "district_assignment": "cycling ways clipped by shapely intersection against OSM admin_level=8 rayon polygons inside the admin_level=4 Moscow boundary; admin_level=5 okrugs aggregate their rayons; residual is reported as unassigned",
+  "district_boundary_source": "OSM boundary=administrative relations in the same PBF (admin_level 4/5/8), assembled from member ways; not authoritative survey boundaries",
+  "district_boundary_warnings": [],
+  "district_boundary_assembly": {
+   "moscow_admin4_relation": 102269,
+   "moscow_admin4_missing_member_ways": 189,
+   "rayon_relations": 120,
+   "rayon_member_ways_missing": 121,
+   "rayons_with_missing_member_ways": 9,
+   "okrug_relations": 10,
+   "okrug_own_member_ways_missing": 183,
+   "note": "polygons assembled from member ways available in this PBF; missing ways at the extract edge truncate some peripheral rayons; okrug geometries are unions of their subarea rayons"
+  },
+  "connectivity": "union-find over shared OSM node ids of network ways; geometric crossings without a shared node do not connect",
+  "read_only": true,
+  "tag_notes": "bicycle=yes on ordinary footways without a designated tag is not counted as cycling network; OSM tag completeness is not ground truth",
+  "limitations": [
+   "OSM completeness is uneven; absence of a tag is not proof that infrastructure is absent.",
+   "A way is counted once even when cycleway:left + cycleway:right describe two separate lanes (km are way length, not summed lane length).",
+   "District clipping uses rayons; tiny slivers (<0.5 m leftover per way) are ignored.",
+   "Connectivity is topological via shared node ids only; it does not validate legal access or actual junction design.",
+   "Bicycle parking capacity is the sum of numeric capacity tags; many features have no capacity tag.",
+   "Ferry bicycle access is reported only where explicitly tagged; most ferry relations carry no bicycle tag."
+  ]
+ },
+ "highway_inventory": {
+  "highway_tagged_ways": 445526,
+  "by_highway": {
+   "footway": 212653,
+   "service": 139438,
+   "path": 18558,
+   "steps": 17691,
+   "secondary": 12839,
+   "tertiary": 12748,
+   "residential": 9836,
+   "unclassified": 5707,
+   "primary": 4975,
+   "secondary_link": 1905,
+   "cycleway": 1880,
+   "track": 1219,
+   "trunk": 1053,
+   "tertiary_link": 935,
+   "construction": 930,
+   "primary_link": 922,
+   "proposed": 653,
+   "pedestrian": 479,
+   "living_street": 321,
+   "trunk_link": 269,
+   "corridor": 242,
+   "busway": 70,
+   "raceway": 64,
+   "platform": 44,
+   "motorway": 42,
+   "bridleway": 31,
+   "elevator": 9,
+   "bus_stop": 5,
+   "rest_area": 3,
+   "street_lamp": 2,
+   "via_ferrata": 1,
+   "services": 1,
+   "road": 1
+  },
+  "length_km_by_highway": {
+   "footway": 14610.57,
+   "service": 13392.18,
+   "path": 2844.3,
+   "residential": 1637.72,
+   "secondary": 1526.23,
+   "tertiary": 1516.08,
+   "primary": 909.94,
+   "unclassified": 788.66,
+   "cycleway": 450.61,
+   "track": 343.47,
+   "trunk": 335.6,
+   "steps": 213.02,
+   "secondary_link": 211.65,
+   "construction": 164.5,
+   "proposed": 162.35,
+   "primary_link": 155.13,
+   "pedestrian": 88.09,
+   "tertiary_link": 77.43,
+   "living_street": 69.01,
+   "trunk_link": 58.72,
+   "motorway": 17.21,
+   "busway": 15.49,
+   "raceway": 15.34,
+   "bridleway": 15.19,
+   "platform": 5.65,
+   "corridor": 4.14,
+   "bus_stop": 0.3,
+   "services": 0.18,
+   "rest_area": 0.1,
+   "via_ferrata": 0.1,
+   "elevator": 0.09,
+   "street_lamp": 0.04,
+   "road": 0.04
+  },
+  "driveable_road_length_km": 20695.57,
+  "path_highway_ways": {
+   "footway": {
+    "ways": 212653,
+    "length_m": 14610569.447706535
+   },
+   "path": {
+    "ways": 18558,
+    "length_m": 2844298.473869128
+   },
+   "pedestrian": {
+    "ways": 479,
+    "length_m": 88091.12253652907
+   },
+   "steps": {
+    "ways": 17691,
+    "length_m": 213023.84332493355
+   },
+   "cycleway": {
+    "ways": 1880,
+    "length_m": 450610.5827661725
+   },
+   "track": {
+    "ways": 1219,
+    "length_m": 343474.6888307506
+   },
+   "bridleway": {
+    "ways": 31,
+    "length_m": 15189.867042395992
+   }
+  },
+  "path_total_km": 18565.26,
+  "cycleway_tag_keys": {
+   "cycleway:right": 1315,
+   "cycleway": 1248,
+   "cycleway:both": 1022,
+   "cycleway:left": 646
+  },
+  "cycleway_tag_values": {
+   "lane": 1783,
+   "no": 1782,
+   "separate": 219,
+   "crossing": 183,
+   "shared_lane": 121,
+   "share_busway": 77,
+   "yes": 28,
+   "shoulder": 25,
+   "track": 6,
+   "opposite_lane": 4,
+   "shared": 3
+  },
+  "bicycle_tag_values_on_highway_ways": {
+   "<none>": 440063,
+   "no": 2591,
+   "designated": 1218,
+   "yes": 1015,
+   "use_sidepath": 406,
+   "dismount": 129,
+   "permissive": 70,
+   "destination": 14,
+   "private": 12,
+   "official": 6,
+   "permit": 1,
+   "limited": 1
+  }
+ },
+ "cycle_network": {
+  "by_class": {
+   "dedicated_cycleway": {
+    "ways": 1880,
+    "length_m": 450610.6,
+    "length_km": 450.61
+   },
+   "shared_path_designated": {
+    "ways": 539,
+    "length_m": 104043.5,
+    "length_km": 104.04
+   },
+   "onroad_cycle_lane": {
+    "ways": 1916,
+    "length_m": 204623.5,
+    "length_km": 204.62
+   },
+   "onroad_cycle_track": {
+    "ways": 6,
+    "length_m": 791.2,
+    "length_km": 0.79
+   },
+   "shared_path_permitted": {
+    "ways": 340,
+    "length_m": 52751.7,
+    "length_km": 52.75
+   },
+   "bicycle_access_other": {
+    "ways": 825,
+    "length_m": 115896.8,
+    "length_km": 115.9
+   },
+   "cycleway_blocked": {
+    "ways": 0,
+    "length_m": 0.0,
+    "length_km": 0.0
+   }
+  },
+  "network_total_ways": 4341,
+  "network_total_km": 760.07,
+  "dedicated_cycleway_km": 450.61,
+  "shared_path_designated_km": 104.04,
+  "onroad_cycle_lane_km": 204.62,
+  "onroad_cycle_track_km": 0.79,
+  "onroad_total_km": 205.41,
+  "bridge_ways": 58,
+  "tunnel_ways": 6,
+  "named_ways": 1881,
+  "surface_by_way": [
+   [
+    "asphalt",
+    3507
+   ],
+   [
+    "<missing>",
+    499
+   ],
+   [
+    "paving_stones",
+    131
+   ],
+   [
+    "paved",
+    49
+   ],
+   [
+    "compacted",
+    32
+   ],
+   [
+    "tartan",
+    29
+   ],
+   [
+    "unpaved",
+    26
+   ],
+   [
+    "ground",
+    25
+   ],
+   [
+    "fine_gravel",
+    22
+   ],
+   [
+    "dirt",
+    6
+   ],
+   [
+    "gravel",
+    6
+   ],
+   [
+    "concrete",
+    6
+   ],
+   [
+    "wood",
+    3
+   ]
+  ],
+  "lit_by_way": [
+   [
+    "yes",
+    2500
+   ],
+   [
+    "<missing>",
+    1716
+   ],
+   [
+    "no",
+    125
+   ]
+  ],
+  "segregated_by_way": [
+   [
+    "<missing>",
+    3518
+   ],
+   [
+    "yes",
+    552
+   ],
+   [
+    "no",
+    271
+   ]
+  ],
+  "class_share_pct": {
+   "dedicated_cycleway": 59.29,
+   "shared_path_designated": 13.69,
+   "onroad_cycle_lane": 26.92,
+   "onroad_cycle_track": 0.1
+  }
+ },
+ "connectivity": {
+  "method": "union-find over shared OSM node ids of network ways (dedicated cycleways, designated shared paths, on-road cycle lanes/tracks); crossings without a shared node are NOT connected; interior nodes join too",
+  "nodes": 33118,
+  "components": 799,
+  "largest_component_m": 19546.0,
+  "largest_component_share_pct": 2.57,
+  "components_under_1km": 601,
+  "largest_components_m": [
+   19546.0,
+   18793.0,
+   18724.0,
+   17296.0,
+   13792.0,
+   13707.0,
+   12203.0,
+   11436.0,
+   10347.0,
+   10187.0
+  ],
+  "dangling_endpoints": 1872,
+  "ways_with_dangling_endpoint": 1542,
+  "ways_with_dangling_endpoint_km": 351.11,
+  "ways_with_two_dangling_ends": 330,
+  "ways_with_two_dangling_ends_km": 109.61,
+  "note": "dangling endpoints are endpoints of open ways whose node is used by exactly one network way; this includes short access spurs and is not by itself a defect"
+ },
+ "districts": {
+  "okrugs": [
+   {
+    "name": "Западный административный округ",
+    "relation_id": 226149,
+    "area_km2": 148.24,
+    "dedicated_cycleway_km": 92.712,
+    "shared_path_designated_km": 15.96,
+    "onroad_cycle_lane_km": 15.639,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 124.311,
+    "bicycle_parking": 208,
+    "bicycle_rental": 14
+   },
+   {
+    "name": "Восточный административный округ",
+    "relation_id": 1320234,
+    "area_km2": 136.32,
+    "dedicated_cycleway_km": 51.9,
+    "shared_path_designated_km": 10.883,
+    "onroad_cycle_lane_km": 41.467,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 104.251,
+    "bicycle_parking": 411,
+    "bicycle_rental": 18
+   },
+   {
+    "name": "Южный административный округ",
+    "relation_id": 1282181,
+    "area_km2": 130.35,
+    "dedicated_cycleway_km": 52.607,
+    "shared_path_designated_km": 21.506,
+    "onroad_cycle_lane_km": 23.637,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 97.75,
+    "bicycle_parking": 262,
+    "bicycle_rental": 13
+   },
+   {
+    "name": "Центральный административный округ",
+    "relation_id": 2162196,
+    "area_km2": 65.58,
+    "dedicated_cycleway_km": 37.417,
+    "shared_path_designated_km": 3.205,
+    "onroad_cycle_lane_km": 35.02,
+    "onroad_cycle_track_km": 0.06,
+    "network_total_km": 75.701,
+    "bicycle_parking": 889,
+    "bicycle_rental": 7
+   },
+   {
+    "name": "Юго-Восточный административный округ",
+    "relation_id": 1278703,
+    "area_km2": 110.53,
+    "dedicated_cycleway_km": 45.805,
+    "shared_path_designated_km": 3.761,
+    "onroad_cycle_lane_km": 24.911,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 74.477,
+    "bicycle_parking": 246,
+    "bicycle_rental": 6
+   },
+   {
+    "name": "Северо-Восточный административный округ",
+    "relation_id": 1252558,
+    "area_km2": 91.21,
+    "dedicated_cycleway_km": 22.517,
+    "shared_path_designated_km": 4.926,
+    "onroad_cycle_lane_km": 23.723,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 51.166,
+    "bicycle_parking": 262,
+    "bicycle_rental": 11
+   },
+   {
+    "name": "Северо-Западный административный округ",
+    "relation_id": 446092,
+    "area_km2": 92.37,
+    "dedicated_cycleway_km": 21.325,
+    "shared_path_designated_km": 12.678,
+    "onroad_cycle_lane_km": 11.45,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 45.454,
+    "bicycle_parking": 249,
+    "bicycle_rental": 4
+   },
+   {
+    "name": "Северный административный округ",
+    "relation_id": 162903,
+    "area_km2": 87.63,
+    "dedicated_cycleway_km": 24.336,
+    "shared_path_designated_km": 7.344,
+    "onroad_cycle_lane_km": 12.22,
+    "onroad_cycle_track_km": 0.731,
+    "network_total_km": 44.632,
+    "bicycle_parking": 227,
+    "bicycle_rental": 2
+   },
+   {
+    "name": "Юго-Западный административный округ",
+    "relation_id": 1304596,
+    "area_km2": 76.61,
+    "dedicated_cycleway_km": 13.492,
+    "shared_path_designated_km": 6.796,
+    "onroad_cycle_lane_km": 14.813,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 35.101,
+    "bicycle_parking": 157,
+    "bicycle_rental": 2
+   },
+   {
+    "name": "Новомосковский административный округ",
+    "relation_id": 2263058,
+    "area_km2": 4.06,
+    "dedicated_cycleway_km": 0.51,
+    "shared_path_designated_km": 0.064,
+    "onroad_cycle_lane_km": 0.433,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.007,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0
+   }
+  ],
+  "rayons": [
+   {
+    "name": "район Раменки",
+    "okrug": "Западный административный округ",
+    "relation_id": 446115,
+    "area_km2": 18.63,
+    "dedicated_cycleway_km": 24.928,
+    "shared_path_designated_km": 2.994,
+    "onroad_cycle_lane_km": 11.178,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 39.1,
+    "bicycle_parking": 73,
+    "bicycle_rental": 4,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Крылатское",
+    "okrug": "Западный административный округ",
+    "relation_id": 240229,
+    "area_km2": 12.08,
+    "dedicated_cycleway_km": 16.79,
+    "shared_path_designated_km": 8.662,
+    "onroad_cycle_lane_km": 1.99,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 27.443,
+    "bicycle_parking": 7,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Марьино",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 455222,
+    "area_km2": 11.66,
+    "dedicated_cycleway_km": 13.877,
+    "shared_path_designated_km": 1.7,
+    "onroad_cycle_lane_km": 10.619,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 26.196,
+    "bicycle_parking": 19,
+    "bicycle_rental": 4,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Можайский район",
+    "okrug": "Западный административный округ",
+    "relation_id": 1257472,
+    "area_km2": 16.82,
+    "dedicated_cycleway_km": 24.043,
+    "shared_path_designated_km": 0.123,
+    "onroad_cycle_lane_km": 0.119,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 24.285,
+    "bicycle_parking": 35,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Измайлово",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1319245,
+    "area_km2": 14.92,
+    "dedicated_cycleway_km": 13.909,
+    "shared_path_designated_km": 2.087,
+    "onroad_cycle_lane_km": 3.546,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 19.541,
+    "bicycle_parking": 59,
+    "bicycle_rental": 5,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Тверской район",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1257786,
+    "area_km2": 7.24,
+    "dedicated_cycleway_km": 4.494,
+    "shared_path_designated_km": 1.096,
+    "onroad_cycle_lane_km": 11.92,
+    "onroad_cycle_track_km": 0.06,
+    "network_total_km": 17.57,
+    "bicycle_parking": 147,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Вешняки",
+    "okrug": "Восточный административный округ",
+    "relation_id": 574667,
+    "area_km2": 10.43,
+    "dedicated_cycleway_km": 15.316,
+    "shared_path_designated_km": 0.009,
+    "onroad_cycle_lane_km": 1.328,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 16.653,
+    "bicycle_parking": 31,
+    "bicycle_rental": 4,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Нагатинский Затон",
+    "okrug": "Южный административный округ",
+    "relation_id": 455460,
+    "area_km2": 9.5,
+    "dedicated_cycleway_km": 11.784,
+    "shared_path_designated_km": 3.766,
+    "onroad_cycle_lane_km": 1.034,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 16.583,
+    "bicycle_parking": 27,
+    "bicycle_rental": 3,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Отрадное",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 445282,
+    "area_km2": 9.97,
+    "dedicated_cycleway_km": 5.196,
+    "shared_path_designated_km": 1.938,
+    "onroad_cycle_lane_km": 8.771,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 15.905,
+    "bicycle_parking": 11,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Хамовники",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1255987,
+    "area_km2": 9.98,
+    "dedicated_cycleway_km": 11.084,
+    "shared_path_designated_km": 0.057,
+    "onroad_cycle_lane_km": 2.989,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 14.13,
+    "bicycle_parking": 127,
+    "bicycle_rental": 2,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Братеево",
+    "okrug": "Южный административный округ",
+    "relation_id": 531287,
+    "area_km2": 7.5,
+    "dedicated_cycleway_km": 9.965,
+    "shared_path_designated_km": 2.093,
+    "onroad_cycle_lane_km": 1.415,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 13.473,
+    "bicycle_parking": 3,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Сокольники",
+    "okrug": "Восточный административный округ",
+    "relation_id": 364551,
+    "area_km2": 10.15,
+    "dedicated_cycleway_km": 1.413,
+    "shared_path_designated_km": 5.068,
+    "onroad_cycle_lane_km": 6.831,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 13.312,
+    "bicycle_parking": 35,
+    "bicycle_rental": 5,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Люблино",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 455203,
+    "area_km2": 17.69,
+    "dedicated_cycleway_km": 2.613,
+    "shared_path_designated_km": 1.189,
+    "onroad_cycle_lane_km": 9.011,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 12.813,
+    "bicycle_parking": 22,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Даниловский район",
+    "okrug": "Южный административный округ",
+    "relation_id": 1281209,
+    "area_km2": 12.39,
+    "dedicated_cycleway_km": 6.564,
+    "shared_path_designated_km": 3.39,
+    "onroad_cycle_lane_km": 2.591,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 12.545,
+    "bicycle_parking": 85,
+    "bicycle_rental": 5,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Митино",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 442733,
+    "area_km2": 12.42,
+    "dedicated_cycleway_km": 10.418,
+    "shared_path_designated_km": 2.064,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 12.482,
+    "bicycle_parking": 54,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Орехово-Борисово Северное",
+    "okrug": "Южный административный округ",
+    "relation_id": 455539,
+    "area_km2": 7.36,
+    "dedicated_cycleway_km": 6.553,
+    "shared_path_designated_km": 0.679,
+    "onroad_cycle_lane_km": 4.272,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 11.504,
+    "bicycle_parking": 22,
+    "bicycle_rental": 2,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Гольяново",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1319142,
+    "area_km2": 14.26,
+    "dedicated_cycleway_km": 0.979,
+    "shared_path_designated_km": 0.704,
+    "onroad_cycle_lane_km": 9.418,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 11.1,
+    "bicycle_parking": 51,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Академический район",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1281220,
+    "area_km2": 5.65,
+    "dedicated_cycleway_km": 0.196,
+    "shared_path_designated_km": 0.99,
+    "onroad_cycle_lane_km": 9.735,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 10.921,
+    "bicycle_parking": 34,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Метрогородок",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1319078,
+    "area_km2": 27.22,
+    "dedicated_cycleway_km": 1.596,
+    "shared_path_designated_km": 1.841,
+    "onroad_cycle_lane_km": 6.356,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.793,
+    "bicycle_parking": 22,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Южное Тушино",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 446080,
+    "area_km2": 7.82,
+    "dedicated_cycleway_km": 2.493,
+    "shared_path_designated_km": 0.964,
+    "onroad_cycle_lane_km": 6.192,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.649,
+    "bicycle_parking": 24,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Басманный район",
+    "okrug": "Центральный административный округ",
+    "relation_id": 2162195,
+    "area_km2": 8.33,
+    "dedicated_cycleway_km": 2.958,
+    "shared_path_designated_km": 0.339,
+    "onroad_cycle_lane_km": 6.054,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.352,
+    "bicycle_parking": 172,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Выхино-Жулебино",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 548619,
+    "area_km2": 14.96,
+    "dedicated_cycleway_km": 6.185,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 3.003,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.189,
+    "bicycle_parking": 38,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Перово",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1299013,
+    "area_km2": 9.86,
+    "dedicated_cycleway_km": 3.43,
+    "shared_path_designated_km": 0.096,
+    "onroad_cycle_lane_km": 5.615,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.141,
+    "bicycle_parking": 46,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Мещанский район",
+    "okrug": "Центральный административный округ",
+    "relation_id": 364001,
+    "area_km2": 4.47,
+    "dedicated_cycleway_km": 3.495,
+    "shared_path_designated_km": 0.656,
+    "onroad_cycle_lane_km": 4.884,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.035,
+    "bicycle_parking": 40,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Капотня",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 455208,
+    "area_km2": 8.03,
+    "dedicated_cycleway_km": 9.023,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 9.023,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Ясенево",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 951334,
+    "area_km2": 24.6,
+    "dedicated_cycleway_km": 1.993,
+    "shared_path_designated_km": 4.399,
+    "onroad_cycle_lane_km": 2.093,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 8.485,
+    "bicycle_parking": 6,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Строгино",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 434560,
+    "area_km2": 16.6,
+    "dedicated_cycleway_km": 1.115,
+    "shared_path_designated_km": 3.921,
+    "onroad_cycle_lane_km": 3.379,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 8.415,
+    "bicycle_parking": 17,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Ивановское",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1319263,
+    "area_km2": 10.05,
+    "dedicated_cycleway_km": 7.847,
+    "shared_path_designated_km": 0.032,
+    "onroad_cycle_lane_km": 0.004,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 7.883,
+    "bicycle_parking": 32,
+    "bicycle_rental": 2,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Тимирязевский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 445276,
+    "area_km2": 10.42,
+    "dedicated_cycleway_km": 2.245,
+    "shared_path_designated_km": 3.071,
+    "onroad_cycle_lane_km": 2.551,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 7.866,
+    "bicycle_parking": 13,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Коптево",
+    "okrug": "Северный административный округ",
+    "relation_id": 445277,
+    "area_km2": 4.75,
+    "dedicated_cycleway_km": 3.509,
+    "shared_path_designated_km": 1.85,
+    "onroad_cycle_lane_km": 2.237,
+    "onroad_cycle_track_km": 0.153,
+    "network_total_km": 7.749,
+    "bicycle_parking": 13,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Тропарёво-Никулино",
+    "okrug": "Западный административный округ",
+    "relation_id": 1292731,
+    "area_km2": 11.2,
+    "dedicated_cycleway_km": 5.162,
+    "shared_path_designated_km": 2.146,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 7.307,
+    "bicycle_parking": 6,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Нагатино-Садовники",
+    "okrug": "Южный административный округ",
+    "relation_id": 535655,
+    "area_km2": 7.68,
+    "dedicated_cycleway_km": 2.777,
+    "shared_path_designated_km": 3.384,
+    "onroad_cycle_lane_km": 1.123,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 7.284,
+    "bicycle_parking": 4,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Орехово-Борисово Южное",
+    "okrug": "Южный административный округ",
+    "relation_id": 456807,
+    "area_km2": 7.11,
+    "dedicated_cycleway_km": 0.33,
+    "shared_path_designated_km": 1.003,
+    "onroad_cycle_lane_km": 5.828,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 7.162,
+    "bicycle_parking": 24,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Останкинский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1250619,
+    "area_km2": 12.42,
+    "dedicated_cycleway_km": 2.528,
+    "shared_path_designated_km": 0.684,
+    "onroad_cycle_lane_km": 3.854,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 7.065,
+    "bicycle_parking": 78,
+    "bicycle_rental": 7,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Северное Тушино",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 445279,
+    "area_km2": 9.16,
+    "dedicated_cycleway_km": 5.084,
+    "shared_path_designated_km": 1.868,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 6.952,
+    "bicycle_parking": 53,
+    "bicycle_rental": 3,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Филёвский Парк",
+    "okrug": "Западный административный округ",
+    "relation_id": 446112,
+    "area_km2": 9.52,
+    "dedicated_cycleway_km": 5.072,
+    "shared_path_designated_km": 0.799,
+    "onroad_cycle_lane_km": 1.04,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 6.911,
+    "bicycle_parking": 11,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Пресненский район",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1275551,
+    "area_km2": 11.53,
+    "dedicated_cycleway_km": 5.805,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 1.054,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 6.859,
+    "bicycle_parking": 111,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Проспект Вернадского",
+    "okrug": "Западный административный округ",
+    "relation_id": 1292679,
+    "area_km2": 4.62,
+    "dedicated_cycleway_km": 5.4,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 1.312,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 6.711,
+    "bicycle_parking": 5,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Дорогомилово",
+    "okrug": "Западный административный округ",
+    "relation_id": 446114,
+    "area_km2": 7.72,
+    "dedicated_cycleway_km": 6.087,
+    "shared_path_designated_km": 0.614,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 6.702,
+    "bicycle_parking": 36,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Замоскворечье",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1255942,
+    "area_km2": 4.25,
+    "dedicated_cycleway_km": 2.58,
+    "shared_path_designated_km": 0.52,
+    "onroad_cycle_lane_km": 2.965,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 6.065,
+    "bicycle_parking": 96,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Головинский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 445297,
+    "area_km2": 8.77,
+    "dedicated_cycleway_km": 5.515,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.515,
+    "bicycle_parking": 21,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Марьина Роща",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1252407,
+    "area_km2": 4.64,
+    "dedicated_cycleway_km": 0.371,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 5.029,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.4,
+    "bicycle_parking": 13,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Гагаринский район",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1281648,
+    "area_km2": 5.48,
+    "dedicated_cycleway_km": 5.184,
+    "shared_path_designated_km": 0.173,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.357,
+    "bicycle_parking": 24,
+    "bicycle_rental": 2,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Москворечье-Сабурово",
+    "okrug": "Южный административный округ",
+    "relation_id": 455528,
+    "area_km2": 10.01,
+    "dedicated_cycleway_km": 5.021,
+    "shared_path_designated_km": 0.281,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.302,
+    "bicycle_parking": 9,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Северное Медведково",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446086,
+    "area_km2": 5.66,
+    "dedicated_cycleway_km": 3.858,
+    "shared_path_designated_km": 0.006,
+    "onroad_cycle_lane_km": 1.417,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.281,
+    "bicycle_parking": 16,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Чертаново Северное",
+    "okrug": "Южный административный округ",
+    "relation_id": 535680,
+    "area_km2": 6.15,
+    "dedicated_cycleway_km": 1.765,
+    "shared_path_designated_km": 2.056,
+    "onroad_cycle_lane_km": 1.413,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.234,
+    "bicycle_parking": 5,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Лефортово",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 1278064,
+    "area_km2": 8.94,
+    "dedicated_cycleway_km": 4.161,
+    "shared_path_designated_km": 0.522,
+    "onroad_cycle_lane_km": 0.373,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 5.056,
+    "bicycle_parking": 62,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Бескудниковский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 446082,
+    "area_km2": 3.27,
+    "dedicated_cycleway_km": 3.758,
+    "shared_path_designated_km": 0.93,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 4.689,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Хорошёвский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 445299,
+    "area_km2": 8.47,
+    "dedicated_cycleway_km": 3.408,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 1.029,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 4.437,
+    "bicycle_parking": 14,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Зябликово",
+    "okrug": "Южный административный округ",
+    "relation_id": 531264,
+    "area_km2": 4.5,
+    "dedicated_cycleway_km": 1.531,
+    "shared_path_designated_km": 0.173,
+    "onroad_cycle_lane_km": 2.324,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 4.029,
+    "bicycle_parking": 13,
+    "bicycle_rental": 2,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Якиманка",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1275627,
+    "area_km2": 4.76,
+    "dedicated_cycleway_km": 3.539,
+    "shared_path_designated_km": 0.375,
+    "onroad_cycle_lane_km": 0.071,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.986,
+    "bicycle_parking": 67,
+    "bicycle_rental": 3,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Южное Медведково",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446087,
+    "area_km2": 3.85,
+    "dedicated_cycleway_km": 1.81,
+    "shared_path_designated_km": 0.299,
+    "onroad_cycle_lane_km": 1.837,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.946,
+    "bicycle_parking": 28,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Соколиная Гора",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1299031,
+    "area_km2": 7.83,
+    "dedicated_cycleway_km": 0.17,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 3.734,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.904,
+    "bicycle_parking": 17,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Восточное Измайлово",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1255704,
+    "area_km2": 3.78,
+    "dedicated_cycleway_km": 1.088,
+    "shared_path_designated_km": 0.809,
+    "onroad_cycle_lane_km": 2.003,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.9,
+    "bicycle_parking": 25,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Тёплый Стан",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 951336,
+    "area_km2": 8.32,
+    "dedicated_cycleway_km": 3.875,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.875,
+    "bicycle_parking": 9,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Таганский район",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1275608,
+    "area_km2": 8.02,
+    "dedicated_cycleway_km": 0.959,
+    "shared_path_designated_km": 0.161,
+    "onroad_cycle_lane_km": 2.7,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.82,
+    "bicycle_parking": 52,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Покровское-Стрешнево",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 446081,
+    "area_km2": 12.97,
+    "dedicated_cycleway_km": 1.625,
+    "shared_path_designated_km": 1.521,
+    "onroad_cycle_lane_km": 0.514,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.66,
+    "bicycle_parking": 56,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Красносельский район",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1257218,
+    "area_km2": 4.95,
+    "dedicated_cycleway_km": 1.279,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 2.381,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.659,
+    "bicycle_parking": 44,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Царицыно",
+    "okrug": "Южный административный округ",
+    "relation_id": 950641,
+    "area_km2": 8.26,
+    "dedicated_cycleway_km": 1.162,
+    "shared_path_designated_km": 1.23,
+    "onroad_cycle_lane_km": 1.264,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.656,
+    "bicycle_parking": 12,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Марфино",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1250724,
+    "area_km2": 2.08,
+    "dedicated_cycleway_km": 1.694,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 1.578,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.272,
+    "bicycle_parking": 3,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Дмитровский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 445278,
+    "area_km2": 7.01,
+    "dedicated_cycleway_km": 3.26,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.26,
+    "bicycle_parking": 12,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Печатники",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 455451,
+    "area_km2": 18.29,
+    "dedicated_cycleway_km": 2.98,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.255,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.235,
+    "bicycle_parking": 12,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Коньково",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 952191,
+    "area_km2": 7.74,
+    "dedicated_cycleway_km": 1.229,
+    "shared_path_designated_km": 0.701,
+    "onroad_cycle_lane_km": 1.27,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.201,
+    "bicycle_parking": 18,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Рязанский район",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 1255563,
+    "area_km2": 6.33,
+    "dedicated_cycleway_km": 2.603,
+    "shared_path_designated_km": 0.351,
+    "onroad_cycle_lane_km": 0.195,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.149,
+    "bicycle_parking": 29,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Донской район",
+    "okrug": "Южный административный округ",
+    "relation_id": 444908,
+    "area_km2": 5.64,
+    "dedicated_cycleway_km": 0.216,
+    "shared_path_designated_km": 1.571,
+    "onroad_cycle_lane_km": 1.332,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.12,
+    "bicycle_parking": 34,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Сокол",
+    "okrug": "Северный административный округ",
+    "relation_id": 445280,
+    "area_km2": 3.48,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 3.097,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 3.097,
+    "bicycle_parking": 31,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Новокосино",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1255602,
+    "area_km2": 3.74,
+    "dedicated_cycleway_km": 2.779,
+    "shared_path_designated_km": 0.185,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.963,
+    "bicycle_parking": 21,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Чертаново Южное",
+    "okrug": "Южный административный округ",
+    "relation_id": 950664,
+    "area_km2": 9.05,
+    "dedicated_cycleway_km": 2.612,
+    "shared_path_designated_km": 0.172,
+    "onroad_cycle_lane_km": 0.13,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.914,
+    "bicycle_parking": 4,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Войковский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 446078,
+    "area_km2": 5.28,
+    "dedicated_cycleway_km": 1.046,
+    "shared_path_designated_km": 0.49,
+    "onroad_cycle_lane_km": 0.784,
+    "onroad_cycle_track_km": 0.578,
+    "network_total_km": 2.9,
+    "bicycle_parking": 16,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Текстильщики",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 455184,
+    "area_km2": 4.77,
+    "dedicated_cycleway_km": 1.695,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 1.174,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.868,
+    "bicycle_parking": 11,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Солнцево",
+    "okrug": "Западный административный округ",
+    "relation_id": 446116,
+    "area_km2": 18.44,
+    "dedicated_cycleway_km": 2.116,
+    "shared_path_designated_km": 0.621,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.736,
+    "bicycle_parking": 15,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Кузьминки",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 444812,
+    "area_km2": 7.91,
+    "dedicated_cycleway_km": 2.25,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.281,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.531,
+    "bicycle_parking": 9,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Щукино",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 431464,
+    "area_km2": 7.88,
+    "dedicated_cycleway_km": 0.578,
+    "shared_path_designated_km": 0.32,
+    "onroad_cycle_lane_km": 1.366,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.263,
+    "bicycle_parking": 22,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Левобережный",
+    "okrug": "Северный административный округ",
+    "relation_id": 445273,
+    "area_km2": 6.35,
+    "dedicated_cycleway_km": 0.496,
+    "shared_path_designated_km": 1.003,
+    "onroad_cycle_lane_km": 0.758,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.258,
+    "bicycle_parking": 25,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Новогиреево",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1298976,
+    "area_km2": 4.36,
+    "dedicated_cycleway_km": 1.203,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.854,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.058,
+    "bicycle_parking": 19,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Куркино",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 442741,
+    "area_km2": 7.65,
+    "dedicated_cycleway_km": 0.012,
+    "shared_path_designated_km": 2.021,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 2.034,
+    "bicycle_parking": 3,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Бутырский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1252424,
+    "area_km2": 4.98,
+    "dedicated_cycleway_km": 1.422,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.573,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.994,
+    "bicycle_parking": 12,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Беговой",
+    "okrug": "Северный административный округ",
+    "relation_id": 445298,
+    "area_km2": 4.02,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 1.765,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.765,
+    "bicycle_parking": 11,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Северное Измайлово",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1255680,
+    "area_km2": 4.13,
+    "dedicated_cycleway_km": 0.351,
+    "shared_path_designated_km": 0.054,
+    "onroad_cycle_lane_km": 1.345,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.75,
+    "bicycle_parking": 27,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Котловка",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1292211,
+    "area_km2": 3.9,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.506,
+    "onroad_cycle_lane_km": 1.215,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.722,
+    "bicycle_parking": 27,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Ростокино",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446272,
+    "area_km2": 3.48,
+    "dedicated_cycleway_km": 0.927,
+    "shared_path_designated_km": 0.667,
+    "onroad_cycle_lane_km": 0.093,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.687,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Нагорный район",
+    "okrug": "Южный административный округ",
+    "relation_id": 535662,
+    "area_km2": 5.3,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 1.561,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.561,
+    "bicycle_parking": 8,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Черёмушки",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1281263,
+    "area_km2": 5.42,
+    "dedicated_cycleway_km": 1.011,
+    "shared_path_designated_km": 0.027,
+    "onroad_cycle_lane_km": 0.5,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.537,
+    "bicycle_parking": 10,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Преображенское",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1299106,
+    "area_km2": 5.53,
+    "dedicated_cycleway_km": 1.057,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.432,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.489,
+    "bicycle_parking": 6,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Свиблово",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1250618,
+    "area_km2": 4.38,
+    "dedicated_cycleway_km": 0.275,
+    "shared_path_designated_km": 0.987,
+    "onroad_cycle_lane_km": 0.139,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.401,
+    "bicycle_parking": 26,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Бирюлёво Западное",
+    "okrug": "Южный административный округ",
+    "relation_id": 950658,
+    "area_km2": 8.38,
+    "dedicated_cycleway_km": 1.39,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.39,
+    "bicycle_parking": 1,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Бибирево",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446085,
+    "area_km2": 6.35,
+    "dedicated_cycleway_km": 1.268,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.268,
+    "bicycle_parking": 10,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Арбат",
+    "okrug": "Центральный административный округ",
+    "relation_id": 1257484,
+    "area_km2": 2.06,
+    "dedicated_cycleway_km": 1.223,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.223,
+    "bicycle_parking": 33,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Лосиноостровский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1252448,
+    "area_km2": 5.32,
+    "dedicated_cycleway_km": 1.123,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.123,
+    "bicycle_parking": 10,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Бирюлёво Восточное",
+    "okrug": "Южный административный округ",
+    "relation_id": 950639,
+    "area_km2": 14.7,
+    "dedicated_cycleway_km": 0.043,
+    "shared_path_designated_km": 0.146,
+    "onroad_cycle_lane_km": 0.91,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.099,
+    "bicycle_parking": 3,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Ярославский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446271,
+    "area_km2": 8.27,
+    "dedicated_cycleway_km": 1.058,
+    "shared_path_designated_km": 0.012,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.07,
+    "bicycle_parking": 5,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Фили-Давыдково",
+    "okrug": "Западный административный округ",
+    "relation_id": 446111,
+    "area_km2": 6.96,
+    "dedicated_cycleway_km": 1.02,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 1.02,
+    "bicycle_parking": 14,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Очаково-Матвеевское",
+    "okrug": "Западный административный округ",
+    "relation_id": 1292749,
+    "area_km2": 17.44,
+    "dedicated_cycleway_km": 0.987,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.987,
+    "bicycle_parking": 4,
+    "bicycle_rental": 3,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Коммунарка",
+    "okrug": "Новомосковский административный округ",
+    "relation_id": 380704,
+    "area_km2": 2.6,
+    "dedicated_cycleway_km": 0.51,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.433,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.943,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 13,
+    "boundary_partial": true
+   },
+   {
+    "name": "Алексеевский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1250526,
+    "area_km2": 5.14,
+    "dedicated_cycleway_km": 0.47,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.432,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.902,
+    "bicycle_parking": 9,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Кунцево",
+    "okrug": "Западный административный округ",
+    "relation_id": 226927,
+    "area_km2": 13.18,
+    "dedicated_cycleway_km": 0.893,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.893,
+    "bicycle_parking": 2,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 32,
+    "boundary_partial": true
+   },
+   {
+    "name": "район Чертаново Центральное",
+    "okrug": "Южный административный округ",
+    "relation_id": 951305,
+    "area_km2": 6.82,
+    "dedicated_cycleway_km": 0.892,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.892,
+    "bicycle_parking": 8,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Лианозово",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446084,
+    "area_km2": 5.59,
+    "dedicated_cycleway_km": 0.51,
+    "shared_path_designated_km": 0.333,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.843,
+    "bicycle_parking": 9,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Восточное Дегунино",
+    "okrug": "Северный административный округ",
+    "relation_id": 445285,
+    "area_km2": 3.84,
+    "dedicated_cycleway_km": 0.823,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.823,
+    "bicycle_parking": 5,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Богородское",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1319060,
+    "area_km2": 8.71,
+    "dedicated_cycleway_km": 0.579,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.579,
+    "bicycle_parking": 19,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Нижегородский район",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 1278046,
+    "area_km2": 7.42,
+    "dedicated_cycleway_km": 0.361,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.361,
+    "bicycle_parking": 21,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Западное Дегунино",
+    "okrug": "Северный административный округ",
+    "relation_id": 445275,
+    "area_km2": 7.54,
+    "dedicated_cycleway_km": 0.274,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.274,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Ново-Переделкино",
+    "okrug": "Западный административный округ",
+    "relation_id": 446117,
+    "area_km2": 11.64,
+    "dedicated_cycleway_km": 0.216,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.216,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Косино-Ухтомский",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1255576,
+    "area_km2": 1.49,
+    "dedicated_cycleway_km": 0.185,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.185,
+    "bicycle_parking": 1,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 2,
+    "boundary_partial": true
+   },
+   {
+    "name": "район Внуково",
+    "okrug": "Новомосковский административный округ",
+    "relation_id": 380708,
+    "area_km2": 1.46,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.064,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.064,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 27,
+    "boundary_partial": true
+   },
+   {
+    "name": "Южнопортовый район",
+    "okrug": "Юго-Восточный административный округ",
+    "relation_id": 1278096,
+    "area_km2": 4.53,
+    "dedicated_cycleway_km": 0.056,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.056,
+    "bicycle_parking": 16,
+    "bicycle_rental": 1,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Алтуфьевский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 446083,
+    "area_km2": 3.26,
+    "dedicated_cycleway_km": 0.007,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.007,
+    "bicycle_parking": 1,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Северное Бутово",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1257455,
+    "area_km2": 0.96,
+    "dedicated_cycleway_km": 0.004,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.004,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 5,
+    "boundary_partial": true
+   },
+   {
+    "name": "Филимонковский район",
+    "okrug": "Новомосковский административный округ",
+    "relation_id": 380705,
+    "area_km2": 1.15,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 17,
+    "boundary_partial": true
+   },
+   {
+    "name": "район Хорошёво-Мнёвники",
+    "okrug": "Северо-Западный административный округ",
+    "relation_id": 428431,
+    "area_km2": 17.88,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 20,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Ховрино",
+    "okrug": "Северный административный округ",
+    "relation_id": 445274,
+    "area_km2": 5.22,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Савёловский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 445281,
+    "area_km2": 2.62,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 5,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Молжаниновский район",
+    "okrug": "Северный административный округ",
+    "relation_id": 445283,
+    "area_km2": 1.98,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 2,
+    "boundary_partial": true
+   },
+   {
+    "name": "район Северный",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 445284,
+    "area_km2": 1.0,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 4,
+    "boundary_partial": true
+   },
+   {
+    "name": "район Аэропорт",
+    "okrug": "Северный административный округ",
+    "relation_id": 446079,
+    "area_km2": 4.63,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 40,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Бабушкинский район",
+    "okrug": "Северо-Восточный административный округ",
+    "relation_id": 1252465,
+    "area_km2": 4.89,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 24,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Восточный",
+    "okrug": "Восточный административный округ",
+    "relation_id": 1255775,
+    "area_km2": 0.05,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 0,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 19,
+    "boundary_partial": true
+   },
+   {
+    "name": "Ломоносовский район",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1281702,
+    "area_km2": 3.29,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "район Зюзино",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1292286,
+    "area_km2": 5.33,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 7,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   },
+   {
+    "name": "Обручевский район",
+    "okrug": "Юго-Западный административный округ",
+    "relation_id": 1292499,
+    "area_km2": 6.0,
+    "dedicated_cycleway_km": 0.0,
+    "shared_path_designated_km": 0.0,
+    "onroad_cycle_lane_km": 0.0,
+    "onroad_cycle_track_km": 0.0,
+    "network_total_km": 0.0,
+    "bicycle_parking": 15,
+    "bicycle_rental": 0,
+    "boundary_missing_member_ways": 0,
+    "boundary_partial": false
+   }
+  ],
+  "unassigned_network_km_by_class": {
+   "dedicated_cycleway": 87.99,
+   "shared_path_designated": 16.92,
+   "onroad_cycle_lane": 1.309
+  },
+  "district_clipping_total_km": 653.847,
+  "coverage": {
+   "rayon_polygons_used": 120,
+   "rayon_area_sum_km2": 944.4,
+   "network_km_clipped_to_rayons": 653.85,
+   "network_km_unassigned": 106.22,
+   "unassigned_network_pct": 13.97,
+   "parking_features_total": 3283,
+   "parking_features_clipped_to_rayons": 2911,
+   "rental_features_total": 90,
+   "rental_features_clipped_to_rayons": 77,
+   "caveat": "rayon boundaries assembled from member ways in this PBF are incomplete at the extract edge (121 member ways missing in 9 of 120 rayons); a share of network length and points falls outside the assembled polygons and is reported as unassigned, not silently dropped or reassigned. District rows for the 9 partial-boundary rayons understate actual values."
+  },
+  "way_primary_rayon_top": [
+   [
+    "район Раменки",
+    190
+   ],
+   [
+    "Тверской район",
+    162
+   ],
+   [
+    "район Люблино",
+    134
+   ],
+   [
+    "Академический район",
+    119
+   ],
+   [
+    "район Марьино",
+    118
+   ],
+   [
+    "Можайский район",
+    108
+   ],
+   [
+    "Мещанский район",
+    106
+   ],
+   [
+    "район Крылатское",
+    96
+   ],
+   [
+    "район Отрадное",
+    92
+   ],
+   [
+    "район Южное Тушино",
+    92
+   ],
+   [
+    "район Нагатинский Затон",
+    87
+   ],
+   [
+    "район Марьина Роща",
+    85
+   ],
+   [
+    "район Братеево",
+    80
+   ],
+   [
+    "Даниловский район",
+    77
+   ],
+   [
+    "район Сокольники",
+    77
+   ]
+  ]
+ },
+ "bicycle_parking": {
+  "features": 3283,
+  "by_geometry": {
+   "Node": 3267,
+   "Way": 15,
+   "Relation": 1
+  },
+  "capacity_sum_known": 14054,
+  "features_with_capacity": 1922,
+  "features_without_capacity": 1361,
+  "capacity_max": 100,
+  "capacity_median": 6,
+  "by_type": [
+   [
+    "<missing>",
+    1340
+   ],
+   [
+    "stands",
+    1311
+   ],
+   [
+    "wall_loops",
+    487
+   ],
+   [
+    "rack",
+    97
+   ],
+   [
+    "shed",
+    13
+   ],
+   [
+    "ground_slots",
+    6
+   ],
+   [
+    "building",
+    5
+   ],
+   [
+    "bollard",
+    5
+   ],
+   [
+    "crossbar",
+    5
+   ],
+   [
+    "saddle_holder",
+    3
+   ],
+   [
+    "handlebar_holder",
+    2
+   ],
+   [
+    "wave",
+    2
+   ],
+   [
+    "safe_loops",
+    2
+   ],
+   [
+    "anchors",
+    1
+   ],
+   [
+    "спираль",
+    1
+   ]
+  ],
+  "covered": [
+   [
+    "no",
+    1790
+   ],
+   [
+    "<missing>",
+    1361
+   ],
+   [
+    "yes",
+    132
+   ]
+  ],
+  "access": [
+   [
+    "<missing>",
+    2869
+   ],
+   [
+    "yes",
+    320
+   ],
+   [
+    "private",
+    61
+   ],
+   [
+    "permissive",
+    17
+   ],
+   [
+    "customers",
+    14
+   ],
+   [
+    "no",
+    1
+   ],
+   [
+    "permit",
+    1
+   ]
+  ],
+  "operator_top": [
+   [
+    "Пятёрочка",
+    8
+   ],
+   [
+    "ГБОУ Школа 1517",
+    3
+   ],
+   [
+    "KFC",
+    3
+   ],
+   [
+    "Moscow State University",
+    2
+   ],
+   [
+    "Технопарк отрадное",
+    2
+   ],
+   [
+    "Whoosh",
+    2
+   ],
+   [
+    "Мосгортранс",
+    1
+   ],
+   [
+    "МФЦ \"Восточное Измайлово\"",
+    1
+   ],
+   [
+    "Почта России",
+    1
+   ],
+   [
+    "БЦ Фабрика Станиславского",
+    1
+   ]
+  ],
+  "geolocated_features": 3282
+ },
+ "bicycle_rental": {
+  "features": 90,
+  "by_geometry": {
+   "Node": 75,
+   "Way": 14,
+   "Relation": 1
+  },
+  "operator_top": [
+   [
+    "Velobike",
+    4
+   ],
+   [
+    "Яндекс Байк",
+    2
+   ],
+   [
+    "Парк Горького",
+    1
+   ],
+   [
+    "ProkatVeloSport",
+    1
+   ],
+   [
+    "Крути Колёса",
+    1
+   ],
+   [
+    "ООО \"Спортгранд\"",
+    1
+   ],
+   [
+    "КутиКатай",
+    1
+   ]
+  ],
+  "name_top": [
+   [
+    "Крути Педали",
+    2
+   ],
+   [
+    "Прокачу",
+    2
+   ],
+   [
+    "Good Bike",
+    2
+   ],
+   [
+    "КутиКатай",
+    2
+   ],
+   [
+    "Яспорт",
+    2
+   ],
+   [
+    "Go-Ride",
+    1
+   ],
+   [
+    "Вело-Гуд",
+    1
+   ],
+   [
+    "Драйв-Прокат",
+    1
+   ],
+   [
+    "Кути Катай",
+    1
+   ],
+   [
+    "Эко прокат",
+    1
+   ],
+   [
+    "Крути педали",
+    1
+   ],
+   [
+    "Прокат электросамокатов",
+    1
+   ],
+   [
+    "Let's go",
+    1
+   ],
+   [
+    "Prokatvelosport",
+    1
+   ],
+   [
+    "PROкачу",
+    1
+   ]
+  ],
+  "network": [
+   [
+    "<missing>",
+    85
+   ],
+   [
+    "Крути Педали",
+    2
+   ],
+   [
+    "Крути педали",
+    1
+   ],
+   [
+    "BikeMe",
+    1
+   ],
+   [
+    "ВелоГранд",
+    1
+   ]
+  ],
+  "capacity_sum_known": 453,
+  "features_with_capacity": 11,
+  "geolocated_features": 89,
+  "district_counts": [
+   [
+    "Останкинский район",
+    7
+   ],
+   [
+    "район Сокольники",
+    5
+   ],
+   [
+    "район Измайлово",
+    5
+   ],
+   [
+    "Даниловский район",
+    5
+   ],
+   [
+    "район Раменки",
+    4
+   ],
+   [
+    "район Вешняки",
+    4
+   ],
+   [
+    "район Марьино",
+    4
+   ],
+   [
+    "район Очаково-Матвеевское",
+    3
+   ],
+   [
+    "район Нагатинский Затон",
+    3
+   ],
+   [
+    "район Северное Тушино",
+    3
+   ],
+   [
+    "район Якиманка",
+    3
+   ],
+   [
+    "Гагаринский район",
+    2
+   ],
+   [
+    "район Орехово-Борисово Северное",
+    2
+   ],
+   [
+    "район Ивановское",
+    2
+   ],
+   [
+    "район Хамовники",
+    2
+   ]
+  ],
+  "okrug_counts": [
+   [
+    "Восточный административный округ",
+    18
+   ],
+   [
+    "Западный административный округ",
+    14
+   ],
+   [
+    "Южный административный округ",
+    13
+   ],
+   [
+    "Северо-Восточный административный округ",
+    11
+   ],
+   [
+    "Центральный административный округ",
+    7
+   ],
+   [
+    "Юго-Восточный административный округ",
+    6
+   ],
+   [
+    "Северо-Западный административный округ",
+    4
+   ],
+   [
+    "Юго-Западный административный округ",
+    2
+   ],
+   [
+    "Северный административный округ",
+    2
+   ]
+  ]
+ },
+ "ferry": {
+  "route_ferry_relations": 13,
+  "route_ferry_ways": 29,
+  "route_ferry_way_length_m": 67900.0,
+  "amenity_ferry_terminal": 72,
+  "ferry_terminal_by_geometry": {
+   "Node": 63,
+   "Way": 7,
+   "Relation": 2
+  },
+  "ferry_terminal_nodes": 63,
+  "relation_access_tags": {
+   "bicycle=yes": 2,
+   "foot=yes": 6,
+   "motor_vehicle=no": 6,
+   "motorcar=<missing>": 13,
+   "bicycle=<missing>": 11,
+   "foot=<missing>": 7,
+   "motor_vehicle=<missing>": 7
+  },
+  "route_bicycle_relations": 8,
+  "route_bicycle_network": {
+   "<none>": 2,
+   "ncn": 1,
+   "lcn": 5
+  },
+  "route_bicycle_top_names": [
+   [
+    "Зелёное кольцо",
+    2
+   ],
+   [
+    "Велотрасса Крылатское",
+    1
+   ],
+   [
+    "Вело1",
+    1
+   ],
+   [
+    "Ароматы мира",
+    1
+   ],
+   [
+    "Ракета",
+    1
+   ],
+   [
+    "Обзорный",
+    1
+   ],
+   [
+    "Яуза",
+    1
+   ]
+  ],
+  "bicycle_yes_on_route_ferry_relations": 2,
+  "note": "OSM ferry access for bicycles is not systematically tagged; bicycle=yes on route=ferry relations is reported as-is. Presence of a ferry relation does not imply bicycles are allowed."
+ },
+ "other_bicycle_poi": {
+  "bicycle_repair_station": {
+   "Node": 12
+  },
+  "shop_bicycle": {
+   "Node": 194,
+   "Way": 3
+  },
+  "shop_bicycle_repair": {}
+ },
+ "gaps": {
+  "rayons_total": 120,
+  "rayons_without_dedicated_cycleway": 17,
+  "rayons_without_dedicated_cycleway_names": [
+   "Бабушкинский район",
+   "Ломоносовский район",
+   "Молжаниновский район",
+   "Нагорный район",
+   "Обручевский район",
+   "Савёловский район",
+   "Филимонковский район",
+   "район Аэропорт",
+   "район Беговой",
+   "район Внуково",
+   "район Восточный",
+   "район Зюзино",
+   "район Котловка",
+   "район Северный",
+   "район Сокол",
+   "район Ховрино",
+   "район Хорошёво-Мнёвники"
+  ],
+  "rayons_without_any_network": 12,
+  "rayons_without_any_network_names": [
+   "Бабушкинский район",
+   "Ломоносовский район",
+   "Молжаниновский район",
+   "Обручевский район",
+   "Савёловский район",
+   "Филимонковский район",
+   "район Аэропорт",
+   "район Восточный",
+   "район Зюзино",
+   "район Северный",
+   "район Ховрино",
+   "район Хорошёво-Мнёвники"
+  ],
+  "rayons_without_bicycle_parking": 8,
+  "rayons_without_bicycle_parking_names": [
+   "Молжаниновский район",
+   "Филимонковский район",
+   "район Внуково",
+   "район Восточный",
+   "район Коммунарка",
+   "район Ново-Переделкино",
+   "район Северное Бутово",
+   "район Северный"
+  ],
+  "rayons_without_bicycle_rental": 83,
+  "rayons_without_bicycle_rental_names": [
+   "Академический район",
+   "Алексеевский район",
+   "Алтуфьевский район",
+   "Бабушкинский район",
+   "Бескудниковский район",
+   "Бутырский район",
+   "Войковский район",
+   "Головинский район",
+   "Дмитровский район",
+   "Донской район",
+   "Ломоносовский район",
+   "Лосиноостровский район",
+   "Мещанский район",
+   "Молжаниновский район",
+   "Нагорный район",
+   "Обручевский район",
+   "Пресненский район",
+   "Рязанский район",
+   "Савёловский район",
+   "Таганский район",
+   "Тверской район",
+   "Тимирязевский район",
+   "Филимонковский район",
+   "район Арбат",
+   "район Аэропорт",
+   "район Беговой",
+   "район Бибирево",
+   "район Бирюлёво Восточное",
+   "район Бирюлёво Западное",
+   "район Богородское",
+   "район Внуково",
+   "район Восточное Дегунино",
+   "район Восточное Измайлово",
+   "район Восточный",
+   "район Выхино-Жулебино",
+   "район Гольяново",
+   "район Замоскворечье",
+   "район Западное Дегунино",
+   "район Зюзино",
+   "район Капотня",
+   "район Коммунарка",
+   "район Коньково",
+   "район Коптево",
+   "район Косино-Ухтомский",
+   "район Котловка",
+   "район Кузьминки",
+   "район Кунцево",
+   "район Куркино",
+   "район Лефортово",
+   "район Лианозово",
+   "район Люблино",
+   "район Марфино",
+   "район Марьина Роща",
+   "район Метрогородок",
+   "район Митино",
+   "район Москворечье-Сабурово",
+   "район Нагатино-Садовники",
+   "район Ново-Переделкино",
+   "район Новогиреево",
+   "район Орехово-Борисово Южное",
+   "район Печатники",
+   "район Покровское-Стрешнево",
+   "район Преображенское",
+   "район Ростокино",
+   "район Северное Бутово",
+   "район Северное Измайлово",
+   "район Северный",
+   "район Сокол",
+   "район Соколиная Гора",
+   "район Текстильщики",
+   "район Тропарёво-Никулино",
+   "район Тёплый Стан",
+   "район Ховрино",
+   "район Хорошёво-Мнёвники",
+   "район Царицыно",
+   "район Чертаново Северное",
+   "район Чертаново Центральное",
+   "район Чертаново Южное",
+   "район Черёмушки",
+   "район Щукино",
+   "район Южное Медведково",
+   "район Южное Тушино",
+   "район Ясенево"
+  ],
+  "onroad_cycle_length_km": 205.41,
+  "driveable_road_length_km": 20695.57,
+  "onroad_cycle_share_of_driveable_pct": 0.993,
+  "network_length_km": 760.07,
+  "network_share_of_driveable_pct": 3.673,
+  "ways_with_bicycle_no": 2720,
+  "ways_with_bicycle_no_km": 600.53,
+  "path_ways_with_bicycle_no": 1025,
+  "path_ways_with_bicycle_no_km": 101.07,
+  "unassigned_network_km_outside_rayons": 106.22,
+  "unassigned_network_pct": 13.97,
+  "network_length_conservation_ok": true,
+  "rayons_with_partial_boundary": 9,
+  "rayons_with_partial_boundary_names": [
+   "Молжаниновский район",
+   "Филимонковский район",
+   "район Внуково",
+   "район Восточный",
+   "район Коммунарка",
+   "район Косино-Ухтомский",
+   "район Кунцево",
+   "район Северное Бутово",
+   "район Северный"
+  ],
+  "rayons_without_dedicated_cycleway_excl_partial_boundary": [
+   "Бабушкинский район",
+   "Ломоносовский район",
+   "Нагорный район",
+   "Обручевский район",
+   "Савёловский район",
+   "район Аэропорт",
+   "район Беговой",
+   "район Зюзино",
+   "район Котловка",
+   "район Сокол",
+   "район Ховрино",
+   "район Хорошёво-Мнёвники"
+  ],
+  "rayons_without_any_network_excl_partial_boundary": [
+   "Бабушкинский район",
+   "Ломоносовский район",
+   "Обручевский район",
+   "Савёловский район",
+   "район Аэропорт",
+   "район Зюзино",
+   "район Ховрино",
+   "район Хорошёво-Мнёвники"
+  ],
+  "rayons_without_bicycle_parking_excl_partial_boundary": [
+   "район Ново-Переделкино"
+  ],
+  "parking_features_unassigned_to_rayons": 372,
+  "rental_features_unassigned_to_rayons": 13,
+  "parking_features_assigned_to_rayons": 2911,
+  "rental_features_assigned_to_rayons": 77
+ },
+ "input_sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+ "runtime_seconds": 96.9
+}

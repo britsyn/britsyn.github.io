@@ -1,0 +1,345 @@
+{
+  "schema": "bike-moscow.housing-sources.v1",
+  "v": 1,
+  "generated_at_utc": "2026-12-22T14:03:35.773Z",
+  "evaluation_date": "2026-12-22",
+  "timezone": "Europe/Moscow",
+  "agent": "d04-housing",
+  "task_id": "task-4",
+  "phase": "0A",
+  "scope": "D04 housing-registry evaluation: dom.gosuslugi.ru (ГИС ЖКХ) and dom.mingkh.ru (Дом.МинЖКХ) as potential sources of Moscow building facts: construction year, project series, floors, wall material. Access method, terms/licence, sample availability, field coverage and download feasibility. Building-level public facts only; no personal data.",
+  "status": "metadata_review_plus_limited_public_samples",
+  "verdict": {
+    "ingest": "NO-GO",
+    "statement": "Do not ingest either source into building profiles in Phase 0A. Neither source yields a lawfully accessible, documented bulk machine-readable Moscow dataset carrying the four target attributes as of 2026-12-22.",
+    "usable_for": "manual spot-check / validation reference only (attribution, no redistribution of unverified material); not for automated ingestion or redistribution",
+    "open_data_required_fields_available": 0,
+    "required_fields_total": 4
+  },
+  "required_fields": [
+    "year_built",
+    "project_series",
+    "floors",
+    "wall_material"
+  ],
+  "method": {
+    "transport": "Direct HTTPS requests with curl and Python urllib, descriptive User-Agent; server Date header observed 2026-12-22 13:54-14:02 UTC.",
+    "authentication": "None. No login, no ЕСИА, no personal cabinets, no API key requested. Anonymous server cookies only.",
+    "anti_bot": "No challenge/captcha was solved or bypassed. dom.mingkh.ru served a human-verification page on every content URL; work stopped there and only robots.txt / sitemap.xml were read.",
+    "robots": "robots.txt of both hosts read before content requests. dom.gosuslugi.ru allows / with Crawl-delay: 60 and disallows admin cabinets, registration, some file types and /filestore/downloadServlet*; a small manual set of metadata requests was made (not a crawl). dom.mingkh.ru robots.txt allows / except /search and /ureviews and advertises the sitemap.",
+    "sampling": "Public endpoints only. No bulk download was run; no data file was added to the repo. Samples quoted here are response excerpts from single requests.",
+    "data_minimisation": "Requested building-level registry/open-data only; no owner, payer, applicant, appeal or other personal data was requested, viewed or stored."
+  },
+  "field_coverage": {
+    "year_built": {
+      "ru": "Год постройки",
+      "gis_zhkh_registry": "mandated field (79/пр 3.1.4, 'при наличии') — interactive card only, no bulk access shown",
+      "gis_zhkh_open_data": "absent",
+      "dom_mingkh": "indexed list column 'Год' (search-index snippet) — live page unverified (anti-bot)"
+    },
+    "project_series": {
+      "ru": "Серия, тип проекта здания",
+      "gis_zhkh_registry": "mandated field (79/пр 3.1.7) — interactive card only, no bulk access shown",
+      "gis_zhkh_open_data": "absent",
+      "dom_mingkh": "reported as available on house card by secondary literature (HSE 2025) — not verified live"
+    },
+    "floors": {
+      "ru": "Количество этажей (и подземных)",
+      "gis_zhkh_registry": "mandated field (79/пр 3.1.8.1) — interactive card only, no bulk access shown",
+      "gis_zhkh_open_data": "absent",
+      "dom_mingkh": "indexed list column 'Этажей' (search-index snippet) — live page unverified (anti-bot)"
+    },
+    "wall_material": {
+      "ru": "Тип наружных стен",
+      "gis_zhkh_registry": "mandated facade attribute (79/пр 3.2.3.1) — interactive card only, no bulk access shown",
+      "gis_zhkh_open_data": "absent",
+      "dom_mingkh": "unknown — no accessible evidence found"
+    }
+  },
+  "sources": [
+    {
+      "id": "gis_zhkh",
+      "name": "ГИС ЖКХ",
+      "name_full_ru": "Государственная информационная система жилищно-коммунального хозяйства",
+      "official": true,
+      "operator": "Минцифры России (owner of the open datasets per passport); system operated under 209-ФЗ",
+      "decision": "reference_only",
+      "decision_reason": "Authoritative, official, publicly reachable registry and a working open-data API — but the machine-readable open data carry only address identifiers and NSI codebooks, not the four target building attributes. The attribute-rich house card is an interactive SPA; its internal JSON endpoint returned HTTP 403 without a browser session and was not bypassed. Usable only for manual spot checks.",
+      "urls": {
+        "portal": "https://dom.gosuslugi.ru/",
+        "house_registry": "https://dom.gosuslugi.ru/#!/houses",
+        "house_card_route": "https://dom.gosuslugi.ru/#!/house-view?guid={houseGuid}&typeCode={typeCode}",
+        "open_data_page": "https://dom.gosuslugi.ru/#!/open-data",
+        "open_data_registry_xml": "https://dom.gosuslugi.ru/opendata/list.xml",
+        "open_data_passport_list_json": "https://dom.gosuslugi.ru/opendataapi/passport/list",
+        "open_data_passport_example": "https://dom.gosuslugi.ru/opendataapi/passport/7710474375-fiasnewhouses",
+        "fias_new_houses_data": "https://dom.gosuslugi.ru/opendataapi/fiasnewhouses/v1",
+        "nsi_project_type": "https://dom.gosuslugi.ru/opendataapi/nsi-28/v1",
+        "nsi_constructive_element": "https://dom.gosuslugi.ru/opendataapi/nsi-15/v1",
+        "nsi_house_state": "https://dom.gosuslugi.ru/opendataapi/nsi-24/v1",
+        "nsi_house_type": "https://dom.gosuslugi.ru/opendataapi/nsi-26/v1",
+        "terms_link_on_open_data_page": "https://data.gov.ru/information-usage",
+        "webhelp_house_view": "http://cdn.dom.gosuslugi.ru/webhelp/new/topics/houses/view/c_view-ogv.html",
+        "robots": "https://dom.gosuslugi.ru/robots.txt"
+      },
+      "access": {
+        "portal_http": 200,
+        "portal": "AngularJS SPA; the registry and house cards are rendered client-side from internal APIs; a plain HTML request returns the same 56 KB shell. Public registry is browsable without login in a browser (not re-tested with a browser here).",
+        "robots_txt": "User-agent: *; Allow: /; Disallow: /*sp-web, /*citizen-cabinet, /*organization-cabinet, /*registration, /*.pdf|jpg|gif|png|css|ico|jpeg|bmp, /filestore/downloadServlet*; Crawl-delay: 60.",
+        "api_probe": "POST https://dom.gosuslugi.ru/homemanagement/api/rest/services/public/searchByAddress?pageIndex=0&elementsPerPage=2 with JSON {} or {\"address\":\"Москва\"} returned HTTP 403 'Access Denied'. This path and its sibling routes were read from the public front-end JS bundle (HOME_MGMT_BACKEND_CONFIG baseUrl '/homemanagement/api/rest/services'). Not retried with forged headers, cookies or a solver.",
+        "open_data_http": "list.xml HTTP 200 (27,388 bytes, application/xml); passport/list HTTP 200 (JSON); dataset endpoints HTTP 200 (XML).",
+        "anomalies": [
+          "list.xml <link> URLs of the form https://dom.gosuslugi.ru/opendata/<id>/meta.xml returned HTTP 404 for the checked FIAS-houses dataset; the opendataapi endpoint worked instead.",
+          "https://dom.gosuslugi.ru/opendataapi/passport/1-licenses returned HTTP 500; the optional '1-licenses' key handled by the front-end is not in the current 123-item passport list.",
+          "The open-data page URL https://dom.gosuslugi.ru/#!/open-data resolves client-side (server returns the SPA shell, HTTP 200)."
+        ]
+      },
+      "open_data": {
+        "registry_checked_utc": "2026-12-22T13:54Z",
+        "dataset_count": 123,
+        "composition": {
+          "nsi_reference_dictionaries": 121,
+          "fias_additions": 2
+        },
+        "fias_datasets": [
+          {
+            "id": "7710474375-3-fiasnewhouses",
+            "key": "7710474375-fiasnewhouses",
+            "title": "Добавленные в ФИАС дома",
+            "endpoint": "https://dom.gosuslugi.ru/opendataapi/fiasnewhouses/v1",
+            "total": 557341,
+            "fields": [
+              "houseGUID",
+              "fiasguid",
+              "aoguid",
+              "postalCode",
+              "oktmo",
+              "houseNum",
+              "buildNum",
+              "strucNum",
+              "estStatus",
+              "strStatus"
+            ],
+            "has_target_fields": false
+          },
+          {
+            "id": "7710474375-2-fiasnewobjects",
+            "key": "7710474375-fiasnewobjects",
+            "title": "Добавленные в ФИАС адресные объекты",
+            "endpoint_not_probed": true
+          }
+        ],
+        "dataset_scan": "All 123 titles were listed from /opendata/list.xml and /opendataapi/passport/list. No dataset is a registry of houses with year/series/floors/wall material; the only house-level dataset is 'Добавленные в ФИАС дома' and it carries address identifiers only.",
+        "house_related_dictionaries": {
+          "nsi-28": {
+            "title": "Тип проекта здания",
+            "values": [
+              "Блочный",
+              "Деревянные",
+              "Каркасно-щитовой",
+              "Кирпичный",
+              "Монолитный",
+              "Панельный"
+            ],
+            "note": "enum codebook only; not attached to house records in open data"
+          },
+          "nsi-15": {
+            "title": "Конструктивный элемент",
+            "count": 10,
+            "values_sample": [
+              "Фундаменты",
+              "Подвалы",
+              "Стены",
+              "Перекрытия и покрытия",
+              "Колонны и столбы",
+              "Балки (ригели) перекрытий и покрытий",
+              "Крыши",
+              "Лестницы",
+              "Фасады",
+              "Перегородки"
+            ]
+          },
+          "nsi-24": {
+            "title": "Состояние дома",
+            "values": [
+              "Аварийный",
+              "Ветхий",
+              "Исправный",
+              "Не выбран"
+            ]
+          },
+          "nsi-26": {
+            "title": "Тип дома",
+            "values": [
+              "Жилой",
+              "Жилой дом блокированной застройки",
+              "Многоквартирный"
+            ]
+          }
+        },
+        "fias_new_houses_endpoint": {
+          "http": 200,
+          "xml_root": "Result",
+          "total_meta": 557341,
+          "paging": "limit/offset supported; max limit 100 (limit=2000 -> HTTP 400 errorMessage 500: 'Превышен лимит возвращаемых значений. (Максимум 100)'). Verified limit=100&offset=0 returned 100 house records; limit=2&offset=0 returned 2; limit=1&offset=100 returned 1.",
+          "region_filter": "Not supported/found: adding region=77 did not change total (557341) and no region parameter is documented in the passport. National scope; Moscow rows are not separately addressable through this endpoint.",
+          "download_estimate": "557,341 records / 100 per request = 5,574 requests minimum for a full national download (no bulk file/export endpoint found). Would still yield zero of the four target fields.",
+          "fields_present": [
+            "houseGUID",
+            "fiasguid",
+            "aoguid",
+            "postalCode",
+            "oktmo",
+            "houseNum",
+            "buildNum",
+            "strucNum",
+            "estStatus",
+            "strStatus"
+          ],
+          "target_fields_present": []
+        },
+        "file_formats": [
+          "xml (open-data endpoints declared format xml)"
+        ],
+        "update_metadata": "Passports state: first publication 10.06.2016; update 'по мере внесения изменений'; fields for last-change date/content are blank in the observed passports; methodological recommendations version 3.0."
+      },
+      "mandated_house_fields_evidence": {
+        "law": "209-ФЗ от 21.07.2014, ст. 4 п. 1: принцип открытости, прозрачности и общедоступности информации в системе, недискриминационный доступ, кроме информации, доступ к которой ограничен федеральными законами.",
+        "order": "Приказ Минстроя России от 07.02.2024 № 79/пр (ред. 30.06.2026), раздел 3.1: 3.1.4 Год постройки (при наличии); 3.1.7 Серия, тип проекта здания; 3.1.8.1 Количество этажей; раздел 3.2.3.1 Тип наружных стен.",
+        "order_source": "https://sudact.ru/law/print/prikaz-minstroia-rossii-ot-07022024-n-79pr/",
+        "caveat": "These are mandated disclosure fields ('при наличии' for year built), not proof that values are populated for every Moscow house. Completeness could not be sampled because the bulk path is not open and the JSON search endpoint returned 403."
+      },
+      "licence_terms": {
+        "open_data_terms_link": "https://data.gov.ru/information-usage — 'Типовые условия использования общедоступной информации, размещаемой в информационно-телекоммуникационной сети «Интернет» в форме открытых данных', linked from the ГИС ЖКХ open data page template.",
+        "standard_terms_summary": "The typical conditions allow reuse (including commercial) free of charge, indefinitely, without territorial restriction, including copying, publishing, distributing, modifying and combining with other information; the user must use the data lawfully, not distort it, and keep a link to the source. Same text is published on government open-data pages, e.g. https://ivanovo.gosuslugi.ru/ofitsialno/statistika/otkrytye-dannye/ (checked 2026-12-22).",
+        "attribution": "Keep a link to the source (dom.gosuslugi.ru dataset passport and URL); do not distort data; state modifications.",
+        "dataset_license_field": "No per-dataset licence field was found in the 1-18 item passports; the optional '1-licenses' dataset handled by the UI is absent (HTTP 500 when requested).",
+        "verdict": "Licence is not the blocker: the open data are published as open data under the linked standard conditions. Attribution required. The blocker is that the target attributes are not in the open data."
+      },
+      "samples": [
+        {
+          "kind": "fias_new_houses_record",
+          "source": "https://dom.gosuslugi.ru/opendataapi/fiasnewhouses/v1?limit=1&offset=0",
+          "note": "First national record at offset 0 (not Moscow); shows exactly the field set returned. No target attribute exists.",
+          "record": {
+            "houseGUID": "8df77cc1-f325-4c94-90f0-e5f3f2d3c159",
+            "fiasguid": "5a02910c-665c-48e4-b86d-72fd0e5adb2f",
+            "aoguid": "5f04aea3-5cbc-441e-a2ce-4522409aa538",
+            "postalCode": "357825",
+            "oktmo": "07515000001",
+            "houseNum": "16",
+            "buildNum": "",
+            "strucNum": "",
+            "estStatus": "2",
+            "strStatus": "0"
+          }
+        },
+        {
+          "kind": "open_data_passport_fields",
+          "source": "https://dom.gosuslugi.ru/opendataapi/passport/7710474375-fiasnewhouses",
+          "fields": {
+            "id": "7710474375-3-fiasnewhouses",
+            "title": "Добавленные в ФИАС дома",
+            "owner": "Министерство цифрового развития, связи и массовых коммуникаций Российской Федерации",
+            "email": "support@dom.gosuslugi.ru",
+            "data_url": "https://dom.gosuslugi.ru/opendataapi/fiasnewhouses/v1",
+            "format": "xml",
+            "structure": "https://dom.gosuslugi.ru/opendata/7710474375-fiasnewhouses/structure-1.xsd",
+            "first_publication": "10.06.2016 00:00",
+            "actuality": "Информация обновляется по мере внесения изменений",
+            "methodology_version": "3.0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dom_mingkh",
+      "name": "Дом.МинЖКХ",
+      "name_full_ru": "МинЖКХ.ру — общественный проект «Дом.МинЖКХ.РУ»",
+      "official": false,
+      "operator": "Volunteer/community initiative ('общественный инициативный проект по раскрытию информации о состоянии жилого фонда в Российской Федерации'); site footer credits sprinthost. No legal entity/operator or contact details could be retrieved.",
+      "decision": "rejected",
+      "decision_reason": "Not an official registry; no accessible terms or reuse licence found; every content URL is gated by an anti-bot human-verification page; no documented bulk export/API. Automated collection would require bypassing that control, which was not attempted. Secondary/search-index evidence indicates the desired fields exist but cannot be lawfully bulk-harvested on this basis.",
+      "urls": {
+        "moscow_landing": "https://dom.mingkh.ru/moskva/",
+        "example_house_card": "https://dom.mingkh.ru/moskva/moskva/1084837",
+        "robots": "https://dom.mingkh.ru/robots.txt",
+        "sitemap_index": "https://dom.mingkh.ru/sitemap.xml",
+        "site_disclaimer_snippet_source": "https://dom.mingkh.ru/feedback"
+      },
+      "access": {
+        "moscow_landing": "HTTP 200 but a 4,999-byte HTML page titled 'МинЖКХ.ру - хотим убедиться, что вы не робот' (human verification); no content.",
+        "house_card": "Same 4,999-byte human-verification page; content not read.",
+        "about_contacts_terms_privacy_api": "All probed paths (/about/, /contacts/, /terms/, /privacy/, /api/, /api) returned the same anti-bot page. No terms or licence page could be inspected.",
+        "robots_txt": "User-agent: *; Disallow: (blank); Disallow: /search; Disallow: /ureviews; Clean-param: __cf_chl_tk/__cf_chl_rt_tk/__cf_chl_f_tk; Host: dom.mingkh.ru; Sitemap: https://dom.mingkh.ru/sitemap.xml. robots.txt and sitemap.xml are served normally (no challenge).",
+        "headers": "server: openresty; Set-Cookie: PHPSESSID=...; cache-control: no-store. No Cloudflare headers were observed on the challenge body."
+      },
+      "sitemap_measurement": {
+        "method": "Downloaded sitemap.xml and all 22 child sitemaps on 2026-12-22 (allowed by robots.txt), counted <loc> entries; no house pages were fetched.",
+        "child_sitemaps": 22,
+        "total_urls": 967145,
+        "moscow_urls": 35127,
+        "moscow_numeric_house_urls": 35054,
+        "note": "Counts are URL patterns from the sitemap, not live record verification. Moscow search-index snippet says 35,100 houses and 330,122,831 m2 total area; the sitemap count 35,054 is consistent but is not a field-coverage measurement."
+      },
+      "indexed_evidence": {
+        "caveat": "Search-engine snippets only (not fetched live; live pages are challenge-gated). Treat as leads, not verified facts.",
+        "moscow_landing_snippet": "«Сервис Дом.МинЖКХ содержит информацию о 35 100 домах в Москве общей площадью 330 122 831 м2.» Columns shown in indexed page: № | Адрес | Год | Этажей | Площадь м2.",
+        "example_card_snippet": "«Анкета дома г. Москва, пр-кт Нахимовский, 73 … построен в 2017 году, 28-этажный, имеет общую площадь всех помещений 48839.4 квадратных метров…» (https://dom.mingkh.ru/moskva/moskva/1084837).",
+        "secondary_literature": "HSE working paper (perm.hse.ru) describes Дом.МинЖКХ fields including 'серия и тип постройки здания' and mentions HouseScore.ru API with a 100-request free tier. Not independently verified; no API was called."
+      },
+      "licence_terms": {
+        "found": false,
+        "note": "No dedicated terms/licence/open-data statement could be retrieved (all content URLs returned the anti-bot page). Footer text (from indexed pages) calls it an 'общественный инициативный проект'. No explicit grant to reuse, redistribute or scrape was found; default copyright must be assumed until permission is obtained from the operator.",
+        "verdict": "Licence is unresolved — do not ingest or republish its content."
+      },
+      "fields_claimed_but_unverified": [
+        "Год",
+        "Этажей",
+        "Серия, тип постройки",
+        "Площадь",
+        "управляющая компания",
+        "более 40 характеристик per HSE paper"
+      ],
+      "decision_reasons": [
+        "No licence or permission evidence; no terms page reachable.",
+        "Anti-bot human-verification page blocks automated access to every content URL; bypass not permitted.",
+        "Community project, not the official state registry — provenance and update guarantees unclear.",
+        "No documented bulk export/API; sitemap is URL-only and offers no attributes."
+      ]
+    }
+  ],
+  "cross_source_notes": [
+    "Neither source can be joined by proximity. Any future match must use a stable source ID (ГИС ЖКХ houseGUID or ФИАС GUID) and/or exact normalised address plus an independent spatial check; ambiguous candidates must be flagged for review.",
+    "ГИС ЖКХ house/fi as GUIDs and FIAS GUIDs from the open-data FIAS additions dataset are the only usable stable identifiers found; the FIAS additions dataset carries no geocoordinates and no attributes.",
+    "Address normalisation (D05) and address matching (D06) remain prerequisites for any future use; no matching was attempted here.",
+    "Local OSM baseline for context: data/processed/stats.json lists 198,951 exported buildings (201,048 outer rings, 2,097 too-small dropped). This review made no changes to the pipeline or data.",
+    "No source files were added outside docs/data/HOUSING_REGISTRIES_V2.md and data/enrichment/housing_sources.json; no renderer/visual code touched."
+  ],
+  "recommendations": [
+    "Treat both registries as reference-only for now. Use ГИС ЖКХ house cards manually for a small stratified spot-check of series/year/floors if a human-browser check is authorised; record the exact URL and retrieval date and do not claim bulk coverage.",
+    "If bulk ГИС ЖКХ data are needed, use an official route (public-data request to the operator / documented API with proper registration) rather than scraping the SPA. Do not solve anti-bot challenges or reuse session cookies.",
+    "Do not scrape dom.mingkh.ru or copy its content into derived data; seek written permission from its operator first.",
+    "Ask D19 (licences) to confirm attribution text for ГИС ЖКХ open data and the absence of a dataset-level licence field; the linked standard terms require a source link.",
+    "Keep year/series/floors/wall material as null/unknown where only authoritative source evidence is unavailable; do not substitute unverified registry-derived facts."
+  ],
+  "limitations": [
+    "No browser session was used, so the interactive ГИС ЖКХ house card contents and the public search UI were not visually verified; field presence is documented from 79/пр and the client bundle, not from a rendered card.",
+    "The internal homemanagement JSON endpoint returned HTTP 403; it is not a published API contract and could change or require session cookies. Not treated as an available API.",
+    "The dom.mingkh.ru content was not read at all (anti-bot page); all Mingkh field evidence is from search-index snippets and secondary literature and is labelled unverified.",
+    "Counts of the ГИС ЖКХ open-data registry are a point-in-time snapshot (2026-12-22 13:54 UTC); datasets can change. Re-run list.xml before any reuse.",
+    "Actual per-field completeness in the ГИС ЖКХ registry was not measured; mandated fields can be empty or 'при наличии'."
+  ],
+  "reproduce": [
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.gosuslugi.ru/robots.txt",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.gosuslugi.ru/opendata/list.xml",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.gosuslugi.ru/opendataapi/passport/list",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.gosuslugi.ru/opendataapi/passport/7710474375-fiasnewhouses",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' 'https://dom.gosuslugi.ru/opendataapi/fiasnewhouses/v1?limit=100&offset=0'",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.gosuslugi.ru/opendataapi/nsi-28/v1",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' -H 'Content-Type: application/json' -X POST 'https://dom.gosuslugi.ru/homemanagement/api/rest/services/public/searchByAddress?pageIndex=0&elementsPerPage=2' --data '{}'  # observed HTTP 403 Access Denied; do not retry with bypasses",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.mingkh.ru/robots.txt",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.mingkh.ru/moskva/  # 4,999-byte human-verification page, no content",
+    "curl -sS -L -A 'Mozilla/5.0 (research)' https://dom.mingkh.ru/sitemap.xml  # all 22 child sitemaps were counted: 967,145 URLs; 35,127 contain /moskva/; 35,054 end in a numeric id"
+  ]
+}

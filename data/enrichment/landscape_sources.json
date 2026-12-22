@@ -1,0 +1,511 @@
+{
+  "schema": "bike-moscow.landscape_sources.v1",
+  "generated_at": "2026-12-22T14:20:00Z",
+  "verification_date": "2026-12-22",
+  "timezone": "Europe/Moscow",
+  "agent": "d16-elevation",
+  "task": "task-16",
+  "phase": "0A",
+  "scope": "Elevation and satellite imagery sources for terrain, vegetation context and district-level landscape palette; comparison against the active SRTM baseline. Vegetation ground inventories are owned by D17 (data/enrichment/vegetation_sources.json); licence verdicts are consolidated by D19 (data/enrichment/source_register.json).",
+  "status": "ASSESSED — NO NEW INGESTION. Existing SRTM terrain remains active and unchanged.",
+  "summary": {
+    "current_baseline": "NASA SRTM 1-arcsec N55E037, public domain, integrated via AWS elevation-tiles-prod; 257x257 terrain grid, 66,049 nodes.",
+    "elevation_candidate": "Copernicus DEM GLO-30 Public (COP-DEM-GLO-30-F), 30 m DSM, free/open licence, anonymous AWS access verified; NOT ingested.",
+    "optical_candidate": "Copernicus Sentinel-2 L2A, 10/20/60 m, 350 summer-2026 items on CDSE (332 on Planetary Computer mirror), 39 items <=10% cloud, 50 <=20% cloud; NOT ingested.",
+    "other_checked": "NASA Earthdata (SRTMGL1, NASADEM, HLS L30/S30, MOD09A1), USGS EarthExplorer / Landsat Collection 2 L2.",
+    "new_files_ingested": 0,
+    "new_bytes_added_to_runtime": 0,
+    "blockers": [
+      "Phase 0A: no terrain/imagery change is required to pass the gate; graphics and renderer are frozen.",
+      "No like-for-like pixel diff between SRTM and Copernicus GLO-30 was completed (30.7 MB tile download did not finish inside the timebox; no sample was ingested).",
+      "Any future Copernicus DEM / Sentinel-2 ingestion requires D19 to add attribution and licence notice to the source register and runtime attribution first."
+    ]
+  },
+  "baseline_srtm": {
+    "id": "srtm-gl1-aws",
+    "status": "integrated",
+    "name": "NASA SRTM 1 arc-second (SRTMGL1 v003), N55E037, AWS elevation-tiles-prod (Tilezen/Mapzen packaging)",
+    "source_url": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz",
+    "local_file": "data/raw/N55E037.hgt.gz",
+    "local_file_bytes": 4975519,
+    "local_file_sha256": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba",
+    "format": "gzipped SRTM HGT, 3601x3601 int16 big-endian; 1 arc-second grid; row 0 = 56 N, col 0 = 37 E",
+    "resolution_arcsec": 1,
+    "spacing_m_at_55_75N": {
+      "lat": 30.9,
+      "lon": 17.4
+    },
+    "tile_coverage": {
+      "lat_min": 55,
+      "lat_max": 56,
+      "lon_min": 37,
+      "lon_max": 38
+    },
+    "world_extent_lonlat": {
+      "lat_min": 55.5624,
+      "lat_max": 55.9216,
+      "lon_min": 37.3064,
+      "lon_max": 37.8955
+    },
+    "world_extent_m": {
+      "minX": -19456,
+      "minZ": -18432,
+      "maxX": 17408,
+      "maxZ": 21504,
+      "area_km2": 1472.2
+    },
+    "fully_inside_tile": true,
+    "source_cells_inside_world_extent_approx": 2535624,
+    "raw_tile_stats_m": {
+      "min": 100,
+      "max": 264,
+      "mean": 175.02,
+      "valid_cells": 12967201,
+      "void_cells": 0
+    },
+    "vertical_datum": "EGM96 orthometric height, metres (per source/baseline docs)",
+    "horizontal_datum": "WGS84",
+    "acquisition": "NASA Shuttle Radar Topography Mission (STS-99), February 2000; C-band radar.",
+    "product_note": "SRTM is a near-global elevation surface; in cities the 30 m cell includes buildings/vegetation effects. No numeric building-height correction is applied.",
+    "derived_runtime_grid": {
+      "file": "public/world/terrain.json",
+      "bytes": 396744,
+      "sha256": "4c4cd8f344bc6a10ead00b91f9a999f94cfc1d45d326f7b59ee7cb5222099adb",
+      "width": 257,
+      "height": 257,
+      "nodes": 66049,
+      "node_spacing_m": {
+        "x": 144,
+        "z": 156
+      },
+      "min_height_m": 108.4,
+      "max_height_m": 260.5,
+      "mean_height_m": 161.95,
+      "resampling": "area average of SRTM cells around each world-aligned node (tools/geo/terrain.py); heights rounded to 0.1 m; row-major north-to-south",
+      "consumer": "src/world/terrain.ts TerrainSampler: bilinear heightAt(), slopeAt(), groundAt(); used for roads/ground polygons, buildings, labels, traffic, pedestrians, camera and physics."
+    },
+    "license": "Public domain (NASA/USGS SRTM). Tile packaging by Mapzen/Tilezen/AWS Open Data.",
+    "attribution": "Elevation: NASA SRTM 1-arcsecond tile N55E037 (public domain), via the AWS elevation-tiles-prod / Tilezen packaging.",
+    "access_verified": "2026-12-22: local file present and decoded: 25,934,402 bytes uncompressed, 3601x3601, 0 voids. Existing DATA_SOURCES.md row and public/world/attribution.txt already credit it.",
+    "verdict": "KEEP as the active terrain source for Phase 0A. No replacement is justified by this assessment alone."
+  },
+  "sources": [
+    {
+      "id": "copernicus-dem-glo30",
+      "name": "Copernicus DEM GLO-30 Public (COP-DEM-GLO-30-F, Copernicus DEM 2021 release)",
+      "provider": "ESA / Copernicus Programme; WorldDEM derived from TanDEM-X (DLR/Airbus); AWS Open Data bucket copernicus-dem-30m (managed by Sinergise)",
+      "category": "elevation",
+      "status": "evaluated_not_ingested",
+      "verdict": "GO (conditional) for a bounded post-0A terrain experiment; NOT ingested now.",
+      "geographic_scope": "Global land; tile Copernicus_DSM_COG_10_N55_00_E037_00_DEM covers 55-56 N, 37-38 E and fully contains the 1,472 km2 world extent.",
+      "resolution": {
+        "type": "1 arc-second latitude x 1.5 arc-second longitude at this latitude (30 m nominal GLO-30)",
+        "tiff_dimensions": [
+          2400,
+          3600
+        ],
+        "pixel_scale_deg": [
+          0.0004166666666666667,
+          0.0002777777777777778
+        ],
+        "spacing_m_at_55_75N": {
+          "lat": 30.9,
+          "lon": 26.1
+        },
+        "format": "Cloud Optimized GeoTIFF, Float32, DEFLATE, EPSG:4326 (WGS84); anchor tiepoint lon 37.0, lat 56.0 (top-left)"
+      },
+      "surface_type": "Digital Surface Model (DSM): includes buildings, infrastructure and vegetation; water bodies flattened and rivers edited.",
+      "vertical_datum": "WGS84 geoid EGM2008 (per tile XML), orthometric metres.",
+      "acquisition": "TanDEM-X 2011-2015; tile metadata temporal coverage 2011-01-06T15:18:02Z to 2013-05-19T15:10:21Z; dataset 2021 release; S3 Last-Modified 2022-05-09.",
+      "tile_quality_metadata": {
+        "qualityRemark": "Approved",
+        "absolutePositionalAccuracyLE90_m": 1.936,
+        "absolutePositionalAccuracyLE68_m": 1.531,
+        "dateOfAnalysis": "2019-02-25",
+        "valid_pixels": 8646001,
+        "min_m": 104.714103699,
+        "max_m": 276.993682861,
+        "mean_m": 178.905960083,
+        "stddev_m": 25.1520824432
+      },
+      "access": {
+        "route": "Anonymous HTTPS / S3, no AWS account (AWS Open Data registry says 'No AWS account required' and lists eu-central-1 bucket).",
+        "registry": "https://registry.opendata.aws/copernicus-dem/",
+        "readme": "https://copernicus-dem-30m.s3.amazonaws.com/readme.html",
+        "tile": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N55_00_E037_00_DEM/Copernicus_DSM_COG_10_N55_00_E037_00_DEM.tif",
+        "tile_metadata": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N55_00_E037_00_DEM/Copernicus_DSM_10_N55_00_E037_00.xml",
+        "licence_pdf": "https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_N55_00_E037_00_DEM/INFO/eula_F.pdf",
+        "collection_page": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+        "verification": [
+          "2026-12-22: anonymous S3 list of prefix returned HTTP 200 with the tile object and AUXFILES/INFO; tile HEAD HTTP 200, Content-Length 30,719,198, ETag 664ed528b2124a4f435df8503f84bd66, Last-Modified 2022-05-09T14:33:21Z.",
+          "2026-12-22: HTTP range read of first 131,072 bytes; parsed IFD: width 2400, height 3600, bits 32, sample format float, pixel scale (1.5 arcsec, 1 arcsec), tiepoint (37,56).",
+          "2026-12-22: tile XML fetched (44,712 bytes, HTTP 200) and parsed for acquisition dates, quality block, EGM2008 reference.",
+          "2026-12-22: eula_F.pdf fetched (117,522 bytes, HTTP 200) and text extracted (3 pages)."
+        ],
+        "not_done": "Full 30.7 MB tile download/read was started but not completed inside the timebox; no numeric height comparison with SRTM was performed."
+      },
+      "license": {
+        "id": "COP-DEM-GLO-30-F Global 30m Full, Free & Open Licence for the use of the Copernicus WorldDEM-30",
+        "rights": "Worldwide, without limitation in time, non-exclusive, free of charge: reproduction; distribution; communication to the general public; adaptation, modification and combination with other data.",
+        "attribution_required": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+        "modified_notice_required": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+        "conditions": [
+          "state the source notice when communicating/distributing;",
+          "use the 'produced using' notice for adapted/modified data;",
+          "carry the no-liability statement;",
+          "do not imply endorsement by ESA/Copernicus/Provider;",
+          "pass the obligations on to subsequent users."
+        ],
+        "redistribution": "Permitted under the above conditions; attribution + modified notice must be added by D19 before any ingest.",
+        "source_quote": "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open ... Copernicus is therefore making it available on a free basis for the general public under the terms and conditions of this Licence."
+      },
+      "usefulness": {
+        "terrain": "Candidate replacement/enrichment for SRTM terrain: newer TanDEM-X DSM (2011-2015), nominally better vertical accuracy per tile metadata (LE90 1.936 m), surface includes buildings/trees. Same 1-arcsec latitude grid but 1.5x wider longitude pixel, so resampling is required. Runtime terrain is 257x257 with 144x156 m node spacing, far coarser than either DEM: a source swap alone would have limited visible effect.",
+        "vegetation": "DSM differences vs SRTM could hint at canopy/building volume but are not a vegetation classification; no per-tree use.",
+        "district_palettes": "No direct use. Coarse relief context only.",
+        "alignment": "Same WGS84 tile bounds (37-38E, 55-56N); horizontal cell centres differ because lon spacing 1.5 arcsec vs 1 arcsec; vertical datum is EGM2008 vs SRTM EGM96 -> a geoid offset must be removed before any comparison/mixing. Not quantified in this assessment."
+      },
+      "incremental_value": "Potential: a second, newer DSM for validating the single SRTM source; not a justified change for 0A. Metadata summary differs (Copernicus tile min 104.7 / max 277.0 / mean 178.9 vs SRTM full tile 100 / 264 / 175.0), consistent with different DSM/epoch/datum and grid; that is NOT a like-for-like validation of vertical accuracy.",
+      "recommendation": "Do not ingest in D16. If terrain refinement resumes after the 0A gate: (1) fetch the tile to a scratch path, (2) sample both DEMs on a common EGM96-equivalent grid, (3) compare only after removing the datum offset and checking building/canopy bias, (4) only then decide whether a 257x257 refresh or a finer runtime grid is worth the bytes."
+    },
+    {
+      "id": "copernicus-dem-glo90",
+      "name": "Copernicus DEM GLO-90 Public",
+      "provider": "ESA / Copernicus Programme; AWS Open Data bucket copernicus-dem-90m",
+      "category": "elevation",
+      "status": "not_verified_low_priority",
+      "verdict": "NO-GO: 90 m is coarser than current 30 m SRTM. Mentioned in the same AWS registry and readme; bucket access not independently exercised in this timebox.",
+      "resolution": "90 m nominal (30 arc-seconds); global; 1200 px COG, per readme.",
+      "license": "Same COP-DEM-GLO-90 licence family; free and open per registry. Would need its own EULA read before ingest.",
+      "usefulness": "Lower resolution than the active SRTM baseline; not useful for Moscow terrain detail. No imagery/palette use.",
+      "evidence": [
+        "https://registry.opendata.aws/copernicus-dem/ (registry text lists GLO-30 Public and GLO-90; not tested further)"
+      ],
+      "recommendation": "Do not pursue."
+    },
+    {
+      "id": "nasa-srtmgl1-lpdaac",
+      "name": "SRTMGL1 v003 via NASA LP DAAC / Earthdata",
+      "provider": "NASA LP DAAC",
+      "category": "elevation",
+      "status": "access_checked_alternative_path_to_existing_baseline",
+      "verdict": "Reference: same data as the active baseline, alternate path. Earthdata Login is required for download.",
+      "crm_query": "https://cmr.earthdata.nasa.gov/search/granules.json?short_name=SRTMGL1&bounding_box=37.322,55.566,37.881,55.916&page_size=1",
+      "cmr_hits": 1,
+      "granule": "N55E037.SRTMGL1.hgt; download https://data.lpdaac.earthdatacloud.nasa.gov/lp-prod-protected/SRTMGL1.003/N55E037.SRTMGL1.hgt/N55E037.SRTMGL1.hgt.zip",
+      "access_evidence": [
+        "CMR granule search HTTP 200 (cmr-hits: 1).",
+        "Unauthenticated GET of the LP DAAC granule URL returned HTTP 302 (redirect to Earthdata Login, no data returned). No account was used."
+      ],
+      "license": "NASA/USGS SRTM data are public domain (U.S. Government); Earthdata policy requires login for access and asks for acknowledgement. D19 to confirm wording.",
+      "usefulness": "No gain over AWS skadi path; do not switch access path. Keep as provenance.",
+      "recommendation": "No action."
+    },
+    {
+      "id": "nasa-nasadem",
+      "name": "NASADEM HGT v001 (NASADEM_HGT)",
+      "provider": "NASA LP DAAC / Earthdata",
+      "category": "elevation",
+      "status": "evaluated_not_ingested",
+      "verdict": "LOW priority. CMR finds 1 granule over the bbox (NASADEM_HGT_n55e037). NASA Earthdata login required for download; no download attempted.",
+      "crm_query": "https://cmr.earthdata.nasa.gov/search/granules.json?short_name=NASADEM_HGT&bounding_box=37.322,55.566,37.881,55.916&page_size=1",
+      "cmr_hits": 1,
+      "resolution": "1 arc-second / 30 m nominal (reprocessed SRTM with ASTER GDEM, PRISM and ICESat fill); acquisition largely Feb 2000 SRTM.",
+      "license": "NASA public domain; Earthdata login for access.",
+      "usefulness": "Same 30 m class as SRTM; may fill voids (SRTM has 0 voids in this tile) and slightly improve some areas. Does not add a newer epoch; unlikely to improve Moscow terrain materially over existing.",
+      "recommendation": "Do not ingest; low expected gain. Note as a free alternative if the SRTM access path is ever unavailable."
+    },
+    {
+      "id": "nasa-hls-l30",
+      "name": "Harmonized Landsat Sentinel-2 (HLS) Landsat-30 m (HLSL30 v2.0)",
+      "provider": "NASA LP DAAC / Earthdata",
+      "category": "optical_imagery",
+      "status": "evaluated_not_ingested",
+      "verdict": "CANDIDATE (secondary). 130 granules over bbox for 2026-05-01..2026-09-30; Earthdata login needed; no download or cloud statistics computed.",
+      "crm_query": "https://cmr.earthdata.nasa.gov/search/granules.json?short_name=HLSL30&bounding_box=37.322,55.566,37.881,55.916&temporal=2026-05-01T00:00:00Z,2026-09-30T23:59:59Z&page_size=1",
+      "cmr_hits_summer_2026": 130,
+      "resolution": "30 m; 6 bands + QA; 8-day combined cadence with HLSS30.",
+      "license": "NASA public data (HLS includes modified Copernicus Sentinel data -> attribution terms to confirm). Earthdata login.",
+      "usefulness": "Useful for cloud-free seasonal composites and red/NIR vegetation indices; lower spatial detail than native Sentinel-2 10 m; same 30 m class as SRTM.",
+      "recommendation": "Do not ingest; Sentinel-2 L2A is the preferred optical path."
+    },
+    {
+      "id": "nasa-hls-s30",
+      "name": "Harmonized Landsat Sentinel-2 (HLS) Sentinel-2 30 m (HLSS30 v2.0)",
+      "provider": "NASA LP DAAC / Earthdata",
+      "category": "optical_imagery",
+      "status": "evaluated_not_ingested",
+      "verdict": "CANDIDATE (secondary). 259 granules over bbox for 2026-05-01..2026-09-30; Earthdata login needed; no download or cloud stats computed.",
+      "crm_query": "https://cmr.earthdata.nasa.gov/search/granules.json?short_name=HLSS30&bounding_box=37.322,55.566,37.881,55.916&temporal=2026-05-01T00:00:00Z,2026-09-30T23:59:59Z&page_size=1",
+      "cmr_hits_summer_2026": 259,
+      "resolution": "30 m; resampled from Sentinel-2 MSI.",
+      "license": "NASA HLS with modified Copernicus Sentinel data -> NASA/Copernicus attribution; Earthdata login.",
+      "usefulness": "Only useful if a harmonized Landsat/Sentinel time series is needed; native Sentinel-2 L2A is higher resolution for the same scenes.",
+      "recommendation": "Do not ingest; Sentinel-2 native preferred."
+    },
+    {
+      "id": "nasa-mod09a1",
+      "name": "MODIS Terra/Aqua surface reflectance MOD09A1 v061 (8-day, 500 m)",
+      "provider": "NASA LP DAAC / Earthdata",
+      "category": "optical_imagery",
+      "status": "too_coarse_not_ingested",
+      "verdict": "NO-GO for Moscow district detail. 40 granules in summer 2026; 500 m pixels are far too coarse for district palettes or vegetation placement.",
+      "crm_query": "https://cmr.earthdata.nasa.gov/search/granules.json?short_name=MOD09A1&bounding_box=37.322,55.566,37.881,55.916&temporal=2026-05-01T00:00:00Z,2026-09-30T23:59:59Z&page_size=1",
+      "cmr_hits_summer_2026": 40,
+      "resolution": "500 m, 8-day composite.",
+      "license": "NASA public domain; Earthdata login.",
+      "usefulness": "At most a coarse regional greenness layer; unusable for city districts.",
+      "recommendation": "Reject for landscape use."
+    },
+    {
+      "id": "esa-sentinel-2-l2a",
+      "name": "Copernicus Sentinel-2 Level-2A surface reflectance (MSI)",
+      "provider": "ESA / Copernicus; Copernicus Data Space Ecosystem; mirrored on Microsoft Planetary Computer and Element84 Earth Search",
+      "category": "optical_imagery",
+      "status": "evaluated_not_ingested",
+      "verdict": "GO (conditional) as the preferred optical source for aggregate vegetation/landscape context; NOT ingested.",
+      "resolution": "10 m: B02/B03/B04/B08 + SCL (scene classification); 20 m: red-edge B05-B07, B8A, B11/B12; 60 m: B01/B09 and atmospheric product; 290 km swath per scene.",
+      "coverage": "Moscow bbox 37.322..37.881 E, 55.566..55.916 N is covered by 4 MGRS tiles: 37UDB, 37UCB, 37VDC, 37VCC (Planetary Computer fields).",
+      "season_query": "2026-05-01T00:00:00Z to 2026-09-30T23:59:59Z (meteorological summer 2026); detection: L2A processing baseline 05.13 seen in a sample.",
+      "cloud_cover_2026": {
+        "cdse_official": {
+          "items": 350,
+          "pages": 2,
+          "min": 0,
+          "le10": 39,
+          "le20": 50,
+          "le30": 70
+        },
+        "planetary_computer_mirror": {
+          "items": 332,
+          "min": 0,
+          "median": 72.576374,
+          "le10": 39,
+          "le20": 50,
+          "le30": 67,
+          "distinct_dates": 70
+        },
+        "platforms_on_mirror": {
+          "Sentinel-2C": 131,
+          "Sentinel-2B": 110,
+          "Sentinel-2A": 91
+        },
+        "tiles_on_mirror": {
+          "37UDB": 86,
+          "37UCB": 86,
+          "37VDC": 80,
+          "37VCC": 80
+        },
+        "note": "Scene-level eo:cloud_cover, whole tile. CDSE had 350 items in the same window (first page 200 + second 150); the mirror had 332. The <=10% and <=20% counts agree (39 and 50); <=30% is 70 on CDSE and 67 on the mirror. Both were queried on 2026-12-22."
+      },
+      "usable_dates_le20pct_cloud": [
+        "2026-05-03",
+        "2026-05-05",
+        "2026-06-12",
+        "2026-06-21",
+        "2026-07-02",
+        "2026-07-17",
+        "2026-07-19",
+        "2026-08-01",
+        "2026-08-06",
+        "2026-08-10",
+        "2026-08-23",
+        "2026-08-28",
+        "2026-09-10",
+        "2026-09-30"
+      ],
+      "lowest_cloud_scenes_seen": [
+        "2026-05-03 Sentinel-2C 37VCC cloud 0.0%",
+        "2026-09-10 Sentinel-2C 37VCC cloud 0.0%",
+        "2026-08-06 Sentinel-2B 37UCB cloud 0.0%",
+        "2026-07-17 Sentinel-2B 37UDB cloud 0.0%",
+        "2026-07-19 Sentinel-2C 37VCC cloud 0.0%",
+        "2026-09-10 Sentinel-2C 37VDC cloud 0.0%",
+        "2026-07-19 Sentinel-2C 37UCB cloud 0.0%",
+        "2026-09-10 Sentinel-2C 37UDB cloud 0.01%"
+      ],
+      "access": {
+        "cdse_stac": "POST https://catalogue.dataspace.copernicus.eu/stac/search -> HTTP 200; fields extension; limit 200 (max 200 for this collection); 350 items in 2 pages; next link posts to https://stac.dataspace.copernicus.eu/v1/search. Anonymous search worked; no download was attempted.",
+        "planetary_computer_stac": "POST https://planetarycomputer.microsoft.com/api/stac/v1/search -> HTTP 200 anonymously; 332 items with fields extension, 5 pages via rel=next; asset URLs not fetched. Collection sentinel-2-l2a; keys B02 etc. present.",
+        "earth_search_element84": "POST https://earth-search.aws.element84.com/v1/search -> HTTP 502 on 2026-12-22; not relied upon.",
+        "note": "CDSE account is needed for download/processing per the collection page; anonymous search above returned metadata only. No account was created and no imagery was downloaded."
+      },
+      "license": {
+        "basis": "Copernicus Sentinel Data Terms and Conditions / Legal Notice on the use of Copernicus Sentinel Data and Service.",
+        "quote_cdse_terms": "The access and use of Copernicus Sentinel data is available on a free, full and open basis through the Copernicus Data Space Ecosystem and shall be governed by the Legal Notice on the use of Copernicus Sentinel Data and Service published here: https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice",
+        "terms_url": "https://dataspace.copernicus.eu/terms-and-conditions",
+        "observation": "Fetched HTTP 200 on 2026-12-22; the linked Legal Notice PDF itself was not opened in this timebox.",
+        "attribution": "Contains modified Copernicus Sentinel data 2026 (to be finalised by D19).",
+        "redistribution": "Free, full and open with attribution; do not imply endorsement. D19 to record the exact required wording in source_register.json."
+      },
+      "usefulness": {
+        "vegetation": "Good for aggregate, current greenness/NDVI (10 m, B04 red + B08 NIR; B11/B12 SWIR for moisture), SCL class fractions (vegetation, water, built-up), and cloud-free summer composites. Needs a cloud-free composite (median cloud cover 72.6% makes single scenes unreliable). NOT suitable for individual tree placement: OSM green polygons (86,566 records / 548.66 km2) and D17 inventories remain the geometry source.",
+        "district_palettes": "At most district-level landscape context (e.g. green fraction, tree-canopy proxy, water share) aggregated to districts; not for individual building facade colours. No such aggregation was run.",
+        "terrain": "No direct terrain use; SCL water/cloud masks can avoid biased elevations.",
+        "season": "Summer 2026 only; snow-free; 14 dates with an <=20%-cloud scene; 39 scenes at <=10% cloud.",
+        "practical_use": "If used: build a summer 2026 cloud-masked mosaic from the ~14 good dates, keep source scene IDs and dates in provenance, and do not present NDVI class as land cover without validation."
+      },
+      "attribution_required": "Contains modified Copernicus Sentinel data 2026; terms link above.",
+      "incremental_value": "High for vegetation/landscape context (10 m, current 2026 summer, multi-band), none for geometry placement; not used for anything now.",
+      "recommendation": "No ingestion in D16. If post-gate landscape work needs a greenness or canopy proxy: use this source, document provenance, cite D17's vegetation_sources.json for ground data; any pixels used for district context must be aggregated and labelled derived."
+    },
+    {
+      "id": "usgs-landsat-c2-l2",
+      "name": "USGS Landsat Collection 2 Level-2 (Landsat 8/9 OLI-TIRS)",
+      "provider": "USGS EROS; mirrored on Microsoft Planetary Computer (queried)",
+      "category": "optical_imagery",
+      "status": "evaluated_not_ingested",
+      "verdict": "CANDIDATE (secondary). 30 m, 16-day revisit, public domain; 50 summer-2026 scenes over bbox, only 3 at <=10% cloud. EarthExplorer/M2M requires a USGS account/token; no account was created.",
+      "resolution": "30 m multispectral (OLI: 30 m; TIRS: 100 m); 16-day revisit per satellite; C2 L2 surface reflectance.",
+      "season_query": "2026-05-01..2026-09-30 over Moscow bbox",
+      "counts": {
+        "scenes": 50,
+        "le10_cloud": 3,
+        "le20_cloud": 6,
+        "le30_cloud": 11,
+        "median_cloud": 67.54,
+        "min_cloud": 1.42,
+        "distinct_dates": 44,
+        "wrs_tiles": {
+          "178/021": 19,
+          "179/021": 19,
+          "177/022": 6,
+          "177/021": 6
+        },
+        "platforms": {
+          "landsat-9": 27,
+          "landsat-8": 23
+        }
+      },
+      "lowest_cloud_scenes_seen": [
+        "2026-09-30 landsat-9 178/021 1.42%",
+        "2026-07-19 landsat-9 179/021 1.78%",
+        "2026-05-17 landsat-8 178/021 8.5%"
+      ],
+      "access": {
+        "earth_explorer": "https://earthexplorer.usgs.gov/ -> HTTP 200; page has 'Log In' controls. No account was used; no order placed.",
+        "m2m": "https://m2m.cr.usgs.gov/ -> HTTP 200, FAQ/API page. USGS M2M requires a registered EROS account and API application token; not created.",
+        "mirror": "Planetary Computer STAC search for landsat-c2-l2 returned 50 features anonymously (metadata only, fields extension)."
+      },
+      "license": "Landsat data are U.S. Government works, public domain (no copyright). USGS asks for source acknowledgement. D19 to confirm exact wording in the source register.",
+      "usefulness": "30 m multispectral (including SWIR) for regional land-cover/greenness context; worse spatial detail and far fewer low-cloud scenes than Sentinel-2 in summer 2026; useful as independent cross-check of persistent features.",
+      "recommendation": "No ingestion. Sentinel-2 L2A preferred for any aggregate greenness; Landsat optional independent cross-check."
+    }
+  ],
+  "satellite_scene_observations": {
+    "query_date": "2026-12-22",
+    "bbox": [
+      37.322,
+      55.566,
+      37.881,
+      55.916
+    ],
+    "summer_window_utc": "2026-05-01T00:00:00Z/2026-09-30T23:59:59Z",
+    "sentinel2_l2a_cdse": {
+      "items": 350,
+      "min_cloud_pct": 0,
+      "le10_cloud": 39,
+      "le20_cloud": 50,
+      "le30_cloud": 70
+    },
+    "sentinel2_l2a_planetary_computer": {
+      "items": 332,
+      "median_cloud_pct": 72.58,
+      "le10_cloud": 39,
+      "le20_cloud": 50,
+      "le30_cloud": 67,
+      "distinct_dates": 70,
+      "tiles": {
+        "37UDB": 86,
+        "37UCB": 86,
+        "37VDC": 80,
+        "37VCC": 80
+      },
+      "platforms": {
+        "Sentinel-2C": 131,
+        "Sentinel-2B": 110,
+        "Sentinel-2A": 91
+      }
+    },
+    "landsat_c2_l2_planetary_computer": {
+      "items": 50,
+      "min_cloud_pct": 1.42,
+      "median_cloud_pct": 67.54,
+      "le10_cloud": 3,
+      "le20_cloud": 6,
+      "le30_cloud": 11,
+      "distinct_dates": 44
+    },
+    "interpretation": "Cloud cover figures are whole-scene eo:cloud_cover percentages (not a Moscow-centre-only mask). Usable dates for a city mosaic need pixel-level SCL cloud/shadow masking; count of dates with at least one scene at <=20% cloud = 14 (Sentinel-2)."
+  },
+  "recommendations": [
+    {
+      "id": "R1",
+      "action": "Keep the active SRTM terrain unchanged for Phase 0A; do not replace it.",
+      "reason": "No measured SRTM-vs-Copernicus pixel diff exists yet; runtime 257x257 resampling is far coarser than either DEM; graphics are frozen.",
+      "priority": "must"
+    },
+    {
+      "id": "R2",
+      "action": "Record Copernicus DEM GLO-30 as the only elevation candidate for post-gate terrain work, with the exact attribution and 'produced using' notices.",
+      "reason": "Access (anonymous S3, HTTP 200) and licence (COP-DEM-GLO-30-F full, free & open) were verified; use does not need a CDSE account via AWS.",
+      "priority": "should"
+    },
+    {
+      "id": "R3",
+      "action": "Before any elevation switch: download the 30.7 MB tile to a scratch path, convert EGM2008->EGM96 (or compare in one datum), resample to the same grid, and report n/mean/median/P95 absolute difference overall and for known built-up vs forest areas; reject if not a clear win.",
+      "reason": "Metadata summaries are not a validation; DSM includes buildings and vegetation, SRTM epoch is 2000 vs 2011-2015.",
+      "priority": "must_if_resumed"
+    },
+    {
+      "id": "R4",
+      "action": "Do not use Sentinel-2 or Landsat pixels to assign individual facade colours or to place individual trees. At most aggregate to district-level green fraction / canopy proxy, labelled derived, with scene IDs and dates.",
+      "reason": "10-30 m pixels cannot support individual building-level colour claims; OSM green (548.66 km2; 86,566 records) and D17 inventories are the geometry source.",
+      "priority": "must"
+    },
+    {
+      "id": "R5",
+      "action": "If aggregate landscape context is built later, use Sentinel-2 L2A summer 2026 from CDSE/mirror, cloud-mask via SCL, and prefer the 14 <=20%-cloud dates; retain scene IDs in provenance.",
+      "reason": "350 CDSE items, 39 <=10% cloud; 14 usable dates; median cloud 72.6% makes naive single-scene use unreliable.",
+      "priority": "should_if_resumed"
+    },
+    {
+      "id": "R6",
+      "action": "Do not pursue GLO-90, MODIS 500 m, or USGS 3DEP (US-only, out of area). NASA Earthdata/SRTMGL1 path is redundant with the existing AWS skadi baseline; HLS is secondary to native Sentinel-2.",
+      "reason": "Resolution/coverage/lower incremental value; Earthdata and USGS downloads need accounts that were not created.",
+      "priority": "informational"
+    },
+    {
+      "id": "R7",
+      "action": "D19 must add the required notices to source_register.json and DATA_SOURCES.md/ASSET_LICENSES.md before any ingest; D18 must not add landscape URLs to the building schema as if integrated.",
+      "reason": "Only SRTM is currently integrated; D16 added no data.",
+      "priority": "must"
+    }
+  ],
+  "cross_references": {
+    "vegetation_ground_inventories": "data/enrichment/vegetation_sources.json and docs/data/VEGETATION_SOURCES.md (D17). D17 baseline numbers quoted in this assessment: 86,566 green records / 548.66 km2; green area objects 75,201; 276,843 procedural trees; 250/tile cap; tree record has no species/height/source; d17 notes ESA WorldCover 10m CC BY 4.0 and Copernicus HRL TCD 100m as open rasters.",
+    "licence_register": "data/enrichment/source_register.json and docs/data/SOURCE_REGISTER_V2.md (D19) — authoritative for wording/redistribution verdicts.",
+    "building_schema": "docs/data/ENRICHMENT_SCHEMA_V2.md (D18) — no landscape fields are added to building profiles by D16.",
+    "baseline_docs": [
+      "DATA_SOURCES.md (SRTM row)",
+      "public/world/attribution.txt",
+      "tools/geo/terrain.py",
+      "src/world/terrain.ts",
+      "data/processed/stats.json"
+    ]
+  },
+  "accesses_attempted_not_relied_on": [
+    "https://earth-search.aws.element84.com/v1/search -> HTTP 502 Bad Gateway for the Sentinel-2 summer query; not used.",
+    "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Terms_and_Conditions.pdf -> HTTP 404 (wrong path); Legal Notice URL cited by CDSE not opened.",
+    "https://www.usgs.gov/data-management/data-licenses -> HTTP 403 to automated request; USGS public-domain statement is therefore flagged for D19 confirmation rather than quoted.",
+    "https://www.earthdata.nasa.gov/engage/open-data-services-and-software/data-and-information-policy -> HTTP 403 to automated request; Earthdata login requirement confirmed by the observed HTTP 302 on the LP DAAC granule URL instead.",
+    "spacedata.copernicus.eu direct licence PDF -> connection timed out; used the tile-local INFO/eula_F.pdf from S3 instead (same COP-DEM-GLO-30-F licence text)."
+  ],
+  "not_done": [
+    "No new data files were ingested; no change to public/world/terrain.json or any tile.",
+    "No pixel-level comparison between SRTM and Copernicus DEM; no numeric validation of Copernicus accuracy claims.",
+    "No satellite scene downloaded, no NDVI/land-cover computation, no district aggregation, no palette change.",
+    "No NASA Earthdata, USGS EROS or CDSE account created, no login attempted.",
+    "No use of commercial high-resolution imagery (paid/restricted) or street-view panoramas."
+  ]
+}

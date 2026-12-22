@@ -1,0 +1,1322 @@
+{
+  "schema": "bike-moscow/mos-open-fetch/v1",
+  "task": "D08 — Moscow Open Data public sample download",
+  "agent": "d08-mos-open-fetch",
+  "team_task_id": "task-8",
+  "generated_at_utc": "2026-12-22T14:03:20Z",
+  "generated_at_msk": "2026-12-22T17:03:20+03:00",
+  "status": "complete-with-caveats",
+  "paths": {
+    "raw_root": "data/raw/mos_open",
+    "manifest": "data/raw/mos_open/manifest.json",
+    "readme": "data/raw/mos_open/README.md",
+    "downloads_dir": "data/raw/mos_open/downloads",
+    "csv_dir": "data/raw/mos_open/csv",
+    "metadata_dir": "data/raw/mos_open/metadata",
+    "fetch_script": "tools/geo/enrich/fetch_mos_open.py"
+  },
+  "license": {
+    "name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.ru",
+    "portal_terms_url": "https://data.mos.ru/terms",
+    "basis": "Portal-wide footer on data.mos.ru: «Все материалы сайта доступны по лицензии Creative Commons Attribution 4.0 при условии ссылки на первоисточник»; evidence: data.mos.ru locale FOOTER.LICENCE and docs/data/MOSCOW_OPEN_DATA.md §1.",
+    "requires_attribution": true,
+    "attribution_template": "Данные: Портал открытых данных Правительства Москвы, data.mos.ru, набор «{title_ru}» (https://data.mos.ru/opendata/{id}), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/deed.ru).",
+    "modifications": "None: CSVs are the portal exports byte-for-byte; zip archives were renamed only; statistics in the manifest are derived.",
+    "locale_evidence": {
+      "LICENCE": "Все материалы сайта доступны по лицензии",
+      "LICENCE_LAST": "при условии ссылки на первоисточник",
+      "REGARDING": "В части"
+    }
+  },
+  "crs": "WGS 84 (EPSG:4326), lon,lat decimal degrees",
+  "summary": {
+    "dataset_count": 11,
+    "p0_count": 5,
+    "rows_total": 69017,
+    "p0_rows_total": 63543,
+    "rows_with_valid_coords": 69017,
+    "rows_coord_unresolved": 0,
+    "rows_recovered_from_geometry": 2,
+    "rows_with_geodata": 69017,
+    "zip_bytes_total": 16324642,
+    "csv_bytes_total": 90222747,
+    "cnt_objects_total": 587167,
+    "datasets_rows_mismatch_cnt_objects": [
+      60562
+    ]
+  },
+  "key_counts": {
+    "bus_stops": 12580,
+    "cycle_paths": 415,
+    "bike_parking": 1697,
+    "address_register": 44500,
+    "traffic_lights": 4351,
+    "pedestrian_tunnels": 561,
+    "pedestrian_tunnel_exits": 1759,
+    "capital_construction_objects": 1757,
+    "one_way_streets": 1078,
+    "reserved_lanes": 305,
+    "covered_bike_parking": 14
+  },
+  "datasets": [
+    {
+      "id": 752,
+      "key": "bus_stops",
+      "tier": "P0",
+      "title_ru": "Остановочные пункты",
+      "dataset_url": "https://data.mos.ru/opendata/752",
+      "rows": 12580,
+      "cnt_objects": 12580,
+      "rows_match_cnt_objects": true,
+      "version_num": 8,
+      "release_num": 101,
+      "release_open_date": "02.12.2026 21:01:07",
+      "geometry_types": {
+        "Point": 12580
+      },
+      "geometry_rows": 12580,
+      "coord_valid": 12580,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "lonlat-field": 12580
+      },
+      "bbox": [
+        36.839165,
+        55.17905,
+        37.951267,
+        56.017737
+      ],
+      "has_explicit_lonlat_fields": true,
+      "csv_path": "data/raw/mos_open/csv/data-752-02-12-2026.csv",
+      "csv_bytes": 7042692,
+      "csv_sha256": "83369bdc9ebfd755e947eb462db89632d102aa11373bf4ec9c37e11c442811de",
+      "zip_path": "data/raw/mos_open/downloads/bus_stops_752.zip",
+      "zip_bytes": 846912,
+      "zip_sha256": "0148bd7924e90b3788f9f4c856ba81a93e23f9f6b1eee41f01a635f987223a6a",
+      "file_id": "02520f24-13e2-4653-8fa4-bad40b8b36e9",
+      "columns_en": [
+        "ID",
+        "Name",
+        "Longitude in WGS-84",
+        "Latitude in WGS-84",
+        "Administrative area",
+        "District",
+        "Route numbers",
+        "StationName",
+        "Direction",
+        "Pavilion",
+        "Operating organization name",
+        "Entry state",
+        "global_id",
+        "Place description",
+        "Works",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Administrative area": {
+            "distinct": 12,
+            "top": [
+              [
+                "Южный административный округ",
+                1449
+              ],
+              [
+                "Западный административный округ",
+                1365
+              ],
+              [
+                "Восточный административный округ",
+                1352
+              ],
+              [
+                "Юго-Восточный административный округ",
+                1266
+              ],
+              [
+                "Северо-Восточный административный округ",
+                1211
+              ],
+              [
+                "Северный административный округ",
+                1087
+              ],
+              [
+                "Юго-Западный административный округ",
+                1049
+              ],
+              [
+                "Центральный административный округ",
+                1029
+              ],
+              [
+                "Новомосковский административный округ",
+                990
+              ],
+              [
+                "Северо-Западный административный округ",
+                901
+              ],
+              [
+                "Троицкий административный округ",
+                610
+              ],
+              [
+                "Зеленоградский административный округ",
+                271
+              ]
+            ]
+          },
+          "Entry state": {
+            "distinct": 1,
+            "top": [
+              [
+                "активна",
+                12580
+              ]
+            ]
+          }
+        },
+        "distinct": {
+          "StationName": 5010
+        },
+        "nonempty": {
+          "Route numbers": 12580
+        }
+      }
+    },
+    {
+      "id": 897,
+      "key": "cycle_paths",
+      "tier": "P0",
+      "title_ru": "Дорожки велосипедные",
+      "dataset_url": "https://data.mos.ru/opendata/897",
+      "rows": 415,
+      "cnt_objects": 415,
+      "rows_match_cnt_objects": true,
+      "version_num": 6,
+      "release_num": 194,
+      "release_open_date": "09.09.2026 21:00:18",
+      "geometry_types": {
+        "MultiLineString": 415
+      },
+      "geometry_rows": 415,
+      "coord_valid": 415,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "centroid": 415
+      },
+      "bbox": [
+        36.936322,
+        55.411021,
+        37.947611,
+        55.938297
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-897-09-09-2026.csv",
+      "csv_bytes": 625838,
+      "csv_sha256": "0695c9321d93199523ff8f2e56f664b1814bc08851619ce558a35ecde68a9550",
+      "zip_path": "data/raw/mos_open/downloads/cycle_paths_897.zip",
+      "zip_bytes": 159838,
+      "zip_sha256": "887fef072ff2a0af8ae9feeb066bd3f765ba1c374483ee579812a22df865c1c4",
+      "file_id": "9622cc4e-9cae-4268-9991-0ccec62c84d7",
+      "columns_en": [
+        "Code",
+        "Bike lane name",
+        "Sector name",
+        "Bike lane type",
+        "Width",
+        "Location",
+        "Management organization",
+        "Departmental affiliation",
+        "Management organization phone",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Bike lane type": {
+            "distinct": 30,
+            "top": [
+              [
+                "Велопешеходная дорожка с совмещенным движением",
+                99
+              ],
+              [
+                "Велосипедная дорожка двухстороннего движения",
+                74
+              ],
+              [
+                "Велосипедная полоса попутного движения",
+                64
+              ],
+              [
+                "Велопешеходная дорожка с раздельным движением",
+                53
+              ],
+              [
+                "Двустороняя велополоса",
+                31
+              ],
+              [
+                "Велосипедная дорожка одностороннего движения",
+                22
+              ],
+              [
+                "Велопешеходная зона",
+                22
+              ],
+              [
+                "Выделенная полоса для ОТ и велосипедистов с совмещенным движением",
+                9
+              ],
+              [
+                "[Велопешеходная дорожка с совмещенным движением, Велосипедная дорожка двухстороннего движения]",
+                8
+              ],
+              [
+                "[Велопешеходная дорожка с совмещенным движением, Велопешеходная зона]",
+                4
+              ],
+              [
+                "[Велопешеходная зона, Велосипедная дорожка двухстороннего движения]",
+                3
+              ],
+              [
+                "[Велопешеходная дорожка с совмещенным движением, Улица с приоритетным движением велосипедистов, Велопешеходная зона]",
+                2
+              ]
+            ]
+          }
+        },
+        "numeric": {
+          "Width": {
+            "n_nonempty": 415,
+            "n_numeric": 415,
+            "sum": 756.0,
+            "min": 0.7,
+            "max": 7.5
+          }
+        }
+      }
+    },
+    {
+      "id": 916,
+      "key": "bike_parking",
+      "tier": "P0",
+      "title_ru": "Велосипедные парковки, подведомственные Департаменту транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+      "dataset_url": "https://data.mos.ru/opendata/916",
+      "rows": 1697,
+      "cnt_objects": 1697,
+      "rows_match_cnt_objects": true,
+      "version_num": 8,
+      "release_num": 1,
+      "release_open_date": "14.10.2026 15:11:06",
+      "geometry_types": {
+        "Point": 1697
+      },
+      "geometry_rows": 1697,
+      "coord_valid": 1697,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "lonlat-field": 1697
+      },
+      "bbox": [
+        36.940473,
+        55.214907,
+        37.930309,
+        55.998453
+      ],
+      "has_explicit_lonlat_fields": true,
+      "csv_path": "data/raw/mos_open/csv/data-916-05-10-2026.csv",
+      "csv_bytes": 1394613,
+      "csv_sha256": "dc34dbd57d5419d6d1efce1d9f578db023e30c295dc9a73bc87a86e905c4827a",
+      "zip_path": "data/raw/mos_open/downloads/bike_parking_916.zip",
+      "zip_bytes": 135089,
+      "zip_sha256": "1ffea4c35927f0cec1c93295d2c3d8988bc98ddcc4cc71824f3fae2f817f0628",
+      "file_id": "867d3491-9507-464b-9ceb-e08827f4e354",
+      "columns_en": [
+        "system_object_id",
+        "signature_date",
+        "Code",
+        "Name",
+        "Area",
+        "District",
+        "Address",
+        "Photo",
+        "Capacity",
+        "Departmental affiliation",
+        "Name of the operating organization",
+        "Phone of operating organization",
+        "Longitude in WGS-84",
+        "Latitude in WGS-84",
+        "Geodata",
+        "Centroid",
+        "global_id",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "District": {
+            "distinct": 128,
+            "top": [
+              [
+                "Пресненский район",
+                97
+              ],
+              [
+                "Тверской район",
+                97
+              ],
+              [
+                "Басманный район",
+                88
+              ],
+              [
+                "район Хамовники",
+                61
+              ],
+              [
+                "Красносельский район",
+                54
+              ],
+              [
+                "район Замоскворечье",
+                46
+              ],
+              [
+                "Мещанский район",
+                44
+              ],
+              [
+                "район Якиманка",
+                39
+              ],
+              [
+                "Таганский район",
+                38
+              ],
+              [
+                "район Арбат",
+                34
+              ],
+              [
+                "район Дорогомилово",
+                29
+              ],
+              [
+                "район Отрадное",
+                27
+              ]
+            ]
+          }
+        },
+        "numeric": {
+          "Capacity": {
+            "n_nonempty": 1697,
+            "n_numeric": 1697,
+            "sum": 9744.0,
+            "min": 1.0,
+            "max": 24.0
+          }
+        }
+      }
+    },
+    {
+      "id": 60562,
+      "key": "address_register",
+      "tier": "P0",
+      "title_ru": "Адресный реестр объектов недвижимости города Москвы",
+      "dataset_url": "https://data.mos.ru/opendata/60562",
+      "rows": 44500,
+      "cnt_objects": 562650,
+      "rows_match_cnt_objects": false,
+      "version_num": 4,
+      "release_num": 254,
+      "release_open_date": "22.12.2026 12:00:40",
+      "geometry_types": {
+        "MultiPolygon": 44500
+      },
+      "geometry_rows": 44500,
+      "coord_valid": 44500,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "centroid": 44500
+      },
+      "bbox": [
+        37.14027,
+        55.462231,
+        37.960654,
+        56.01728
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-60562-22-12-2026.csv",
+      "csv_bytes": 74258298,
+      "csv_sha256": "cce9d5b3e13fc5ea0c1e695658777a7b45afc01de7b85221a29827686a84686b",
+      "zip_path": "data/raw/mos_open/downloads/address_register_60562.zip",
+      "zip_bytes": 13916184,
+      "zip_sha256": "c88d1c20af3222edc02f5adeda1b0dadd1330a48badc4e72376e594e3fa7f22e",
+      "file_id": "e4fb2c8a-f24b-49cd-b817-3ea6861fc3bb",
+      "columns_en": [
+        "UNOM",
+        "Object type",
+        "ADDRESS",
+        "Simplified spelling of address or location description",
+        "P4",
+        "intracity area",
+        "DISTRICT",
+        "P6",
+        "P7",
+        "L1_TYPE",
+        "L1_VALUE",
+        "L2_TYPE",
+        "L2_ VALUE",
+        "L3_TYPE",
+        "L3_ VALUE",
+        "On territory of Moscow",
+        "ADM_AREA",
+        "N_FIAS",
+        "D_FIAS",
+        "KAD_N",
+        "KAD_ZU",
+        "NREG",
+        "TDOC",
+        "NDOC",
+        "DDOC",
+        "ADR_TYPE",
+        "VID",
+        "SOSTAD",
+        "STATUS",
+        "DREG",
+        "KLADR",
+        "P90",
+        "P91",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Object type": {
+            "distinct": 1,
+            "top": [
+              [
+                "здание",
+                44500
+              ]
+            ]
+          },
+          "ADM_AREA": {
+            "distinct": 11,
+            "top": [
+              [
+                "Центральный административный округ",
+                7942
+              ],
+              [
+                "Восточный административный округ",
+                6119
+              ],
+              [
+                "Южный административный округ",
+                4925
+              ],
+              [
+                "Северный административный округ",
+                4758
+              ],
+              [
+                "Северо-Восточный административный округ",
+                4641
+              ],
+              [
+                "Юго-Восточный административный округ",
+                4440
+              ],
+              [
+                "Западный административный округ",
+                4005
+              ],
+              [
+                "Юго-Западный административный округ",
+                3697
+              ],
+              [
+                "Северо-Западный административный округ",
+                3281
+              ],
+              [
+                "Зеленоградский административный округ",
+                575
+              ],
+              [
+                "Троицкий административный округ",
+                117
+              ]
+            ]
+          }
+        },
+        "distinct": {
+          "UNOM": 44500
+        }
+      }
+    },
+    {
+      "id": 62059,
+      "key": "traffic_lights",
+      "tier": "P0",
+      "title_ru": "Светофорные объекты на улично-дорожной сети",
+      "dataset_url": "https://data.mos.ru/opendata/62059",
+      "rows": 4351,
+      "cnt_objects": 4351,
+      "rows_match_cnt_objects": true,
+      "version_num": 2,
+      "release_num": 280,
+      "release_open_date": "21.12.2026 15:00:28",
+      "geometry_types": {
+        "Point": 4351
+      },
+      "geometry_rows": 4351,
+      "coord_valid": 4351,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "lonlat-field": 4351
+      },
+      "bbox": [
+        36.841781,
+        55.219743,
+        37.95296,
+        56.008585
+      ],
+      "has_explicit_lonlat_fields": true,
+      "csv_path": "data/raw/mos_open/csv/data-62059-21-12-2026.csv",
+      "csv_bytes": 1929667,
+      "csv_sha256": "3198d2931cdaeace6e5686fe29bef28da2b85513b55489eb4a95b90d4da37a3f",
+      "zip_path": "data/raw/mos_open/downloads/traffic_lights_62059.zip",
+      "zip_bytes": 259174,
+      "zip_sha256": "3f6ec0023a88a1a6db9e390bfb3e66e434e2741a30e3651ad55d4ce9b16564cb",
+      "file_id": "a5401c86-f797-4ccf-b7ae-1b298336eb34",
+      "columns_en": [
+        "Administrative area",
+        "District",
+        "Status",
+        "Signal for blind existing",
+        "Traffic lights quantity",
+        "Address",
+        "UNOM",
+        "Comment",
+        "Place description",
+        "Longitude in WGS-84",
+        "Latitude in WGS-84",
+        "Work in progress",
+        "Works",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Status": {
+            "distinct": 3,
+            "top": [
+              [
+                "Эксплуатация",
+                3186
+              ],
+              [
+                "Реконструкция",
+                799
+              ],
+              [
+                "Строительство",
+                366
+              ]
+            ]
+          },
+          "Signal for blind existing": {
+            "distinct": 2,
+            "top": [
+              [
+                "да",
+                3615
+              ],
+              [
+                "нет",
+                736
+              ]
+            ]
+          },
+          "Administrative area": {
+            "distinct": 12,
+            "top": [
+              [
+                "Юго-Восточный административный округ",
+                500
+              ],
+              [
+                "Центральный административный округ",
+                499
+              ],
+              [
+                "Южный административный округ",
+                473
+              ],
+              [
+                "Западный административный округ",
+                458
+              ],
+              [
+                "Восточный административный округ",
+                448
+              ],
+              [
+                "Новомосковский административный округ",
+                383
+              ],
+              [
+                "Северо-Восточный административный округ",
+                382
+              ],
+              [
+                "Северный административный округ",
+                364
+              ],
+              [
+                "Юго-Западный административный округ",
+                363
+              ],
+              [
+                "Северо-Западный административный округ",
+                276
+              ],
+              [
+                "Троицкий административный округ",
+                115
+              ],
+              [
+                "Зеленоградский административный округ",
+                90
+              ]
+            ]
+          }
+        },
+        "numeric": {
+          "Traffic lights quantity": {
+            "n_nonempty": 4351,
+            "n_numeric": 4351,
+            "sum": 59591.0,
+            "min": 1.0,
+            "max": 104.0
+          }
+        }
+      }
+    },
+    {
+      "id": 745,
+      "key": "pedestrian_tunnels",
+      "tier": "P1",
+      "title_ru": "Пешеходные тоннели",
+      "dataset_url": "https://data.mos.ru/opendata/745",
+      "rows": 561,
+      "cnt_objects": 561,
+      "rows_match_cnt_objects": true,
+      "version_num": 3,
+      "release_num": 83,
+      "release_open_date": "09.09.2026 18:00:23",
+      "geometry_types": {
+        "Polygon": 349,
+        "MultiPolygon": 212
+      },
+      "geometry_rows": 561,
+      "coord_valid": 561,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "geodata": 349,
+        "centroid": 212
+      },
+      "bbox": [
+        37.157879,
+        55.487072,
+        37.957088,
+        56.014694
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-745-09-09-2026.csv",
+      "csv_bytes": 532257,
+      "csv_sha256": "4330254d49f6188bcc91433533ae81f2220b5de490710ea77914203c3eaee747",
+      "zip_path": "data/raw/mos_open/downloads/pedestrian_tunnels_745.zip",
+      "zip_bytes": 106644,
+      "zip_sha256": "629af91bee2a8b15aa015e0fe8933a54a6c143d55ae417e02010d13cfd824c72",
+      "file_id": "4cd588e7-3d3a-4eb5-ae04-0974d6b90077",
+      "columns_en": [
+        "ID",
+        "global_id",
+        "Name",
+        "Administrative area",
+        "District",
+        "Pedestrian tunnel location",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Administrative area": {
+            "distinct": 23,
+            "top": [
+              [
+                "Центральный административный округ",
+                107
+              ],
+              [
+                "Южный административный округ",
+                88
+              ],
+              [
+                "Западный административный округ",
+                64
+              ],
+              [
+                "Северный административный округ",
+                60
+              ],
+              [
+                "Восточный административный округ",
+                45
+              ],
+              [
+                "Юго-Восточный административный округ",
+                36
+              ],
+              [
+                "Северо-Западный административный округ",
+                35
+              ],
+              [
+                "Юго-Западный административный округ",
+                31
+              ],
+              [
+                "Северо-Восточный административный округ",
+                30
+              ],
+              [
+                "Зеленоградский административный округ",
+                16
+              ],
+              [
+                "Новомосковский административный округ",
+                16
+              ],
+              [
+                "[Юго-Западный административный округ, Западный административный округ]",
+                7
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 1344,
+      "key": "pedestrian_tunnel_exits",
+      "tier": "P1",
+      "title_ru": "Выходы из пешеходных тоннелей",
+      "dataset_url": "https://data.mos.ru/opendata/1344",
+      "rows": 1759,
+      "cnt_objects": 1759,
+      "rows_match_cnt_objects": true,
+      "version_num": 3,
+      "release_num": 63,
+      "release_open_date": "13.08.2026 18:00:23",
+      "geometry_types": {
+        "Point": 1759
+      },
+      "geometry_rows": 1759,
+      "coord_valid": 1759,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "lonlat-field": 1757,
+        "centroid": 2
+      },
+      "bbox": [
+        37.157695,
+        55.487144,
+        37.956292,
+        56.014854
+      ],
+      "has_explicit_lonlat_fields": true,
+      "csv_path": "data/raw/mos_open/csv/data-1344-13-08-2026.csv",
+      "csv_bytes": 766569,
+      "csv_sha256": "7d5bf36c4face690ea772e0116211c0c18913dd5c1f33bfabc5bc25212204fdd",
+      "zip_path": "data/raw/mos_open/downloads/pedestrian_tunnel_exits_1344.zip",
+      "zip_bytes": 94269,
+      "zip_sha256": "c7d6d8093db975186ce05029db050d8d5b5854562f06d01cb838d23eb4d2be6a",
+      "file_id": "d58cf7f1-e402-41ea-9dfa-1689a6d239a7",
+      "columns_en": [
+        "Code",
+        "Name",
+        "global_id",
+        "Tunnel",
+        "Administrative area",
+        "District",
+        "Longitude WGS84",
+        "Latitude WGS84",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Administrative area": {
+            "distinct": 12,
+            "top": [
+              [
+                "Центральный административный округ",
+                358
+              ],
+              [
+                "Южный административный округ",
+                283
+              ],
+              [
+                "Северный административный округ",
+                199
+              ],
+              [
+                "Западный административный округ",
+                179
+              ],
+              [
+                "Юго-Западный административный округ",
+                141
+              ],
+              [
+                "Юго-Восточный административный округ",
+                137
+              ],
+              [
+                "Восточный административный округ",
+                134
+              ],
+              [
+                "Северо-Восточный административный округ",
+                118
+              ],
+              [
+                "Северо-Западный административный округ",
+                96
+              ],
+              [
+                "Новомосковский административный округ",
+                55
+              ],
+              [
+                "Зеленоградский административный округ",
+                54
+              ],
+              [
+                "Троицкий административный округ",
+                5
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 2941,
+      "key": "capital_construction_objects",
+      "tier": "P1",
+      "title_ru": "Объекты капитального строительства",
+      "dataset_url": "https://data.mos.ru/opendata/2941",
+      "rows": 1757,
+      "cnt_objects": 1757,
+      "rows_match_cnt_objects": true,
+      "version_num": 2,
+      "release_num": 254,
+      "release_open_date": "22.12.2026 03:00:28",
+      "geometry_types": {
+        "MultiPoint": 1757
+      },
+      "geometry_rows": 1757,
+      "coord_valid": 1757,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "centroid": 1757
+      },
+      "bbox": [
+        36.920412,
+        55.232766,
+        37.949405,
+        56.016997
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-2941-22-12-2026.csv",
+      "csv_bytes": 2136484,
+      "csv_sha256": "3feea785f9e326fd7ffd31812939c7b0d65d807b02a4f78fafa75c2a2c7ed461",
+      "zip_path": "data/raw/mos_open/downloads/capital_construction_objects_2941.zip",
+      "zip_bytes": 378039,
+      "zip_sha256": "e28f511d67ab9b9c319d59b23fe81b6241a576b057eae71469cfa4352a7ba580",
+      "file_id": "93b29048-b6ae-4e87-89ad-959b9218d38b",
+      "columns_en": [
+        "Unique object identification number",
+        "Object name",
+        "Administrative area",
+        "District",
+        "Address",
+        "Points coordinates",
+        "Lines coordinates",
+        "Polygons coordinates",
+        "Type of work",
+        "Object functional",
+        "Source of finances",
+        "Total area",
+        "Development area",
+        "Number of floors",
+        "Construction status",
+        "Start date of construction",
+        "Plan year construction complete",
+        "Construction progress",
+        "Developer information",
+        "Cadastral numbers",
+        "Development plan number",
+        "Development plan date",
+        "Development plan status",
+        "Construction permissions",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Construction status": {
+            "distinct": 1,
+            "top": [
+              [
+                "в строительстве",
+                1757
+              ]
+            ]
+          },
+          "Administrative area": {
+            "distinct": 13,
+            "top": [
+              [
+                "Центральный административный округ",
+                251
+              ],
+              [
+                "Западный административный округ",
+                220
+              ],
+              [
+                "Новомосковский административный округ",
+                202
+              ],
+              [
+                "Северный административный округ",
+                165
+              ],
+              [
+                "Юго-Восточный административный округ",
+                161
+              ],
+              [
+                "Северо-Восточный административный округ",
+                150
+              ],
+              [
+                "Южный административный округ",
+                148
+              ],
+              [
+                "Восточный административный округ",
+                136
+              ],
+              [
+                "Северо-Западный административный округ",
+                119
+              ],
+              [
+                "Юго-Западный административный округ",
+                93
+              ],
+              [
+                "Троицкий административный округ",
+                73
+              ],
+              [
+                "Зеленоградский административный округ",
+                38
+              ]
+            ]
+          }
+        },
+        "numeric": {
+          "Number of floors": {
+            "n_nonempty": 1694,
+            "n_numeric": 1694,
+            "sum": 22334.0,
+            "min": 0.0,
+            "max": 110.0
+          },
+          "Total area": {
+            "n_nonempty": 1737,
+            "n_numeric": 1737,
+            "sum": 49342131.35,
+            "min": 0.06,
+            "max": 316233.4
+          }
+        },
+        "nonempty": {
+          "Number of floors": 1694
+        }
+      }
+    },
+    {
+      "id": 62603,
+      "key": "one_way_streets",
+      "tier": "P1",
+      "title_ru": "Карта улиц с односторонним движением в городе Москве",
+      "dataset_url": "https://data.mos.ru/opendata/62603",
+      "rows": 1078,
+      "cnt_objects": 1078,
+      "rows_match_cnt_objects": true,
+      "version_num": 1,
+      "release_num": 24,
+      "release_open_date": "16.10.2026 18:00:20",
+      "geometry_types": {
+        "MultiLineString": 1078
+      },
+      "geometry_rows": 1078,
+      "coord_valid": 1078,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "centroid": 1078
+      },
+      "bbox": [
+        37.149078,
+        55.430829,
+        37.924298,
+        56.014188
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-62603-16-10-2026.csv",
+      "csv_bytes": 624188,
+      "csv_sha256": "681b7304e96d9e15ce7594d0b5c1fe3220aa25ff9a1098c0f9eab8dc19ad1abd",
+      "zip_path": "data/raw/mos_open/downloads/one_way_streets_62603.zip",
+      "zip_bytes": 120041,
+      "zip_sha256": "2ef7af1918189161398676fc58b30604b975443b3297b2b1deda999955b7f7ba",
+      "file_id": "71904b95-45b3-4241-a34d-bb97c160db81",
+      "columns_en": [
+        "Code",
+        "Street",
+        "Area",
+        "District",
+        "Direction of movement",
+        "Opposite lane",
+        "Two carriageways",
+        "Commissioning date",
+        "Area coordinates",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Direction of movement": {
+            "distinct": 2,
+            "top": [
+              [
+                "A-Б",
+                958
+              ],
+              [
+                "Б-A",
+                120
+              ]
+            ]
+          },
+          "Two carriageways": {
+            "distinct": 2,
+            "top": [
+              [
+                "нет",
+                855
+              ],
+              [
+                "да",
+                223
+              ]
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": 62662,
+      "key": "reserved_lanes",
+      "tier": "P1",
+      "title_ru": "Выделенные полосы на улично-дорожной сети",
+      "dataset_url": "https://data.mos.ru/opendata/62662",
+      "rows": 305,
+      "cnt_objects": 305,
+      "rows_match_cnt_objects": true,
+      "version_num": 1,
+      "release_num": 78,
+      "release_open_date": "16.10.2026 18:00:42",
+      "geometry_types": {
+        "MultiLineString": 305
+      },
+      "geometry_rows": 305,
+      "coord_valid": 305,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "geodata": 279,
+        "centroid": 26
+      },
+      "bbox": [
+        37.144775,
+        55.41131,
+        37.896384,
+        55.997479
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-62662-16-10-2026.csv",
+      "csv_bytes": 900637,
+      "csv_sha256": "5a129e6757f390d3ac4c16b0f0f93d5a449f7d9048b8677181eaa8af2474d941",
+      "zip_path": "data/raw/mos_open/downloads/reserved_lanes_62662.zip",
+      "zip_bytes": 306436,
+      "zip_sha256": "63425dde32964f5cde621c263ed741cd33f60bd42159b02b7d747803632dff49",
+      "file_id": "43b9042a-5ba0-4f82-806a-28666abd1cd0",
+      "columns_en": [
+        "Location",
+        "Code",
+        "Taxi",
+        "Length in kilometers",
+        "Date of entry",
+        "Order number",
+        "Date of order",
+        "Lane coordinates",
+        "Lane photo",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "counts": {
+          "Taxi": {
+            "distinct": 3,
+            "top": [
+              [
+                "Запрещено",
+                221
+              ],
+              [
+                "Разрешено",
+                78
+              ],
+              [
+                "",
+                6
+              ]
+            ]
+          }
+        },
+        "numeric": {
+          "Length in kilometers": {
+            "n_nonempty": 305,
+            "n_numeric": 305,
+            "sum": 811.52,
+            "min": 0.03,
+            "max": 35.0
+          }
+        }
+      }
+    },
+    {
+      "id": 64061,
+      "key": "covered_bike_parking",
+      "tier": "P1",
+      "title_ru": "Крытые велосипедные парковки",
+      "dataset_url": "https://data.mos.ru/opendata/64061",
+      "rows": 14,
+      "cnt_objects": 14,
+      "rows_match_cnt_objects": true,
+      "version_num": 1,
+      "release_num": 10,
+      "release_open_date": "22.09.2026 18:00:11",
+      "geometry_types": {
+        "Point": 14
+      },
+      "geometry_rows": 14,
+      "coord_valid": 14,
+      "coord_unresolved": 0,
+      "coord_source_counts": {
+        "centroid": 14
+      },
+      "bbox": [
+        37.361889,
+        55.601507,
+        37.928845,
+        55.884319
+      ],
+      "has_explicit_lonlat_fields": false,
+      "csv_path": "data/raw/mos_open/csv/data-64061-22-09-2026.csv",
+      "csv_bytes": 11504,
+      "csv_sha256": "0ae1466a0a6901beb6c39a039128daa4d70bc50ed42025b4dd719b158a3779ba",
+      "zip_path": "data/raw/mos_open/downloads/covered_bike_parking_64061.zip",
+      "zip_bytes": 2016,
+      "zip_sha256": "64bf9b023bad96721093f841e0245d5513e96dcc92c30a7212918f9734298c91",
+      "file_id": "848829f9-4ae4-4402-9f1e-4ad8de6cfc12",
+      "columns_en": [
+        "ID",
+        "Name",
+        "Administrative area",
+        "District",
+        "Location",
+        "Photo of object",
+        "Capacity",
+        "Departamental affiliation",
+        "Name of the operating organization",
+        "Phone of operating organization",
+        "global_id",
+        "Geodata",
+        "Centroid",
+        ""
+      ],
+      "highlights": {
+        "numeric": {
+          "Capacity": {
+            "n_nonempty": 14,
+            "n_numeric": 14,
+            "sum": 600.0,
+            "min": 36.0,
+            "max": 64.0
+          }
+        }
+      }
+    }
+  ],
+  "caveats": [
+    "Dataset 60562 address register: portal release.cntObjects = 562,650 but the public CSV export contains 44,500 rows (7.9%). All 44,500 rows have Object type = «здание» (building), unique UNOM, and MultiPolygon geometry; the public JSON and CSV exports both have 44,500 records. This is a building-only / capped sample of the register — do NOT claim full address-register coverage and do not use it as a complete address list.",
+    "Dataset 1344: 2 of 1,759 rows have invalid explicit lon/lat fields (row 1325 swapped; row 1500 duplicated longitude). Both have valid Geodata/Centroid; coordinate fallback recovers them. Raw fields were not edited.",
+    "All counts/highlights are computed from the downloaded CSV; release.cntObjects is portal-reported metadata and has not been independently surveyed. Geometry is source-reported, not field-verified.",
+    "data.mos.ru /api/v2 endpoints are the portal front-end internal API (undocumented contract); a future portal change may break reproducibility. Zip sha256 values are recorded for the 2026-12-22 run.",
+    "No API key was requested or used; the official apidata.mos.ru v1 API (key required) was not called. No auth was bypassed.",
+    "This is a public sample for Phase 0A enrichment; it is reference-only until D09/D20 complete spatial matching and validation."
+  ],
+  "blockers": [],
+  "next": "D09: use csv_path + columns_en + coord stats; prefer Geodata for 1344 anomalies; treat 60562 as building-only sample (44,500 of 562,650 reported). D20: verify hash and rerun fetch --offline."
+}

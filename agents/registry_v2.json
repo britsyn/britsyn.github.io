@@ -1,0 +1,2685 @@
+{
+  "project": "BIKE MOSCOW 2.0 — OPERATION: LIVING MOSCOW",
+  "version": 2,
+  "kind": "accountability_roster",
+  "status": "active_phase_0a",
+  "source": "MASTER_GOAL_V2.md §4 (TEAM A–I, roles 001–100)",
+  "generated_by": "ops-v2",
+  "generated_at": "2026-12-22T13:57:18.152Z",
+  "updated_at": "2026-12-22T14:13:22.623Z",
+  "count": 100,
+  "team_count": 9,
+  "subagent_concurrency_limit": 100,
+  "id_scheme": "Role ids 001–100, contiguous by team A–I, exactly as numbered in MASTER_GOAL_V2 §4. Names are the §4 role names, sentence-cased only.",
+  "v1": {
+    "registry": "agents/registry.json",
+    "status": "preserved unmodified (historical v1 roster)",
+    "note": "v2 does not delete or rewrite v1 data. Use agents/registry.json + TASKS.json for v1 history, agents/registry_v2.json + TASKS_V2.json for v2."
+  },
+  "gate": {
+    "phase": "0A",
+    "state": "ACTIVE_DATA_ONLY",
+    "graphics_frozen": true,
+    "rule": "MASTER_GOAL_V2 §6 + §11: before the independent data review passes, allow only baseline capture, data work, pipeline engineering and verification. Keep the existing renderer working. Do not start new graphics, art, models, materials, lighting, visual redesign or downstream feature work.",
+    "exit_criterion": "D20 independent PASS for the current inputs and exported data, recorded in docs/data/DATA_GATE.md",
+    "evidence_at_snapshot": "docs/data/DATA_GATE.md absent at 2026-12-22T14:11:06Z; D20 (d20-independent-gate) in_progress. No PASS recorded. 48 backlog tasks remain blocked.",
+    "after_pass": "Resume §4 duties; phases 1–8 may start as task dependencies allow (TASKS_V2.json)."
+  },
+  "concurrency": {
+    "subagent_concurrency_limit": 100,
+    "evidence": "Live list_agents() at 2026-12-22T14:11:06Z reported: 'Subagent capacity: running=30, limit=100'.",
+    "observed_running_subagents_at_snapshot": 30,
+    "observed_idle_subagent_slots_at_snapshot": 70,
+    "team_board_tasks_at_snapshot": 37,
+    "team_board_in_progress_at_snapshot": 29,
+    "team_board_completed_at_snapshot": 8,
+    "snapshot_history": [
+      {
+        "at": "2026-12-22T13:57:18Z",
+        "running_subagents": 27,
+        "board_tasks": 27
+      },
+      {
+        "at": "2026-12-22T14:03:37Z",
+        "running_subagents": 36,
+        "board_tasks": 37
+      },
+      {
+        "at": "2026-12-22T14:11:06Z",
+        "running_subagents": 30,
+        "board_tasks": 37
+      }
+    ],
+    "note": "100 is the observed harness limit and the size of the accountability roster; it does not claim that 100 model sessions run at once. The v1 header's 'max 8 concurrent subagents' is superseded by the live limit 100. Use only useful parallelism within the harness cap and API budget."
+  },
+  "policy": {
+    "roster_meaning": "Accountability ledger of exactly 100 specialist roles. Role ownership is not a claim of concurrent execution; actual workers are named on the team task board and in TASKS_V2.json.",
+    "owned_files": "During Phase 0A all 100 v2 roles are dormant (owned_files: []) and only named subagents hold write scopes in TASKS_V2.json. File ownership for §4 work is assigned at dispatch after D20 PASS.",
+    "phase_0a_duties": "D01–D20 are temporary cross-cutting data duties executed by the named subagents (d01-osm-audit … d20-independent-gate). They are not 1:1 v2 role assignments; no v2 role is marked active during the gate. The D-id → actual subagent mapping is recorded below and in TASKS_V2.json / TASK_QUEUE.md.",
+    "d20_independence": "D20 is executed by d20-independent-gate and is independent of the D01–D19 producers; the gate is not self-certified by producers.",
+    "ledger_pointer": "Active v2 task ledger: TASKS_V2.json. Operating queue: TASK_QUEUE.md. v1 ledger TASKS.json is untouched and remains the v1 record."
+  },
+  "teams": [
+    {
+      "code": "A",
+      "index": 1,
+      "name": "Architecture and Buildings",
+      "heading": "TEAM A — ARCHITECTURE AND BUILDINGS",
+      "slug": "architecture-and-buildings",
+      "agent_count": 20,
+      "first_role_id": "001",
+      "last_role_id": "020",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D02",
+        "D10",
+        "D11",
+        "D15",
+        "D18",
+        "D20"
+      ],
+      "mission": "Replace repetitive generic building boxes with recognizable, geographically appropriate Moscow architecture. Derive appearance from verified building attributes and deterministic, context-aware inference; implement residential series families, detailed facades, roofs and courtyards with near/medium/far representations.",
+      "acceptance_criteria": [
+        "Building appearance derives from verified profiles (year, type, material, floors, height, roof type, neighbourhood, purpose, footprint); missing facts use deterministic, context-aware inference, never random style.",
+        "At least 12 distinct procedural architectural families are implemented; common Moscow series (P-44, P-44T, II-49, II-68, I-515, I-510, K-7, P-3, KOPE) are recognizable where the data supports them.",
+        "Near/medium/far representations exist; near facades show windows, balconies, entrances, roof details, panel seams and age variation with no identical repetition across districts.",
+        "Footprint and geometry validation passes: valid rings, deterministic generation, no overlap, visual and collision geometry agree; inferred values remain labelled inferred."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM A"
+    },
+    {
+      "code": "B",
+      "index": 2,
+      "name": "Iconic Moscow Landmarks",
+      "heading": "TEAM B — ICONIC MOSCOW LANDMARKS",
+      "slug": "iconic-moscow-landmarks",
+      "agent_count": 15,
+      "first_role_id": "021",
+      "last_role_id": "035",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D13",
+        "D14",
+        "D15",
+        "D20"
+      ],
+      "mission": "Make Moscow's landmarks recognizable from aerial and street-level perspectives through correct real-world positioning, scale, silhouette, proportion, materials and decorative detail; raise coverage toward at least 50 individually recognizable landmarks and reconcile their collision geometry.",
+      "acceptance_criteria": [
+        "At least 50 individually recognizable landmarks (from 17 in the v1 baseline), with progressively wider geographic coverage; generic boxes do not count.",
+        "Each landmark is recognisable from aerial and street-level views with correct position, scale, silhouette, proportions, roof geometry, domes/spires/columns/arches/windows, materials, decorative elements and night lighting.",
+        "Collision geometry matches visible geometry; invisible obstacle geometry from replaced footprints is removed.",
+        "Each landmark is evidenced with verified coordinates/references and an aerial + street-level visual check."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM B"
+    },
+    {
+      "code": "C",
+      "index": 3,
+      "name": "Street-Level Realism",
+      "heading": "TEAM C — STREET-LEVEL REALISM",
+      "slug": "street-level-realism",
+      "agent_count": 15,
+      "first_role_id": "036",
+      "last_role_id": "050",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D07",
+        "D08",
+        "D09",
+        "D15",
+        "D20"
+      ],
+      "mission": "Make every street visually interesting at bicycle speed through realistic, well-placed street-level detail: surfaces, curbs, markings, signs, traffic lights, lamps, transport stops, metro entrances, Cyrillic plates, furniture, shopfronts, bicycle infrastructure and courtyard objects.",
+      "acceptance_criteria": [
+        "Street realism coverage includes asphalt/sidewalk material variation, 3D curbs and ramps, Russian markings, signs and traffic lights, street lamps, bus stops, metro entrances, Cyrillic street/address plates, benches/bins/bollards, railings, shopfronts, bike infrastructure and playground objects.",
+        "Placement rules hold: no objects in carriageway, walls, water, entrances or important cycle paths; no floating; clutter avoided.",
+        "Readable environmental text is appropriate Russian Cyrillic; commercial names are fictional where rights are unavailable; assets are original.",
+        "Coverage and defects are audited with coordinates and visual evidence at bicycle speed."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM C"
+    },
+    {
+      "code": "D",
+      "index": 4,
+      "name": "Living City",
+      "heading": "TEAM D — LIVING CITY",
+      "slug": "living-city",
+      "agent_count": 10,
+      "first_role_id": "051",
+      "last_role_id": "060",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D07",
+        "D09",
+        "D20"
+      ],
+      "mission": "Transform empty Moscow into a living city with scalable, plausible pedestrian, vehicle, transit and cyclist simulation that respects real street geometry, traffic rules and performance budgets.",
+      "acceptance_criteria": [
+        "Pedestrians walk along sidewalks, cross where appropriate, use parks, sit on benches, gather near metro entrances, avoid obvious obstacles and vary in speed and appearance.",
+        "Vehicles follow actual road geometry on the correct side, respect lane direction, stop at traffic lights, slow at intersections, avoid buildings and keep following distance.",
+        "A geographically plausible mix includes cars, taxis, delivery vehicles, buses, electric buses, trams, bicycles and scooters; simulation LOD is detailed near the player only.",
+        "Population density, CPU cost and determinism are measured and capped; playability is not sacrificed."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM D"
+    },
+    {
+      "code": "E",
+      "index": 5,
+      "name": "Nature and Landscapes",
+      "heading": "TEAM E — NATURE AND LANDSCAPES",
+      "slug": "nature-and-landscapes",
+      "agent_count": 8,
+      "first_role_id": "061",
+      "last_role_id": "068",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D16",
+        "D17",
+        "D20"
+      ],
+      "mission": "Make Moscow feel like a green city: recognizable tree species with natural variation, vegetation placed from real land-use data, distinctive parks, believable river and embankment treatment, and terrain that supports the landscape.",
+      "acceptance_criteria": [
+        "At least 10 recognizable tree species (birch, linden, maple, poplar, oak, pine, spruce, willow, chestnut, rowan) with natural variation, wind and shadows.",
+        "Vegetation follows real land use / land cover and never enters buildings, roads or waterways; density is capped and measured.",
+        "Gorky Park/Muzeon, Zaryadye and Sokolniki/Izmailovo/forest parks have distinct identities; river reflections, granite embankments, shoreline transitions and terrain slopes are handled.",
+        "Draw counts, species evidence and placement verification are recorded."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM E"
+    },
+    {
+      "code": "F",
+      "index": 6,
+      "name": "Lighting and Immersion",
+      "heading": "TEAM F — LIGHTING AND IMMERSION",
+      "slug": "lighting-and-immersion",
+      "agent_count": 8,
+      "first_role_id": "069",
+      "last_role_id": "076",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D15",
+        "D20"
+      ],
+      "mission": "Create an emotionally compelling, physically coherent daylight-to-night visual and audio experience, with a beautiful Moscow summer afternoon default and a physically present first-person bicycle.",
+      "acceptance_criteria": [
+        "Default summer afternoon: natural sunlight, soft atmospheric haze, sky gradient, clouds, ambient/contact shadows, reflections and coherent daylight.",
+        "Sunset/golden hour and Moscow night lighting (illuminated windows, street lamps, vehicle headlights, landmark illumination) are switchable; the summer default remains intact.",
+        "Rain, clouds, wet surfaces and environment-responsive spatial audio work; audio starts only after a gesture and mute works.",
+        "First-person bicycle presence: visible handlebars/front wheel, steering, natural lean and body movement, gear/braking feedback, surface-dependent vibration; no excessive camera shake or motion sickness."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM F"
+    },
+    {
+      "code": "G",
+      "index": 7,
+      "name": "Rendering and Performance",
+      "heading": "TEAM G — RENDERING AND PERFORMANCE",
+      "slug": "rendering-and-performance",
+      "agent_count": 10,
+      "first_role_id": "077",
+      "last_role_id": "086",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D20"
+      ],
+      "mission": "Make the city more detailed while keeping it fast: true distance LOD, Web Workers, predictive streaming, GPU instancing, geometry and atlas optimisation, culling, memory management, adaptive quality and frame-time profiling against explicit targets.",
+      "acceptance_criteria": [
+        "Performance targets measured on an Apple M2-class desktop: ~60 FPS; 30 FPS on supported mobile; P95 frame time <22 ms; P99 <50 ms; no recurring visible streaming freezes.",
+        "Startup: interactive screen <3 s; playable <10 s on broadband; initial compressed download <15 MB; no continuous memory growth; no full-city active load.",
+        "True distance LOD, Web Workers, predictive streaming, instancing/batching, geometry optimisation, texture atlases, culling and adaptive quality are implemented and measured.",
+        "Before/after evidence is recorded honestly, including missed targets."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM G"
+    },
+    {
+      "code": "H",
+      "index": 8,
+      "name": "Physics and Geographic Correctness",
+      "heading": "TEAM H — PHYSICS AND GEOGRAPHIC CORRECTNESS",
+      "slug": "physics-and-geographic-correctness",
+      "agent_count": 7,
+      "first_role_id": "087",
+      "last_role_id": "093",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_inputs": [
+        "D01",
+        "D03",
+        "D20"
+      ],
+      "mission": "Make the entire city within MKAD physically explorable: remove invisible colliders, reconcile collision geometry, fix road and tile seams, validate starts and bridges/tunnels, improve bicycle physics and prove connectivity.",
+      "acceptance_criteria": [
+        "Invisible colliders are eliminated; building collision geometry agrees with visible footprints; road/tile seams and bridge/tunnel geometry are corrected.",
+        "All curated starting locations are valid at their intended positions; no automatic relocation hides an invalid start; teleport/spawn validation passes.",
+        "Bicycle physics and surface interaction are natural and reliable: acceleration, braking, steering, lean, momentum, slopes, friction, curbs, collision response and recovery.",
+        "Connectivity and traversability across the city are audited; no floating roads, buildings crossing streets or trees blocking navigable streets."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM H"
+    },
+    {
+      "code": "I",
+      "index": 9,
+      "name": "Autonomous QA and Testing",
+      "heading": "TEAM I — AUTONOMOUS QA AND TESTING",
+      "slug": "autonomous-qa-and-testing",
+      "agent_count": 7,
+      "first_role_id": "094",
+      "last_role_id": "100",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_inputs": [
+        "D20"
+      ],
+      "mission": "Continuously find and reproduce defects with browser-level automation that enters the world and interacts with the application; expand robot exploration, verify geographically and visually, and report honestly with independent acceptance auditing.",
+      "acceptance_criteria": [
+        "Browser-level automation enters the world and exercises routes; all 1,040 previously generated robot scenarios are executed and the suite expands toward 10,000 geographically distributed scenarios as resources permit.",
+        "Separate counts are recorded for completed routes, failed routes, expected physical stops, unexpected blocked routes, invalid spawns, invisible collisions, geometry defects, performance failures and unexecuted routes.",
+        "Every unexpected failure has a reproducible report: coordinates, camera direction, screenshot, route, seed, input sequence, tile, performance statistics and suspected subsystem; defects are dispatched and retested.",
+        "Independent acceptance report states findings and unmet items without euphemism; blocked or unexecuted scenarios are never counted as successes."
+      ],
+      "source": "MASTER_GOAL_V2.md §4, TEAM I"
+    }
+  ],
+  "agents": [
+    {
+      "agent_id": "001",
+      "agent_number": 1,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Procedural architectural generation engine",
+      "slug": "procedural-architectural-generation-engine",
+      "accountability": "Accountable for: Procedural architectural generation engine.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 001",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "002",
+      "agent_number": 2,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Historical Moscow architecture before 1917",
+      "slug": "historical-moscow-architecture-before-1917",
+      "accountability": "Accountable for: Historical Moscow architecture before 1917.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 002",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "003",
+      "agent_number": 3,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Stalinist monumental architecture",
+      "slug": "stalinist-monumental-architecture",
+      "accountability": "Accountable for: Stalinist monumental architecture.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 003",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "004",
+      "agent_number": 4,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Khrushchyovka residential buildings",
+      "slug": "khrushchyovka-residential-buildings",
+      "accountability": "Accountable for: Khrushchyovka residential buildings.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 004",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "005",
+      "agent_number": 5,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Brezhnevka residential buildings",
+      "slug": "brezhnevka-residential-buildings",
+      "accountability": "Accountable for: Brezhnevka residential buildings.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 005",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "006",
+      "agent_number": 6,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Soviet panel building series",
+      "slug": "soviet-panel-building-series",
+      "accountability": "Accountable for: Soviet panel building series.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 006",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "007",
+      "agent_number": 7,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Modern Moscow residential complexes",
+      "slug": "modern-moscow-residential-complexes",
+      "accountability": "Accountable for: Modern Moscow residential complexes.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 007",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "008",
+      "agent_number": 8,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Luxury residential architecture",
+      "slug": "luxury-residential-architecture",
+      "accountability": "Accountable for: Luxury residential architecture.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 008",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "009",
+      "agent_number": 9,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Commercial and office buildings",
+      "slug": "commercial-and-office-buildings",
+      "accountability": "Accountable for: Commercial and office buildings.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 009",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "010",
+      "agent_number": 10,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Industrial buildings and warehouses",
+      "slug": "industrial-buildings-and-warehouses",
+      "accountability": "Accountable for: Industrial buildings and warehouses.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 010",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "011",
+      "agent_number": 11,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Apartment windows and window frames",
+      "slug": "apartment-windows-and-window-frames",
+      "accountability": "Accountable for: Apartment windows and window frames.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 011",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "012",
+      "agent_number": 12,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Balconies and enclosed loggias",
+      "slug": "balconies-and-enclosed-loggias",
+      "accountability": "Accountable for: Balconies and enclosed loggias.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 012",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "013",
+      "agent_number": 13,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Building entrances and front doors",
+      "slug": "building-entrances-and-front-doors",
+      "accountability": "Accountable for: Building entrances and front doors.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 013",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "014",
+      "agent_number": 14,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Roof geometry and rooftop equipment",
+      "slug": "roof-geometry-and-rooftop-equipment",
+      "accountability": "Accountable for: Roof geometry and rooftop equipment.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 014",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "015",
+      "agent_number": 15,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Architectural ornaments and decorative details",
+      "slug": "architectural-ornaments-and-decorative-details",
+      "accountability": "Accountable for: Architectural ornaments and decorative details.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 015",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "016",
+      "agent_number": 16,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Ground-floor commercial spaces",
+      "slug": "ground-floor-commercial-spaces",
+      "accountability": "Accountable for: Ground-floor commercial spaces.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 016",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "017",
+      "agent_number": 17,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Building material and texture generation",
+      "slug": "building-material-and-texture-generation",
+      "accountability": "Accountable for: Building material and texture generation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 017",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "018",
+      "agent_number": 18,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Building age and weathering variation",
+      "slug": "building-age-and-weathering-variation",
+      "accountability": "Accountable for: Building age and weathering variation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 018",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "019",
+      "agent_number": 19,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Residential courtyard architecture",
+      "slug": "residential-courtyard-architecture",
+      "accountability": "Accountable for: Residential courtyard architecture.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 019",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "020",
+      "agent_number": 20,
+      "team": "A",
+      "team_code": "A",
+      "team_name": "Architecture and Buildings",
+      "name": "Building footprint and geometry validation",
+      "slug": "building-footprint-and-geometry-validation",
+      "accountability": "Accountable for: Building footprint and geometry validation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM A · 020",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "021",
+      "agent_number": 21,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Moscow Kremlin exterior walls and towers",
+      "slug": "moscow-kremlin-exterior-walls-and-towers",
+      "accountability": "Accountable for: Moscow Kremlin exterior walls and towers.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 021",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "022",
+      "agent_number": 22,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Saint Basil's Cathedral",
+      "slug": "saint-basils-cathedral",
+      "accountability": "Accountable for: Saint Basil's Cathedral.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 022",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "023",
+      "agent_number": 23,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Red Square and GUM",
+      "slug": "red-square-and-gum",
+      "accountability": "Accountable for: Red Square and GUM.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 023",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "024",
+      "agent_number": 24,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "State Historical Museum and Manezhnaya Square",
+      "slug": "state-historical-museum-and-manezhnaya-square",
+      "accountability": "Accountable for: State Historical Museum and Manezhnaya Square.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 024",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "025",
+      "agent_number": 25,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Cathedral of Christ the Saviour",
+      "slug": "cathedral-of-christ-the-saviour",
+      "accountability": "Accountable for: Cathedral of Christ the Saviour.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 025",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "026",
+      "agent_number": 26,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Moscow State University",
+      "slug": "moscow-state-university",
+      "accountability": "Accountable for: Moscow State University.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 026",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "027",
+      "agent_number": 27,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Moscow City skyscrapers",
+      "slug": "moscow-city-skyscrapers",
+      "accountability": "Accountable for: Moscow City skyscrapers.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 027",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "028",
+      "agent_number": 28,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Bolshoi Theatre and Theatre Square",
+      "slug": "bolshoi-theatre-and-theatre-square",
+      "accountability": "Accountable for: Bolshoi Theatre and Theatre Square.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 028",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "029",
+      "agent_number": 29,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "VDNKh architecture and fountains",
+      "slug": "vdnkh-architecture-and-fountains",
+      "accountability": "Accountable for: VDNKh architecture and fountains.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 029",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "030",
+      "agent_number": 30,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Ostankino Tower",
+      "slug": "ostankino-tower",
+      "accountability": "Accountable for: Ostankino Tower.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 030",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "031",
+      "agent_number": 31,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Seven Sisters skyscrapers",
+      "slug": "seven-sisters-skyscrapers",
+      "accountability": "Accountable for: Seven Sisters skyscrapers.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 031",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "032",
+      "agent_number": 32,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Luzhniki Stadium and surroundings",
+      "slug": "luzhniki-stadium-and-surroundings",
+      "accountability": "Accountable for: Luzhniki Stadium and surroundings.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 032",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "033",
+      "agent_number": 33,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Historic bridges and embankments",
+      "slug": "historic-bridges-and-embankments",
+      "accountability": "Accountable for: Historic bridges and embankments.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 033",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "034",
+      "agent_number": 34,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Railway stations and transport architecture",
+      "slug": "railway-stations-and-transport-architecture",
+      "accountability": "Accountable for: Railway stations and transport architecture.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 034",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "035",
+      "agent_number": 35,
+      "team": "B",
+      "team_code": "B",
+      "team_name": "Iconic Moscow Landmarks",
+      "name": "Additional Moscow landmarks and monuments",
+      "slug": "additional-moscow-landmarks-and-monuments",
+      "accountability": "Accountable for: Additional Moscow landmarks and monuments.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM B · 035",
+      "primary_phases": [
+        2,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "036",
+      "agent_number": 36,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Asphalt surfaces and material variation",
+      "slug": "asphalt-surfaces-and-material-variation",
+      "accountability": "Accountable for: Asphalt surfaces and material variation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 036",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "037",
+      "agent_number": 37,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Sidewalk paving and granite surfaces",
+      "slug": "sidewalk-paving-and-granite-surfaces",
+      "accountability": "Accountable for: Sidewalk paving and granite surfaces.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 037",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "038",
+      "agent_number": 38,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Three-dimensional curbs and ramps",
+      "slug": "three-dimensional-curbs-and-ramps",
+      "accountability": "Accountable for: Three-dimensional curbs and ramps.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 038",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "039",
+      "agent_number": 39,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Russian road markings",
+      "slug": "russian-road-markings",
+      "accountability": "Accountable for: Russian road markings.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 039",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "040",
+      "agent_number": 40,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Russian traffic signs",
+      "slug": "russian-traffic-signs",
+      "accountability": "Accountable for: Russian traffic signs.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 040",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "041",
+      "agent_number": 41,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Functional traffic lights",
+      "slug": "functional-traffic-lights",
+      "accountability": "Accountable for: Functional traffic lights.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 041",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "042",
+      "agent_number": 42,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Moscow street lamps",
+      "slug": "moscow-street-lamps",
+      "accountability": "Accountable for: Moscow street lamps.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 042",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "043",
+      "agent_number": 43,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Bus stops and transport shelters",
+      "slug": "bus-stops-and-transport-shelters",
+      "accountability": "Accountable for: Bus stops and transport shelters.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 043",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "044",
+      "agent_number": 44,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Moscow Metro entrance architecture",
+      "slug": "moscow-metro-entrance-architecture",
+      "accountability": "Accountable for: Moscow Metro entrance architecture.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 044",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "045",
+      "agent_number": 45,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Cyrillic street name and address plates",
+      "slug": "cyrillic-street-name-and-address-plates",
+      "accountability": "Accountable for: Cyrillic street name and address plates.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 045",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "046",
+      "agent_number": 46,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Benches, trash bins and bollards",
+      "slug": "benches-trash-bins-and-bollards",
+      "accountability": "Accountable for: Benches, trash bins and bollards.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 046",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "047",
+      "agent_number": 47,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Fences, railings and pedestrian barriers",
+      "slug": "fences-railings-and-pedestrian-barriers",
+      "accountability": "Accountable for: Fences, railings and pedestrian barriers.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 047",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "048",
+      "agent_number": 48,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Shopfronts, cafes and storefront windows",
+      "slug": "shopfronts-cafes-and-storefront-windows",
+      "accountability": "Accountable for: Shopfronts, cafes and storefront windows.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 048",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "049",
+      "agent_number": 49,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Bicycle infrastructure and rental stations",
+      "slug": "bicycle-infrastructure-and-rental-stations",
+      "accountability": "Accountable for: Bicycle infrastructure and rental stations.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 049",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "050",
+      "agent_number": 50,
+      "team": "C",
+      "team_code": "C",
+      "team_name": "Street-Level Realism",
+      "name": "Playgrounds and residential courtyard objects",
+      "slug": "playgrounds-and-residential-courtyard-objects",
+      "accountability": "Accountable for: Playgrounds and residential courtyard objects.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM C · 050",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "051",
+      "agent_number": 51,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Pedestrian simulation system",
+      "slug": "pedestrian-simulation-system",
+      "accountability": "Accountable for: Pedestrian simulation system.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 051",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "052",
+      "agent_number": 52,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Procedural pedestrian character models",
+      "slug": "procedural-pedestrian-character-models",
+      "accountability": "Accountable for: Procedural pedestrian character models.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 052",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "053",
+      "agent_number": 53,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Pedestrian walking animations",
+      "slug": "pedestrian-walking-animations",
+      "accountability": "Accountable for: Pedestrian walking animations.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 053",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "054",
+      "agent_number": 54,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Pedestrian navigation and crossings",
+      "slug": "pedestrian-navigation-and-crossings",
+      "accountability": "Accountable for: Pedestrian navigation and crossings.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 054",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "055",
+      "agent_number": 55,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Vehicle traffic simulation",
+      "slug": "vehicle-traffic-simulation",
+      "accountability": "Accountable for: Vehicle traffic simulation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 055",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "056",
+      "agent_number": 56,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Moscow vehicle model variety",
+      "slug": "moscow-vehicle-model-variety",
+      "accountability": "Accountable for: Moscow vehicle model variety.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 056",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "057",
+      "agent_number": 57,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Public buses and electric buses",
+      "slug": "public-buses-and-electric-buses",
+      "accountability": "Accountable for: Public buses and electric buses.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 057",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "058",
+      "agent_number": 58,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Tram simulation",
+      "slug": "tram-simulation",
+      "accountability": "Accountable for: Tram simulation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 058",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "059",
+      "agent_number": 59,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Other cyclists and scooter riders",
+      "slug": "other-cyclists-and-scooter-riders",
+      "accountability": "Accountable for: Other cyclists and scooter riders.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 059",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "060",
+      "agent_number": 60,
+      "team": "D",
+      "team_code": "D",
+      "team_name": "Living City",
+      "name": "Urban behavior and population density",
+      "slug": "urban-behavior-and-population-density",
+      "accountability": "Accountable for: Urban behavior and population density.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM D · 060",
+      "primary_phases": [
+        4,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "061",
+      "agent_number": 61,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Procedural tree species system",
+      "slug": "procedural-tree-species-system",
+      "accountability": "Accountable for: Procedural tree species system.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 061",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "062",
+      "agent_number": 62,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Realistic tree distribution",
+      "slug": "realistic-tree-distribution",
+      "accountability": "Accountable for: Realistic tree distribution.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 062",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "063",
+      "agent_number": 63,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Grass, shrubs and ground vegetation",
+      "slug": "grass-shrubs-and-ground-vegetation",
+      "accountability": "Accountable for: Grass, shrubs and ground vegetation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 063",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "064",
+      "agent_number": 64,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Gorky Park and Muzeon",
+      "slug": "gorky-park-and-muzeon",
+      "accountability": "Accountable for: Gorky Park and Muzeon.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 064",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "065",
+      "agent_number": 65,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Zaryadye Park",
+      "slug": "zaryadye-park",
+      "accountability": "Accountable for: Zaryadye Park.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 065",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "066",
+      "agent_number": 66,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Sokolniki, Izmailovo and forest parks",
+      "slug": "sokolniki-izmailovo-and-forest-parks",
+      "accountability": "Accountable for: Sokolniki, Izmailovo and forest parks.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 066",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "067",
+      "agent_number": 67,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Moscow River and waterways",
+      "slug": "moscow-river-and-waterways",
+      "accountability": "Accountable for: Moscow River and waterways.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 067",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "068",
+      "agent_number": 68,
+      "team": "E",
+      "team_code": "E",
+      "team_name": "Nature and Landscapes",
+      "name": "Terrain, embankments and natural landscapes",
+      "slug": "terrain-embankments-and-natural-landscapes",
+      "accountability": "Accountable for: Terrain, embankments and natural landscapes.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM E · 068",
+      "primary_phases": [
+        3,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "069",
+      "agent_number": 69,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Physically coherent daylight illumination",
+      "slug": "physically-coherent-daylight-illumination",
+      "accountability": "Accountable for: Physically coherent daylight illumination.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 069",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "070",
+      "agent_number": 70,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Dynamic sky and atmospheric scattering",
+      "slug": "dynamic-sky-and-atmospheric-scattering",
+      "accountability": "Accountable for: Dynamic sky and atmospheric scattering.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 070",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "071",
+      "agent_number": 71,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Soft shadows and contact shadows",
+      "slug": "soft-shadows-and-contact-shadows",
+      "accountability": "Accountable for: Soft shadows and contact shadows.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 071",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "072",
+      "agent_number": 72,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Sunset and golden-hour lighting",
+      "slug": "sunset-and-golden-hour-lighting",
+      "accountability": "Accountable for: Sunset and golden-hour lighting.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 072",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "073",
+      "agent_number": 73,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Moscow nighttime lighting",
+      "slug": "moscow-nighttime-lighting",
+      "accountability": "Accountable for: Moscow nighttime lighting.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 073",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "074",
+      "agent_number": 74,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Rain, clouds and wet surfaces",
+      "slug": "rain-clouds-and-wet-surfaces",
+      "accountability": "Accountable for: Rain, clouds and wet surfaces.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 074",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "075",
+      "agent_number": 75,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Audio environment and spatial sound",
+      "slug": "audio-environment-and-spatial-sound",
+      "accountability": "Accountable for: Audio environment and spatial sound.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 075",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "076",
+      "agent_number": 76,
+      "team": "F",
+      "team_code": "F",
+      "team_name": "Lighting and Immersion",
+      "name": "Camera movement and first-person immersion",
+      "slug": "camera-movement-and-first-person-immersion",
+      "accountability": "Accountable for: Camera movement and first-person immersion.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM F · 076",
+      "primary_phases": [
+        5,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "077",
+      "agent_number": 77,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "True distance-based LOD system",
+      "slug": "true-distance-based-lod-system",
+      "accountability": "Accountable for: True distance-based LOD system.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 077",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "078",
+      "agent_number": 78,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Web Worker architecture",
+      "slug": "web-worker-architecture",
+      "accountability": "Accountable for: Web Worker architecture.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 078",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "079",
+      "agent_number": 79,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "World streaming and predictive preloading",
+      "slug": "world-streaming-and-predictive-preloading",
+      "accountability": "Accountable for: World streaming and predictive preloading.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 079",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "080",
+      "agent_number": 80,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "GPU instancing and batching",
+      "slug": "gpu-instancing-and-batching",
+      "accountability": "Accountable for: GPU instancing and batching.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 080",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "081",
+      "agent_number": 81,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Geometry optimization",
+      "slug": "geometry-optimization",
+      "accountability": "Accountable for: Geometry optimization.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 081",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "082",
+      "agent_number": 82,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Texture atlases and compression",
+      "slug": "texture-atlases-and-compression",
+      "accountability": "Accountable for: Texture atlases and compression.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 082",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "083",
+      "agent_number": 83,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Visibility and occlusion culling",
+      "slug": "visibility-and-occlusion-culling",
+      "accountability": "Accountable for: Visibility and occlusion culling.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 083",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "084",
+      "agent_number": 84,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Memory management and leak detection",
+      "slug": "memory-management-and-leak-detection",
+      "accountability": "Accountable for: Memory management and leak detection.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 084",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "085",
+      "agent_number": 85,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Adaptive quality and mobile rendering",
+      "slug": "adaptive-quality-and-mobile-rendering",
+      "accountability": "Accountable for: Adaptive quality and mobile rendering.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 085",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "086",
+      "agent_number": 86,
+      "team": "G",
+      "team_code": "G",
+      "team_name": "Rendering and Performance",
+      "name": "Frame-time optimization and profiling",
+      "slug": "frame-time-optimization-and-profiling",
+      "accountability": "Accountable for: Frame-time optimization and profiling.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM G · 086",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "087",
+      "agent_number": 87,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Invisible collider elimination",
+      "slug": "invisible-collider-elimination",
+      "accountability": "Accountable for: Invisible collider elimination.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 087",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "088",
+      "agent_number": 88,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Building collision geometry reconciliation",
+      "slug": "building-collision-geometry-reconciliation",
+      "accountability": "Accountable for: Building collision geometry reconciliation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 088",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "089",
+      "agent_number": 89,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Road and tile seam correction",
+      "slug": "road-and-tile-seam-correction",
+      "accountability": "Accountable for: Road and tile seam correction.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 089",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "090",
+      "agent_number": 90,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Bridge and tunnel correctness",
+      "slug": "bridge-and-tunnel-correctness",
+      "accountability": "Accountable for: Bridge and tunnel correctness.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 090",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "091",
+      "agent_number": 91,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Spawn and teleport validation",
+      "slug": "spawn-and-teleport-validation",
+      "accountability": "Accountable for: Spawn and teleport validation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 091",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "092",
+      "agent_number": 92,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Bicycle physics and surface interaction",
+      "slug": "bicycle-physics-and-surface-interaction",
+      "accountability": "Accountable for: Bicycle physics and surface interaction.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 092",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "093",
+      "agent_number": 93,
+      "team": "H",
+      "team_code": "H",
+      "team_name": "Physics and Geographic Correctness",
+      "name": "Geographic connectivity and traversability",
+      "slug": "geographic-connectivity-and-traversability",
+      "accountability": "Accountable for: Geographic connectivity and traversability.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM H · 093",
+      "primary_phases": [
+        1,
+        6
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "094",
+      "agent_number": 94,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Autonomous robot cyclist",
+      "slug": "autonomous-robot-cyclist",
+      "accountability": "Accountable for: Autonomous robot cyclist.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 094",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "095",
+      "agent_number": 95,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Geographic and route validation",
+      "slug": "geographic-and-route-validation",
+      "accountability": "Accountable for: Geographic and route validation.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 095",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "096",
+      "agent_number": 96,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Automated visual regression",
+      "slug": "automated-visual-regression",
+      "accountability": "Accountable for: Automated visual regression.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 096",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "097",
+      "agent_number": 97,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Performance and memory testing",
+      "slug": "performance-and-memory-testing",
+      "accountability": "Accountable for: Performance and memory testing.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 097",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "098",
+      "agent_number": 98,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Cross-browser and mobile testing",
+      "slug": "cross-browser-and-mobile-testing",
+      "accountability": "Accountable for: Cross-browser and mobile testing.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 098",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "099",
+      "agent_number": 99,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Integration and release verification",
+      "slug": "integration-and-release-verification",
+      "accountability": "Accountable for: Integration and release verification.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 099",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    },
+    {
+      "agent_id": "100",
+      "agent_number": 100,
+      "team": "I",
+      "team_code": "I",
+      "team_name": "Autonomous QA and Testing",
+      "name": "Independent product critic and acceptance auditor",
+      "slug": "independent-product-critic-and-acceptance-auditor",
+      "accountability": "Accountable for: Independent product critic and acceptance auditor.",
+      "source": "MASTER_GOAL_V2.md §4 · TEAM I · 100",
+      "primary_phases": [
+        0,
+        1,
+        6,
+        8
+      ],
+      "phase_0a_status": "dormant_until_D20_PASS",
+      "assigned_task_id": null,
+      "owned_files": []
+    }
+  ],
+  "phase_0a": {
+    "temporary_duty_count": 20,
+    "task_board_range": "task-1 … task-20 (D01–D20 initial) and task-28 … task-37 (10 additional Phase 0A data-mining assignments added by the lead at 2026-12-22T14:03:37Z)",
+    "duties": [
+      {
+        "duty_id": "D01",
+        "actual_agent": "d01-osm-audit",
+        "board_task_id": "task-1",
+        "board_revision": 2,
+        "title": "D01 OSM building-tag audit",
+        "write_scopes": [
+          "tools/geo/enrich/audit_osm_tags.py",
+          "data/enrichment/osm_tag_counts.json",
+          "docs/data/OSM_TAG_AUDIT_V2.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D02",
+        "actual_agent": "d02-series-obs",
+        "board_task_id": "task-2",
+        "board_revision": 2,
+        "title": "D02 Raw design:ref/series observations",
+        "write_scopes": [
+          "tools/geo/enrich/series_observations.py",
+          "data/enrichment/series_observations.json",
+          "docs/data/SERIES_OBSERVATIONS.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D03",
+        "actual_agent": "d03-extract-probe",
+        "board_task_id": "task-3",
+        "board_revision": 2,
+        "title": "D03 Building extraction + stable-ID join probe",
+        "write_scopes": [
+          "tools/geo/enrich/extract_buildings_probe.py",
+          "data/enrichment/extract_probe.json",
+          "docs/data/BUILDING_EXTRACTION_PROBE.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D04",
+        "actual_agent": "d04-housing",
+        "board_task_id": "task-4",
+        "board_revision": 3,
+        "title": "D04 Housing registries evaluation",
+        "write_scopes": [
+          "docs/data/HOUSING_REGISTRIES_V2.md",
+          "data/enrichment/housing_sources.json"
+        ],
+        "status_at_snapshot": "completed"
+      },
+      {
+        "duty_id": "D05",
+        "actual_agent": "d05-address-norm",
+        "board_task_id": "task-5",
+        "board_revision": 2,
+        "title": "D05 Address normalization + tests",
+        "write_scopes": [
+          "tools/geo/enrich/address_norm.py",
+          "tools/geo/enrich/test_address_norm.py",
+          "docs/data/ADDRESS_NORMALIZATION.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D06",
+        "actual_agent": "d06-address-match",
+        "board_task_id": "task-6",
+        "board_revision": 2,
+        "title": "D06 Address matching feasibility",
+        "write_scopes": [
+          "docs/data/ADDRESS_MATCHING.md",
+          "data/enrichment/address_matching_sample.json",
+          "tools/geo/enrich/address_match_probe.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D07",
+        "actual_agent": "d07-mos-open-audit",
+        "board_task_id": "task-7",
+        "board_revision": 3,
+        "title": "D07 Moscow Open Data datasets audit",
+        "write_scopes": [
+          "docs/data/MOSCOW_OPEN_DATA_V2.md",
+          "data/enrichment/mos_open_audit.json"
+        ],
+        "status_at_snapshot": "completed"
+      },
+      {
+        "duty_id": "D08",
+        "actual_agent": "d08-mos-open-fetch",
+        "board_task_id": "task-8",
+        "board_revision": 3,
+        "title": "D08 Moscow Open Data public sample download",
+        "write_scopes": [
+          "data/raw/mos_open",
+          "data/enrichment/mos_open_fetch.json",
+          "tools/geo/enrich/fetch_mos_open.py"
+        ],
+        "status_at_snapshot": "completed"
+      },
+      {
+        "duty_id": "D09",
+        "actual_agent": "d09-mos-open-integrate",
+        "board_task_id": "task-9",
+        "board_revision": 2,
+        "title": "D09 Moscow Open Data → tile point layer probe",
+        "write_scopes": [
+          "data/enrichment/mos_open_layer_preview.json",
+          "docs/data/MOSCOW_OPEN_DATA_LAYER.md",
+          "tools/geo/enrich/mos_open_layer.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D10",
+        "actual_agent": "d10-series-catalogue",
+        "board_task_id": "task-10",
+        "board_revision": 2,
+        "title": "D10 Residential series catalogue",
+        "write_scopes": [
+          "data/enrichment/series_catalogue.json",
+          "docs/data/SERIES_CATALOGUE.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D11",
+        "actual_agent": "d11-series-aliases",
+        "board_task_id": "task-11",
+        "board_revision": 3,
+        "title": "D11 Series alias normalizer + tests",
+        "write_scopes": [
+          "tools/geo/enrich/series.py",
+          "tools/geo/enrich/test_series.py",
+          "docs/data/SERIES_ALIASES.md",
+          "data/enrichment/series_alias_map.json"
+        ],
+        "status_at_snapshot": "completed"
+      },
+      {
+        "duty_id": "D12",
+        "actual_agent": "d12-series-audit",
+        "board_task_id": "task-12",
+        "board_revision": 2,
+        "title": "D12 Series application audit",
+        "write_scopes": [
+          "docs/data/SERIES_AUDIT.md",
+          "data/enrichment/series_audit.json"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D13",
+        "actual_agent": "d13-wikimedia",
+        "board_task_id": "task-13",
+        "board_revision": 2,
+        "title": "D13 Wikidata/Wikimedia architectural references",
+        "write_scopes": [
+          "data/reference/wikimedia_refs.json",
+          "docs/data/WIKIMEDIA_REFERENCES.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D14",
+        "actual_agent": "d14-imagery-refs",
+        "board_task_id": "task-14",
+        "board_revision": 2,
+        "title": "D14 Street/historical imagery sources evaluation",
+        "write_scopes": [
+          "docs/data/STREET_IMAGERY_SOURCES.md",
+          "data/reference/imagery_refs.json"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D15",
+        "actual_agent": "d15-arch-features",
+        "board_task_id": "task-15",
+        "board_revision": 3,
+        "title": "D15 Architectural feature synthesis",
+        "write_scopes": [
+          "docs/data/ARCHITECTURE_FEATURES_V2.md",
+          "data/enrichment/architecture_features.json"
+        ],
+        "status_at_snapshot": "completed"
+      },
+      {
+        "duty_id": "D16",
+        "actual_agent": "d16-elevation",
+        "board_task_id": "task-16",
+        "board_revision": 2,
+        "title": "D16 Elevation/satellite coverage assessment",
+        "write_scopes": [
+          "docs/data/ELEVATION_IMAGERY_V2.md",
+          "data/enrichment/landscape_sources.json"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D17",
+        "actual_agent": "d17-vegetation",
+        "board_task_id": "task-17",
+        "board_revision": 2,
+        "title": "D17 Vegetation/tree data coverage assessment",
+        "write_scopes": [
+          "docs/data/VEGETATION_SOURCES.md",
+          "data/enrichment/vegetation_sources.json"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D18",
+        "actual_agent": "d18-schema-overture",
+        "board_task_id": "task-18",
+        "board_revision": 2,
+        "title": "D18 V2 enrichment schema + Overture comparison",
+        "write_scopes": [
+          "docs/data/ENRICHMENT_SCHEMA_V2.md",
+          "data/enrichment/schema_v2.json",
+          "docs/data/OVERTURE_V2_COMPARISON.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D19",
+        "actual_agent": "d19-licences",
+        "board_task_id": "task-19",
+        "board_revision": 2,
+        "title": "D19 Source terms, attribution, redistribution register",
+        "write_scopes": [
+          "docs/data/SOURCE_REGISTER_V2.md",
+          "data/enrichment/source_register.json"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "duty_id": "D20",
+        "actual_agent": "d20-independent-gate",
+        "board_task_id": "task-20",
+        "board_revision": 2,
+        "title": "D20 Independent Phase 0A data gate (prepare)",
+        "write_scopes": [
+          "tools/qa/data_gate_check.py",
+          "docs/data/DATA_GATE_REVIEW_PLAN.md",
+          "data/enrichment/d20_baseline_audit.json"
+        ],
+        "status_at_snapshot": "in_progress"
+      }
+    ],
+    "note": "Snapshot from team_task_list at 2026-12-22T14:11:06Z; mutate only through the live team task board. Duty → actual subagent mapping is authoritative from the board. D01–D20 are the initial 20 duties; the lead added task-28…task-37 (landmark candidates + OSM mining) as additional Phase 0A work. Completed at this refresh: D04, D07, D08, D11, D15, P0-03, P0-04, P0-07.",
+    "additional_assignments": [
+      {
+        "task_id": "task-28",
+        "actual_agent": "lm01-center",
+        "board_task_id": "task-28",
+        "title": "Landmark candidates — historic centre",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/landmarks_center.json",
+          "docs/data/LANDMARK_REFERENCES_CENTER.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-29",
+        "actual_agent": "lm02-soviet",
+        "board_task_id": "task-29",
+        "title": "Landmark candidates — Soviet & Stalinist",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/landmarks_soviet.json",
+          "docs/data/LANDMARK_REFERENCES_SOVIET.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-30",
+        "actual_agent": "lm03-transport",
+        "board_task_id": "task-30",
+        "title": "Landmark candidates — railway stations & transport architecture",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/landmarks_transport.json",
+          "docs/data/LANDMARK_REFERENCES_TRANSPORT.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-31",
+        "actual_agent": "lm04-religious",
+        "board_task_id": "task-31",
+        "title": "Landmark candidates — churches, monasteries, religious architecture",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/landmarks_religious.json",
+          "docs/data/LANDMARK_REFERENCES_RELIGIOUS.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-32",
+        "actual_agent": "lm05-bridges-modern",
+        "board_task_id": "task-32",
+        "title": "Landmark candidates — bridges, embankments, modern signature buildings",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/landmarks_bridges_modern.json",
+          "docs/data/LANDMARK_REFERENCES_BRIDGES_MODERN.md"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-33",
+        "actual_agent": "osm-signals",
+        "board_task_id": "task-33",
+        "title": "OSM traffic signals & crossings data mining",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/osm_signals_crossings.json",
+          "docs/data/OSM_SIGNALS_CROSSINGS.md",
+          "tools/geo/enrich/audit_signals.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-34",
+        "actual_agent": "osm-transit",
+        "board_task_id": "task-34",
+        "title": "OSM public transport & metro entrances mining",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/osm_transit.json",
+          "docs/data/OSM_PUBLIC_TRANSPORT.md",
+          "tools/geo/enrich/audit_transit.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-35",
+        "actual_agent": "osm-commercial",
+        "board_task_id": "task-35",
+        "title": "OSM shops, entrances & street-level commerce mining",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/osm_commercial.json",
+          "docs/data/OSM_COMMERCIAL_FRONTAGE.md",
+          "tools/geo/enrich/audit_commercial.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-36",
+        "actual_agent": "osm-trees",
+        "board_task_id": "task-36",
+        "title": "OSM tree species and vegetation tags audit",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/osm_tree_species.json",
+          "docs/data/OSM_TREE_SPECIES.md",
+          "tools/geo/enrich/audit_trees.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      },
+      {
+        "task_id": "task-37",
+        "actual_agent": "osm-cycle",
+        "board_task_id": "task-37",
+        "title": "OSM bicycle infrastructure and parking audit",
+        "board_revision": 2,
+        "write_scopes": [
+          "data/enrichment/osm_cycle_infra.json",
+          "docs/data/OSM_CYCLE_INFRA.md",
+          "tools/geo/enrich/audit_cycle.py"
+        ],
+        "status_at_snapshot": "in_progress"
+      }
+    ]
+  },
+  "cross_references": {
+    "master_goal": "MASTER_GOAL_V2.md §4, §6, §10, §11, §12, §13",
+    "tasks_v2": "TASKS_V2.json",
+    "task_queue": "TASK_QUEUE.md",
+    "agents_v2_section": "AGENTS.md#v2-organization",
+    "v1_registry": "agents/registry.json",
+    "v1_tasks": "TASKS.json",
+    "phase_0a_gate": "docs/data/DATA_GATE.md (expected from D20; not present at snapshot)"
+  },
+  "validation": {
+    "validated_at": "2026-12-22T14:13:22.623Z",
+    "checks_total": 39,
+    "checks_passed": 39,
+    "checks_failed": 0,
+    "pointer": "Full check list and evidence: TASKS_V2.json → validation",
+    "checks": [
+      {
+        "name": "registry_project_count_100",
+        "pass": true
+      },
+      {
+        "name": "registry_ids_001_to_100_unique",
+        "pass": true
+      },
+      {
+        "name": "registry_names_match_MASTER_GOAL_section4",
+        "pass": true
+      },
+      {
+        "name": "registry_teams_A_to_I",
+        "pass": true
+      },
+      {
+        "name": "registry_team_counts_20_15_15_10_8_8_10_7_7",
+        "pass": true
+      },
+      {
+        "name": "registry_slugs_100_unique",
+        "pass": true
+      },
+      {
+        "name": "registry_only_one_team_per_agent",
+        "pass": true
+      },
+      {
+        "name": "concurrency_limit_100_recorded",
+        "pass": true
+      },
+      {
+        "name": "concurrency_running_30_evidence_recorded",
+        "pass": true
+      },
+      {
+        "name": "ledger_total_85_unique_ids",
+        "pass": true
+      },
+      {
+        "name": "D01_D20_present_and_board_1_to_20",
+        "pass": true
+      },
+      {
+        "name": "D01_D20_actual_subagent_names",
+        "pass": true
+      },
+      {
+        "name": "phase0_baseline_7_tasks_board_21_to_27",
+        "pass": true
+      },
+      {
+        "name": "additional_phase0a_10_tasks_board_28_to_37",
+        "pass": true
+      },
+      {
+        "name": "phase0a_total_30_and_extra_in_registry",
+        "pass": true
+      },
+      {
+        "name": "phase_1_to_8_backlog_48_tasks",
+        "pass": true
+      },
+      {
+        "name": "all_dependency_refs_resolve",
+        "pass": true
+      },
+      {
+        "name": "no_dependency_cycles",
+        "pass": true
+      },
+      {
+        "name": "every_backlog_task_depends_on_D20",
+        "pass": true
+      },
+      {
+        "name": "phase_counts_match_30_7_11_8_6_4_4_7_3_5",
+        "pass": true
+      },
+      {
+        "name": "phase_metadata_matches_tasks",
+        "pass": true
+      },
+      {
+        "name": "all_tasks_have_owned_files_acceptance_deliverable_priority",
+        "pass": true
+      },
+      {
+        "name": "all_owner_role_ids_exist_in_registry",
+        "pass": true
+      },
+      {
+        "name": "all_100_roles_covered_by_backlog_owner_roles",
+        "pass": true
+      },
+      {
+        "name": "backlog_owners_unassigned_with_role_pool",
+        "pass": true
+      },
+      {
+        "name": "completed_baseline_P0-07_recorded",
+        "pass": true
+      },
+      {
+        "name": "owned_file_overlap_pairs_all_ordered_by_dependency",
+        "pass": true
+      },
+      {
+        "name": "board_mapping_covers_task_1_to_37",
+        "pass": true
+      },
+      {
+        "name": "ledger_matches_board_snapshot_owners_and_status",
+        "pass": true
+      },
+      {
+        "name": "gate_is_not_claimed_passed",
+        "pass": true
+      },
+      {
+        "name": "AGENTS_v1_prefix_byte_identical",
+        "pass": true
+      },
+      {
+        "name": "AGENTS_only_added_lines_no_deletions",
+        "pass": true
+      },
+      {
+        "name": "AGENTS_v2_roster_has_100_role_rows",
+        "pass": true
+      },
+      {
+        "name": "AGENTS_v2_anchor_and_section_present",
+        "pass": true
+      },
+      {
+        "name": "v1_files_unmodified_TASKS_json_TASKS_md_registry_json",
+        "pass": true
+      },
+      {
+        "name": "TASK_QUEUE_exists_and_lists_all_actual_subagents",
+        "pass": true
+      },
+      {
+        "name": "TASK_QUEUE_has_d20_mapping_and_phase_sections",
+        "pass": true
+      },
+      {
+        "name": "TASK_QUEUE_has_48_backlog_detail_blocks",
+        "pass": true
+      },
+      {
+        "name": "TASK_QUEUE_records_concurrency_100_and_gate",
+        "pass": true
+      }
+    ]
+  }
+}

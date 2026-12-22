@@ -1,0 +1,4522 @@
+{
+ "schema": "bike-moscow.osm-tag-audit/1",
+ "script": "tools/geo/enrich/audit_osm_tags.py",
+ "inputs": {
+  "pbf": "data/raw/Moscow.osm.pbf",
+  "pbf_bytes": 85994364,
+  "pbf_sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+  "pbf_timestamp": "2026-12-19T00:00:00Z",
+  "pbf_generator": "https://download.BBBike.org",
+  "pbf_replication_timestamp": "2026-12-19T00:00:00Z",
+  "pbf_replication_sequence_number": null,
+  "pbf_has_multiple_object_versions": false,
+  "pbf_bbox": {
+   "min_lon": 37.322,
+   "min_lat": 55.566,
+   "max_lon": 37.881,
+   "max_lat": 55.916
+  }
+ },
+ "scope_definitions": {
+  "building_outline_ways": "way with building=* (value not 'no')",
+  "building_outline_relations": "relation with building=* (value not 'no')",
+  "building_outlines": "union of building_outline_ways and building_outline_relations",
+  "building_part_ways": "way with building:part=*",
+  "building_part_relations": "relation with building:part=*",
+  "building_parts": "union of building_part_ways and building_part_relations",
+  "building_profiles": "union of building_outlines and building_parts",
+  "all_elements": "every tagged OSM element: node, way and relation"
+ },
+ "osm_totals": {
+  "nodes": 5192330,
+  "ways": 1101606,
+  "relations": 118069,
+  "tagged_nodes": 515668,
+  "tagged_ways": 912216,
+  "tagged_relations": 118068,
+  "tagged_elements": 1545952,
+  "tagged_ways_with_building_tag": 186134,
+  "tagged_relations_with_building_tag": 13828,
+  "nodes_with_building_tag": 1288
+ },
+ "scope_counts": {
+  "building_outline_ways": 186129,
+  "building_outline_relations": 13827,
+  "building_outlines": 199956,
+  "building_part_ways": 12813,
+  "building_part_relations": 17660,
+  "building_parts": 30473,
+  "building_profiles": 230029,
+  "all_elements": 1545952
+ },
+ "target_field_counts": {
+  "addr:housenumber": {
+   "building_outline_ways": 112360,
+   "building_outline_relations": 10950,
+   "building_outlines": 123310,
+   "building_part_ways": 322,
+   "building_part_relations": 183,
+   "building_parts": 505,
+   "building_profiles": 123653,
+   "all_elements": 137027
+  },
+  "roof:shape": {
+   "building_outline_ways": 33196,
+   "building_outline_relations": 4725,
+   "building_outlines": 37921,
+   "building_part_ways": 3791,
+   "building_part_relations": 4910,
+   "building_parts": 8701,
+   "building_profiles": 46490,
+   "all_elements": 46744
+  },
+  "start_date": {
+   "building_outline_ways": 27900,
+   "building_outline_relations": 2692,
+   "building_outlines": 30592,
+   "building_part_ways": 139,
+   "building_part_relations": 142,
+   "building_parts": 281,
+   "building_profiles": 30799,
+   "all_elements": 36673
+  },
+  "building:colour": {
+   "building_outline_ways": 24314,
+   "building_outline_relations": 3518,
+   "building_outlines": 27832,
+   "building_part_ways": 2698,
+   "building_part_relations": 2251,
+   "building_parts": 4949,
+   "building_profiles": 32708,
+   "all_elements": 32896
+  },
+  "roof:colour": {
+   "building_outline_ways": 20250,
+   "building_outline_relations": 3284,
+   "building_outlines": 23534,
+   "building_part_ways": 2657,
+   "building_part_relations": 2111,
+   "building_parts": 4768,
+   "building_profiles": 28240,
+   "all_elements": 28396
+  },
+  "building:material": {
+   "building_outline_ways": 19654,
+   "building_outline_relations": 2929,
+   "building_outlines": 22583,
+   "building_part_ways": 1939,
+   "building_part_relations": 1976,
+   "building_parts": 3915,
+   "building_profiles": 26437,
+   "all_elements": 26598
+  },
+  "design:ref": {
+   "building_outline_ways": 21219,
+   "building_outline_relations": 796,
+   "building_outlines": 22015,
+   "building_part_ways": 1020,
+   "building_part_relations": 202,
+   "building_parts": 1222,
+   "building_profiles": 23225,
+   "all_elements": 23507
+  },
+  "building:architecture": {
+   "building_outline_ways": 2088,
+   "building_outline_relations": 615,
+   "building_outlines": 2703,
+   "building_part_ways": 25,
+   "building_part_relations": 41,
+   "building_parts": 66,
+   "building_profiles": 2754,
+   "all_elements": 2760
+  },
+  "height": {
+   "building_outline_ways": 2474,
+   "building_outline_relations": 589,
+   "building_outlines": 3063,
+   "building_part_ways": 5101,
+   "building_part_relations": 7121,
+   "building_parts": 12222,
+   "building_profiles": 15226,
+   "all_elements": 27627
+  },
+  "min_height": {
+   "building_outline_ways": 10,
+   "building_outline_relations": 23,
+   "building_outlines": 33,
+   "building_part_ways": 3845,
+   "building_part_relations": 4301,
+   "building_parts": 8146,
+   "building_profiles": 8176,
+   "all_elements": 8346
+  },
+  "building:levels": {
+   "building_outline_ways": 93109,
+   "building_outline_relations": 10263,
+   "building_outlines": 103372,
+   "building_part_ways": 7633,
+   "building_part_relations": 11069,
+   "building_parts": 18702,
+   "building_profiles": 121718,
+   "all_elements": 122939
+  },
+  "building:part": {
+   "building_outline_ways": 180,
+   "building_outline_relations": 220,
+   "building_outlines": 400,
+   "building_part_ways": 12813,
+   "building_part_relations": 17660,
+   "building_parts": 30473,
+   "building_profiles": 30473,
+   "all_elements": 30478
+  },
+  "building:use": {
+   "building_outline_ways": 376,
+   "building_outline_relations": 46,
+   "building_outlines": 422,
+   "building_part_ways": 12,
+   "building_part_relations": 2,
+   "building_parts": 14,
+   "building_profiles": 435,
+   "all_elements": 438
+  },
+  "roof:levels": {
+   "building_outline_ways": 2126,
+   "building_outline_relations": 214,
+   "building_outlines": 2340,
+   "building_part_ways": 72,
+   "building_part_relations": 53,
+   "building_parts": 125,
+   "building_profiles": 2464,
+   "all_elements": 2486
+  },
+  "roof:height": {
+   "building_outline_ways": 274,
+   "building_outline_relations": 100,
+   "building_outlines": 374,
+   "building_part_ways": 1912,
+   "building_part_relations": 2368,
+   "building_parts": 4280,
+   "building_profiles": 4646,
+   "all_elements": 4652
+  },
+  "roof:material": {
+   "building_outline_ways": 20056,
+   "building_outline_relations": 3288,
+   "building_outlines": 23344,
+   "building_part_ways": 1613,
+   "building_part_relations": 1372,
+   "building_parts": 2985,
+   "building_profiles": 26270,
+   "all_elements": 26395
+  },
+  "entrance": {
+   "building_outline_ways": 5,
+   "building_outline_relations": 1,
+   "building_outlines": 6,
+   "building_part_ways": 0,
+   "building_part_relations": 0,
+   "building_parts": 0,
+   "building_profiles": 6,
+   "all_elements": 88765
+  },
+  "facade:*": {
+   "building_outline_ways": 133,
+   "building_outline_relations": 7,
+   "building_outlines": 140,
+   "building_part_ways": 126,
+   "building_part_relations": 0,
+   "building_parts": 126,
+   "building_profiles": 266,
+   "all_elements": 268
+  }
+ },
+ "prior_hints": {
+  "source": "MASTER_GOAL_V2.md section 6, 'A. Extract local evidence first' table",
+  "source_note": "Earlier raw counts are audit hints only; recomputed on the current extract.",
+  "candidate_scope": "building_outlines = building=* ways + relations excluding building=no; excludes building:part-only features",
+  "matched_scope": "building_tag_any = building=* ways + relations including building=no (5 ways + 1 relation); excludes building:part-only features",
+  "match_explanation": "All 8 hints match exactly after the 6 building=no features (5 ways + 1 relation) are included: they contribute only 1 addr:housenumber record(s). The cleaner building_outlines scope (building=no excluded, as the pipeline does) gives 123310 vs the 123311 hint. building:part-only features are not part of the hint scope.",
+  "rows": [
+   {
+    "tag": "addr:housenumber",
+    "prior_hint": 123311,
+    "building_outline_ways": 112360,
+    "building_outline_relations": 10950,
+    "building_outlines": 123310,
+    "building_no_value_contribution": 1,
+    "building_tag_any_including_no": 123311,
+    "delta_vs_outlines": -1,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 505,
+    "building_profiles": 123653,
+    "all_elements": 137027
+   },
+   {
+    "tag": "roof:shape",
+    "prior_hint": 37921,
+    "building_outline_ways": 33196,
+    "building_outline_relations": 4725,
+    "building_outlines": 37921,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 37921,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 8701,
+    "building_profiles": 46490,
+    "all_elements": 46744
+   },
+   {
+    "tag": "start_date",
+    "prior_hint": 30592,
+    "building_outline_ways": 27900,
+    "building_outline_relations": 2692,
+    "building_outlines": 30592,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 30592,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 281,
+    "building_profiles": 30799,
+    "all_elements": 36673
+   },
+   {
+    "tag": "building:colour",
+    "prior_hint": 27832,
+    "building_outline_ways": 24314,
+    "building_outline_relations": 3518,
+    "building_outlines": 27832,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 27832,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 4949,
+    "building_profiles": 32708,
+    "all_elements": 32896
+   },
+   {
+    "tag": "roof:colour",
+    "prior_hint": 23534,
+    "building_outline_ways": 20250,
+    "building_outline_relations": 3284,
+    "building_outlines": 23534,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 23534,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 4768,
+    "building_profiles": 28240,
+    "all_elements": 28396
+   },
+   {
+    "tag": "building:material",
+    "prior_hint": 22583,
+    "building_outline_ways": 19654,
+    "building_outline_relations": 2929,
+    "building_outlines": 22583,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 22583,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 3915,
+    "building_profiles": 26437,
+    "all_elements": 26598
+   },
+   {
+    "tag": "design:ref",
+    "prior_hint": 22015,
+    "building_outline_ways": 21219,
+    "building_outline_relations": 796,
+    "building_outlines": 22015,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 22015,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 1222,
+    "building_profiles": 23225,
+    "all_elements": 23507
+   },
+   {
+    "tag": "building:architecture",
+    "prior_hint": 2703,
+    "building_outline_ways": 2088,
+    "building_outline_relations": 615,
+    "building_outlines": 2703,
+    "building_no_value_contribution": 0,
+    "building_tag_any_including_no": 2703,
+    "delta_vs_outlines": 0,
+    "delta": 0,
+    "delta_pct": 0.0,
+    "building_parts": 66,
+    "building_profiles": 2754,
+    "all_elements": 2760
+   }
+  ],
+  "exact_matches": 8,
+  "exact_matches_outlines": 7,
+  "verdict": "exact_match_on_building_tag_any_including_no"
+ },
+ "value_distributions": {
+  "scope": "building_profiles",
+  "top_n_default": 20,
+  "fields": {
+   "building": {
+    "distinct": 180,
+    "total": 199956,
+    "values": [
+     [
+      "yes",
+      88933
+     ],
+     [
+      "apartments",
+      35661
+     ],
+     [
+      "service",
+      12989
+     ],
+     [
+      "house",
+      11485
+     ],
+     [
+      "industrial",
+      7344
+     ],
+     [
+      "garages",
+      7253
+     ],
+     [
+      "office",
+      5008
+     ],
+     [
+      "retail",
+      4993
+     ],
+     [
+      "commercial",
+      3422
+     ],
+     [
+      "roof",
+      2966
+     ],
+     [
+      "detached",
+      2280
+     ],
+     [
+      "kindergarten",
+      2180
+     ],
+     [
+      "school",
+      2158
+     ],
+     [
+      "construction",
+      1608
+     ],
+     [
+      "garage",
+      1222
+     ],
+     [
+      "hospital",
+      1071
+     ],
+     [
+      "warehouse",
+      926
+     ],
+     [
+      "university",
+      805
+     ],
+     [
+      "public",
+      767
+     ],
+     [
+      "church",
+      552
+     ],
+     [
+      "guardhouse",
+      514
+     ],
+     [
+      "kiosk",
+      440
+     ],
+     [
+      "parking",
+      401
+     ],
+     [
+      "dormitory",
+      389
+     ],
+     [
+      "shed",
+      379
+     ]
+    ],
+    "truncated": true
+   },
+   "roof:shape": {
+    "distinct": 44,
+    "total": 46490,
+    "values": [
+     [
+      "flat",
+      24824
+     ],
+     [
+      "hipped",
+      8513
+     ],
+     [
+      "gabled",
+      6603
+     ],
+     [
+      "skillion",
+      3548
+     ],
+     [
+      "round",
+      1052
+     ],
+     [
+      "pyramidal",
+      585
+     ],
+     [
+      "many",
+      318
+     ],
+     [
+      "dome",
+      205
+     ],
+     [
+      "quadruple_saltbox",
+      154
+     ],
+     [
+      "mansard",
+      149
+     ],
+     [
+      "onion",
+      145
+     ],
+     [
+      "gambrel",
+      89
+     ],
+     [
+      "mixed",
+      50
+     ],
+     [
+      "saltbox",
+      46
+     ],
+     [
+      "half-hipped",
+      44
+     ],
+     [
+      "crosspitched",
+      22
+     ],
+     [
+      "double_saltbox",
+      22
+     ],
+     [
+      "cone",
+      15
+     ],
+     [
+      "plants",
+      13
+     ],
+     [
+      "side_hipped",
+      13
+     ],
+     [
+      "pitched",
+      11
+     ],
+     [
+      "half-dome",
+      10
+     ],
+     [
+      "hipped-and-gabled",
+      9
+     ],
+     [
+      "apse_gabled",
+      8
+     ],
+     [
+      "hyperboloid",
+      7
+     ],
+     [
+      "2 faces (pitched)",
+      4
+     ],
+     [
+      "side_half-hipped",
+      4
+     ],
+     [
+      "slate",
+      4
+     ],
+     [
+      "gabled_row",
+      3
+     ],
+     [
+      "20",
+      2
+     ],
+     [
+      "five_aisled",
+      2
+     ],
+     [
+      "hipped;flat",
+      2
+     ],
+     [
+      "roof_tiles",
+      2
+     ],
+     [
+      "round_gabled",
+      2
+     ],
+     [
+      "2",
+      1
+     ],
+     [
+      "barrel",
+      1
+     ],
+     [
+      "complex",
+      1
+     ],
+     [
+      "cross_gabled",
+      1
+     ],
+     [
+      "flat;hipped",
+      1
+     ],
+     [
+      "gabled_height_moved",
+      1
+     ],
+     [
+      "gambler",
+      1
+     ],
+     [
+      "grey",
+      1
+     ],
+     [
+      "pyramidal;gabled",
+      1
+     ],
+     [
+      "round_skillion",
+      1
+     ]
+    ],
+    "truncated": false
+   },
+   "start_date": {
+    "distinct": 1204,
+    "total": 30799,
+    "values": [
+     [
+      "1960",
+      1208
+     ],
+     [
+      "1962",
+      1088
+     ],
+     [
+      "1961",
+      1023
+     ],
+     [
+      "1959",
+      998
+     ],
+     [
+      "1963",
+      988
+     ],
+     [
+      "1966",
+      971
+     ],
+     [
+      "1965",
+      956
+     ],
+     [
+      "1964",
+      927
+     ],
+     [
+      "1967",
+      861
+     ],
+     [
+      "1958",
+      843
+     ],
+     [
+      "1968",
+      840
+     ],
+     [
+      "1969",
+      803
+     ],
+     [
+      "1970",
+      770
+     ],
+     [
+      "1971",
+      700
+     ],
+     [
+      "1972",
+      692
+     ],
+     [
+      "1973",
+      627
+     ],
+     [
+      "1974",
+      599
+     ],
+     [
+      "1957",
+      529
+     ],
+     [
+      "1975",
+      518
+     ],
+     [
+      "1976",
+      437
+     ],
+     [
+      "1979",
+      437
+     ],
+     [
+      "1977",
+      436
+     ],
+     [
+      "1980",
+      400
+     ],
+     [
+      "1978",
+      380
+     ],
+     [
+      "1981",
+      372
+     ]
+    ],
+    "truncated": true
+   },
+   "building:colour": {
+    "distinct": 1552,
+    "total": 32708,
+    "values": [
+     [
+      "white",
+      3200
+     ],
+     [
+      "beige",
+      2703
+     ],
+     [
+      "grey",
+      2565
+     ],
+     [
+      "yellow",
+      1531
+     ],
+     [
+      "#ec8859",
+      1312
+     ],
+     [
+      "lightgrey",
+      1312
+     ],
+     [
+      "white;blue",
+      1090
+     ],
+     [
+      "red",
+      1067
+     ],
+     [
+      "orange",
+      848
+     ],
+     [
+      "beige;brown",
+      701
+     ],
+     [
+      "green",
+      688
+     ],
+     [
+      "brown",
+      593
+     ],
+     [
+      "white;brown",
+      563
+     ],
+     [
+      "lightyellow",
+      483
+     ],
+     [
+      "white;grey",
+      422
+     ],
+     [
+      "white;beige",
+      333
+     ],
+     [
+      "white;red",
+      305
+     ],
+     [
+      "pink",
+      296
+     ],
+     [
+      "beige;white",
+      287
+     ],
+     [
+      "lightgrey;brown",
+      287
+     ],
+     [
+      "beige;grey",
+      272
+     ],
+     [
+      "grey;brown",
+      272
+     ],
+     [
+      "beige;red",
+      243
+     ],
+     [
+      "lightgreen",
+      231
+     ],
+     [
+      "blue",
+      208
+     ]
+    ],
+    "truncated": true
+   },
+   "roof:colour": {
+    "distinct": 289,
+    "total": 28240,
+    "values": [
+     [
+      "grey",
+      16288
+     ],
+     [
+      "lightgrey",
+      4036
+     ],
+     [
+      "white",
+      1087
+     ],
+     [
+      "brown",
+      751
+     ],
+     [
+      "green",
+      648
+     ],
+     [
+      "gray",
+      622
+     ],
+     [
+      "red",
+      547
+     ],
+     [
+      "silver",
+      519
+     ],
+     [
+      "black",
+      270
+     ],
+     [
+      "#1a5947",
+      255
+     ],
+     [
+      "#000000",
+      242
+     ],
+     [
+      "dimgray",
+      187
+     ],
+     [
+      "dimgrey",
+      169
+     ],
+     [
+      "#ec8859",
+      155
+     ],
+     [
+      "blue",
+      154
+     ],
+     [
+      "#8f8b8c",
+      120
+     ],
+     [
+      "#ffd700",
+      116
+     ],
+     [
+      "#789c7c",
+      77
+     ],
+     [
+      "#68af9d",
+      75
+     ],
+     [
+      "#5a7364",
+      72
+     ],
+     [
+      "8f8b8c",
+      71
+     ],
+     [
+      "lightgray",
+      69
+     ],
+     [
+      "#2E8B57",
+      65
+     ],
+     [
+      "darkgreen",
+      61
+     ],
+     [
+      "#3A8538",
+      60
+     ]
+    ],
+    "truncated": true
+   },
+   "building:material": {
+    "distinct": 131,
+    "total": 26437,
+    "values": [
+     [
+      "brick",
+      9055
+     ],
+     [
+      "plaster",
+      6701
+     ],
+     [
+      "concrete",
+      2814
+     ],
+     [
+      "metal",
+      2718
+     ],
+     [
+      "metal_plates",
+      1320
+     ],
+     [
+      "porcelain_stoneware",
+      1143
+     ],
+     [
+      "glass",
+      612
+     ],
+     [
+      "cement_block",
+      409
+     ],
+     [
+      "wood",
+      390
+     ],
+     [
+      "vinyl",
+      319
+     ],
+     [
+      "marble",
+      267
+     ],
+     [
+      "granite",
+      168
+     ],
+     [
+      "plastic",
+      98
+     ],
+     [
+      "limestone",
+      68
+     ],
+     [
+      "tiles",
+      36
+     ],
+     [
+      "metal_plates;glass",
+      20
+     ],
+     [
+      "stone",
+      18
+     ],
+     [
+      "concrate",
+      12
+     ],
+     [
+      "plaster;brick",
+      12
+     ],
+     [
+      "cement_block;glass",
+      11
+     ],
+     [
+      "block",
+      10
+     ],
+     [
+      "plsater",
+      9
+     ],
+     [
+      "sandstone",
+      8
+     ],
+     [
+      "silicate_brick",
+      7
+     ],
+     [
+      "brick;plaster",
+      6
+     ]
+    ],
+    "truncated": true
+   },
+   "design:ref": {
+    "distinct": 1232,
+    "total": 23225,
+    "values": [
+     [
+      "II-18-01/12",
+      1200
+     ],
+     [
+      "II-18-01/МИ вариант «Б»",
+      672
+     ],
+     [
+      "И-209А",
+      619
+     ],
+     [
+      "1-511-4/М",
+      534
+     ],
+     [
+      "П3-2/16",
+      432
+     ],
+     [
+      "II-68-01/16Ю-2/78",
+      421
+     ],
+     [
+      "1-511-3/М",
+      397
+     ],
+     [
+      "II-14",
+      343
+     ],
+     [
+      "П44-1/17 тип 1",
+      340
+     ],
+     [
+      "1-515-4/М",
+      303
+     ],
+     [
+      "Башня Вулыха",
+      303
+     ],
+     [
+      "II-68-01/16Ю",
+      290
+     ],
+     [
+      "II-49-04/Ю вариант «Д»",
+      289
+     ],
+     [
+      "СМ-6",
+      274
+     ],
+     [
+      "1-410",
+      268
+     ],
+     [
+      "II-14-33",
+      239
+     ],
+     [
+      "П43/16",
+      230
+     ],
+     [
+      "1-515-04/9ЮЛ",
+      226
+     ],
+     [
+      "1-510-4/М23",
+      212
+     ],
+     [
+      "1-410-9",
+      210
+     ],
+     [
+      "И-209",
+      204
+     ],
+     [
+      "II-49-06/Ю вариант «Д»",
+      192
+     ],
+     [
+      "П44Т-1/17 тип 1",
+      192
+     ],
+     [
+      "II-01",
+      187
+     ],
+     [
+      "П47/12",
+      183
+     ],
+     [
+      "II-14-31",
+      182
+     ],
+     [
+      "1-515-4/М37",
+      161
+     ],
+     [
+      "1-515-3/Ю37",
+      158
+     ],
+     [
+      "II-18-11/МИ вариант «Б»",
+      156
+     ],
+     [
+      "1605АМ/12",
+      153
+     ],
+     [
+      "II-29-41/37",
+      148
+     ],
+     [
+      "1-515-5/М",
+      146
+     ],
+     [
+      "II-18-21/12",
+      140
+     ],
+     [
+      "II-49-08/Ю вариант «Д»",
+      137
+     ],
+     [
+      "II-68-03/12Ю",
+      131
+     ],
+     [
+      "1-510-3/М23",
+      130
+     ],
+     [
+      "1605АМ-04/12Ю",
+      128
+     ],
+     [
+      "П44-1/16 тип 1",
+      128
+     ],
+     [
+      "1-511-4/М37",
+      125
+     ],
+     [
+      "1-515-04/9М",
+      124
+     ]
+    ],
+    "truncated": true
+   },
+   "building:architecture": {
+    "distinct": 43,
+    "total": 2754,
+    "values": [
+     [
+      "stalinist_neoclassicism",
+      1242
+     ],
+     [
+      "neoclassicism",
+      676
+     ],
+     [
+      "constructivism",
+      433
+     ],
+     [
+      "art_nouveau",
+      142
+     ],
+     [
+      "neo-gothic",
+      39
+     ],
+     [
+      "baroque",
+      25
+     ],
+     [
+      "brutalist",
+      22
+     ],
+     [
+      "postconstructivism",
+      21
+     ],
+     [
+      "classicism",
+      19
+     ],
+     [
+      "contemporary",
+      17
+     ],
+     [
+      "empire",
+      15
+     ],
+     [
+      "constructivism;rationalism",
+      13
+     ],
+     [
+      "eclectic",
+      13
+     ],
+     [
+      "pseudo-russian",
+      11
+     ],
+     [
+      "modern",
+      9
+     ],
+     [
+      "kitch",
+      6
+     ],
+     [
+      "modernism",
+      5
+     ],
+     [
+      "art_deco",
+      4
+     ],
+     [
+      "pseudo-gothic",
+      4
+     ],
+     [
+      "russian_gothic",
+      4
+     ],
+     [
+      "functionalism",
+      3
+     ],
+     [
+      "orientalist",
+      3
+     ],
+     [
+      "postmodern",
+      3
+     ],
+     [
+      "brutalism",
+      2
+     ],
+     [
+      "international",
+      2
+     ],
+     [
+      "modernist",
+      2
+     ],
+     [
+      "neo-baroque",
+      2
+     ],
+     [
+      "uzorochye",
+      2
+     ],
+     [
+      "Structuralism",
+      1
+     ],
+     [
+      "baroque;eclectic",
+      1
+     ],
+     [
+      "chinoiserie",
+      1
+     ],
+     [
+      "constructivism; blobism",
+      1
+     ],
+     [
+      "gothic",
+      1
+     ],
+     [
+      "high-tec",
+      1
+     ],
+     [
+      "international_style",
+      1
+     ],
+     [
+      "kitsch",
+      1
+     ],
+     [
+      "moorish_revival",
+      1
+     ],
+     [
+      "neo-russian",
+      1
+     ],
+     [
+      "neorenessance",
+      1
+     ],
+     [
+      "nothern_modern",
+      1
+     ],
+     [
+      "oldrussian",
+      1
+     ],
+     [
+      "renaissance",
+      1
+     ],
+     [
+      "rococo",
+      1
+     ]
+    ],
+    "truncated": false
+   },
+   "building:use": {
+    "distinct": 20,
+    "total": 435,
+    "values": [
+     [
+      "residential",
+      381
+     ],
+     [
+      "commercial",
+      19
+     ],
+     [
+      "religious",
+      5
+     ],
+     [
+      "service",
+      4
+     ],
+     [
+      "office",
+      3
+     ],
+     [
+      "retail",
+      3
+     ],
+     [
+      "apartments",
+      2
+     ],
+     [
+      "industrial",
+      2
+     ],
+     [
+      "museum",
+      2
+     ],
+     [
+      "school",
+      2
+     ],
+     [
+      "sport",
+      2
+     ],
+     [
+      "storage",
+      2
+     ],
+     [
+      "cultural",
+      1
+     ],
+     [
+      "education",
+      1
+     ],
+     [
+      "garage",
+      1
+     ],
+     [
+      "hospital",
+      1
+     ],
+     [
+      "shop",
+      1
+     ],
+     [
+      "sports_hall",
+      1
+     ],
+     [
+      "stable",
+      1
+     ],
+     [
+      "utility",
+      1
+     ]
+    ],
+    "truncated": false
+   },
+   "building:levels": {
+    "distinct": 112,
+    "total": 121718,
+    "values": [
+     [
+      "1",
+      40325
+     ],
+     [
+      "2",
+      17162
+     ],
+     [
+      "5",
+      12313
+     ],
+     [
+      "3",
+      9750
+     ],
+     [
+      "9",
+      6613
+     ],
+     [
+      "4",
+      5938
+     ],
+     [
+      "12",
+      4986
+     ],
+     [
+      "14",
+      3081
+     ],
+     [
+      "17",
+      3022
+     ],
+     [
+      "16",
+      3009
+     ],
+     [
+      "6",
+      2526
+     ],
+     [
+      "8",
+      1925
+     ],
+     [
+      "7",
+      1752
+     ],
+     [
+      "22",
+      1088
+     ],
+     [
+      "10",
+      1075
+     ],
+     [
+      "25",
+      999
+     ],
+     [
+      "15",
+      781
+     ],
+     [
+      "18",
+      654
+     ],
+     [
+      "13",
+      601
+     ],
+     [
+      "11",
+      557
+     ]
+    ],
+    "truncated": true
+   },
+   "height": {
+    "distinct": 1275,
+    "total": 15226,
+    "values": [
+     [
+      "4",
+      634
+     ],
+     [
+      "6",
+      525
+     ],
+     [
+      "3",
+      505
+     ],
+     [
+      "5",
+      461
+     ],
+     [
+      "10",
+      346
+     ],
+     [
+      "2",
+      337
+     ],
+     [
+      "9",
+      329
+     ],
+     [
+      "20",
+      328
+     ],
+     [
+      "11.5",
+      255
+     ],
+     [
+      "15",
+      245
+     ],
+     [
+      "14",
+      221
+     ],
+     [
+      "11",
+      213
+     ],
+     [
+      "12",
+      213
+     ],
+     [
+      "8",
+      196
+     ],
+     [
+      "27",
+      190
+     ],
+     [
+      "11.4",
+      189
+     ],
+     [
+      "25",
+      183
+     ],
+     [
+      "36",
+      177
+     ],
+     [
+      "7",
+      175
+     ],
+     [
+      "18",
+      169
+     ]
+    ],
+    "truncated": true
+   },
+   "min_height": {
+    "distinct": 586,
+    "total": 8176,
+    "values": [
+     [
+      "9",
+      562
+     ],
+     [
+      "20",
+      242
+     ],
+     [
+      "10",
+      228
+     ],
+     [
+      "3",
+      220
+     ],
+     [
+      "0",
+      194
+     ],
+     [
+      "16",
+      186
+     ],
+     [
+      "7",
+      166
+     ],
+     [
+      "8",
+      165
+     ],
+     [
+      "5",
+      164
+     ],
+     [
+      "8.5",
+      143
+     ],
+     [
+      "28",
+      131
+     ],
+     [
+      "15",
+      128
+     ],
+     [
+      "7.5",
+      126
+     ],
+     [
+      "14",
+      125
+     ],
+     [
+      "4",
+      115
+     ],
+     [
+      "22",
+      103
+     ],
+     [
+      "19",
+      89
+     ],
+     [
+      "2",
+      87
+     ],
+     [
+      "25",
+      85
+     ],
+     [
+      "6",
+      83
+     ]
+    ],
+    "truncated": true
+   },
+   "roof:levels": {
+    "distinct": 18,
+    "total": 2464,
+    "values": [
+     [
+      "0",
+      1469
+     ],
+     [
+      "1",
+      763
+     ],
+     [
+      "5",
+      116
+     ],
+     [
+      "2",
+      53
+     ],
+     [
+      "3",
+      24
+     ],
+     [
+      "8",
+      8
+     ],
+     [
+      "6",
+      7
+     ],
+     [
+      "4",
+      5
+     ],
+     [
+      "14",
+      4
+     ],
+     [
+      "7",
+      3
+     ],
+     [
+      "13",
+      2
+     ],
+     [
+      "15",
+      2
+     ],
+     [
+      "18",
+      2
+     ],
+     [
+      "26",
+      2
+     ],
+     [
+      "10",
+      1
+     ],
+     [
+      "16",
+      1
+     ],
+     [
+      "17",
+      1
+     ],
+     [
+      "9",
+      1
+     ]
+    ],
+    "truncated": false
+   },
+   "roof:height": {
+    "distinct": 157,
+    "total": 4646,
+    "values": [
+     [
+      "0",
+      551
+     ],
+     [
+      "0.3",
+      425
+     ],
+     [
+      "3",
+      335
+     ],
+     [
+      "1",
+      305
+     ],
+     [
+      "2",
+      303
+     ],
+     [
+      "0.5",
+      258
+     ],
+     [
+      "0.1",
+      201
+     ],
+     [
+      "2.5",
+      194
+     ],
+     [
+      "1.5",
+      185
+     ],
+     [
+      "4",
+      139
+     ],
+     [
+      "0.2",
+      138
+     ],
+     [
+      "5",
+      113
+     ],
+     [
+      "0.6",
+      103
+     ],
+     [
+      "0.75",
+      81
+     ],
+     [
+      "18.50",
+      80
+     ],
+     [
+      "1.8",
+      66
+     ],
+     [
+      "0.4",
+      65
+     ],
+     [
+      "1.2",
+      55
+     ],
+     [
+      "6",
+      42
+     ],
+     [
+      "248.30",
+      40
+     ]
+    ],
+    "truncated": true
+   },
+   "building:min_level": {
+    "distinct": 47,
+    "total": 2099,
+    "values": [
+     [
+      "1",
+      612
+     ],
+     [
+      "2",
+      361
+     ],
+     [
+      "3",
+      167
+     ],
+     [
+      "17",
+      121
+     ],
+     [
+      "4",
+      76
+     ],
+     [
+      "14",
+      69
+     ],
+     [
+      "6",
+      69
+     ],
+     [
+      "10",
+      61
+     ],
+     [
+      "19",
+      60
+     ],
+     [
+      "9",
+      57
+     ],
+     [
+      "5",
+      49
+     ],
+     [
+      "11",
+      47
+     ],
+     [
+      "12",
+      45
+     ],
+     [
+      "15",
+      36
+     ],
+     [
+      "7",
+      35
+     ],
+     [
+      "16",
+      31
+     ],
+     [
+      "13",
+      28
+     ],
+     [
+      "8",
+      27
+     ],
+     [
+      "18",
+      19
+     ],
+     [
+      "20",
+      16
+     ]
+    ],
+    "truncated": true
+   },
+   "building:flats": {
+    "distinct": 910,
+    "total": 28485,
+    "values": [
+     [
+      "80",
+      2290
+     ],
+     [
+      "60",
+      1489
+     ],
+     [
+      "84",
+      907
+     ],
+     [
+      "72",
+      884
+     ],
+     [
+      "144",
+      683
+     ],
+     [
+      "98",
+      590
+     ],
+     [
+      "111",
+      507
+     ],
+     [
+      "128",
+      453
+     ],
+     [
+      "215",
+      393
+     ],
+     [
+      "96",
+      391
+     ],
+     [
+      "143",
+      379
+     ],
+     [
+      "100",
+      378
+     ],
+     [
+      "40",
+      350
+     ],
+     [
+      "64",
+      328
+     ],
+     [
+      "48",
+      311
+     ],
+     [
+      "127",
+      295
+     ],
+     [
+      "108",
+      282
+     ],
+     [
+      "191",
+      272
+     ],
+     [
+      "112",
+      246
+     ],
+     [
+      "192",
+      239
+     ]
+    ],
+    "truncated": true
+   },
+   "roof:angle": {
+    "distinct": 19,
+    "total": 8585,
+    "values": [
+     [
+      "20",
+      4301
+     ],
+     [
+      "30",
+      3035
+     ],
+     [
+      "10",
+      815
+     ],
+     [
+      "40",
+      270
+     ],
+     [
+      "5",
+      90
+     ],
+     [
+      "50",
+      19
+     ],
+     [
+      "7",
+      10
+     ],
+     [
+      "15",
+      8
+     ],
+     [
+      "60",
+      8
+     ],
+     [
+      "45",
+      7
+     ],
+     [
+      "70",
+      5
+     ],
+     [
+      "gabled",
+      4
+     ],
+     [
+      "27",
+      3
+     ],
+     [
+      "35",
+      3
+     ],
+     [
+      "8",
+      3
+     ],
+     [
+      "11",
+      1
+     ],
+     [
+      "6",
+      1
+     ],
+     [
+      "grey",
+      1
+     ],
+     [
+      "hipped",
+      1
+     ]
+    ],
+    "truncated": false
+   },
+   "roof:direction": {
+    "distinct": 665,
+    "total": 1994,
+    "values": [
+     [
+      "245.4",
+      80
+     ],
+     [
+      "65.4",
+      80
+     ],
+     [
+      "232.1",
+      56
+     ],
+     [
+      "227.44",
+      54
+     ],
+     [
+      "47.44",
+      54
+     ],
+     [
+      "52.1",
+      54
+     ],
+     [
+      "258.5",
+      52
+     ],
+     [
+      "78.5",
+      52
+     ],
+     [
+      "335.4",
+      40
+     ],
+     [
+      "6",
+      38
+     ],
+     [
+      "227.29",
+      33
+     ],
+     [
+      "47.29",
+      32
+     ],
+     [
+      "96",
+      31
+     ],
+     [
+      "322.1",
+      28
+     ],
+     [
+      "348.5",
+      27
+     ],
+     [
+      "105.733",
+      26
+     ],
+     [
+      "285.733",
+      26
+     ],
+     [
+      "276",
+      25
+     ],
+     [
+      "346.25",
+      19
+     ],
+     [
+      "76.04",
+      19
+     ]
+    ],
+    "truncated": true
+   },
+   "roof:orientation": {
+    "distinct": 3,
+    "total": 1121,
+    "values": [
+     [
+      "along",
+      776
+     ],
+     [
+      "across",
+      344
+     ],
+     [
+      "along/across",
+      1
+     ]
+    ],
+    "truncated": false
+   },
+   "building:levels:underground": {
+    "distinct": 10,
+    "total": 961,
+    "values": [
+     [
+      "1",
+      710
+     ],
+     [
+      "2",
+      168
+     ],
+     [
+      "3",
+      44
+     ],
+     [
+      "0",
+      22
+     ],
+     [
+      "4",
+      7
+     ],
+     [
+      "5",
+      5
+     ],
+     [
+      "7",
+      2
+     ],
+     [
+      "2-3",
+      1
+     ],
+     [
+      "6",
+      1
+     ],
+     [
+      "8",
+      1
+     ]
+    ],
+    "truncated": false
+   }
+  }
+ },
+ "validation": {
+  "scope": "building_profiles",
+  "numeric_fields": {
+   "height": {
+    "present": 15226,
+    "numeric": 15223,
+    "numeric_pct": 99.98,
+    "with_unit": 0,
+    "list_or_range": 2,
+    "other": 1,
+    "other_examples": [
+     [
+      "*",
+      1
+     ]
+    ],
+    "numeric_examples_with_unit": [],
+    "min": -0.2,
+    "max": 540,
+    "median": 14,
+    "p90": 55,
+    "p99": 188.5,
+    "nonpositive": 10,
+    "non_integer": 6213,
+    "above_100": 402
+   },
+   "min_height": {
+    "present": 8176,
+    "numeric": 8176,
+    "numeric_pct": 100.0,
+    "with_unit": 0,
+    "list_or_range": 0,
+    "other": 0,
+    "other_examples": [],
+    "numeric_examples_with_unit": [],
+    "min": -0.35,
+    "max": 523.86,
+    "median": 12.5,
+    "p90": 45,
+    "p99": 142,
+    "nonpositive": 203,
+    "non_integer": 3326,
+    "above_100": 146
+   },
+   "building:levels": {
+    "present": 121718,
+    "numeric": 121694,
+    "numeric_pct": 99.98,
+    "with_unit": 0,
+    "list_or_range": 18,
+    "other": 6,
+    "other_examples": [
+     [
+      "`",
+      2
+     ],
+     [
+      "2, 3",
+      1
+     ],
+     [
+      "3, 2",
+      1
+     ],
+     [
+      "3А",
+      1
+     ],
+     [
+      "нет",
+      1
+     ]
+    ],
+    "numeric_examples_with_unit": [],
+    "min": -1,
+    "max": 96,
+    "median": 3,
+    "p90": 16,
+    "p99": 26,
+    "nonpositive": 39,
+    "non_integer": 85,
+    "above_100": 0
+   },
+   "roof:levels": {
+    "present": 2464,
+    "numeric": 2464,
+    "numeric_pct": 100.0,
+    "with_unit": 0,
+    "list_or_range": 0,
+    "other": 0,
+    "other_examples": [],
+    "numeric_examples_with_unit": [],
+    "min": 0,
+    "max": 26,
+    "median": 0,
+    "p90": 1,
+    "p99": 7,
+    "nonpositive": 1469,
+    "non_integer": 0,
+    "above_100": 0
+   },
+   "roof:height": {
+    "present": 4646,
+    "numeric": 4646,
+    "numeric_pct": 100.0,
+    "with_unit": 0,
+    "list_or_range": 0,
+    "other": 0,
+    "other_examples": [],
+    "numeric_examples_with_unit": [],
+    "min": -5,
+    "max": 248.3,
+    "median": 1,
+    "p90": 5,
+    "p99": 54,
+    "nonpositive": 552,
+    "non_integer": 2694,
+    "above_100": 40
+   },
+   "building:min_level": {
+    "present": 2099,
+    "numeric": 2099,
+    "numeric_pct": 100.0,
+    "with_unit": 0,
+    "list_or_range": 0,
+    "other": 0,
+    "other_examples": [],
+    "numeric_examples_with_unit": [],
+    "min": 0,
+    "max": 75,
+    "median": 3,
+    "p90": 17,
+    "p99": 38,
+    "nonpositive": 11,
+    "non_integer": 0,
+    "above_100": 0
+   },
+   "building:flats": {
+    "present": 28485,
+    "numeric": 28483,
+    "numeric_pct": 99.99,
+    "with_unit": 0,
+    "list_or_range": 1,
+    "other": 1,
+    "other_examples": [
+     [
+      "office",
+      1
+     ]
+    ],
+    "numeric_examples_with_unit": [],
+    "min": 1,
+    "max": 2425,
+    "median": 108,
+    "p90": 310,
+    "p99": 746,
+    "nonpositive": 0,
+    "non_integer": 0,
+    "above_100": 14872
+   }
+  },
+  "start_date": {
+   "present": 30799,
+   "has_4digit_year": 30697,
+   "no_4digit_year": 102,
+   "classes": {
+    "year_only": 28973,
+    "iso_date": 1445,
+    "list_or_range": 239,
+    "century_text": 67,
+    "decade": 38,
+    "year_embedded_text": 24,
+    "year_month": 13
+   },
+   "top_classes": [
+    [
+     "year_only",
+     28973
+    ],
+    [
+     "iso_date",
+     1445
+    ],
+    [
+     "list_or_range",
+     239
+    ],
+    [
+     "century_text",
+     67
+    ],
+    [
+     "decade",
+     38
+    ],
+    [
+     "year_embedded_text",
+     24
+    ],
+    [
+     "year_month",
+     13
+    ]
+   ],
+   "no_year_examples": [
+    [
+     "C17",
+     14
+    ],
+    [
+     "C19",
+     9
+    ],
+    [
+     "late C18",
+     7
+    ],
+    [
+     "late C19",
+     6
+    ],
+    [
+     "C18",
+     4
+    ],
+    [
+     "C19..C20",
+     4
+    ],
+    [
+     "late C17",
+     4
+    ],
+    [
+     "C16",
+     3
+    ],
+    [
+     "C16..C17",
+     3
+    ],
+    [
+     "C18..C19",
+     3
+    ],
+    [
+     "early C19",
+     3
+    ],
+    [
+     "late C18..early C19",
+     3
+    ],
+    [
+     "1488",
+     2
+    ],
+    [
+     "C XIX",
+     2
+    ],
+    [
+     "C17..C18",
+     2
+    ],
+    [
+     "C18-C19",
+     2
+    ],
+    [
+     "early C20",
+     2
+    ],
+    [
+     "late C19..early C20",
+     2
+    ],
+    [
+     "~C19",
+     2
+    ],
+    [
+     "1425",
+     1
+    ]
+   ],
+   "suspicious_year_examples": [
+    [
+     "1487..1488",
+     2
+    ],
+    [
+     "1488",
+     2
+    ],
+    [
+     "1495..1499",
+     2
+    ],
+    [
+     "j:1475..1479",
+     2
+    ],
+    [
+     "j:1484..1489",
+     2
+    ],
+    [
+     "1425",
+     1
+    ],
+    [
+     "1480s",
+     1
+    ],
+    [
+     "1485;1783",
+     1
+    ],
+    [
+     "1490",
+     1
+    ],
+    [
+     "1490;C17",
+     1
+    ]
+   ],
+   "min_year": 1505,
+   "max_year": 2027,
+   "top_first_years": [
+    [
+     "1960",
+     1209
+    ],
+    [
+     "1962",
+     1088
+    ],
+    [
+     "1961",
+     1024
+    ],
+    [
+     "1959",
+     998
+    ],
+    [
+     "1963",
+     989
+    ],
+    [
+     "1966",
+     971
+    ],
+    [
+     "1965",
+     958
+    ],
+    [
+     "1964",
+     927
+    ],
+    [
+     "1967",
+     863
+    ],
+    [
+     "1958",
+     844
+    ],
+    [
+     "1968",
+     841
+    ],
+    [
+     "1969",
+     805
+    ],
+    [
+     "1970",
+     772
+    ],
+    [
+     "1971",
+     700
+    ],
+    [
+     "1972",
+     693
+    ]
+   ],
+   "decades": {
+    "1500s": 3,
+    "1520s": 1,
+    "1530s": 1,
+    "1550s": 1,
+    "1590s": 1,
+    "1630s": 1,
+    "1640s": 1,
+    "1650s": 4,
+    "1670s": 9,
+    "1680s": 26,
+    "1690s": 9,
+    "1700s": 5,
+    "1710s": 1,
+    "1720s": 1,
+    "1730s": 4,
+    "1740s": 1,
+    "1750s": 3,
+    "1760s": 5,
+    "1770s": 9,
+    "1780s": 16,
+    "1790s": 7,
+    "1800s": 23,
+    "1810s": 20,
+    "1820s": 33,
+    "1830s": 7,
+    "1840s": 19,
+    "1850s": 25,
+    "1860s": 19,
+    "1870s": 30,
+    "1880s": 54,
+    "1890s": 69,
+    "1900s": 121,
+    "1910s": 148,
+    "1920s": 144,
+    "1930s": 282,
+    "1940s": 108,
+    "1950s": 3091,
+    "1960s": 9675,
+    "1970s": 5602,
+    "1980s": 3010,
+    "1990s": 2009,
+    "2000s": 2482,
+    "2010s": 2059,
+    "2020s": 1558
+   }
+  },
+  "colours": {
+   "building:colour": {
+    "present": 32708,
+    "valid": 32411,
+    "valid_pct": 99.09,
+    "invalid": 297,
+    "multi_colour": 11748,
+    "case_variants": 9,
+    "kinds": {
+     "named": 42577,
+     "unknown": 306,
+     "valid_multi": 11611,
+     "valid_single": 20800,
+     "hex6": 3441
+    },
+    "invalid_examples": [
+     [
+      "ligthgrey",
+      25
+     ],
+     [
+      "FE4573",
+      23
+     ],
+     [
+      "ligthgreen",
+      9
+     ],
+     [
+      "rose",
+      9
+     ],
+     [
+      "drown",
+      8
+     ],
+     [
+      "white'blue",
+      6
+     ],
+     [
+      "greu",
+      5
+     ],
+     [
+      "light_green",
+      4
+     ],
+     [
+      "ligthblue",
+      4
+     ],
+     [
+      "blak",
+      3
+     ],
+     [
+      "blue:grey",
+      3
+     ],
+     [
+      "browm",
+      3
+     ],
+     [
+      "gren",
+      3
+     ],
+     [
+      "lightgblue",
+      3
+     ],
+     [
+      "lightgrey:white",
+      3
+     ],
+     [
+      "lihgtgrey",
+      3
+     ],
+     [
+      "orange/white",
+      3
+     ],
+     [
+      "pink'white",
+      3
+     ],
+     [
+      "plaster",
+      3
+     ],
+     [
+      "red/gray/white",
+      3
+     ]
+    ],
+    "vocabulary_note": "valid = #rgb/#rrggbb hex or a name in the built-in CSS/OSM colour vocabulary; heuristic flag only"
+   },
+   "roof:colour": {
+    "present": 28240,
+    "valid": 28140,
+    "valid_pct": 99.65,
+    "invalid": 100,
+    "multi_colour": 30,
+    "case_variants": 43,
+    "kinds": {
+     "named": 25975,
+     "valid_single": 28110,
+     "hex6": 2196,
+     "unknown": 100,
+     "valid_multi": 30
+    },
+    "invalid_examples": [
+     [
+      "8f8b8c",
+      71
+     ],
+     [
+      "#453С3E",
+      4
+     ],
+     [
+      "light-grey",
+      4
+     ],
+     [
+      "light_gray",
+      3
+     ],
+     [
+      "rgey",
+      2
+     ],
+     [
+      "20",
+      1
+     ],
+     [
+      "9B9F89",
+      1
+     ],
+     [
+      "bgreen",
+      1
+     ],
+     [
+      "dark_gray",
+      1
+     ],
+     [
+      "dark_grey",
+      1
+     ],
+     [
+      "gabled",
+      1
+     ],
+     [
+      "gey",
+      1
+     ],
+     [
+      "greeen",
+      1
+     ],
+     [
+      "greeny",
+      1
+     ],
+     [
+      "grren",
+      1
+     ],
+     [
+      "gtrey",
+      1
+     ],
+     [
+      "l",
+      1
+     ],
+     [
+      "lightred",
+      1
+     ],
+     [
+      "lihgtgrey",
+      1
+     ],
+     [
+      "peach",
+      1
+     ]
+    ],
+    "vocabulary_note": "valid = #rgb/#rrggbb hex or a name in the built-in CSS/OSM colour vocabulary; heuristic flag only"
+   }
+  },
+  "roof_shape": {
+   "distinct": 44,
+   "total": 46490,
+   "recognized_in_standard_subset": 46451,
+   "unrecognized_in_standard_subset": 39,
+   "unrecognized_values": [
+    [
+     "plants",
+     13
+    ],
+    [
+     "2 faces (pitched)",
+     4
+    ],
+    [
+     "slate",
+     4
+    ],
+    [
+     "20",
+     2
+    ],
+    [
+     "five_aisled",
+     2
+    ],
+    [
+     "hipped;flat",
+     2
+    ],
+    [
+     "roof_tiles",
+     2
+    ],
+    [
+     "round_gabled",
+     2
+    ],
+    [
+     "2",
+     1
+    ],
+    [
+     "complex",
+     1
+    ],
+    [
+     "flat;hipped",
+     1
+    ],
+    [
+     "gabled_height_moved",
+     1
+    ],
+    [
+     "gambler",
+     1
+    ],
+    [
+     "grey",
+     1
+    ],
+    [
+     "pyramidal;gabled",
+     1
+    ],
+    [
+     "round_skillion",
+     1
+    ]
+   ],
+   "note": "standard subset is the common OSM wiki roof:shape vocabulary; unusual values are flagged, not necessarily wrong"
+  }
+ },
+ "address_fields": {
+  "building_profiles": [
+   [
+    "addr:housenumber",
+    123653
+   ],
+   [
+    "addr:street",
+    114839
+   ],
+   [
+    "addr:city",
+    36460
+   ],
+   [
+    "addr:postcode",
+    20666
+   ],
+   [
+    "addr:country",
+    18619
+   ],
+   [
+    "addr:place",
+    9107
+   ],
+   [
+    "addr:region",
+    2738
+   ],
+   [
+    "addr:subdistrict",
+    896
+   ],
+   [
+    "addr:suburb",
+    760
+   ],
+   [
+    "addr:housenumber2",
+    576
+   ],
+   [
+    "addr:street2",
+    513
+   ],
+   [
+    "addr:quarter",
+    219
+   ],
+   [
+    "addr:full",
+    172
+   ],
+   [
+    "addr:city:en",
+    84
+   ],
+   [
+    "addr:unit",
+    81
+   ],
+   [
+    "addr:neighbourhood",
+    77
+   ],
+   [
+    "addr:district",
+    74
+   ],
+   [
+    "addr:hamlet",
+    24
+   ],
+   [
+    "addr:source",
+    11
+   ],
+   [
+    "addr:floor",
+    7
+   ],
+   [
+    "addr:flats",
+    6
+   ],
+   [
+    "addr:entrance",
+    5
+   ],
+   [
+    "addr:housenumber:en",
+    4
+   ],
+   [
+    "addr:street1",
+    4
+   ],
+   [
+    "addr:street:en",
+    4
+   ],
+   [
+    "addr:housename",
+    3
+   ],
+   [
+    "addr:housenumber1",
+    3
+   ],
+   [
+    "addr:housenumber3",
+    3
+   ],
+   [
+    "addr:housenumber:ru",
+    3
+   ],
+   [
+    "addr:street3",
+    3
+   ],
+   [
+    "addr:village",
+    3
+   ],
+   [
+    "addr:RU:egrn",
+    2
+   ],
+   [
+    "addr:housenumber:es",
+    2
+   ],
+   [
+    "addr:housenumber_2",
+    2
+   ],
+   [
+    "addr:street_2",
+    2
+   ],
+   [
+    "addr:bti",
+    1
+   ],
+   [
+    "addr:housenumber:fr",
+    1
+   ],
+   [
+    "addr:inclusion",
+    1
+   ],
+   [
+    "addr:letter",
+    1
+   ],
+   [
+    "addr:street:fr",
+    1
+   ]
+  ],
+  "building_outlines": [
+   [
+    "addr:housenumber",
+    123310
+   ],
+   [
+    "addr:street",
+    114491
+   ],
+   [
+    "addr:city",
+    36310
+   ],
+   [
+    "addr:postcode",
+    20595
+   ],
+   [
+    "addr:country",
+    18538
+   ],
+   [
+    "addr:place",
+    9100
+   ],
+   [
+    "addr:region",
+    2736
+   ],
+   [
+    "addr:subdistrict",
+    896
+   ],
+   [
+    "addr:suburb",
+    760
+   ],
+   [
+    "addr:housenumber2",
+    576
+   ],
+   [
+    "addr:street2",
+    513
+   ],
+   [
+    "addr:quarter",
+    219
+   ],
+   [
+    "addr:full",
+    172
+   ],
+   [
+    "addr:city:en",
+    84
+   ],
+   [
+    "addr:neighbourhood",
+    77
+   ],
+   [
+    "addr:district",
+    74
+   ],
+   [
+    "addr:unit",
+    66
+   ],
+   [
+    "addr:hamlet",
+    24
+   ],
+   [
+    "addr:source",
+    11
+   ],
+   [
+    "addr:flats",
+    6
+   ],
+   [
+    "addr:floor",
+    5
+   ],
+   [
+    "addr:housenumber:en",
+    4
+   ],
+   [
+    "addr:street1",
+    4
+   ],
+   [
+    "addr:street:en",
+    4
+   ],
+   [
+    "addr:housename",
+    3
+   ],
+   [
+    "addr:housenumber1",
+    3
+   ],
+   [
+    "addr:housenumber3",
+    3
+   ],
+   [
+    "addr:housenumber:ru",
+    3
+   ],
+   [
+    "addr:street3",
+    3
+   ],
+   [
+    "addr:village",
+    3
+   ],
+   [
+    "addr:RU:egrn",
+    2
+   ],
+   [
+    "addr:housenumber:es",
+    2
+   ],
+   [
+    "addr:bti",
+    1
+   ],
+   [
+    "addr:housenumber:fr",
+    1
+   ],
+   [
+    "addr:housenumber_2",
+    1
+   ],
+   [
+    "addr:inclusion",
+    1
+   ],
+   [
+    "addr:letter",
+    1
+   ],
+   [
+    "addr:street:fr",
+    1
+   ],
+   [
+    "addr:street:ru",
+    1
+   ],
+   [
+    "addr:street_2",
+    1
+   ]
+  ],
+  "all_elements": [
+   [
+    "addr:housenumber",
+    137027
+   ],
+   [
+    "addr:street",
+    128276
+   ],
+   [
+    "addr:flats",
+    43103
+   ],
+   [
+    "addr:city",
+    42585
+   ],
+   [
+    "addr:postcode",
+    25015
+   ],
+   [
+    "addr:country",
+    19800
+   ],
+   [
+    "addr:place",
+    9471
+   ],
+   [
+    "addr:floor",
+    4506
+   ],
+   [
+    "addr:region",
+    2968
+   ],
+   [
+    "addr:subdistrict",
+    905
+   ],
+   [
+    "addr:suburb",
+    777
+   ],
+   [
+    "addr:housenumber2",
+    582
+   ],
+   [
+    "addr:street2",
+    517
+   ],
+   [
+    "addr:full",
+    344
+   ],
+   [
+    "addr:quarter",
+    223
+   ],
+   [
+    "addr:district",
+    172
+   ],
+   [
+    "addr:room",
+    156
+   ],
+   [
+    "addr:door",
+    142
+   ],
+   [
+    "addr:unit",
+    104
+   ],
+   [
+    "addr:city:en",
+    84
+   ],
+   [
+    "addr:neighbourhood",
+    80
+   ],
+   [
+    "addr:hamlet",
+    25
+   ],
+   [
+    "addr:source",
+    11
+   ],
+   [
+    "addr:level",
+    10
+   ],
+   [
+    "addr:comment",
+    8
+   ],
+   [
+    "addr:entrance",
+    7
+   ],
+   [
+    "addr:ref",
+    7
+   ],
+   [
+    "addr:street:en",
+    5
+   ],
+   [
+    "addr:flat",
+    4
+   ],
+   [
+    "addr:housenumber:en",
+    4
+   ],
+   [
+    "addr:street1",
+    4
+   ],
+   [
+    "addr:workshops",
+    4
+   ],
+   [
+    "addr:housename",
+    3
+   ],
+   [
+    "addr:housenumber1",
+    3
+   ],
+   [
+    "addr:housenumber3",
+    3
+   ],
+   [
+    "addr:housenumber:ru",
+    3
+   ],
+   [
+    "addr:interpolation",
+    3
+   ],
+   [
+    "addr:office",
+    3
+   ],
+   [
+    "addr:street3",
+    3
+   ],
+   [
+    "addr:village",
+    3
+   ]
+  ],
+  "profile_key_count": 42,
+  "note": "addr:* keys found on building profiles; suffix/unit semantics are not normalized here"
+ },
+ "entrances": {
+  "entrance_nodes": 88742,
+  "entrance_node_values": [
+   [
+    "staircase",
+    60517
+   ],
+   [
+    "yes",
+    18033
+   ],
+   [
+    "main",
+    5200
+   ],
+   [
+    "service",
+    2236
+   ],
+   [
+    "shop",
+    1076
+   ],
+   [
+    "home",
+    695
+   ],
+   [
+    "emergency",
+    434
+   ],
+   [
+    "exit",
+    302
+   ],
+   [
+    "garage",
+    83
+   ],
+   [
+    "entrance",
+    72
+   ],
+   [
+    "secondary",
+    31
+   ],
+   [
+    "basement",
+    16
+   ],
+   [
+    "office",
+    14
+   ],
+   [
+    "gate",
+    11
+   ],
+   [
+    "parking",
+    9
+   ],
+   [
+    "no",
+    7
+   ],
+   [
+    "passage",
+    2
+   ],
+   [
+    "restaurant",
+    2
+   ],
+   [
+    "disused",
+    1
+   ],
+   [
+    "wicket_gate",
+    1
+   ]
+  ],
+  "entrance_nodes_with_housenumber": 91,
+  "entrance_nodes_with_street": 128,
+  "entrance_nodes_with_level_or_indoor": 2442,
+  "building_entrance_nodes": 4,
+  "entrance_tag_on_ways": 22,
+  "entrance_tag_on_relations": 1,
+  "door_node_values": [
+   [
+    "yes",
+    13159
+   ],
+   [
+    "hinged",
+    1855
+   ],
+   [
+    "sliding",
+    424
+   ],
+   [
+    "no",
+    187
+   ],
+   [
+    "revolving",
+    54
+   ],
+   [
+    "yes/manual",
+    18
+   ],
+   [
+    "automatic",
+    12
+   ],
+   [
+    "double",
+    11
+   ],
+   [
+    "swinging",
+    11
+   ],
+   [
+    "overhead",
+    7
+   ],
+   [
+    "loadingdock",
+    6
+   ],
+   [
+    "manual",
+    4
+   ],
+   [
+    "garage",
+    2
+   ],
+   [
+    "opening",
+    2
+   ],
+   [
+    "yes/manual/main_entrance",
+    2
+   ],
+   [
+    "1-20",
+    1
+   ],
+   [
+    "3",
+    1
+   ],
+   [
+    "emergency_exit",
+    1
+   ],
+   [
+    "folding",
+    1
+   ],
+   [
+    "gate",
+    1
+   ]
+  ],
+  "door_tagged_nodes": 15759,
+  "any_entrance_by_scope": {
+   "building_outline_ways": 16,
+   "building_outline_relations": 2,
+   "building_outlines": 18,
+   "building_part_ways": 5,
+   "building_part_relations": 1,
+   "building_parts": 6,
+   "building_profiles": 24,
+   "all_elements": 88842
+  },
+  "note": "entrance nodes are not spatially joined to building outlines in this audit"
+ },
+ "facade_tags": {
+  "any_facade_by_scope": {
+   "building_outline_ways": 133,
+   "building_outline_relations": 7,
+   "building_outlines": 140,
+   "building_part_ways": 126,
+   "building_part_relations": 0,
+   "building_parts": 126,
+   "building_profiles": 266,
+   "all_elements": 268
+  },
+  "keys_building_profiles": [
+   [
+    "building:facade:colour",
+    210
+   ],
+   [
+    "building:facade:color",
+    48
+   ],
+   [
+    "building:facade:material",
+    10
+   ]
+  ],
+  "keys_all_elements": [
+   [
+    "building:facade:colour",
+    212
+   ],
+   [
+    "building:facade:color",
+    48
+   ],
+   [
+    "building:facade:material",
+    10
+   ]
+  ],
+  "values_building_profiles": {
+   "building:facade:color": [
+    [
+     "#FFFFFF",
+     18
+    ],
+    [
+     "#D4C9A5",
+     12
+    ],
+    [
+     "yellow",
+     9
+    ],
+    [
+     "white",
+     4
+    ],
+    [
+     "#BAB5AD",
+     2
+    ],
+    [
+     "red",
+     2
+    ],
+    [
+     "#E0D9CC",
+     1
+    ]
+   ],
+   "building:facade:colour": [
+    [
+     "#D4C9A5",
+     76
+    ],
+    [
+     "#B55E5E",
+     52
+    ],
+    [
+     "#EDEDED",
+     20
+    ],
+    [
+     "#BAB5AD",
+     10
+    ],
+    [
+     "#E1E8E8",
+     9
+    ],
+    [
+     "red",
+     9
+    ],
+    [
+     "#F7F6F5",
+     5
+    ],
+    [
+     "#CFCBCA",
+     3
+    ],
+    [
+     "#317D36",
+     2
+    ],
+    [
+     "#A2A8A2",
+     2
+    ]
+   ],
+   "building:facade:material": [
+    [
+     "brick",
+     6
+    ],
+    [
+     "concrete",
+     1
+    ],
+    [
+     "plaster",
+     1
+    ],
+    [
+     "plastic",
+     1
+    ],
+    [
+     "wood",
+     1
+    ]
+   ]
+  },
+  "note": "no single standardized facade tag key; all keys containing 'facade' are grouped here"
+ },
+ "relation_reconciliation": {
+  "building_tag_ways": 186134,
+  "building_tag_relations": 13828,
+  "building_no_ways": 5,
+  "building_no_relations": 1,
+  "building_outline_ways": 186129,
+  "closed_building_outline_ways": 186122,
+  "open_building_outline_ways": 7,
+  "building_outline_relations": 13827,
+  "outline_relation_type_breakdown": {
+   "multipolygon": 13786,
+   "building": 34,
+   "building:part": 4,
+   "(missing)": 2,
+   "collection": 1
+  },
+  "multipolygon_outline_relations": 13786,
+  "nonmultipolygon_outline_relations": 41,
+  "multipolygon_outline_relations_without_outer_members": 0,
+  "building_part_ways": 12813,
+  "building_part_relations": 17660,
+  "part_relation_type_breakdown": {
+   "multipolygon": 17657,
+   "building": 2,
+   "building:part": 1
+  },
+  "relation_type_building": 2156,
+  "type_building_member_roles": [
+   [
+    "part",
+    15978
+   ],
+   [
+    "outline",
+    2224
+   ],
+   [
+    "contains",
+    269
+   ],
+   [
+    "entrance",
+    169
+   ],
+   [
+    "edge",
+    15
+   ],
+   [
+    "ridge",
+    15
+   ],
+   [
+    "(empty)",
+    14
+   ],
+   [
+    "outer",
+    5
+   ],
+   [
+    "buildingpart",
+    4
+   ],
+   [
+    "exit",
+    3
+   ],
+   [
+    "entry",
+    2
+   ],
+   [
+    "roof",
+    2
+   ],
+   [
+    "Здание",
+    1
+   ]
+  ],
+  "type_building_member_types": {
+   "w": 8846,
+   "r": 9261,
+   "n": 594
+  },
+  "building_relation_member_roles": [
+   [
+    "outer",
+    63795
+   ],
+   [
+    "inner",
+    1772
+   ],
+   [
+    "part",
+    889
+   ],
+   [
+    "outline",
+    41
+   ],
+   [
+    "entrance",
+    19
+   ],
+   [
+    "edge",
+    15
+   ],
+   [
+    "ridge",
+    15
+   ],
+   [
+    "address",
+    3
+   ],
+   [
+    "corridor",
+    2
+   ],
+   [
+    "roof",
+    2
+   ],
+   [
+    "(empty)",
+    1
+   ]
+  ],
+  "building_relation_member_types": {
+   "w": 66289,
+   "r": 240,
+   "n": 25
+  },
+  "part_relation_member_roles": [
+   [
+    "outer",
+    95541
+   ],
+   [
+    "inner",
+    1512
+   ],
+   [
+    "part",
+    167
+   ],
+   [
+    "(empty)",
+    32
+   ],
+   [
+    "outline",
+    3
+   ]
+  ],
+  "multipolygon_outer_role_ways": 63788,
+  "multipolygon_empty_role_ways": 1,
+  "multipolygon_inner_role_ways": 1770,
+  "multipolygon_outer_member_ways": 63789,
+  "distinct_outer_way_refs": 58108,
+  "outer_way_refs_reused_across_relations": 5591,
+  "outer_way_refs_also_tagged_building": 35,
+  "outer_way_refs_also_closed_building_way": 32,
+  "building_multipolygon_relations_with_building_tagged_outer": 22,
+  "ways_with_both_building_and_building_part": 180,
+  "relations_with_both_building_and_building_part": 220,
+  "overlapping_outline_and_part_features": 400,
+  "unique_profile_feature_ids": 230029,
+  "node_building_tag_values": [
+   [
+    "kiosk",
+    655
+   ],
+   [
+    "yes",
+    245
+   ],
+   [
+    "service",
+    112
+   ],
+   [
+    "gazebo",
+    51
+   ],
+   [
+    "house",
+    51
+   ],
+   [
+    "bunker",
+    40
+   ],
+   [
+    "industrial",
+    18
+   ],
+   [
+    "guardhouse",
+    17
+   ],
+   [
+    "roof",
+    17
+   ],
+   [
+    "chapel",
+    12
+   ],
+   [
+    "garage",
+    9
+   ],
+   [
+    "church",
+    7
+   ],
+   [
+    "construction",
+    6
+   ],
+   [
+    "gatehouse",
+    6
+   ],
+   [
+    "ventilation_kiosk",
+    5
+   ]
+  ],
+  "building_no_tag_key_counts": [
+   [
+    "building",
+    6
+   ],
+   [
+    "amenity",
+    4
+   ],
+   [
+    "level",
+    2
+   ],
+   [
+    "name",
+    2
+   ],
+   [
+    "addr:city",
+    1
+   ],
+   [
+    "addr:housenumber",
+    1
+   ],
+   [
+    "addr:postcode",
+    1
+   ],
+   [
+    "addr:street",
+    1
+   ],
+   [
+    "foot",
+    1
+   ],
+   [
+    "highway",
+    1
+   ],
+   [
+    "lanes",
+    1
+   ],
+   [
+    "lit",
+    1
+   ],
+   [
+    "maxspeed",
+    1
+   ],
+   [
+    "name:en",
+    1
+   ],
+   [
+    "name:ru",
+    1
+   ],
+   [
+    "name:uk",
+    1
+   ],
+   [
+    "oneway",
+    1
+   ],
+   [
+    "opening_hours",
+    1
+   ],
+   [
+    "operator",
+    1
+   ],
+   [
+    "parking:both",
+    1
+   ],
+   [
+    "parking:both:restriction",
+    1
+   ],
+   [
+    "postal_code",
+    1
+   ],
+   [
+    "surface",
+    1
+   ],
+   [
+    "type",
+    1
+   ]
+  ],
+  "building_no_feature_types": {
+   "way": 5,
+   "relation": 1
+  },
+  "building_no_addr_housenumber_feature_ids": [
+   "way/984821865"
+  ],
+  "duplicate_relation_area_records_estimate": 32,
+  "note": "building relation outer ways that are themselves tagged building=* are likely duplicate footprints: osmium AreaManager emits both a way area and a relation area for them; the current build_world.py has no geometric dedupe. Counts are tag/id based, not geometric."
+ },
+ "unique_features": {
+  "raw_building_outline_features": 199956,
+  "raw_building_part_features": 30473,
+  "overlap_outline_part_features": 400,
+  "unique_tagged_building_features": 230029,
+  "raw_outline_ways": 186129,
+  "raw_outline_relations": 13827,
+  "outline_features_after_non_area_filters": 199891,
+  "exported_building_records_from_stats": 198951,
+  "note": "unique here = distinct OSM feature ids with building=* or building:part=*; no geometric dedupe",
+  "exported_share_of_raw_outline_features_pct": 99.5,
+  "likely_duplicate_records_from_building_tagged_relation_outers": 32,
+  "duplicate_relation_area_records_estimate": 32,
+  "exported_records_after_id_level_dedupe_estimate": 198919
+ },
+ "pipeline_crosscheck": {
+  "stats_path": "data/processed/stats.json",
+  "available": true,
+  "stats_generated": "2026-12-22T11:59:41Z",
+  "stats_buildings_total": 198951,
+  "stats_areasFromWays": 186122,
+  "stats_areasFromRelations": 13769,
+  "stats_areaObjects": 199891,
+  "stats_outerRings": 201048,
+  "stats_tooSmallDropped": 2097,
+  "stats_measure_heightRecords": 3085,
+  "stats_inferred_heightRecords": 195866,
+  "computed_open_building_ways": 7,
+  "computed_nonmultipolygon_outline_relations": 41,
+  "computed_unresolved_multipolygon_outline_relations": 17,
+  "computed_zero_outer_multipolygon_relations": 0,
+  "derived_relation_outer_rings": 14926,
+  "derived_extra_relation_rings_over_relation_areas": 1157,
+  "unresolved_multipolygon_outline_relations": 17,
+  "unresolved_explanation": "The 17 multipolygon outline relations that did not yield an area object are not explained by missing outer members (zero-outer relations = 0). Likely an osmium AreaManager ring-assembly failure (unclosed or invalid member rings); tag-side audit cannot name them. The identity outline total = areaObjects + open ways + nonmultipolygon relation types + unresolved relations still balances exactly.",
+  "outer_role_semantics_note": "multipolygon_outer_role_ways counts member WAYS (several segments can form one ring), not assembled rings. Derived from stats: 201048 outer rings = 186122 closed building ways + 14926 relation outer rings; relation outer rings are 1157 more than the 13769 relation area objects (multi-ring relations).",
+  "checks": [
+   {
+    "check": "stats.counts.buildings == stats.buildings.total",
+    "computed_from_pbf": 198951,
+    "stats_json": 198951,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "closed building outline ways == areasFromWays",
+    "computed_from_pbf": 186122,
+    "stats_json": 186122,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "areasFromWays + areasFromRelations == areaObjects",
+    "computed_from_pbf": 199891,
+    "stats_json": 199891,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "outline features == areaObjects + open ways + nonmultipolygon rels + unresolved multipolygon rels",
+    "computed_from_pbf": 199956,
+    "stats_json": 199956,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "multipolygon outline relations == areasFromRelations + unresolved multipolygon rels",
+    "computed_from_pbf": 13786,
+    "stats_json": 13786,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "outerRings - tooSmallDropped == buildings total",
+    "computed_from_pbf": 198951,
+    "stats_json": 198951,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "height source counts sum == buildings total",
+    "computed_from_pbf": 198951,
+    "stats_json": 198951,
+    "ok": true,
+    "note": ""
+   },
+   {
+    "check": "building=no ways skipped == stats.buildingNoSkipped",
+    "computed_from_pbf": 5,
+    "stats_json": 5,
+    "ok": true,
+    "note": ""
+   }
+  ],
+  "all_ok": true,
+  "failed_checks": []
+ },
+ "street_infrastructure": {
+  "highway_way_values_top": [
+   [
+    "footway",
+    212653
+   ],
+   [
+    "service",
+    139438
+   ],
+   [
+    "path",
+    18558
+   ],
+   [
+    "steps",
+    17691
+   ],
+   [
+    "secondary",
+    12839
+   ],
+   [
+    "tertiary",
+    12748
+   ],
+   [
+    "residential",
+    9836
+   ],
+   [
+    "unclassified",
+    5707
+   ],
+   [
+    "primary",
+    4975
+   ],
+   [
+    "secondary_link",
+    1905
+   ],
+   [
+    "cycleway",
+    1880
+   ],
+   [
+    "track",
+    1219
+   ],
+   [
+    "trunk",
+    1053
+   ],
+   [
+    "tertiary_link",
+    935
+   ],
+   [
+    "construction",
+    930
+   ],
+   [
+    "primary_link",
+    922
+   ],
+   [
+    "proposed",
+    653
+   ],
+   [
+    "pedestrian",
+    479
+   ],
+   [
+    "living_street",
+    321
+   ],
+   [
+    "trunk_link",
+    269
+   ]
+  ],
+  "highway_way_count": 445526,
+  "node_highway_values_top": [
+   [
+    "crossing",
+    34290
+   ],
+   [
+    "street_lamp",
+    11635
+   ],
+   [
+    "bus_stop",
+    11288
+   ],
+   [
+    "traffic_signals",
+    5514
+   ],
+   [
+    "give_way",
+    2808
+   ],
+   [
+    "speed_camera",
+    947
+   ],
+   [
+    "elevator",
+    746
+   ],
+   [
+    "motorway_junction",
+    276
+   ],
+   [
+    "turning_circle",
+    196
+   ],
+   [
+    "traffic_mirror",
+    137
+   ],
+   [
+    "stop",
+    117
+   ],
+   [
+    "milestone",
+    76
+   ],
+   [
+    "fake_speed_camera",
+    63
+   ],
+   [
+    "steps",
+    39
+   ],
+   [
+    "turning_loop",
+    22
+   ]
+  ],
+  "crossing_node_values_top": [
+   [
+    "uncontrolled",
+    17149
+   ],
+   [
+    "traffic_signals",
+    11082
+   ],
+   [
+    "unmarked",
+    2192
+   ],
+   [
+    "marked",
+    501
+   ],
+   [
+    "no",
+    111
+   ],
+   [
+    "informal",
+    86
+   ],
+   [
+    "yes",
+    2
+   ]
+  ],
+  "key_counts_all_elements": {
+   "sidewalk": 5827,
+   "cycleway": 1248,
+   "crossing": 34801,
+   "lit": 152049,
+   "tactile_paving": 27730,
+   "bench": 9344
+  },
+  "note": "context only; street infrastructure is owned by the road/street audit, not this building audit"
+ },
+ "notes": [
+  "Raw tag-presence audit: each element is counted once per key, regardless of value; values are not deduplicated across aliases.",
+  "building_outlines = ways + relations carrying building=* with value other than 'no'; building:part-only features are NOT in this scope.",
+  "building_profiles = building_outlines union building_parts; value distributions and validation use this scope.",
+  "all_elements counts every tagged node, way and relation, including standalone address nodes and entrance nodes.",
+  "MASTER_GOAL_V2 prior hints: all 8 match exactly on building_tag_any (building=* ways+relations including value no). The cleaner building_outlines scope is 1 lower for addr:housenumber because one building=no way carries an address; see prior_hints.match_explanation.",
+  "addr:flats and other address suffix keys are mostly on standalone nodes: addr:flats is 43103 on all elements but only 6 on building profiles; linking them to buildings requires a spatial join.",
+  "88,742 entrance nodes exist but only 91 carry addr:housenumber and 128 addr:street: entrance-to-building attribution is a spatial join, not yet done.",
+  "No geometric dedupe is performed in this audit: overlap is reported via relation member / way-id intersection counts.",
+  "A mapped value is not necessarily a survey measurement; validation flags format anomalies only.",
+  "Current public/world/tiles v1 buildings carry only p/h/s/n (ring, height, style, name) and no source id; building:part geometry and all facade/roof/material tags are not yet exported (observed on a sampled tile; extraction is D02/D18 work).",
+  "Output is deterministic: no run timestamp or timing is stored; depends only on the PBF and data/processed/stats.json."
+ ],
+ "rebuild_command": ".venv/bin/python tools/geo/enrich/audit_osm_tags.py --pbf data/raw/Moscow.osm.pbf --out data/enrichment/osm_tag_counts.json"
+}

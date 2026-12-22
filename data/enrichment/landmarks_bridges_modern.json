@@ -1,0 +1,680 @@
+{
+  "schema": "bike-moscow.landmark-candidates.v1",
+  "task": "lm05-bridges-modern",
+  "board_task": "task-32",
+  "title": "Landmark candidates — bridges, embankments, Moscow City towers, modern monuments",
+  "generated": "2026-12-22",
+  "phase": "Phase 0A — Moscow knowledge base; graphics frozen",
+  "counts": {
+    "candidates": 15,
+    "by_group": {
+      "bridge": 7,
+      "embankment": 2,
+      "moscow_city": 4,
+      "monument": 2
+    },
+    "by_presence": {
+      "partial": 9,
+      "present": 4,
+      "missing": 2
+    },
+    "curated_landmark_entries": 0,
+    "represented_in_aggregate_moscow_city_model": 4,
+    "search_index_pois": 2,
+    "osm_bridge_decks_in_tiles": 7
+  },
+  "presence_rubric": {
+    "present": "Modelled by a curated landmark in src/data/landmarks.ts — here only as part of the single aggregate 'moscow-city' landmark (no separate LANDMARKS entry).",
+    "partial": "Only baseline OSM-derived geometry (bridge-flagged roads / OSM building extrusion with height) and optionally a public/world/search.json POI exist; no dedicated curated landmark model.",
+    "missing": "No curated landmark, no search POI and no tile geometry found."
+  },
+  "method": {
+    "coords": "WGS84 decimal degrees. Coordinates are Wikidata P625 values, except OKO South Tower (Wikidata Q2790931 P625) and works noted in a candidate's osm.note.",
+    "heights": "Numeric approx_height_m is copied only from the cited source; null = no verified value. Source conflicts are recorded in height_note, never averaged.",
+    "dates": "date is the opening / completion / rebuild date stated by the cited source; date_note carries qualifiers and conflicts.",
+    "wikidata": "QIDs resolved via wbsearchentities and SPARQL label lookup; claims read from the Wikidata Query Service on 2026-12-22.",
+    "osm": "OSM ids read from data/raw/Moscow.osm.pbf (SHA-256 518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9) with pyosmium via .venv/bin/python on 2026-12-22. OSM is © OpenStreetMap contributors, ODbL 1.0.",
+    "presence": "Checked against src/data/landmarks.ts, src/world/landmarks.ts (buildMoscowCity), public/world/search.json POIs (within 250 m), and a spatial probe of public/world/tiles (1,404 tiles): bridge-flagged roads within 160 m of the centre; OSM buildings within 90–130 m. See tile_probe."
+  },
+  "tile_probe": {
+    "date": "2026-12-22",
+    "tiles_scanned": 1404,
+    "bridge_flagged_roads_total": 5683,
+    "roads_total": 479461,
+    "rule": "A bridge candidate is 'OSM bridge deck present' when at least one road segment with b=1 lies within 160 m of the candidate centre. Building proximity: centroid distance <= 90 m (<= 130 m for the four Moscow City towers).",
+    "bridge_decks_found": [
+      "krymsky-bridge",
+      "bolshoy-moskvoretsky-bridge",
+      "bolshoy-kamenny-bridge",
+      "patriarchal-bridge",
+      "zhivopisny-bridge",
+      "bagration-bridge",
+      "zaryadye-floating-bridge"
+    ],
+    "osm_height_buildings_found": {
+      "oko-south-tower": "h=354.0 at 5 m (tile -6_0), also h=309 and h=245 nearby",
+      "mercury-city-tower": "h=338.0 at 9 m (tile -5_0)",
+      "city-of-capitals": "h=302.0 at 12 m (tile -5_0)",
+      "federation-tower": "no tall footprint: nearest h=41.2 at 27 m (tile -5_0)"
+    },
+    "search_pois_found": {
+      "zhivopisny-bridge": "Живописный мост (poi) 21 m from centre",
+      "zaryadye-floating-bridge": "Парящий мост (poi) 5 m from centre"
+    }
+  },
+  "sources": [
+    "https://query.wikidata.org/sparql — Wikidata Query Service (P625, P571, P1619, P2043, P2048, P1435)",
+    "https://www.wikidata.org/w/api.php — wbsearchentities / wbgetentities",
+    "https://en.wikipedia.org/w/api.php — article intros (CC BY-SA 4.0)",
+    "https://ru.wikipedia.org/w/api.php — article extracts for embankments (CC BY-SA 4.0)",
+    "data/raw/Moscow.osm.pbf — local OSM extract (SHA-256 518ee6f0…d293c9), ODbL 1.0",
+    "https://www.openstreetmap.org/copyright — OSM data terms",
+    "public/world/search.json — shipped search index (5,000 items) used for POI presence",
+    "src/data/landmarks.ts + src/world/landmarks.ts — shipped curated landmark definitions and buildMoscowCity model comments",
+    "public/world/tiles/*.json — 1,404 shipped tiles used for the tile presence probe"
+  ],
+  "candidates": [
+    {
+      "id": "krymsky-bridge",
+      "ru": "Крымский мост",
+      "en": "Krymsky Bridge",
+      "group": "bridge",
+      "type": "bridge — road suspension",
+      "lat": 55.733888888,
+      "lon": 37.598888888,
+      "approx_height_m": 28.7,
+      "height_note": "Wikidata P2048 = 28.7 m; Wikidata P2043 length = 668 m.",
+      "date": "1938",
+      "date_note": "Opened 1 May 1938 (Wikipedia); Wikidata inception 1936, opening 1938.",
+      "significance": "Steel suspension bridge carrying the Garden Ring across the Moskva River; described by Wikipedia as the only suspension bridge in Moscow. Regional cultural-heritage object (Wikidata P1435).",
+      "wikidata": {
+        "id": "Q2361244",
+        "url": "https://www.wikidata.org/wiki/Q2361244"
+      },
+      "osm": {
+        "type": "relation",
+        "ids": [
+          1777043
+        ],
+        "url": "https://www.openstreetmap.org/relation/1777043",
+        "note": "man_made=bridge relation; also bridge-flagged roadway ways in the extract."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "4 bridge-flagged road segments within 160 m of the centre, tile -2_2 (public/world/tiles).",
+        "note": "OSM bridge deck only; no bespoke bridge model, no search POI."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q2361244",
+        "https://www.openstreetmap.org/relation/1777043",
+        "https://en.wikipedia.org/wiki/Krymsky_Bridge"
+      ]
+    },
+    {
+      "id": "bolshoy-moskvoretsky-bridge",
+      "ru": "Большой Москворецкий мост",
+      "en": "Bolshoy Moskvoretsky Bridge",
+      "group": "bridge",
+      "type": "bridge — road concrete arch",
+      "lat": 55.749166666,
+      "lon": 37.624444444,
+      "approx_height_m": null,
+      "height_note": "No numeric height in Wikidata; Wikidata P2043 length = 554 m.",
+      "date": "1936–1938",
+      "date_note": "Built 1936–1937 (Wikipedia); Wikidata opening dated 1938.",
+      "significance": "Concrete arch bridge immediately east of the Kremlin, linking Red Square with Bolshaya Ordynka Street in Zamoskvorechye. Built 1936–1937; architectural design by Alexey Shchusev (Wikipedia). Regional cultural-heritage object (Wikidata P1435).",
+      "wikidata": {
+        "id": "Q4092754",
+        "url": "https://www.wikidata.org/wiki/Q4092754"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          161280389
+        ],
+        "url": "https://www.openstreetmap.org/way/161280389",
+        "note": "man_made=bridge way; additional bridge-flagged roadway ways exist in the extract."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "6 bridge-flagged road segments within 160 m of the centre, tile 0_0.",
+        "note": "OSM bridge deck only; no bespoke bridge model, no search POI."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q4092754",
+        "https://www.openstreetmap.org/way/161280389",
+        "https://en.wikipedia.org/wiki/Bolshoy_Moskvoretsky_Bridge"
+      ]
+    },
+    {
+      "id": "bolshoy-kamenny-bridge",
+      "ru": "Большой Каменный мост",
+      "en": "Bolshoy Kamenny Bridge",
+      "group": "bridge",
+      "type": "bridge — road steel arch",
+      "lat": 55.746666666,
+      "lon": 37.612222222,
+      "approx_height_m": null,
+      "height_note": "No numeric height in Wikidata; Wikidata P2043 length = 487 m.",
+      "date": "1938",
+      "date_note": "Existing bridge completed 1938 (Wikipedia); Wikidata inception/opening 1938.",
+      "significance": "Steel arch bridge at the western end of the Kremlin; the existing bridge was completed in 1938 by engineer Nikolai Kalmykov (Wikipedia). Regional cultural-heritage object (Wikidata P1435).",
+      "wikidata": {
+        "id": "Q916741",
+        "url": "https://www.wikidata.org/wiki/Q916741"
+      },
+      "osm": {
+        "type": "relation",
+        "ids": [
+          1794442
+        ],
+        "url": "https://www.openstreetmap.org/relation/1794442",
+        "note": "man_made=bridge relation."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "9 bridge-flagged road segments within 160 m of the centre, tile -1_0.",
+        "note": "OSM bridge deck only; no bespoke bridge model, no search POI."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q916741",
+        "https://www.openstreetmap.org/relation/1794442",
+        "https://en.wikipedia.org/wiki/Bolshoy_Kamenny_Bridge"
+      ]
+    },
+    {
+      "id": "patriarchal-bridge",
+      "ru": "Патриарший мост",
+      "en": "Patriarshy Bridge",
+      "group": "bridge",
+      "type": "bridge — pedestrian box girder",
+      "lat": 55.743333333,
+      "lon": 37.608888888,
+      "approx_height_m": null,
+      "height_note": "No numeric height in Wikidata; not asserted.",
+      "date": "2004",
+      "date_note": "First section built 2004; the Vodootvodny Canal section opened September 2007 (Wikipedia).",
+      "significance": "Steel pedestrian box-girder bridge linking the Cathedral of Christ the Saviour with Bersenevka, about 0.6 km west of the Kremlin; designed by Mikhail Posokhin (Wikipedia).",
+      "wikidata": {
+        "id": "Q4347018",
+        "url": "https://www.wikidata.org/wiki/Q4347018"
+      },
+      "osm": {
+        "type": "relation",
+        "ids": [
+          1790163
+        ],
+        "url": "https://www.openstreetmap.org/relation/1790163",
+        "note": "man_made=bridge relation."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "1 bridge-flagged road segment within 160 m of the centre, tile -1_1.",
+        "note": "OSM bridge deck only; no bespoke bridge model, no search POI."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q4347018",
+        "https://www.openstreetmap.org/relation/1790163",
+        "https://en.wikipedia.org/wiki/Patriarshy_Bridge"
+      ]
+    },
+    {
+      "id": "zhivopisny-bridge",
+      "ru": "Живописный мост",
+      "en": "Zhivopisny Bridge",
+      "group": "bridge",
+      "type": "bridge — road cable-stayed",
+      "lat": 55.776388888,
+      "lon": 37.443055555,
+      "approx_height_m": 105,
+      "height_note": "Wikidata P2048 = 105 m; Wikidata P2043 length = 1460 m.",
+      "date": "2007",
+      "date_note": "Opened 27 December 2007 (Wikipedia; Wikidata inception 30 Dec 2007).",
+      "significance": "First cable-stayed bridge in Moscow (Wikipedia), carrying Krasnopresnensky Avenue across the Moskva River; described by Wikipedia as the highest cable-stayed bridge in Europe. OSM also tags it tourism=attraction.",
+      "wikidata": {
+        "id": "Q834287",
+        "url": "https://www.wikidata.org/wiki/Q834287"
+      },
+      "osm": {
+        "type": "relation",
+        "ids": [
+          7712053,
+          157471733
+        ],
+        "url": "https://www.openstreetmap.org/relation/7712053",
+        "note": "man_made=bridge relation 7712053 (also way 157471733); tourism=attraction."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": "Живописный мост (poi) @ 55.77628, 37.443334",
+        "tile_evidence": "5 bridge-flagged road segments within 160 m of the centre, tile -11_-3.",
+        "note": "Search POI plus OSM bridge deck; no bespoke bridge model."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q834287",
+        "https://www.openstreetmap.org/relation/7712053",
+        "https://en.wikipedia.org/wiki/Zhivopisny_Bridge"
+      ]
+    },
+    {
+      "id": "bagration-bridge",
+      "ru": "Мост Багратион",
+      "en": "Bagration Bridge",
+      "group": "bridge",
+      "type": "bridge — pedestrian",
+      "lat": 55.747225,
+      "lon": 37.545065,
+      "approx_height_m": null,
+      "height_note": "Wikidata P2043 length = 214 m; no numeric height in Wikidata.",
+      "date": "1997",
+      "date_note": "Opened September 1997 to mark Moscow's 850th anniversary (Wikipedia; Wikidata opening 1 Sep 1997).",
+      "significance": "Pedestrian bridge spanning the Moskva River, connecting Tower 2000 with the Moscow International Business Centre; named after General Pyotr Bagration (Wikipedia).",
+      "wikidata": {
+        "id": "Q800135",
+        "url": "https://www.wikidata.org/wiki/Q800135"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          135629310
+        ],
+        "url": "https://www.openstreetmap.org/way/135629310",
+        "note": "man_made=bridge way, layer=2."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "1 bridge-flagged road segment within 160 m of the centre, tile -5_0.",
+        "note": "OSM bridge deck only; no bespoke bridge model, no search POI."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q800135",
+        "https://www.openstreetmap.org/way/135629310",
+        "https://en.wikipedia.org/wiki/Bagration_Bridge"
+      ]
+    },
+    {
+      "id": "zaryadye-floating-bridge",
+      "ru": "Парящий мост",
+      "en": "Zaryadye Floating Bridge",
+      "group": "bridge",
+      "type": "bridge — pedestrian cantilever viewing bridge",
+      "lat": 55.74946,
+      "lon": 37.629368,
+      "approx_height_m": null,
+      "height_note": "No height in Wikidata; not asserted.",
+      "date": "2017",
+      "date_note": "OSM relation start_date=2017; Zaryadye Park was inaugurated 9 September 2017 (Wikipedia).",
+      "significance": "Cantilevered viewing bridge over the Moskva River in Zaryadye Park; a signature element of the park opened in 2017. Wikidata item Q109837859 (Hovering Bridge / Парящий мост).",
+      "wikidata": {
+        "id": "Q109837859",
+        "url": "https://www.wikidata.org/wiki/Q109837859"
+      },
+      "osm": {
+        "type": "relation",
+        "ids": [
+          7840854
+        ],
+        "url": "https://www.openstreetmap.org/relation/7840854",
+        "note": "man_made=bridge relation; OSM start_date=2017; no wikidata tag."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": "Парящий мост (poi) @ 55.749503, 37.629405",
+        "tile_evidence": "1 bridge-flagged footway segment 0.9 m from the Wikidata centre, tile 0_0 (class 9, width 2.5).",
+        "note": "Search POI plus OSM footway deck; no bespoke bridge model."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q109837859",
+        "https://www.openstreetmap.org/relation/7840854",
+        "https://en.wikipedia.org/wiki/Zaryadye_Park"
+      ]
+    },
+    {
+      "id": "krymskaya-embankment",
+      "ru": "Крымская набережная",
+      "en": "Krymskaya Embankment",
+      "group": "embankment",
+      "type": "embankment — pedestrian",
+      "lat": 55.73675,
+      "lon": 37.606138888,
+      "approx_height_m": null,
+      "height_note": "Not applicable (flat embankment).",
+      "date": "2013",
+      "date_note": "Reconstructed in 2013 by Wowhaus and Architects As (Russian Wikipedia); no Wikidata inception date.",
+      "significance": "Pedestrian embankment on the right bank of the Moskva River (Yakimanka district), running from 3rd Golutvinsky Lane to Krymsky Val. The 2013 reconstruction added cycle lanes, a linden alley, dry fountain, pond and amphitheatre (Russian Wikipedia).",
+      "wikidata": {
+        "id": "Q4242913",
+        "url": "https://www.wikidata.org/wiki/Q4242913"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          160191346,
+          239077210,
+          759352840,
+          1256426061
+        ],
+        "url": "https://www.openstreetmap.org/way/160191346",
+        "note": "4 named pedestrian ways in the extract (highway=pedestrian, name:en=Krymskaya Embankment); Wikidata P2043 length = 0.9 km."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "OSM named ways present; 41 road segments within 160 m of the Wikidata point, tile -1_2; no curated embankment treatment.",
+        "note": "Baseline road geometry only; embankment-specific quay/promenade shape is not modelled."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q4242913",
+        "https://www.openstreetmap.org/way/160191346",
+        "https://ru.wikipedia.org/wiki/Крымская_набережная"
+      ]
+    },
+    {
+      "id": "presnenskaya-embankment",
+      "ru": "Пресненская набережная",
+      "en": "Presnenskaya Embankment",
+      "group": "embankment",
+      "type": "embankment — road",
+      "lat": 55.746861111,
+      "lon": 37.541388888,
+      "approx_height_m": null,
+      "height_note": "Not applicable (flat embankment).",
+      "date": "2007",
+      "date_note": "Renamed in 2007; before that part of Krasnopresnenskaya Embankment (Russian Wikipedia).",
+      "significance": "Embankment on the left bank of the Moskva River in the Presnensky district, running along Moscow City between Krasnopresnenskaya and Shelepikhinskaya embankments (Russian Wikipedia).",
+      "wikidata": {
+        "id": "Q4377434",
+        "url": "https://www.wikidata.org/wiki/Q4377434"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          420108418,
+          761483014,
+          761483015,
+          893732524,
+          894780256,
+          896042764,
+          896042772,
+          1206916366,
+          1206916367,
+          1231129946,
+          1231129947,
+          1231129948,
+          1231129953,
+          1329585656,
+          1458457145
+        ],
+        "url": "https://www.openstreetmap.org/way/420108418",
+        "note": "15 named highway=secondary ways in the extract; Wikidata P2043 length = 0.55 km."
+      },
+      "presence": "partial",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "OSM named ways present; 48 road segments within 160 m of the Wikidata point, tile -5_0; no curated embankment treatment.",
+        "note": "Baseline road geometry only; embankment-specific quay/promenade shape is not modelled."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q4377434",
+        "https://www.openstreetmap.org/way/420108418",
+        "https://ru.wikipedia.org/wiki/Пресненская_набережная"
+      ]
+    },
+    {
+      "id": "federation-tower",
+      "ru": "Башня Федерация",
+      "en": "Federation Tower",
+      "group": "moscow_city",
+      "type": "skyscraper — mixed-use twin towers",
+      "lat": 55.749475,
+      "lon": 37.537235,
+      "approx_height_m": 374,
+      "height_note": "Vostok/East Tower 374 m (Wikidata P2048; Wikipedia); Zapad/West Tower 242 m (Wikipedia).",
+      "date": "2017",
+      "date_note": "Vostok completed 7 December 2017 (Wikipedia; Wikidata inception 2017-12-07); Zapad completed 2008.",
+      "significance": "Supertall twin-tower complex on plot 13 of the Moscow International Business Centre; Vostok (374 m) is the tallest completed skyscraper in Moscow (Wikipedia).",
+      "wikidata": {
+        "id": "Q94193",
+        "url": "https://www.wikidata.org/wiki/Q94193"
+      },
+      "osm": {
+        "type": "relation",
+        "ids": [
+          14060559
+        ],
+        "url": "https://www.openstreetmap.org/relation/14060559",
+        "note": "building relation (name:en=Federation Tower, wikidata=Q94193)."
+      },
+      "presence": "present",
+      "in_game": {
+        "curated_landmark": true,
+        "curated_ref": "src/data/landmarks.ts id 'moscow-city' (aggregate, 55.74950, 37.53899); src/world/landmarks.ts buildMoscowCity comment '1. Federation ... Tower A: 380 m'. No separate LANDMARKS entry.",
+        "search_index_poi": null,
+        "tile_evidence": "Tile -5_0: nearest OSM building centroid within 130 m is h=41.2 m at 27 m; no 374 m footprint in tiles.",
+        "note": "Present only as part of the aggregate moscow-city landmark model (stylised 380 m tower); not individually addressable."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q94193",
+        "https://www.openstreetmap.org/relation/14060559",
+        "https://en.wikipedia.org/wiki/Federation_Tower"
+      ]
+    },
+    {
+      "id": "oko-south-tower",
+      "ru": "ОКО, Южная башня",
+      "en": "OKO South Tower",
+      "group": "moscow_city",
+      "type": "skyscraper — mixed-use",
+      "lat": 55.749361111,
+      "lon": 37.534083333,
+      "approx_height_m": 354.1,
+      "height_note": "354.1 m, 90 storeys (Wikipedia); Wikidata P2048 = 354 m. North Tower 245 m (OSM height; 49 levels).",
+      "date": "2015",
+      "date_note": "OKO complex completed and put into operation 28 November 2015 (Wikipedia); Wikidata inception/opening 2015.",
+      "significance": "90-storey South Tower of the OKO complex on plot 16 of the Moscow International Business Centre; tallest building in Russia and Europe when completed (Wikipedia).",
+      "wikidata": {
+        "id": "Q2790931",
+        "url": "https://www.wikidata.org/wiki/Q2790931"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          336763322,
+          334490265
+        ],
+        "url": "https://www.openstreetmap.org/way/336763322",
+        "note": "South Tower way 336763322 (height=354, levels=85, Q2790931); North Tower way 334490265 (height=245, Q111669430); complex relation 14060891 (Q4332610)."
+      },
+      "presence": "present",
+      "in_game": {
+        "curated_landmark": true,
+        "curated_ref": "src/data/landmarks.ts id 'moscow-city' (aggregate); src/world/landmarks.ts buildMoscowCity comment '7. OKO ... 352 m'. No separate LANDMARKS entry.",
+        "search_index_poi": null,
+        "tile_evidence": "Tile -6_0: OSM building with h=354.0 m at 5 m from the tower centre (also h=309, 245 nearby), so a measured OSM extrusion is present in addition to the aggregate model.",
+        "note": "Present inside aggregate moscow-city model (352 m) and as an OSM building extrusion; not individually addressable."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q2790931",
+        "https://www.openstreetmap.org/way/336763322",
+        "https://en.wikipedia.org/wiki/OKO"
+      ]
+    },
+    {
+      "id": "mercury-city-tower",
+      "ru": "Меркурий Сити Тауэр",
+      "en": "Mercury City Tower",
+      "group": "moscow_city",
+      "type": "skyscraper — mixed-use",
+      "lat": 55.750555555,
+      "lon": 37.539444444,
+      "approx_height_m": 338.8,
+      "height_note": "338.8 m (Wikidata P2048; Wikipedia); OSM height=338, building:levels=75.",
+      "date": "2013",
+      "date_note": "Completed 2013 (Wikidata inception 2013; OSM start_date=2013).",
+      "significance": "75-storey mixed-use supertall on plot 14 of the Moscow International Business Centre; tallest building in Europe 2012–2014 (Wikipedia).",
+      "wikidata": {
+        "id": "Q59483",
+        "url": "https://www.wikidata.org/wiki/Q59483"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          52929368
+        ],
+        "url": "https://www.openstreetmap.org/way/52929368",
+        "note": "building=commercial way, height=338, building:levels=75, start_date=2013, wikidata=Q59483."
+      },
+      "presence": "present",
+      "in_game": {
+        "curated_landmark": true,
+        "curated_ref": "src/data/landmarks.ts id 'moscow-city' (aggregate); src/world/landmarks.ts buildMoscowCity comment '3. Mercury ... 338 m'. No separate LANDMARKS entry.",
+        "search_index_poi": null,
+        "tile_evidence": "Tile -5_0: OSM building h=338.0 m at 9 m from the tower centre; also h=199.4 at 83 m.",
+        "note": "Present inside aggregate moscow-city model and as an OSM building extrusion; not individually addressable."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q59483",
+        "https://www.openstreetmap.org/way/52929368",
+        "https://en.wikipedia.org/wiki/Mercury_City_Tower"
+      ]
+    },
+    {
+      "id": "city-of-capitals",
+      "ru": "Город Столиц",
+      "en": "City of Capitals",
+      "group": "moscow_city",
+      "type": "skyscraper — mixed-use twin towers",
+      "lat": 55.747222222,
+      "lon": 37.538888888,
+      "approx_height_m": 301.6,
+      "height_note": "Moscow Tower 301.6 m, 73 storeys (Wikipedia); Wikidata has no P2048 for the complex; OSM height=302, levels=76.",
+      "date": "2009",
+      "date_note": "Both skyscrapers completed 2009 (Wikipedia; Wikidata inception 2009).",
+      "significance": "Twin-skyscraper complex on plot 9 of the Moscow International Business Centre; the taller Moscow Tower (301.6 m) was briefly the tallest building in Europe (Wikipedia).",
+      "wikidata": {
+        "id": "Q1034657",
+        "url": "https://www.wikidata.org/wiki/Q1034657"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          1579820848
+        ],
+        "url": "https://www.openstreetmap.org/way/1579820848",
+        "note": "building=commercial way, height=302, building:levels=76, wikidata=Q1034657."
+      },
+      "presence": "present",
+      "in_game": {
+        "curated_landmark": true,
+        "curated_ref": "src/data/landmarks.ts id 'moscow-city' (aggregate); src/world/landmarks.ts buildMoscowCity comment '4. City of Capitals ... 295 m'. No separate LANDMARKS entry.",
+        "search_index_poi": null,
+        "tile_evidence": "Tile -5_0: OSM building h=302.0 m at 12 m from the tower centre.",
+        "note": "Present inside aggregate moscow-city model and as an OSM building extrusion; not individually addressable."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q1034657",
+        "https://www.openstreetmap.org/way/1579820848",
+        "https://en.wikipedia.org/wiki/City_of_Capitals"
+      ]
+    },
+    {
+      "id": "monument-conquerors-of-space",
+      "ru": "Монумент «Покорителям космоса»",
+      "en": "Monument to the Conquerors of Space",
+      "group": "monument",
+      "type": "monument — obelisk",
+      "lat": 55.822777777,
+      "lon": 37.639722222,
+      "approx_height_m": 107,
+      "height_note": "107 m (Wikipedia); Wikidata P2048 = 110 m — source discrepancy recorded, do not average.",
+      "date": "1964",
+      "date_note": "Built 1964 to celebrate Soviet space achievements (Wikipedia; Wikidata inception 1964).",
+      "significance": "Titanium obelisk depicting a rocket rising on its exhaust plume, 107 m tall; the Memorial Museum of Cosmonautics is in its base (Wikipedia). Federal cultural-heritage object (Wikidata P1435).",
+      "wikidata": {
+        "id": "Q2299609",
+        "url": "https://www.wikidata.org/wiki/Q2299609"
+      },
+      "osm": {
+        "type": "node",
+        "ids": [
+          250525422
+        ],
+        "url": "https://www.openstreetmap.org/node/250525422",
+        "note": "historic=monument, name=Покорителям космоса, name:en=Monument to the Conquerors of Space, wikidata=Q2299609."
+      },
+      "presence": "missing",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "No tile evidence: tiles carry buildings/roads/water/green/trees only; no point-monument layer. Tile 1_-8 contains no 107 m structure within 90 m.",
+        "note": "Absent from curated landmarks, search index and tile geometry."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q2299609",
+        "https://en.wikipedia.org/wiki/Monument_to_the_Conquerors_of_Space"
+      ]
+    },
+    {
+      "id": "peter-the-great-statue",
+      "ru": "Памятник Петру I",
+      "en": "Peter the Great Statue",
+      "group": "monument",
+      "type": "monument — statue",
+      "lat": 55.73861111,
+      "lon": 37.60833333,
+      "approx_height_m": 98,
+      "height_note": "98 m (Wikidata P2048; Wikipedia); sculpture weight about 1000 t (Wikipedia).",
+      "date": "1997",
+      "date_note": "Erected 1997 (Wikidata inception 1997; Wikipedia).",
+      "significance": "98 m monument to Peter the Great by Zurab Tsereteli commemorating 300 years of the Russian Navy; stands at the western confluence of the Moskva River and Vodootvodny Canal (Wikipedia).",
+      "wikidata": {
+        "id": "Q1188019",
+        "url": "https://www.wikidata.org/wiki/Q1188019"
+      },
+      "osm": {
+        "type": "way",
+        "ids": [
+          191679568
+        ],
+        "url": "https://www.openstreetmap.org/way/191679568",
+        "note": "OSM way 191679568; Nominatim returns it for the statue coordinate with name «В ознаменование 300-летия российского флота» and type=monument."
+      },
+      "presence": "missing",
+      "in_game": {
+        "curated_landmark": false,
+        "curated_ref": null,
+        "search_index_poi": null,
+        "tile_evidence": "No tile evidence: tiles carry buildings/roads/water/green/trees only; no point-monument layer. Tile -1_1 contains no 98 m structure within 90 m.",
+        "note": "Absent from curated landmarks, search index and tile geometry."
+      },
+      "sources": [
+        "https://www.wikidata.org/wiki/Q1188019",
+        "https://en.wikipedia.org/wiki/Peter_the_Great_Statue"
+      ]
+    }
+  ]
+}

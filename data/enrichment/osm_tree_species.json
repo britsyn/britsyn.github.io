@@ -1,0 +1,5414 @@
+{
+  "schema": "bike-moscow.osm-tree-species.v1",
+  "generated_at_utc": "2026-12-22T14:25:34Z",
+  "agent": "osm-trees",
+  "task_id": "task-36",
+  "phase": "0A",
+  "scope": "OSM tree species, tree rows, green polygons, forest tags, district deficits",
+  "input": {
+    "path": "data/raw/Moscow.osm.pbf",
+    "bytes": 85994364,
+    "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+    "headerTimestamp": "2026-12-19T00:00:00Z",
+    "bbox": [
+      37.322,
+      55.566,
+      37.881,
+      55.916
+    ]
+  },
+  "method": {
+    "tool": "pyosmium 4.4.0 (osmium 4.4.0), shapely 2.2.0",
+    "scanner": "osmium.FileProcessor + osmium.filter.TagFilter for nodes/ways; osmium SimpleHandler area() with locations for areas (admin_level=8 relations, green_class polygons).",
+    "nodeUnit": "OSM node with natural=tree (one mapped tree point); edges not deduplicated geometrically.",
+    "rowUnit": "OSM way with natural=tree_row (one row, not individual trees).",
+    "greenClass": "tools/geo/water.py green_class(): 0 park, 1 forest/wood, 2 grass/meadow, 3 garden, 4 recreation/pitch.",
+    "districtUnit": "admin_level=8 boundary relation assembled by osmium AreaManager (111 relations present in this extract). Green area assigned by shapely intersection; tree points/rows by centroid point-in-polygon.",
+    "readOnly": true,
+    "tilesChanged": false
+  },
+  "reconciliation_with_existing_pipeline": {
+    "source": "data/processed/stats.json",
+    "pipelineTreesTotal": 276843,
+    "pipelineTreesNote": "deterministic seeded scatter inside clipped green polygons; rejected inside buildings/water; inferred, not surveyed",
+    "pipelineGreenRecords": 86566,
+    "pipelineGreenAreaKm2": 548.66,
+    "auditNaturalTreeNodes": 40673,
+    "auditGreenAreaKm2": 549.01
+  },
+  "summary": {
+    "naturalTreeNodes": 40673,
+    "naturalTreeNodesNamed": 28,
+    "naturalTreeNodesNamedPct": 0.0688,
+    "naturalTreeNodesIdentified": 3487,
+    "naturalTreeNodesIdentifiedPct": 8.57,
+    "naturalTreeNodesWithLeafType": 18633,
+    "naturalTreeNodesWithLeafTypePct": 45.81,
+    "naturalTreeNodesWithSpeciesTag": 417,
+    "naturalTreeNodesWithGenusTag": 3273,
+    "naturalTreeNodesWithTaxonTag": 379,
+    "naturalTreeNodesMatchingRequiredTaxa": 1183,
+    "treeRowWays": 3076,
+    "treeRowLengthKm": 268.7,
+    "treeRowWaysNamed": 9,
+    "treeRowWaysWithSpeciesOrGenus": 493,
+    "treeRowWaysWithLeafType": 1671,
+    "treeRowWaysMatchingRequiredTaxa": 301,
+    "greenPolygons": 75194,
+    "greenAreaKm2": 549.0,
+    "districtsAssembled": 111,
+    "districtAreaSumKm2": 924.7,
+    "shrubsAndOtherNaturalNodes": {
+      "shrub": 290
+    },
+    "highwayWaysWithVergeOrVegetationTags": 0
+  },
+  "tree_nodes": {
+    "total": 40673,
+    "byLeafType": [
+      {
+        "value": "broadleaved",
+        "count": 16781
+      },
+      {
+        "value": "needleleaved",
+        "count": 1840
+      },
+      {
+        "value": "leafless",
+        "count": 6
+      },
+      {
+        "value": "mixed",
+        "count": 6
+      }
+    ],
+    "byLeafCycle": [
+      {
+        "value": "deciduous",
+        "count": 14384
+      },
+      {
+        "value": "evergreen",
+        "count": 1218
+      },
+      {
+        "value": "semi_deciduous",
+        "count": 1
+      },
+      {
+        "value": "semi_evergreen",
+        "count": 1
+      }
+    ],
+    "topSpecies": [
+      {
+        "value": "Quercus robur",
+        "count": 60
+      },
+      {
+        "value": "Prunus cerasus",
+        "count": 59
+      },
+      {
+        "value": "Tilia cordata",
+        "count": 49
+      },
+      {
+        "value": "Betula pendula",
+        "count": 44
+      },
+      {
+        "value": "domestica",
+        "count": 21
+      },
+      {
+        "value": "Рadus maackii (Rupr.)",
+        "count": 17
+      },
+      {
+        "value": "cerasus",
+        "count": 14
+      },
+      {
+        "value": "Aesculus hippocastanum",
+        "count": 12
+      },
+      {
+        "value": "Picea pungens",
+        "count": 10
+      },
+      {
+        "value": "Acer platanoides",
+        "count": 9
+      },
+      {
+        "value": "Pyrus communis",
+        "count": 9
+      },
+      {
+        "value": "Larix decidua",
+        "count": 8
+      },
+      {
+        "value": "Pinus sylvestris",
+        "count": 7
+      },
+      {
+        "value": "Fraxinus excelsior",
+        "count": 6
+      },
+      {
+        "value": "Picea obovata",
+        "count": 6
+      },
+      {
+        "value": "Thuja occidentalis",
+        "count": 6
+      },
+      {
+        "value": "Tilia × europaea",
+        "count": 6
+      },
+      {
+        "value": "Acer negundo",
+        "count": 4
+      },
+      {
+        "value": "Cerasus",
+        "count": 4
+      },
+      {
+        "value": "Pyrus ussuriensis",
+        "count": 4
+      },
+      {
+        "value": "Quercus rubra",
+        "count": 4
+      },
+      {
+        "value": "Juglans mandshurica",
+        "count": 3
+      },
+      {
+        "value": "Picea abies",
+        "count": 2
+      },
+      {
+        "value": "Prunus avium",
+        "count": 2
+      },
+      {
+        "value": "Prunus padus",
+        "count": 2
+      },
+      {
+        "value": "Prunus serrulata",
+        "count": 2
+      },
+      {
+        "value": "Salix alba",
+        "count": 2
+      },
+      {
+        "value": "Sorbus aucuparia",
+        "count": 2
+      },
+      {
+        "value": "Strobus",
+        "count": 2
+      },
+      {
+        "value": "Sylvestris",
+        "count": 2
+      },
+      {
+        "value": "Sórbus aucupária",
+        "count": 2
+      },
+      {
+        "value": "carpea",
+        "count": 2
+      },
+      {
+        "value": "Рopulus pyramidalis Borkh.",
+        "count": 2
+      },
+      {
+        "value": "Acer pseudoplatanus L.",
+        "count": 1
+      },
+      {
+        "value": "Acer tataricum",
+        "count": 1
+      },
+      {
+        "value": "Apple tree",
+        "count": 1
+      },
+      {
+        "value": "Banksiana",
+        "count": 1
+      },
+      {
+        "value": "Communis",
+        "count": 1
+      },
+      {
+        "value": "Corylus maxima",
+        "count": 1
+      },
+      {
+        "value": "Juglans regia",
+        "count": 1
+      },
+      {
+        "value": "Malus domestica",
+        "count": 1
+      },
+      {
+        "value": "Malus prunifolia",
+        "count": 1
+      },
+      {
+        "value": "Malus sylvestris",
+        "count": 1
+      },
+      {
+        "value": "Phellodendron amurense Rupr.",
+        "count": 1
+      },
+      {
+        "value": "Picea abies f. pendula etc.",
+        "count": 1
+      },
+      {
+        "value": "Picea glauca",
+        "count": 1
+      },
+      {
+        "value": "Pinaceae",
+        "count": 1
+      },
+      {
+        "value": "Pinus silvestris",
+        "count": 1
+      },
+      {
+        "value": "Pinus sylvestris L.",
+        "count": 1
+      },
+      {
+        "value": "Prunus mandschurica",
+        "count": 1
+      },
+      {
+        "value": "Prunus spinosa",
+        "count": 1
+      },
+      {
+        "value": "Prunus triloba",
+        "count": 1
+      },
+      {
+        "value": "Prúnus serótina",
+        "count": 1
+      },
+      {
+        "value": "Pícea ábies",
+        "count": 1
+      },
+      {
+        "value": "Pínus sylvéstris",
+        "count": 1
+      },
+      {
+        "value": "Pópulus nígra",
+        "count": 1
+      },
+      {
+        "value": "Quércus palústris",
+        "count": 1
+      },
+      {
+        "value": "Robinia pseudoacacia L.",
+        "count": 1
+      },
+      {
+        "value": "Salix alba L.",
+        "count": 1
+      },
+      {
+        "value": "Salix fragilis",
+        "count": 1
+      }
+    ],
+    "topGenus": [
+      {
+        "value": "Malus",
+        "count": 1634
+      },
+      {
+        "value": "Betula",
+        "count": 235
+      },
+      {
+        "value": "Prunus",
+        "count": 214
+      },
+      {
+        "value": "Picea",
+        "count": 125
+      },
+      {
+        "value": "Pyrus",
+        "count": 123
+      },
+      {
+        "value": "Tilia",
+        "count": 113
+      },
+      {
+        "value": "Quercus",
+        "count": 111
+      },
+      {
+        "value": "Pinus",
+        "count": 92
+      },
+      {
+        "value": "Acer",
+        "count": 91
+      },
+      {
+        "value": "Populus",
+        "count": 59
+      },
+      {
+        "value": "Salix",
+        "count": 53
+      },
+      {
+        "value": "Thuja",
+        "count": 43
+      },
+      {
+        "value": "Larix",
+        "count": 42
+      },
+      {
+        "value": "Aesculus",
+        "count": 30
+      },
+      {
+        "value": "Padus",
+        "count": 26
+      },
+      {
+        "value": "Pínus",
+        "count": 25
+      },
+      {
+        "value": "Prúnus",
+        "count": 24
+      },
+      {
+        "value": "Syringa",
+        "count": 23
+      },
+      {
+        "value": "Populus Tremula",
+        "count": 20
+      },
+      {
+        "value": "Sorbus",
+        "count": 20
+      },
+      {
+        "value": "Quércus",
+        "count": 13
+      },
+      {
+        "value": "Castanea",
+        "count": 12
+      },
+      {
+        "value": "Úlmus",
+        "count": 12
+      },
+      {
+        "value": "Júglans",
+        "count": 11
+      },
+      {
+        "value": "Crataégus",
+        "count": 10
+      },
+      {
+        "value": "Sálix",
+        "count": 10
+      },
+      {
+        "value": "Tilla",
+        "count": 8
+      },
+      {
+        "value": "Липа",
+        "count": 8
+      },
+      {
+        "value": "Malus prunifolia",
+        "count": 6
+      },
+      {
+        "value": "Pícea",
+        "count": 6
+      },
+      {
+        "value": "Crataegus",
+        "count": 5
+      },
+      {
+        "value": "Fraxinus",
+        "count": 5
+      },
+      {
+        "value": "Paulównia",
+        "count": 5
+      },
+      {
+        "value": "Picea pungens",
+        "count": 5
+      },
+      {
+        "value": "Abies",
+        "count": 4
+      },
+      {
+        "value": "Chamaecyparis",
+        "count": 4
+      },
+      {
+        "value": "Corylus",
+        "count": 4
+      },
+      {
+        "value": "Juglans",
+        "count": 4
+      },
+      {
+        "value": "Juniperus",
+        "count": 3
+      },
+      {
+        "value": "Larix kaempferi",
+        "count": 3
+      },
+      {
+        "value": "Bétula",
+        "count": 2
+      },
+      {
+        "value": "Catalpa",
+        "count": 2
+      },
+      {
+        "value": "Cerasus",
+        "count": 2
+      },
+      {
+        "value": "Hippóphaë",
+        "count": 2
+      },
+      {
+        "value": "Juníperus",
+        "count": 2
+      },
+      {
+        "value": "Lárix",
+        "count": 2
+      },
+      {
+        "value": "Physocarpus",
+        "count": 2
+      },
+      {
+        "value": "Pinea",
+        "count": 2
+      },
+      {
+        "value": "Prunus sargentii",
+        "count": 2
+      },
+      {
+        "value": "Ulmus",
+        "count": 2
+      },
+      {
+        "value": "oak",
+        "count": 2
+      },
+      {
+        "value": "Amelánchier",
+        "count": 1
+      },
+      {
+        "value": "English oak",
+        "count": 1
+      },
+      {
+        "value": "Ginkgo",
+        "count": 1
+      },
+      {
+        "value": "Hippophae",
+        "count": 1
+      },
+      {
+        "value": "Júglans mandshúrica",
+        "count": 1
+      },
+      {
+        "value": "Parthenocíssus",
+        "count": 1
+      },
+      {
+        "value": "Phellodendron",
+        "count": 1
+      },
+      {
+        "value": "Quercus robur",
+        "count": 1
+      },
+      {
+        "value": "Sambucus",
+        "count": 1
+      }
+    ],
+    "topTaxon": [
+      {
+        "value": "Pinus sylvestris L.",
+        "count": 46
+      },
+      {
+        "value": "Malus domestica",
+        "count": 22
+      },
+      {
+        "value": "Lárix decídua",
+        "count": 18
+      },
+      {
+        "value": "Prunus cerasus",
+        "count": 17
+      },
+      {
+        "value": "Quercus rubra L. = Q. borealis Michx.",
+        "count": 13
+      },
+      {
+        "value": "Thuja occidentalis f. ‘Cristata’",
+        "count": 11
+      },
+      {
+        "value": "Abies holophylla Maxim.",
+        "count": 10
+      },
+      {
+        "value": "Chamaecyparis pisifera (Siebold et Zucc.) f. ‘Filifera’",
+        "count": 9
+      },
+      {
+        "value": "Sálix cáprea",
+        "count": 9
+      },
+      {
+        "value": "Thuja occidentalis f. Columna",
+        "count": 9
+      },
+      {
+        "value": "Рadus maackii (Rupr.)",
+        "count": 8
+      },
+      {
+        "value": "Рinus sibirica Rupr.",
+        "count": 8
+      },
+      {
+        "value": "Thuja occidentalis f. Wareana",
+        "count": 7
+      },
+      {
+        "value": "Júglans cinérea",
+        "count": 6
+      },
+      {
+        "value": "Phellodendron amurense Rupr.",
+        "count": 6
+      },
+      {
+        "value": "Picea glauca (Moench) Voss = Picea canadensis Britt.",
+        "count": 6
+      },
+      {
+        "value": "Pinus contorta Murrayana ssp. murrayana Dougl. et Loud.",
+        "count": 6
+      },
+      {
+        "value": "Populus canadensis Moench",
+        "count": 6
+      },
+      {
+        "value": "Pyrus ussuriensis",
+        "count": 6
+      },
+      {
+        "value": "Quercus robur",
+        "count": 6
+      },
+      {
+        "value": "Syringa josikaea",
+        "count": 6
+      },
+      {
+        "value": "Betula pendula",
+        "count": 5
+      },
+      {
+        "value": "Júglans mandshúrica",
+        "count": 5
+      },
+      {
+        "value": "Syringa chinensis",
+        "count": 5
+      },
+      {
+        "value": "Thuja occidentalis f. ‘Рyrаmidalis’",
+        "count": 5
+      },
+      {
+        "value": "Acer ginnala Maxim.",
+        "count": 4
+      },
+      {
+        "value": "Chamaecýparis lawsoniána",
+        "count": 4
+      },
+      {
+        "value": "Malus manshuriса (Maxim.) Komar.",
+        "count": 4
+      },
+      {
+        "value": "Pinus banksiana",
+        "count": 4
+      },
+      {
+        "value": "Populus tremula L.",
+        "count": 4
+      }
+    ],
+    "topSpeciesRu": [
+      {
+        "value": "Липа сердцевидная",
+        "count": 38
+      },
+      {
+        "value": "Дуб черешчатый",
+        "count": 34
+      },
+      {
+        "value": "Черёмуха Маака",
+        "count": 16
+      },
+      {
+        "value": "Берёза повислая",
+        "count": 10
+      },
+      {
+        "value": "Клён остролистный",
+        "count": 6
+      },
+      {
+        "value": "Груша уссурийская",
+        "count": 4
+      },
+      {
+        "value": "Дуб красный или северный",
+        "count": 4
+      },
+      {
+        "value": "Лиственница европейская",
+        "count": 4
+      },
+      {
+        "value": "Берёза",
+        "count": 3
+      },
+      {
+        "value": "Ель обыкновенная",
+        "count": 2
+      },
+      {
+        "value": "Клён ясенелистный",
+        "count": 2
+      },
+      {
+        "value": "Липа европейская",
+        "count": 2
+      },
+      {
+        "value": "Сосна обыкновенная",
+        "count": 2
+      },
+      {
+        "value": "Тополь пирамидальный",
+        "count": 2
+      },
+      {
+        "value": "козья",
+        "count": 2
+      },
+      {
+        "value": "Абрикос маньчжурский",
+        "count": 1
+      },
+      {
+        "value": "Бархат амурский или Феллодендрон амурский или Амурское пробковое дерево",
+        "count": 1
+      },
+      {
+        "value": "Вяз шершавый или горный",
+        "count": 1
+      },
+      {
+        "value": "Дуб болотный",
+        "count": 1
+      },
+      {
+        "value": "Ель колючая",
+        "count": 1
+      },
+      {
+        "value": "Ель обыкновенная редко ветвящейся формы со свисающими ветвями",
+        "count": 1
+      },
+      {
+        "value": "Ива белая",
+        "count": 1
+      },
+      {
+        "value": "Ива идеал",
+        "count": 1
+      },
+      {
+        "value": "Клён Друммонда",
+        "count": 1
+      },
+      {
+        "value": "Клён белый",
+        "count": 1
+      },
+      {
+        "value": "Клён остроли́стный",
+        "count": 1
+      },
+      {
+        "value": "Клён татарский",
+        "count": 1
+      },
+      {
+        "value": "Миндаль трёхлопастный",
+        "count": 1
+      },
+      {
+        "value": "Робиния лжеакация или акация белая",
+        "count": 1
+      },
+      {
+        "value": "Рябина Додонг",
+        "count": 1
+      },
+      {
+        "value": "Сосна Веймутова",
+        "count": 1
+      },
+      {
+        "value": "Тополь чёрный",
+        "count": 1
+      },
+      {
+        "value": "Туя западная",
+        "count": 1
+      },
+      {
+        "value": "Черёмуха Маака = вишня железистая = вишня железистолистная = церападус железистолистный = черёмуха медвежья",
+        "count": 1
+      },
+      {
+        "value": "Черёмуха обыкновенная",
+        "count": 1
+      },
+      {
+        "value": "Черёмуха поздняя",
+        "count": 1
+      },
+      {
+        "value": "Яблоня",
+        "count": 1
+      },
+      {
+        "value": "черешчатый",
+        "count": 1
+      }
+    ],
+    "topGenusRu": [
+      {
+        "value": "Яблоня",
+        "count": 474
+      },
+      {
+        "value": "Берёза",
+        "count": 155
+      },
+      {
+        "value": "Липа",
+        "count": 83
+      },
+      {
+        "value": "Сосна",
+        "count": 65
+      },
+      {
+        "value": "Дуб",
+        "count": 64
+      },
+      {
+        "value": "Вишня",
+        "count": 56
+      },
+      {
+        "value": "Ель",
+        "count": 54
+      },
+      {
+        "value": "Тополь",
+        "count": 48
+      },
+      {
+        "value": "Туя",
+        "count": 37
+      },
+      {
+        "value": "Лиственница",
+        "count": 29
+      },
+      {
+        "value": "Черёмуха",
+        "count": 29
+      },
+      {
+        "value": "Клён",
+        "count": 26
+      },
+      {
+        "value": "Ива",
+        "count": 23
+      },
+      {
+        "value": "Груша",
+        "count": 13
+      },
+      {
+        "value": "Орех",
+        "count": 11
+      },
+      {
+        "value": "Рябина",
+        "count": 7
+      },
+      {
+        "value": "Боярышник",
+        "count": 5
+      },
+      {
+        "value": "Можжевельник",
+        "count": 5
+      },
+      {
+        "value": "Павловния",
+        "count": 5
+      },
+      {
+        "value": "Кипарисовик",
+        "count": 4
+      },
+      {
+        "value": "Ясень",
+        "count": 4
+      },
+      {
+        "value": "Пихта",
+        "count": 3
+      },
+      {
+        "value": "Облепиха",
+        "count": 2
+      },
+      {
+        "value": "Пузыреплодник",
+        "count": 2
+      },
+      {
+        "value": "Сливовые",
+        "count": 2
+      },
+      {
+        "value": "Сосновые",
+        "count": 2
+      },
+      {
+        "value": "Бархат",
+        "count": 1
+      },
+      {
+        "value": "Береза",
+        "count": 1
+      },
+      {
+        "value": "Бузина",
+        "count": 1
+      },
+      {
+        "value": "Виноград",
+        "count": 1
+      },
+      {
+        "value": "Вяз",
+        "count": 1
+      },
+      {
+        "value": "Гинкго",
+        "count": 1
+      },
+      {
+        "value": "Дуб черешатый",
+        "count": 1
+      },
+      {
+        "value": "Орех манчжурский",
+        "count": 1
+      },
+      {
+        "value": "вяз",
+        "count": 1
+      },
+      {
+        "value": "клён",
+        "count": 1
+      },
+      {
+        "value": "липа",
+        "count": 1
+      }
+    ],
+    "topTaxonRu": [
+      {
+        "value": "Сосна обыкновенная",
+        "count": 47
+      },
+      {
+        "value": "Лиственница европейская",
+        "count": 18
+      },
+      {
+        "value": "Дуб красный или северный",
+        "count": 13
+      },
+      {
+        "value": "Туя западная ф. ‘Кристата’ или гребёнчатая",
+        "count": 11
+      },
+      {
+        "value": "Пихта цельнолистная",
+        "count": 10
+      },
+      {
+        "value": "Кипарисовик горохоплодный ф. ‘Нитевидный’",
+        "count": 9
+      },
+      {
+        "value": "Туя западная ф. ‘Колонна’",
+        "count": 9
+      },
+      {
+        "value": "Черёмуха Маака",
+        "count": 9
+      },
+      {
+        "value": "Ива козья",
+        "count": 8
+      },
+      {
+        "value": "Сосна кедровая сибирская или кедр сибирский",
+        "count": 8
+      },
+      {
+        "value": "Туя западная ф. ‘Вареана’",
+        "count": 7
+      },
+      {
+        "value": "Яблоня маньчжурская",
+        "count": 7
+      },
+      {
+        "value": "Eль сизая, или белая, или канадская",
+        "count": 6
+      },
+      {
+        "value": "Бархат амурский или Феллодендрон амурский или Амурское пробковое дерево",
+        "count": 6
+      },
+      {
+        "value": "Груша уссурийская",
+        "count": 6
+      },
+      {
+        "value": "Орех маньчжурский",
+        "count": 6
+      },
+      {
+        "value": "Орех серый",
+        "count": 6
+      },
+      {
+        "value": "Сирень венгерская",
+        "count": 6
+      },
+      {
+        "value": "Тополь канадский",
+        "count": 6
+      },
+      {
+        "value": "Берёза повислая",
+        "count": 5
+      },
+      {
+        "value": "Дуб черешчатый",
+        "count": 5
+      },
+      {
+        "value": "Сирень китайская",
+        "count": 5
+      },
+      {
+        "value": "Сосна скрученная Муррея",
+        "count": 5
+      },
+      {
+        "value": "Туя западная ф. ‘Пирамидальная’",
+        "count": 5
+      },
+      {
+        "value": "Яблоня сливолистная или китайка",
+        "count": 5
+      },
+      {
+        "value": "Ель обыкновенная",
+        "count": 4
+      },
+      {
+        "value": "Кипари́совик Ло́усона",
+        "count": 4
+      },
+      {
+        "value": "Клён гиннала или приречный",
+        "count": 4
+      },
+      {
+        "value": "Сосна Банкса",
+        "count": 4
+      },
+      {
+        "value": "Боярышник перистонадрезанный",
+        "count": 3
+      }
+    ],
+    "topNames": [
+      {
+        "value": "Дуб черешчатый",
+        "count": 2
+      },
+      {
+        "value": "500-летний дуб",
+        "count": 1
+      },
+      {
+        "value": "600-летний дуб",
+        "count": 1
+      },
+      {
+        "value": "Беличье дерево",
+        "count": 1
+      },
+      {
+        "value": "Большой дуб",
+        "count": 1
+      },
+      {
+        "value": "Букетная липа",
+        "count": 1
+      },
+      {
+        "value": "Букетная посадка 5 груш",
+        "count": 1
+      },
+      {
+        "value": "Дерево дружбы народов России И США",
+        "count": 1
+      },
+      {
+        "value": "Дерево искусства",
+        "count": 1
+      },
+      {
+        "value": "Дуб «Космос»",
+        "count": 1
+      },
+      {
+        "value": "Дуб Гофмана",
+        "count": 1
+      },
+      {
+        "value": "Дуб Лемешева",
+        "count": 1
+      },
+      {
+        "value": "Дуб с 12 стволами",
+        "count": 1
+      },
+      {
+        "value": "Дуб с волнистыми крутящимися ветвями",
+        "count": 1
+      },
+      {
+        "value": "Дуб, вытянувшийся как бархат амурский",
+        "count": 1
+      },
+      {
+        "value": "Исторический дуб",
+        "count": 1
+      },
+      {
+        "value": "Капитан Гастелло",
+        "count": 1
+      },
+      {
+        "value": "Леоновский дуб",
+        "count": 1
+      },
+      {
+        "value": "Первая сакура",
+        "count": 1
+      },
+      {
+        "value": "Петровская лиственница",
+        "count": 1
+      },
+      {
+        "value": "Ползучее дерево",
+        "count": 1
+      },
+      {
+        "value": "Пушкинский дуб",
+        "count": 1
+      },
+      {
+        "value": "Тополь Петровский",
+        "count": 1
+      },
+      {
+        "value": "Тополь Разумовский",
+        "count": 1
+      },
+      {
+        "value": "Тополь-патриарх",
+        "count": 1
+      },
+      {
+        "value": "Трёхрукий дуб",
+        "count": 1
+      },
+      {
+        "value": "Чудо-дерево",
+        "count": 1
+      }
+    ],
+    "namedDistinct": 27,
+    "denotation": [
+      {
+        "value": "urban",
+        "count": 1564
+      },
+      {
+        "value": "avenue",
+        "count": 219
+      },
+      {
+        "value": "street",
+        "count": 89
+      },
+      {
+        "value": "single",
+        "count": 65
+      },
+      {
+        "value": "natural_monument",
+        "count": 32
+      },
+      {
+        "value": "landmark",
+        "count": 29
+      },
+      {
+        "value": "park",
+        "count": 10
+      }
+    ],
+    "tagPresence": [
+      {
+        "value": "natural",
+        "count": 40673
+      },
+      {
+        "value": "leaf_type",
+        "count": 18633
+      },
+      {
+        "value": "leaf_cycle",
+        "count": 15604
+      },
+      {
+        "value": "genus",
+        "count": 3273
+      },
+      {
+        "value": "denotation",
+        "count": 2008
+      },
+      {
+        "value": "produce",
+        "count": 1930
+      },
+      {
+        "value": "genus:ru",
+        "count": 1219
+      },
+      {
+        "value": "height",
+        "count": 553
+      },
+      {
+        "value": "species",
+        "count": 417
+      },
+      {
+        "value": "taxon",
+        "count": 379
+      },
+      {
+        "value": "taxon:ru",
+        "count": 334
+      },
+      {
+        "value": "start_date",
+        "count": 285
+      },
+      {
+        "value": "circumference",
+        "count": 273
+      },
+      {
+        "value": "species:ru",
+        "count": 154
+      },
+      {
+        "value": "genus:en",
+        "count": 130
+      },
+      {
+        "value": "diameter_crown",
+        "count": 116
+      },
+      {
+        "value": "species:wikidata",
+        "count": 89
+      },
+      {
+        "value": "layer",
+        "count": 87
+      },
+      {
+        "value": "description",
+        "count": 68
+      },
+      {
+        "value": "note",
+        "count": 52
+      },
+      {
+        "value": "ref",
+        "count": 51
+      },
+      {
+        "value": "fixme",
+        "count": 34
+      },
+      {
+        "value": "name",
+        "count": 28
+      },
+      {
+        "value": "source",
+        "count": 27
+      },
+      {
+        "value": "genus:wikidata",
+        "count": 25
+      },
+      {
+        "value": "source:taxon",
+        "count": 18
+      },
+      {
+        "value": "tourism",
+        "count": 10
+      },
+      {
+        "value": "product",
+        "count": 9
+      },
+      {
+        "value": "ref:start_date",
+        "count": 8
+      },
+      {
+        "value": "check_date",
+        "count": 6
+      },
+      {
+        "value": "diameter",
+        "count": 5
+      },
+      {
+        "value": "health",
+        "count": 5
+      },
+      {
+        "value": "inscription",
+        "count": 5
+      },
+      {
+        "value": "man_made",
+        "count": 3
+      },
+      {
+        "value": "trunks",
+        "count": 3
+      },
+      {
+        "value": "wood:age",
+        "count": 3
+      },
+      {
+        "value": "building",
+        "count": 2
+      },
+      {
+        "value": "colour",
+        "count": 2
+      },
+      {
+        "value": "introduced",
+        "count": 2
+      },
+      {
+        "value": "location",
+        "count": 2
+      },
+      {
+        "value": "survey:date",
+        "count": 2
+      },
+      {
+        "value": "was:natural",
+        "count": 2
+      },
+      {
+        "value": "website",
+        "count": 2
+      },
+      {
+        "value": "access",
+        "count": 1
+      },
+      {
+        "value": "alt_ref",
+        "count": 1
+      },
+      {
+        "value": "artwork_type",
+        "count": 1
+      },
+      {
+        "value": "camera:direction",
+        "count": 1
+      },
+      {
+        "value": "camera:mount",
+        "count": 1
+      },
+      {
+        "value": "camera:type",
+        "count": 1
+      },
+      {
+        "value": "construction",
+        "count": 1
+      },
+      {
+        "value": "contact:instagram",
+        "count": 1
+      },
+      {
+        "value": "contact:website",
+        "count": 1
+      },
+      {
+        "value": "crown_type",
+        "count": 1
+      },
+      {
+        "value": "description:en",
+        "count": 1
+      },
+      {
+        "value": "end_date",
+        "count": 1
+      },
+      {
+        "value": "genus:de",
+        "count": 1
+      },
+      {
+        "value": "highway",
+        "count": 1
+      },
+      {
+        "value": "image",
+        "count": 1
+      },
+      {
+        "value": "internet_access",
+        "count": 1
+      },
+      {
+        "value": "leisure",
+        "count": 1
+      },
+      {
+        "value": "material",
+        "count": 1
+      },
+      {
+        "value": "name:de",
+        "count": 1
+      },
+      {
+        "value": "name:en",
+        "count": 1
+      },
+      {
+        "value": "nut",
+        "count": 1
+      },
+      {
+        "value": "opening_hours",
+        "count": 1
+      },
+      {
+        "value": "ref:inaturalist.org",
+        "count": 1
+      },
+      {
+        "value": "surveillance",
+        "count": 1
+      },
+      {
+        "value": "surveillance:type",
+        "count": 1
+      },
+      {
+        "value": "surveillance:zone",
+        "count": 1
+      },
+      {
+        "value": "tree:type",
+        "count": 1
+      },
+      {
+        "value": "was:amenity",
+        "count": 1
+      },
+      {
+        "value": "was:genus",
+        "count": 1
+      },
+      {
+        "value": "was:genus:ru",
+        "count": 1
+      },
+      {
+        "value": "wikidata",
+        "count": 1
+      },
+      {
+        "value": "wikipedia",
+        "count": 1
+      },
+      {
+        "value": "xmas:feature",
+        "count": 1
+      }
+    ],
+    "identityKeyPresence": [
+      {
+        "value": "genus",
+        "count": 3273
+      },
+      {
+        "value": "genus:ru",
+        "count": 1219
+      },
+      {
+        "value": "species",
+        "count": 417
+      },
+      {
+        "value": "taxon",
+        "count": 379
+      },
+      {
+        "value": "taxon:ru",
+        "count": 334
+      },
+      {
+        "value": "species:ru",
+        "count": 154
+      },
+      {
+        "value": "genus:en",
+        "count": 130
+      },
+      {
+        "value": "species:wikidata",
+        "count": 89
+      },
+      {
+        "value": "genus:wikidata",
+        "count": 25
+      },
+      {
+        "value": "genus:de",
+        "count": 1
+      }
+    ],
+    "taxonCounts": {
+      "birch": 260,
+      "spruce": 168,
+      "oak": 152,
+      "linden": 138,
+      "pine": 134,
+      "maple": 103,
+      "poplar": 87,
+      "willow": 66,
+      "chestnut": 53,
+      "rowan": 22
+    }
+  },
+  "tree_rows": {
+    "ways": 3076,
+    "lengthKm": 268.7,
+    "nodes": 7979,
+    "named": 9,
+    "identified": 496,
+    "withLeafType": 1671,
+    "topSpecies": [
+      {
+        "value": "Larix decidua",
+        "count": 15
+      },
+      {
+        "value": "Populus alba, f. 'Raket'",
+        "count": 9
+      },
+      {
+        "value": "petula",
+        "count": 7
+      },
+      {
+        "value": "Acer platanoides",
+        "count": 6
+      },
+      {
+        "value": "Betula pendula",
+        "count": 6
+      },
+      {
+        "value": "Cerasus",
+        "count": 5
+      },
+      {
+        "value": "Aesculus hippocastanum L.",
+        "count": 3
+      },
+      {
+        "value": "Aesculus hippocastanum",
+        "count": 2
+      },
+      {
+        "value": "Pinus sylvestris L.",
+        "count": 2
+      },
+      {
+        "value": "Quercus rubra",
+        "count": 2
+      },
+      {
+        "value": "Syringa josikaea",
+        "count": 2
+      },
+      {
+        "value": "pendula",
+        "count": 2
+      },
+      {
+        "value": "Acer negundo",
+        "count": 1
+      },
+      {
+        "value": "Padus maackii (Rupr.)",
+        "count": 1
+      },
+      {
+        "value": "Populus tremula",
+        "count": 1
+      },
+      {
+        "value": "Pínus sylvéstris",
+        "count": 1
+      },
+      {
+        "value": "nigra L.",
+        "count": 1
+      },
+      {
+        "value": "Листвиница",
+        "count": 1
+      },
+      {
+        "value": "Листвиницы",
+        "count": 1
+      }
+    ],
+    "topGenus": [
+      {
+        "value": "Tilia",
+        "count": 55
+      },
+      {
+        "value": "Betula",
+        "count": 44
+      },
+      {
+        "value": "Populus",
+        "count": 40
+      },
+      {
+        "value": "Larix",
+        "count": 35
+      },
+      {
+        "value": "Picea",
+        "count": 31
+      },
+      {
+        "value": "Tilla",
+        "count": 31
+      },
+      {
+        "value": "Malus",
+        "count": 25
+      },
+      {
+        "value": "Lárix",
+        "count": 23
+      },
+      {
+        "value": "Abies",
+        "count": 22
+      },
+      {
+        "value": "Thuja",
+        "count": 20
+      },
+      {
+        "value": "Crataégus",
+        "count": 15
+      },
+      {
+        "value": "Sorbus",
+        "count": 15
+      },
+      {
+        "value": "Acer",
+        "count": 12
+      },
+      {
+        "value": "Bétula",
+        "count": 12
+      },
+      {
+        "value": "Fraxinus",
+        "count": 6
+      },
+      {
+        "value": "Tília",
+        "count": 6
+      },
+      {
+        "value": "Salix",
+        "count": 5
+      },
+      {
+        "value": "Pinus",
+        "count": 4
+      },
+      {
+        "value": "Prunus",
+        "count": 4
+      },
+      {
+        "value": "Crataegus",
+        "count": 3
+      },
+      {
+        "value": "Physocarpus",
+        "count": 2
+      },
+      {
+        "value": "Quercus",
+        "count": 2
+      },
+      {
+        "value": "Ulmus",
+        "count": 2
+      },
+      {
+        "value": "Сaragana",
+        "count": 2
+      },
+      {
+        "value": "Aesculus",
+        "count": 1
+      },
+      {
+        "value": "Castánea",
+        "count": 1
+      },
+      {
+        "value": "Craetegus",
+        "count": 1
+      },
+      {
+        "value": "Juníperus",
+        "count": 1
+      },
+      {
+        "value": "Padus",
+        "count": 1
+      },
+      {
+        "value": "Pináceae",
+        "count": 1
+      }
+    ],
+    "byLeafType": [
+      {
+        "value": "broadleaved",
+        "count": 1360
+      },
+      {
+        "value": "needleleaved",
+        "count": 258
+      },
+      {
+        "value": "mixed",
+        "count": 53
+      }
+    ],
+    "topNames": [
+      {
+        "value": "Восточный тополиный ряд",
+        "count": 4
+      },
+      {
+        "value": "Северная тополино-еловая обсадка",
+        "count": 2
+      },
+      {
+        "value": "Туи с Кавказа",
+        "count": 2
+      },
+      {
+        "value": "Аллея энергетиков",
+        "count": 1
+      }
+    ],
+    "tagPresence": [
+      {
+        "value": "natural",
+        "count": 3076
+      },
+      {
+        "value": "leaf_type",
+        "count": 1671
+      },
+      {
+        "value": "leaf_cycle",
+        "count": 695
+      },
+      {
+        "value": "genus",
+        "count": 425
+      },
+      {
+        "value": "genus:ru",
+        "count": 297
+      },
+      {
+        "value": "wikidata",
+        "count": 197
+      },
+      {
+        "value": "start_date",
+        "count": 171
+      },
+      {
+        "value": "taxon",
+        "count": 154
+      },
+      {
+        "value": "taxon:ru",
+        "count": 137
+      },
+      {
+        "value": "species",
+        "count": 68
+      },
+      {
+        "value": "height",
+        "count": 67
+      },
+      {
+        "value": "species:ru",
+        "count": 48
+      },
+      {
+        "value": "note",
+        "count": 47
+      },
+      {
+        "value": "historic",
+        "count": 35
+      },
+      {
+        "value": "source:taxon",
+        "count": 31
+      },
+      {
+        "value": "produce",
+        "count": 27
+      },
+      {
+        "value": "denotation",
+        "count": 23
+      },
+      {
+        "value": "barrier",
+        "count": 16
+      },
+      {
+        "value": "ref",
+        "count": 15
+      },
+      {
+        "value": "fixme",
+        "count": 14
+      },
+      {
+        "value": "species:wikidata",
+        "count": 14
+      },
+      {
+        "value": "genus:wikidata",
+        "count": 13
+      },
+      {
+        "value": "name",
+        "count": 9
+      },
+      {
+        "value": "source:name",
+        "count": 6
+      },
+      {
+        "value": "species:en",
+        "count": 2
+      },
+      {
+        "value": "access",
+        "count": 1
+      },
+      {
+        "value": "area",
+        "count": 1
+      },
+      {
+        "value": "count",
+        "count": 1
+      },
+      {
+        "value": "description",
+        "count": 1
+      },
+      {
+        "value": "opening_hours",
+        "count": 1
+      },
+      {
+        "value": "ref:start_date",
+        "count": 1
+      },
+      {
+        "value": "source",
+        "count": 1
+      },
+      {
+        "value": "was:taxon:ru",
+        "count": 1
+      },
+      {
+        "value": "wood:age",
+        "count": 1
+      }
+    ],
+    "taxonCounts": {
+      "linden": 100,
+      "birch": 58,
+      "poplar": 41,
+      "spruce": 32,
+      "maple": 18,
+      "chestnut": 16,
+      "rowan": 15,
+      "willow": 10,
+      "pine": 8,
+      "oak": 3
+    }
+  },
+  "green_and_forest": {
+    "greenPolygons": 75194,
+    "greenAreaKm2": 549.01,
+    "byClass": {
+      "0": {
+        "polygons": 1303,
+        "areaKm2": 137.26
+      },
+      "1": {
+        "polygons": 15396,
+        "areaKm2": 259.52
+      },
+      "2": {
+        "polygons": 32336,
+        "areaKm2": 110.23
+      },
+      "3": {
+        "polygons": 400,
+        "areaKm2": 14.51
+      },
+      "4": {
+        "polygons": 25759,
+        "areaKm2": 27.49
+      }
+    },
+    "classLegend": {
+      "0": "park",
+      "1": "forest/wood",
+      "2": "grass/meadow",
+      "3": "garden",
+      "4": "recreation/pitch"
+    },
+    "forestTagCarriers": {
+      "ways": [
+        {
+          "value": "landuse=grass",
+          "count": 21398
+        },
+        {
+          "value": "natural=wood",
+          "count": 13103
+        },
+        {
+          "value": "natural=scrub",
+          "count": 837
+        },
+        {
+          "value": "leisure=park",
+          "count": 793
+        },
+        {
+          "value": "natural=grassland",
+          "count": 765
+        },
+        {
+          "value": "natural=shrubbery",
+          "count": 400
+        },
+        {
+          "value": "natural=wetland",
+          "count": 313
+        },
+        {
+          "value": "landuse=recreation_ground",
+          "count": 165
+        },
+        {
+          "value": "leisure=garden",
+          "count": 154
+        },
+        {
+          "value": "landuse=forest",
+          "count": 99
+        },
+        {
+          "value": "landuse=orchard",
+          "count": 49
+        },
+        {
+          "value": "landuse=cemetery",
+          "count": 30
+        },
+        {
+          "value": "landuse=meadow",
+          "count": 29
+        },
+        {
+          "value": "landuse=village_green",
+          "count": 26
+        },
+        {
+          "value": "landuse=garden",
+          "count": 1
+        }
+      ],
+      "relations": [
+        {
+          "value": "landuse=grass",
+          "count": 7508
+        },
+        {
+          "value": "natural=wood",
+          "count": 2231
+        },
+        {
+          "value": "natural=grassland",
+          "count": 577
+        },
+        {
+          "value": "leisure=park",
+          "count": 536
+        },
+        {
+          "value": "natural=scrub",
+          "count": 288
+        },
+        {
+          "value": "natural=wetland",
+          "count": 100
+        },
+        {
+          "value": "landuse=cemetery",
+          "count": 53
+        },
+        {
+          "value": "leisure=garden",
+          "count": 48
+        },
+        {
+          "value": "landuse=forest",
+          "count": 16
+        },
+        {
+          "value": "landuse=meadow",
+          "count": 15
+        },
+        {
+          "value": "landuse=orchard",
+          "count": 14
+        },
+        {
+          "value": "landuse=recreation_ground",
+          "count": 7
+        },
+        {
+          "value": "natural=shrubbery",
+          "count": 2
+        }
+      ],
+      "namedForestsTop": [
+        {
+          "value": "Бутовский лесопарк",
+          "count": 3
+        },
+        {
+          "value": "Яблоневый сад",
+          "count": 3
+        },
+        {
+          "value": "Лианозовский парк",
+          "count": 2
+        },
+        {
+          "value": "Салтыковский лесопарк",
+          "count": 2
+        },
+        {
+          "value": "Алтуфьевский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Алёшкинский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Бахрушинка",
+          "count": 1
+        },
+        {
+          "value": "Берёзовая роща",
+          "count": 1
+        },
+        {
+          "value": "Битцевский лес",
+          "count": 1
+        },
+        {
+          "value": "Валуевский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Видновский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Высокий",
+          "count": 1
+        },
+        {
+          "value": "Голубинский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Голюбовская горка",
+          "count": 1
+        },
+        {
+          "value": "Дальняя берёзовая роща",
+          "count": 1
+        },
+        {
+          "value": "Дальняя дубовая роща",
+          "count": 1
+        },
+        {
+          "value": "Делегатский сквер",
+          "count": 1
+        },
+        {
+          "value": "Дендрарий",
+          "count": 1
+        },
+        {
+          "value": "Долгопрудненский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Дубовая роща",
+          "count": 1
+        },
+        {
+          "value": "Звенигородское лесничество",
+          "count": 1
+        },
+        {
+          "value": "Зюзинский сквер",
+          "count": 1
+        },
+        {
+          "value": "Зябликовский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Колесковская роща",
+          "count": 1
+        },
+        {
+          "value": "Коржевские культуры",
+          "count": 1
+        },
+        {
+          "value": "Коробковский сад",
+          "count": 1
+        },
+        {
+          "value": "Коровинский лесопарк",
+          "count": 1
+        },
+        {
+          "value": "Кузьминский лес",
+          "count": 1
+        },
+        {
+          "value": "Леоновская роща",
+          "count": 1
+        },
+        {
+          "value": "Лесопарк юго-восточного спецлесхоза",
+          "count": 1
+        }
+      ],
+      "note": "way/relation tag carriers from TagFilter; geometric areas are the byClass sums above."
+    },
+    "forestNameTop": [
+      {
+        "value": "Яблоневый сад",
+        "count": 3
+      },
+      {
+        "value": "Бутовский лесопарк",
+        "count": 2
+      },
+      {
+        "value": "Лианозовский парк",
+        "count": 2
+      },
+      {
+        "value": "Алтуфьевский лесопарк",
+        "count": 1
+      },
+      {
+        "value": "Алёшкинский лесопарк",
+        "count": 1
+      },
+      {
+        "value": "Бахрушинка",
+        "count": 1
+      },
+      {
+        "value": "Берёзовая роща",
+        "count": 1
+      },
+      {
+        "value": "Битцевский лес",
+        "count": 1
+      },
+      {
+        "value": "Высокий",
+        "count": 1
+      },
+      {
+        "value": "Голубинский лесопарк",
+        "count": 1
+      },
+      {
+        "value": "Голюбовская горка",
+        "count": 1
+      },
+      {
+        "value": "Дальняя берёзовая роща",
+        "count": 1
+      },
+      {
+        "value": "Дальняя дубовая роща",
+        "count": 1
+      },
+      {
+        "value": "Делегатский сквер",
+        "count": 1
+      },
+      {
+        "value": "Дендрарий",
+        "count": 1
+      },
+      {
+        "value": "Дубовая роща",
+        "count": 1
+      },
+      {
+        "value": "Заповедная зона Национального парка «Лосиный остров»",
+        "count": 1
+      },
+      {
+        "value": "Звенигородское лесничество",
+        "count": 1
+      },
+      {
+        "value": "Зюзинский сквер",
+        "count": 1
+      },
+      {
+        "value": "Зябликовский лесопарк",
+        "count": 1
+      },
+      {
+        "value": "Колесковская роща",
+        "count": 1
+      },
+      {
+        "value": "Коржевские культуры",
+        "count": 1
+      },
+      {
+        "value": "Коробковский сад",
+        "count": 1
+      },
+      {
+        "value": "Коровинский лесопарк",
+        "count": 1
+      },
+      {
+        "value": "Кузьминский лес",
+        "count": 1
+      },
+      {
+        "value": "Леоновская роща",
+        "count": 1
+      },
+      {
+        "value": "Лесопарк юго-восточного спецлесхоза",
+        "count": 1
+      },
+      {
+        "value": "Матвеевский лес",
+        "count": 1
+      },
+      {
+        "value": "Медведковский лесопарк",
+        "count": 1
+      },
+      {
+        "value": "Митинский лесопарк",
+        "count": 1
+      }
+    ],
+    "greenLeafTypeTop": [
+      {
+        "value": "broadleaved",
+        "count": 4721
+      },
+      {
+        "value": "mixed",
+        "count": 737
+      },
+      {
+        "value": "needleleaved",
+        "count": 328
+      }
+    ],
+    "areaErrors": 0
+  },
+  "highway_verge": {
+    "verdict": "not tagged in this extract",
+    "vergeKeyWays": 0,
+    "highwayWaysWithAnyVegetationKey": 0,
+    "waysMatchedAnyProbeKey": 7328,
+    "probeKeys": [
+      "verge",
+      "tree",
+      "trees",
+      "tree_row",
+      "species",
+      "genus",
+      "leaf_type",
+      "leaf_cycle",
+      "plant:source",
+      "grass"
+    ],
+    "note": "KeyFilter probe over all ways for the probeKeys matched 7328 ways; 0 of them carry a highway tag; 0 carry a verge=* key. Street tree rows are mapped separately as natural=tree_row ways."
+  },
+  "district_deficits": {
+    "definition": {
+      "districts": "111 complete admin_level=8 boundary relations assembled by osmium AreaManager; 5 clipped fragments and 4 unresolved districts from docs/data/DISTRICT_BOUNDARIES.md (task-25) are excluded. Cross-check: task-25 reports the same 111 complete districts, 924.65 km2.",
+      "boundarySource": "data/enrichment/districts.json (task-25) / docs/data/DISTRICT_BOUNDARIES.md",
+      "crossCheck": "Independent docs/data/DISTRICT_BOUNDARIES.md (task-25) reports the same 111 complete admin_level=8 districts, 924.65 km2; it adds 5 clipped fragments and 4 unresolved districts, excluded here. This audit total 924.7 km2 matches.",
+      "treeNodeDensityPerKm2": "natural=tree nodes / district area km2 (mapped point evidence, not a field census)",
+      "greenSharePct": "sum of green_class polygon area intersecting district / district area",
+      "lowTreeDensityFlag": "treeNodeDensityPerKm2 in bottom quartile (<= treeDensityQ1PerKm2)",
+      "lowGreenShareFlag": "greenSharePct in bottom quartile (<= greenShareQ1Pct)",
+      "plantingPriorityFlag": "same as lowGreenShareFlag (least green cover)",
+      "mappingPriorityFlag": "lowTreeDensityFlag and greenSharePct >= greenShareMedianPct",
+      "caveat": "natural=tree is far from a census: citywide density is in district_deficits.citywide. A low density may mean under-mapping, not absence of trees. District polygon areas are as present in the extract bbox."
+    },
+    "thresholds": {
+      "treeDensityQ1PerKm2": 2.64,
+      "greenShareQ1Pct": 14.62,
+      "greenShareMedianPct": 25.84,
+      "lowDensityCount": 27,
+      "lowGreenCount": 27,
+      "plantingPriorityCount": 27,
+      "mappingPriorityCount": 15
+    },
+    "citywide": {
+      "treeNodes": 39319,
+      "treeNodeDensityPerKm2": 42.52,
+      "greenSharePct": 40.03,
+      "unassigned": {
+        "treeNodes": 1354,
+        "treeRows": 308,
+        "treeRowM": 30643.767562337118,
+        "greenKm2": 178.90154275494612
+      }
+    },
+    "districts": [
+      {
+        "district": "район Бирюлёво Западное",
+        "nameEn": "Biryulyovo Zapadnoye District",
+        "osmRelationId": 950658,
+        "areaKm2": 8.39,
+        "treeNodes": 0,
+        "treeNodeDensityPerKm2": 0.0,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": null,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.4,
+        "greenSharePct": 16.72,
+        "woodKm2": 0.33,
+        "parkKm2": 0.2,
+        "treeNodesPerGreenKm2": 0.0,
+        "treeDensityRank": 1,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Ховрино",
+        "nameEn": "Khovrino District",
+        "osmRelationId": 445274,
+        "areaKm2": 5.26,
+        "treeNodes": 0,
+        "treeNodeDensityPerKm2": 0.0,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": null,
+        "treeRows": 2,
+        "treeRowKm": 0.05,
+        "greenKm2": 1.68,
+        "greenSharePct": 31.87,
+        "woodKm2": 0.83,
+        "parkKm2": 0.57,
+        "treeNodesPerGreenKm2": 0.0,
+        "treeDensityRank": 2,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "Нижегородский район",
+        "nameEn": "Nizhegorodsky District",
+        "osmRelationId": 1278046,
+        "areaKm2": 7.45,
+        "treeNodes": 2,
+        "treeNodeDensityPerKm2": 0.27,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 20,
+        "treeRowKm": 1.72,
+        "greenKm2": 0.54,
+        "greenSharePct": 7.3,
+        "woodKm2": 0.2,
+        "parkKm2": 0.06,
+        "treeNodesPerGreenKm2": 3.68,
+        "treeDensityRank": 3,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Обручевский район",
+        "nameEn": "Obruchevsky District",
+        "osmRelationId": 1292499,
+        "areaKm2": 6.02,
+        "treeNodes": 2,
+        "treeNodeDensityPerKm2": 0.33,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.92,
+        "greenSharePct": 31.96,
+        "woodKm2": 0.74,
+        "parkKm2": 0.93,
+        "treeNodesPerGreenKm2": 1.04,
+        "treeDensityRank": 4,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Восточное Измайлово",
+        "nameEn": "Vostochnoye Izmaylovo District",
+        "osmRelationId": 1255704,
+        "areaKm2": 3.8,
+        "treeNodes": 2,
+        "treeNodeDensityPerKm2": 0.53,
+        "namedNodes": 0,
+        "identifiedNodes": 2,
+        "identifiedPct": 100.0,
+        "treeRows": 3,
+        "treeRowKm": 0.57,
+        "greenKm2": 2.52,
+        "greenSharePct": 66.27,
+        "woodKm2": 0.94,
+        "parkKm2": 0.85,
+        "treeNodesPerGreenKm2": 0.79,
+        "treeDensityRank": 5,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Чертаново Южное",
+        "nameEn": "Chertanovo Yuzhnoye District",
+        "osmRelationId": 950664,
+        "areaKm2": 9.06,
+        "treeNodes": 6,
+        "treeNodeDensityPerKm2": 0.66,
+        "namedNodes": 1,
+        "identifiedNodes": 1,
+        "identifiedPct": 16.67,
+        "treeRows": 2,
+        "treeRowKm": 0.14,
+        "greenKm2": 2.5,
+        "greenSharePct": 27.62,
+        "woodKm2": 1.25,
+        "parkKm2": 0.68,
+        "treeNodesPerGreenKm2": 2.4,
+        "treeDensityRank": 6,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Перово",
+        "nameEn": "Perovo District",
+        "osmRelationId": 1299013,
+        "areaKm2": 9.91,
+        "treeNodes": 7,
+        "treeNodeDensityPerKm2": 0.71,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 5,
+        "treeRowKm": 0.91,
+        "greenKm2": 1.09,
+        "greenSharePct": 10.96,
+        "woodKm2": 0.26,
+        "parkKm2": 0.54,
+        "treeNodesPerGreenKm2": 6.44,
+        "treeDensityRank": 7,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Чертаново Центральное",
+        "nameEn": "Chertanovo Tsentralnoye District",
+        "osmRelationId": 951305,
+        "areaKm2": 6.82,
+        "treeNodes": 5,
+        "treeNodeDensityPerKm2": 0.73,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.11,
+        "greenSharePct": 16.21,
+        "woodKm2": 0.34,
+        "parkKm2": 0.37,
+        "treeNodesPerGreenKm2": 4.52,
+        "treeDensityRank": 8,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Куркино",
+        "nameEn": "Kurkino District",
+        "osmRelationId": 442741,
+        "areaKm2": 7.71,
+        "treeNodes": 6,
+        "treeNodeDensityPerKm2": 0.78,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 16.67,
+        "treeRows": 22,
+        "treeRowKm": 1.65,
+        "greenKm2": 3.52,
+        "greenSharePct": 45.65,
+        "woodKm2": 2.75,
+        "parkKm2": 0.11,
+        "treeNodesPerGreenKm2": 1.7,
+        "treeDensityRank": 9,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Тёплый Стан",
+        "nameEn": "Tyoply Stan District",
+        "osmRelationId": 951336,
+        "areaKm2": 8.33,
+        "treeNodes": 7,
+        "treeNodeDensityPerKm2": 0.84,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 6.5,
+        "greenSharePct": 78.07,
+        "woodKm2": 2.93,
+        "parkKm2": 3.23,
+        "treeNodesPerGreenKm2": 1.08,
+        "treeDensityRank": 10,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Капотня",
+        "nameEn": "Kapotnya District",
+        "osmRelationId": 455208,
+        "areaKm2": 8.05,
+        "treeNodes": 7,
+        "treeNodeDensityPerKm2": 0.87,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.33,
+        "greenSharePct": 16.53,
+        "woodKm2": 0.61,
+        "parkKm2": 0.18,
+        "treeNodesPerGreenKm2": 5.26,
+        "treeDensityRank": 11,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Текстильщики",
+        "nameEn": "Tekstilshchiki District",
+        "osmRelationId": 455184,
+        "areaKm2": 4.79,
+        "treeNodes": 5,
+        "treeNodeDensityPerKm2": 1.04,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 1,
+        "treeRowKm": 0.04,
+        "greenKm2": 0.9,
+        "greenSharePct": 18.86,
+        "woodKm2": 0.05,
+        "parkKm2": 0.44,
+        "treeNodesPerGreenKm2": 5.54,
+        "treeDensityRank": 12,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Метрогородок",
+        "nameEn": "Metrogorodok District",
+        "osmRelationId": 1319078,
+        "areaKm2": 27.41,
+        "treeNodes": 36,
+        "treeNodeDensityPerKm2": 1.31,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 27,
+        "treeRowKm": 5.24,
+        "greenKm2": 23.15,
+        "greenSharePct": 84.46,
+        "woodKm2": 20.18,
+        "parkKm2": 0.0,
+        "treeNodesPerGreenKm2": 1.56,
+        "treeDensityRank": 13,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Коптево",
+        "nameEn": "Koptevo District",
+        "osmRelationId": 445277,
+        "areaKm2": 4.78,
+        "treeNodes": 7,
+        "treeNodeDensityPerKm2": 1.46,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 4,
+        "treeRowKm": 0.38,
+        "greenKm2": 0.33,
+        "greenSharePct": 6.93,
+        "woodKm2": 0.08,
+        "parkKm2": 0.1,
+        "treeNodesPerGreenKm2": 21.13,
+        "treeDensityRank": 14,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Кузьминки",
+        "nameEn": "Kuzminki District",
+        "osmRelationId": 444812,
+        "areaKm2": 7.94,
+        "treeNodes": 12,
+        "treeNodeDensityPerKm2": 1.51,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 2,
+        "treeRowKm": 0.14,
+        "greenKm2": 5.68,
+        "greenSharePct": 71.58,
+        "woodKm2": 2.24,
+        "parkKm2": 2.78,
+        "treeNodesPerGreenKm2": 2.11,
+        "treeDensityRank": 15,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Коньково",
+        "nameEn": "Konkovo District",
+        "osmRelationId": 952191,
+        "areaKm2": 7.75,
+        "treeNodes": 12,
+        "treeNodeDensityPerKm2": 1.55,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 8.33,
+        "treeRows": 3,
+        "treeRowKm": 0.52,
+        "greenKm2": 1.64,
+        "greenSharePct": 21.16,
+        "woodKm2": 1.14,
+        "parkKm2": 0.09,
+        "treeNodesPerGreenKm2": 7.31,
+        "treeDensityRank": 16,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Зябликово",
+        "nameEn": "Zyablikovo District",
+        "osmRelationId": 531264,
+        "areaKm2": 4.5,
+        "treeNodes": 8,
+        "treeNodeDensityPerKm2": 1.78,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 12.5,
+        "treeRows": 20,
+        "treeRowKm": 1.69,
+        "greenKm2": 0.74,
+        "greenSharePct": 16.4,
+        "woodKm2": 0.43,
+        "parkKm2": 0.1,
+        "treeNodesPerGreenKm2": 10.83,
+        "treeDensityRank": 17,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Братеево",
+        "nameEn": "Brateyevo District",
+        "osmRelationId": 531287,
+        "areaKm2": 7.52,
+        "treeNodes": 14,
+        "treeNodeDensityPerKm2": 1.86,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 3,
+        "treeRowKm": 0.36,
+        "greenKm2": 3.65,
+        "greenSharePct": 48.49,
+        "woodKm2": 0.52,
+        "parkKm2": 2.03,
+        "treeNodesPerGreenKm2": 3.84,
+        "treeDensityRank": 18,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Щукино",
+        "nameEn": "Shchukino District",
+        "osmRelationId": 431464,
+        "areaKm2": 7.92,
+        "treeNodes": 15,
+        "treeNodeDensityPerKm2": 1.89,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 2.58,
+        "greenSharePct": 32.5,
+        "woodKm2": 1.11,
+        "parkKm2": 0.59,
+        "treeNodesPerGreenKm2": 5.82,
+        "treeDensityRank": 19,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Чертаново Северное",
+        "nameEn": "Chertanovo Severnoye District",
+        "osmRelationId": 535680,
+        "areaKm2": 6.16,
+        "treeNodes": 12,
+        "treeNodeDensityPerKm2": 1.95,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 25.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.59,
+        "greenSharePct": 25.84,
+        "woodKm2": 0.41,
+        "parkKm2": 0.16,
+        "treeNodesPerGreenKm2": 7.54,
+        "treeDensityRank": 20,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Котловка",
+        "nameEn": "Kotlovka District",
+        "osmRelationId": 1292211,
+        "areaKm2": 3.91,
+        "treeNodes": 8,
+        "treeNodeDensityPerKm2": 2.04,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 37.5,
+        "treeRows": 2,
+        "treeRowKm": 0.55,
+        "greenKm2": 1.55,
+        "greenSharePct": 39.72,
+        "woodKm2": 0.96,
+        "parkKm2": 0.19,
+        "treeNodesPerGreenKm2": 5.15,
+        "treeDensityRank": 21,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Нагатино-Садовники",
+        "nameEn": "Nagatino-Sadovniki District",
+        "osmRelationId": 535655,
+        "areaKm2": 7.7,
+        "treeNodes": 17,
+        "treeNodeDensityPerKm2": 2.21,
+        "namedNodes": 0,
+        "identifiedNodes": 12,
+        "identifiedPct": 70.59,
+        "treeRows": 8,
+        "treeRowKm": 0.71,
+        "greenKm2": 1.64,
+        "greenSharePct": 21.27,
+        "woodKm2": 0.41,
+        "parkKm2": 0.62,
+        "treeNodesPerGreenKm2": 10.38,
+        "treeDensityRank": 22,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Ново-Переделкино",
+        "nameEn": "Novo-Peredelkino District",
+        "osmRelationId": 446117,
+        "areaKm2": 11.66,
+        "treeNodes": 26,
+        "treeNodeDensityPerKm2": 2.23,
+        "namedNodes": 0,
+        "identifiedNodes": 5,
+        "identifiedPct": 19.23,
+        "treeRows": 4,
+        "treeRowKm": 0.26,
+        "greenKm2": 5.04,
+        "greenSharePct": 43.2,
+        "woodKm2": 3.35,
+        "parkKm2": 0.88,
+        "treeNodesPerGreenKm2": 5.16,
+        "treeDensityRank": 23,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "Южнопортовый район",
+        "nameEn": "Yuzhnoportovy District",
+        "osmRelationId": 1278096,
+        "areaKm2": 4.54,
+        "treeNodes": 11,
+        "treeNodeDensityPerKm2": 2.42,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 9.09,
+        "treeRows": 9,
+        "treeRowKm": 0.55,
+        "greenKm2": 0.19,
+        "greenSharePct": 4.26,
+        "woodKm2": 0.01,
+        "parkKm2": 0.05,
+        "treeNodesPerGreenKm2": 56.84,
+        "treeDensityRank": 24,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Левобережный",
+        "nameEn": "Levoberezhny District",
+        "osmRelationId": 445273,
+        "areaKm2": 6.39,
+        "treeNodes": 16,
+        "treeNodeDensityPerKm2": 2.5,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 18.75,
+        "treeRows": 19,
+        "treeRowKm": 1.53,
+        "greenKm2": 2.53,
+        "greenSharePct": 39.52,
+        "woodKm2": 0.97,
+        "parkKm2": 1.12,
+        "treeNodesPerGreenKm2": 6.33,
+        "treeDensityRank": 25,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Зюзино",
+        "nameEn": "Zyuzino District",
+        "osmRelationId": 1292286,
+        "areaKm2": 5.34,
+        "treeNodes": 14,
+        "treeNodeDensityPerKm2": 2.62,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 1,
+        "treeRowKm": 0.09,
+        "greenKm2": 0.62,
+        "greenSharePct": 11.56,
+        "woodKm2": 0.26,
+        "parkKm2": 0.2,
+        "treeNodesPerGreenKm2": 22.66,
+        "treeDensityRank": 26,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Митино",
+        "nameEn": "Mitino District",
+        "osmRelationId": 442733,
+        "areaKm2": 12.51,
+        "treeNodes": 33,
+        "treeNodeDensityPerKm2": 2.64,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 33,
+        "treeRowKm": 2.12,
+        "greenKm2": 5.11,
+        "greenSharePct": 40.86,
+        "woodKm2": 1.91,
+        "parkKm2": 1.38,
+        "treeNodesPerGreenKm2": 6.45,
+        "treeDensityRank": 27,
+        "lowTreeDensityFlag": true,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": true
+      },
+      {
+        "district": "район Филёвский Парк",
+        "nameEn": "Filyovsky Park District",
+        "osmRelationId": 446112,
+        "areaKm2": 9.57,
+        "treeNodes": 26,
+        "treeNodeDensityPerKm2": 2.72,
+        "namedNodes": 0,
+        "identifiedNodes": 13,
+        "identifiedPct": 50.0,
+        "treeRows": 52,
+        "treeRowKm": 4.14,
+        "greenKm2": 5.78,
+        "greenSharePct": 60.43,
+        "woodKm2": 2.82,
+        "parkKm2": 2.63,
+        "treeNodesPerGreenKm2": 4.5,
+        "treeDensityRank": 28,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Печатники",
+        "nameEn": "Pechatniki District",
+        "osmRelationId": 455451,
+        "areaKm2": 18.35,
+        "treeNodes": 58,
+        "treeNodeDensityPerKm2": 3.16,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 7,
+        "treeRowKm": 0.64,
+        "greenKm2": 1.75,
+        "greenSharePct": 9.53,
+        "woodKm2": 0.57,
+        "parkKm2": 0.71,
+        "treeNodesPerGreenKm2": 33.18,
+        "treeDensityRank": 29,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Солнцево",
+        "nameEn": "Solntsevo District",
+        "osmRelationId": 446116,
+        "areaKm2": 18.48,
+        "treeNodes": 59,
+        "treeNodeDensityPerKm2": 3.19,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 15,
+        "treeRowKm": 1.06,
+        "greenKm2": 5.91,
+        "greenSharePct": 32.0,
+        "woodKm2": 2.68,
+        "parkKm2": 0.75,
+        "treeNodesPerGreenKm2": 9.98,
+        "treeDensityRank": 30,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Царицыно",
+        "nameEn": "Tsaritsyno District",
+        "osmRelationId": 950641,
+        "areaKm2": 8.27,
+        "treeNodes": 29,
+        "treeNodeDensityPerKm2": 3.51,
+        "namedNodes": 0,
+        "identifiedNodes": 17,
+        "identifiedPct": 58.62,
+        "treeRows": 6,
+        "treeRowKm": 0.47,
+        "greenKm2": 1.78,
+        "greenSharePct": 21.51,
+        "woodKm2": 0.53,
+        "parkKm2": 0.35,
+        "treeNodesPerGreenKm2": 16.3,
+        "treeDensityRank": 31,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Ломоносовский район",
+        "nameEn": "Lomonosovsky District",
+        "osmRelationId": 1281702,
+        "areaKm2": 3.3,
+        "treeNodes": 12,
+        "treeNodeDensityPerKm2": 3.63,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 8.33,
+        "treeRows": 5,
+        "treeRowKm": 0.46,
+        "greenKm2": 0.44,
+        "greenSharePct": 13.18,
+        "woodKm2": 0.1,
+        "parkKm2": 0.13,
+        "treeNodesPerGreenKm2": 27.57,
+        "treeDensityRank": 32,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Люблино",
+        "nameEn": "Lyublino District",
+        "osmRelationId": 455203,
+        "areaKm2": 17.73,
+        "treeNodes": 70,
+        "treeNodeDensityPerKm2": 3.95,
+        "namedNodes": 0,
+        "identifiedNodes": 32,
+        "identifiedPct": 45.71,
+        "treeRows": 10,
+        "treeRowKm": 1.61,
+        "greenKm2": 10.1,
+        "greenSharePct": 56.94,
+        "woodKm2": 3.75,
+        "parkKm2": 4.2,
+        "treeNodesPerGreenKm2": 6.93,
+        "treeDensityRank": 33,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Москворечье-Сабурово",
+        "nameEn": "Moskvorechye-Saburovo District",
+        "osmRelationId": 455528,
+        "areaKm2": 10.03,
+        "treeNodes": 47,
+        "treeNodeDensityPerKm2": 4.69,
+        "namedNodes": 0,
+        "identifiedNodes": 40,
+        "identifiedPct": 85.11,
+        "treeRows": 2,
+        "treeRowKm": 0.33,
+        "greenKm2": 2.83,
+        "greenSharePct": 28.27,
+        "woodKm2": 0.9,
+        "parkKm2": 1.37,
+        "treeNodesPerGreenKm2": 16.58,
+        "treeDensityRank": 34,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Головинский район",
+        "nameEn": "Golovinsky District",
+        "osmRelationId": 445297,
+        "areaKm2": 8.83,
+        "treeNodes": 42,
+        "treeNodeDensityPerKm2": 4.76,
+        "namedNodes": 0,
+        "identifiedNodes": 2,
+        "identifiedPct": 4.76,
+        "treeRows": 11,
+        "treeRowKm": 0.62,
+        "greenKm2": 1.32,
+        "greenSharePct": 14.97,
+        "woodKm2": 0.13,
+        "parkKm2": 0.65,
+        "treeNodesPerGreenKm2": 31.79,
+        "treeDensityRank": 35,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Войковский район",
+        "nameEn": "Voykovsky District",
+        "osmRelationId": 446078,
+        "areaKm2": 5.32,
+        "treeNodes": 29,
+        "treeNodeDensityPerKm2": 5.45,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 10.34,
+        "treeRows": 4,
+        "treeRowKm": 0.18,
+        "greenKm2": 0.62,
+        "greenSharePct": 11.59,
+        "woodKm2": 0.27,
+        "parkKm2": 0.16,
+        "treeNodesPerGreenKm2": 47.03,
+        "treeDensityRank": 36,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Богородское",
+        "nameEn": "Bogorodskoye District",
+        "osmRelationId": 1319060,
+        "areaKm2": 8.77,
+        "treeNodes": 48,
+        "treeNodeDensityPerKm2": 5.47,
+        "namedNodes": 0,
+        "identifiedNodes": 31,
+        "identifiedPct": 64.58,
+        "treeRows": 39,
+        "treeRowKm": 2.74,
+        "greenKm2": 5.8,
+        "greenSharePct": 66.16,
+        "woodKm2": 3.05,
+        "parkKm2": 2.01,
+        "treeNodesPerGreenKm2": 8.27,
+        "treeDensityRank": 37,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Покровское-Стрешнево",
+        "nameEn": "Pokrovskoye-Streshnevo District",
+        "osmRelationId": 446081,
+        "areaKm2": 13.06,
+        "treeNodes": 73,
+        "treeNodeDensityPerKm2": 5.59,
+        "namedNodes": 0,
+        "identifiedNodes": 14,
+        "identifiedPct": 19.18,
+        "treeRows": 9,
+        "treeRowKm": 0.58,
+        "greenKm2": 6.2,
+        "greenSharePct": 47.47,
+        "woodKm2": 2.96,
+        "parkKm2": 2.16,
+        "treeNodesPerGreenKm2": 11.78,
+        "treeDensityRank": 38,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Черёмушки",
+        "nameEn": "Cheryomushki District",
+        "osmRelationId": 1281263,
+        "areaKm2": 5.43,
+        "treeNodes": 31,
+        "treeNodeDensityPerKm2": 5.7,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 10,
+        "treeRowKm": 0.41,
+        "greenKm2": 0.57,
+        "greenSharePct": 10.47,
+        "woodKm2": 0.18,
+        "parkKm2": 0.13,
+        "treeNodesPerGreenKm2": 54.51,
+        "treeDensityRank": 39,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Проспект Вернадского",
+        "nameEn": "Prospekt Vernadskogo District",
+        "osmRelationId": 1292679,
+        "areaKm2": 4.64,
+        "treeNodes": 28,
+        "treeNodeDensityPerKm2": 6.04,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 3.57,
+        "treeRows": 45,
+        "treeRowKm": 4.34,
+        "greenKm2": 1.96,
+        "greenSharePct": 42.28,
+        "woodKm2": 0.48,
+        "parkKm2": 1.25,
+        "treeNodesPerGreenKm2": 14.28,
+        "treeDensityRank": 40,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Новокосино",
+        "nameEn": "Novokosino District",
+        "osmRelationId": 1255602,
+        "areaKm2": 3.76,
+        "treeNodes": 23,
+        "treeNodeDensityPerKm2": 6.12,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 12,
+        "treeRowKm": 0.72,
+        "greenKm2": 0.83,
+        "greenSharePct": 21.99,
+        "woodKm2": 0.01,
+        "parkKm2": 0.26,
+        "treeNodesPerGreenKm2": 27.82,
+        "treeDensityRank": 41,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Рязанский район",
+        "nameEn": "Ryazansky District",
+        "osmRelationId": 1255563,
+        "areaKm2": 6.36,
+        "treeNodes": 40,
+        "treeNodeDensityPerKm2": 6.29,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 4,
+        "treeRowKm": 0.2,
+        "greenKm2": 0.51,
+        "greenSharePct": 8.02,
+        "woodKm2": 0.11,
+        "parkKm2": 0.2,
+        "treeNodesPerGreenKm2": 78.46,
+        "treeDensityRank": 42,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Нагатинский Затон",
+        "nameEn": "Nagatinsky Zaton District",
+        "osmRelationId": 455460,
+        "areaKm2": 9.52,
+        "treeNodes": 60,
+        "treeNodeDensityPerKm2": 6.3,
+        "namedNodes": 2,
+        "identifiedNodes": 2,
+        "identifiedPct": 3.33,
+        "treeRows": 11,
+        "treeRowKm": 0.99,
+        "greenKm2": 4.12,
+        "greenSharePct": 43.26,
+        "woodKm2": 0.94,
+        "parkKm2": 2.54,
+        "treeNodesPerGreenKm2": 14.56,
+        "treeDensityRank": 43,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Новогиреево",
+        "nameEn": "Novogireyevo District",
+        "osmRelationId": 1298976,
+        "areaKm2": 4.38,
+        "treeNodes": 28,
+        "treeNodeDensityPerKm2": 6.4,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 5,
+        "treeRowKm": 0.35,
+        "greenKm2": 0.62,
+        "greenSharePct": 14.07,
+        "woodKm2": 0.16,
+        "parkKm2": 0.28,
+        "treeNodesPerGreenKm2": 45.45,
+        "treeDensityRank": 44,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Марьино",
+        "nameEn": "Maryino District",
+        "osmRelationId": 455222,
+        "areaKm2": 11.68,
+        "treeNodes": 78,
+        "treeNodeDensityPerKm2": 6.68,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 3.85,
+        "treeRows": 11,
+        "treeRowKm": 0.7,
+        "greenKm2": 2.84,
+        "greenSharePct": 24.33,
+        "woodKm2": 0.12,
+        "parkKm2": 1.89,
+        "treeNodesPerGreenKm2": 27.44,
+        "treeDensityRank": 45,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Хорошёво-Мнёвники",
+        "nameEn": "Khoroshyovo-Mnyovniki District",
+        "osmRelationId": 428431,
+        "areaKm2": 17.97,
+        "treeNodes": 120,
+        "treeNodeDensityPerKm2": 6.68,
+        "namedNodes": 1,
+        "identifiedNodes": 1,
+        "identifiedPct": 0.83,
+        "treeRows": 8,
+        "treeRowKm": 0.68,
+        "greenKm2": 7.31,
+        "greenSharePct": 40.68,
+        "woodKm2": 3.93,
+        "parkKm2": 1.64,
+        "treeNodesPerGreenKm2": 16.41,
+        "treeDensityRank": 46,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Ивановское",
+        "nameEn": "Ivanovskoye District",
+        "osmRelationId": 1319263,
+        "areaKm2": 10.1,
+        "treeNodes": 70,
+        "treeNodeDensityPerKm2": 6.93,
+        "namedNodes": 0,
+        "identifiedNodes": 7,
+        "identifiedPct": 10.0,
+        "treeRows": 41,
+        "treeRowKm": 2.97,
+        "greenKm2": 10.39,
+        "greenSharePct": 102.87,
+        "woodKm2": 4.39,
+        "parkKm2": 4.89,
+        "treeNodesPerGreenKm2": 6.74,
+        "treeDensityRank": 47,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Соколиная Гора",
+        "nameEn": "Sokolinaya Gora District",
+        "osmRelationId": 1299031,
+        "areaKm2": 7.87,
+        "treeNodes": 58,
+        "treeNodeDensityPerKm2": 7.37,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 25,
+        "treeRowKm": 1.98,
+        "greenKm2": 0.48,
+        "greenSharePct": 6.16,
+        "woodKm2": 0.13,
+        "parkKm2": 0.11,
+        "treeNodesPerGreenKm2": 119.67,
+        "treeDensityRank": 48,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Бабушкинский район",
+        "nameEn": "Babushkinsky District",
+        "osmRelationId": 1252465,
+        "areaKm2": 4.93,
+        "treeNodes": 38,
+        "treeNodeDensityPerKm2": 7.71,
+        "namedNodes": 0,
+        "identifiedNodes": 2,
+        "identifiedPct": 5.26,
+        "treeRows": 10,
+        "treeRowKm": 0.93,
+        "greenKm2": 1.47,
+        "greenSharePct": 29.83,
+        "woodKm2": 0.32,
+        "parkKm2": 0.9,
+        "treeNodesPerGreenKm2": 25.85,
+        "treeDensityRank": 49,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Фили-Давыдково",
+        "nameEn": "Fili-Davydkovo District",
+        "osmRelationId": 446111,
+        "areaKm2": 6.99,
+        "treeNodes": 56,
+        "treeNodeDensityPerKm2": 8.01,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 11,
+        "treeRowKm": 0.56,
+        "greenKm2": 2.29,
+        "greenSharePct": 32.79,
+        "woodKm2": 1.3,
+        "parkKm2": 0.21,
+        "treeNodesPerGreenKm2": 24.45,
+        "treeDensityRank": 50,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Тропарёво-Никулино",
+        "nameEn": "Troparyovo-Nikulino",
+        "osmRelationId": 1292731,
+        "areaKm2": 11.23,
+        "treeNodes": 92,
+        "treeNodeDensityPerKm2": 8.19,
+        "namedNodes": 0,
+        "identifiedNodes": 10,
+        "identifiedPct": 10.87,
+        "treeRows": 14,
+        "treeRowKm": 1.13,
+        "greenKm2": 9.88,
+        "greenSharePct": 88.01,
+        "woodKm2": 2.85,
+        "parkKm2": 5.48,
+        "treeNodesPerGreenKm2": 9.31,
+        "treeDensityRank": 51,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Савёловский район",
+        "nameEn": "Savyolovsky District",
+        "osmRelationId": 445281,
+        "areaKm2": 2.64,
+        "treeNodes": 23,
+        "treeNodeDensityPerKm2": 8.72,
+        "namedNodes": 0,
+        "identifiedNodes": 6,
+        "identifiedPct": 26.09,
+        "treeRows": 18,
+        "treeRowKm": 0.87,
+        "greenKm2": 0.28,
+        "greenSharePct": 10.44,
+        "woodKm2": 0.1,
+        "parkKm2": 0.03,
+        "treeNodesPerGreenKm2": 83.52,
+        "treeDensityRank": 52,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Вешняки",
+        "nameEn": "Veshnyaki District",
+        "osmRelationId": 574667,
+        "areaKm2": 10.47,
+        "treeNodes": 92,
+        "treeNodeDensityPerKm2": 8.79,
+        "namedNodes": 0,
+        "identifiedNodes": 1,
+        "identifiedPct": 1.09,
+        "treeRows": 24,
+        "treeRowKm": 1.48,
+        "greenKm2": 7.38,
+        "greenSharePct": 70.51,
+        "woodKm2": 3.04,
+        "parkKm2": 3.79,
+        "treeNodesPerGreenKm2": 12.46,
+        "treeDensityRank": 53,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Академический район",
+        "nameEn": "Akademichesky District",
+        "osmRelationId": 1281220,
+        "areaKm2": 5.67,
+        "treeNodes": 50,
+        "treeNodeDensityPerKm2": 8.82,
+        "namedNodes": 1,
+        "identifiedNodes": 3,
+        "identifiedPct": 6.0,
+        "treeRows": 1,
+        "treeRowKm": 0.02,
+        "greenKm2": 1.02,
+        "greenSharePct": 18.06,
+        "woodKm2": 0.37,
+        "parkKm2": 0.33,
+        "treeNodesPerGreenKm2": 48.81,
+        "treeDensityRank": 54,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Ясенево",
+        "nameEn": "Yasenevo District",
+        "osmRelationId": 951334,
+        "areaKm2": 24.63,
+        "treeNodes": 235,
+        "treeNodeDensityPerKm2": 9.54,
+        "namedNodes": 1,
+        "identifiedNodes": 10,
+        "identifiedPct": 4.26,
+        "treeRows": 2,
+        "treeRowKm": 0.21,
+        "greenKm2": 17.44,
+        "greenSharePct": 70.83,
+        "woodKm2": 15.1,
+        "parkKm2": 0.24,
+        "treeNodesPerGreenKm2": 13.47,
+        "treeDensityRank": 55,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Восточное Дегунино",
+        "nameEn": "Vostochnoye Degunino District",
+        "osmRelationId": 445285,
+        "areaKm2": 3.87,
+        "treeNodes": 37,
+        "treeNodeDensityPerKm2": 9.56,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 13,
+        "treeRowKm": 0.85,
+        "greenKm2": 0.43,
+        "greenSharePct": 11.06,
+        "woodKm2": 0.22,
+        "parkKm2": 0.08,
+        "treeNodesPerGreenKm2": 86.48,
+        "treeDensityRank": 56,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Орехово-Борисово Южное",
+        "nameEn": "Orekhovo-Borisovo Yuzhnoye District",
+        "osmRelationId": 456807,
+        "areaKm2": 7.12,
+        "treeNodes": 69,
+        "treeNodeDensityPerKm2": 9.7,
+        "namedNodes": 0,
+        "identifiedNodes": 12,
+        "identifiedPct": 17.39,
+        "treeRows": 20,
+        "treeRowKm": 2.37,
+        "greenKm2": 2.82,
+        "greenSharePct": 39.63,
+        "woodKm2": 0.99,
+        "parkKm2": 0.57,
+        "treeNodesPerGreenKm2": 24.47,
+        "treeDensityRank": 57,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Отрадное",
+        "nameEn": "Otradnoye District",
+        "osmRelationId": 445282,
+        "areaKm2": 10.04,
+        "treeNodes": 101,
+        "treeNodeDensityPerKm2": 10.06,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 2.97,
+        "treeRows": 19,
+        "treeRowKm": 2.18,
+        "greenKm2": 2.19,
+        "greenSharePct": 21.86,
+        "woodKm2": 0.54,
+        "parkKm2": 1.28,
+        "treeNodesPerGreenKm2": 46.02,
+        "treeDensityRank": 58,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Строгино",
+        "nameEn": "Strogino District",
+        "osmRelationId": 434560,
+        "areaKm2": 16.7,
+        "treeNodes": 172,
+        "treeNodeDensityPerKm2": 10.3,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 1.74,
+        "treeRows": 5,
+        "treeRowKm": 0.33,
+        "greenKm2": 7.1,
+        "greenSharePct": 42.53,
+        "woodKm2": 4.38,
+        "parkKm2": 1.31,
+        "treeNodesPerGreenKm2": 24.22,
+        "treeDensityRank": 59,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Очаково-Матвеевское",
+        "nameEn": "Ochakovo-Matveyevskoye District",
+        "osmRelationId": 1292749,
+        "areaKm2": 17.49,
+        "treeNodes": 181,
+        "treeNodeDensityPerKm2": 10.35,
+        "namedNodes": 0,
+        "identifiedNodes": 9,
+        "identifiedPct": 4.97,
+        "treeRows": 48,
+        "treeRowKm": 3.73,
+        "greenKm2": 4.43,
+        "greenSharePct": 25.32,
+        "woodKm2": 2.62,
+        "parkKm2": 0.06,
+        "treeNodesPerGreenKm2": 40.87,
+        "treeDensityRank": 60,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Сокол",
+        "nameEn": "Sokol District",
+        "osmRelationId": 445280,
+        "areaKm2": 3.5,
+        "treeNodes": 38,
+        "treeNodeDensityPerKm2": 10.87,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 13,
+        "treeRowKm": 0.83,
+        "greenKm2": 0.55,
+        "greenSharePct": 15.74,
+        "woodKm2": 0.23,
+        "parkKm2": 0.18,
+        "treeNodesPerGreenKm2": 69.04,
+        "treeDensityRank": 61,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Южное Тушино",
+        "nameEn": "Yuzhnoye Tushino District",
+        "osmRelationId": 446080,
+        "areaKm2": 7.87,
+        "treeNodes": 89,
+        "treeNodeDensityPerKm2": 11.3,
+        "namedNodes": 0,
+        "identifiedNodes": 22,
+        "identifiedPct": 24.72,
+        "treeRows": 5,
+        "treeRowKm": 0.2,
+        "greenKm2": 3.01,
+        "greenSharePct": 38.19,
+        "woodKm2": 1.42,
+        "parkKm2": 0.84,
+        "treeNodesPerGreenKm2": 29.6,
+        "treeDensityRank": 62,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Северное Медведково",
+        "nameEn": "Severnoye Medvedkovo District",
+        "osmRelationId": 446086,
+        "areaKm2": 5.71,
+        "treeNodes": 66,
+        "treeNodeDensityPerKm2": 11.56,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.37,
+        "greenSharePct": 24.02,
+        "woodKm2": 0.47,
+        "parkKm2": 0.71,
+        "treeNodesPerGreenKm2": 48.11,
+        "treeDensityRank": 63,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Измайлово",
+        "nameEn": "Izmaylovo District",
+        "osmRelationId": 1319245,
+        "areaKm2": 15.0,
+        "treeNodes": 209,
+        "treeNodeDensityPerKm2": 13.93,
+        "namedNodes": 0,
+        "identifiedNodes": 20,
+        "identifiedPct": 9.57,
+        "treeRows": 92,
+        "treeRowKm": 9.34,
+        "greenKm2": 21.4,
+        "greenSharePct": 142.68,
+        "woodKm2": 7.83,
+        "parkKm2": 12.26,
+        "treeNodesPerGreenKm2": 9.77,
+        "treeDensityRank": 64,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Лосиноостровский район",
+        "nameEn": "Losinoostrovsky District",
+        "osmRelationId": 1252448,
+        "areaKm2": 5.36,
+        "treeNodes": 81,
+        "treeNodeDensityPerKm2": 15.1,
+        "namedNodes": 0,
+        "identifiedNodes": 6,
+        "identifiedPct": 7.41,
+        "treeRows": 1,
+        "treeRowKm": 0.01,
+        "greenKm2": 1.81,
+        "greenSharePct": 33.72,
+        "woodKm2": 0.28,
+        "parkKm2": 1.2,
+        "treeNodesPerGreenKm2": 44.77,
+        "treeDensityRank": 65,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Лефортово",
+        "nameEn": "Lefortovo District",
+        "osmRelationId": 1278064,
+        "areaKm2": 8.98,
+        "treeNodes": 148,
+        "treeNodeDensityPerKm2": 16.48,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 24,
+        "treeRowKm": 1.5,
+        "greenKm2": 1.52,
+        "greenSharePct": 16.88,
+        "woodKm2": 0.55,
+        "parkKm2": 0.57,
+        "treeNodesPerGreenKm2": 97.66,
+        "treeDensityRank": 66,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Тимирязевский район",
+        "nameEn": "Timiryazevsky District",
+        "osmRelationId": 445276,
+        "areaKm2": 10.48,
+        "treeNodes": 201,
+        "treeNodeDensityPerKm2": 19.17,
+        "namedNodes": 2,
+        "identifiedNodes": 31,
+        "identifiedPct": 15.42,
+        "treeRows": 76,
+        "treeRowKm": 10.43,
+        "greenKm2": 8.56,
+        "greenSharePct": 81.64,
+        "woodKm2": 3.44,
+        "parkKm2": 3.51,
+        "treeNodesPerGreenKm2": 23.48,
+        "treeDensityRank": 67,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Гольяново",
+        "nameEn": "Golyanovo District",
+        "osmRelationId": 1319142,
+        "areaKm2": 14.35,
+        "treeNodes": 285,
+        "treeNodeDensityPerKm2": 19.86,
+        "namedNodes": 0,
+        "identifiedNodes": 34,
+        "identifiedPct": 11.93,
+        "treeRows": 12,
+        "treeRowKm": 1.15,
+        "greenKm2": 6.73,
+        "greenSharePct": 46.88,
+        "woodKm2": 5.21,
+        "parkKm2": 0.49,
+        "treeNodesPerGreenKm2": 42.36,
+        "treeDensityRank": 68,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Орехово-Борисово Северное",
+        "nameEn": "Orekhovo-Borisovo Severnoye District",
+        "osmRelationId": 455539,
+        "areaKm2": 7.37,
+        "treeNodes": 152,
+        "treeNodeDensityPerKm2": 20.63,
+        "namedNodes": 1,
+        "identifiedNodes": 28,
+        "identifiedPct": 18.42,
+        "treeRows": 26,
+        "treeRowKm": 4.01,
+        "greenKm2": 5.87,
+        "greenSharePct": 79.69,
+        "woodKm2": 1.35,
+        "parkKm2": 3.82,
+        "treeNodesPerGreenKm2": 25.89,
+        "treeDensityRank": 69,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Южное Медведково",
+        "nameEn": "Yuzhnoye Medvedkovo District",
+        "osmRelationId": 446087,
+        "areaKm2": 3.88,
+        "treeNodes": 112,
+        "treeNodeDensityPerKm2": 28.89,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 0,
+        "treeRowKm": 0.0,
+        "greenKm2": 1.62,
+        "greenSharePct": 41.8,
+        "woodKm2": 0.36,
+        "parkKm2": 1.11,
+        "treeNodesPerGreenKm2": 69.1,
+        "treeDensityRank": 70,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Марьина Роща",
+        "nameEn": "Maryina Roshcha District",
+        "osmRelationId": 1252407,
+        "areaKm2": 4.67,
+        "treeNodes": 147,
+        "treeNodeDensityPerKm2": 31.48,
+        "namedNodes": 0,
+        "identifiedNodes": 12,
+        "identifiedPct": 8.16,
+        "treeRows": 25,
+        "treeRowKm": 1.21,
+        "greenKm2": 0.47,
+        "greenSharePct": 10.05,
+        "woodKm2": 0.13,
+        "parkKm2": 0.06,
+        "treeNodesPerGreenKm2": 313.28,
+        "treeDensityRank": 71,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Нагорный район",
+        "nameEn": "Nagorny District",
+        "osmRelationId": 535662,
+        "areaKm2": 5.32,
+        "treeNodes": 174,
+        "treeNodeDensityPerKm2": 32.72,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 5,
+        "treeRowKm": 1.12,
+        "greenKm2": 0.52,
+        "greenSharePct": 9.78,
+        "woodKm2": 0.14,
+        "parkKm2": 0.11,
+        "treeNodesPerGreenKm2": 334.42,
+        "treeDensityRank": 72,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Северное Тушино",
+        "nameEn": "North Tushino District",
+        "osmRelationId": 445279,
+        "areaKm2": 9.23,
+        "treeNodes": 308,
+        "treeNodeDensityPerKm2": 33.39,
+        "namedNodes": 0,
+        "identifiedNodes": 125,
+        "identifiedPct": 40.58,
+        "treeRows": 11,
+        "treeRowKm": 0.45,
+        "greenKm2": 4.05,
+        "greenSharePct": 43.9,
+        "woodKm2": 2.38,
+        "parkKm2": 0.96,
+        "treeNodesPerGreenKm2": 76.05,
+        "treeDensityRank": 73,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Западное Дегунино",
+        "nameEn": "Zapadnoye Degunino District",
+        "osmRelationId": 445275,
+        "areaKm2": 7.6,
+        "treeNodes": 271,
+        "treeNodeDensityPerKm2": 35.68,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 13,
+        "treeRowKm": 0.5,
+        "greenKm2": 0.96,
+        "greenSharePct": 12.65,
+        "woodKm2": 0.43,
+        "parkKm2": 0.09,
+        "treeNodesPerGreenKm2": 282.15,
+        "treeDensityRank": 74,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Можайский район",
+        "nameEn": "Mozhaysky District",
+        "osmRelationId": 1257472,
+        "areaKm2": 16.88,
+        "treeNodes": 633,
+        "treeNodeDensityPerKm2": 37.5,
+        "namedNodes": 0,
+        "identifiedNodes": 7,
+        "identifiedPct": 1.11,
+        "treeRows": 23,
+        "treeRowKm": 0.79,
+        "greenKm2": 5.3,
+        "greenSharePct": 31.43,
+        "woodKm2": 1.6,
+        "parkKm2": 0.53,
+        "treeNodesPerGreenKm2": 119.32,
+        "treeDensityRank": 75,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Бирюлёво Восточное",
+        "nameEn": "Biryulyovo Vostochnoye District",
+        "osmRelationId": 950639,
+        "areaKm2": 14.71,
+        "treeNodes": 589,
+        "treeNodeDensityPerKm2": 40.05,
+        "namedNodes": 4,
+        "identifiedNodes": 513,
+        "identifiedPct": 87.1,
+        "treeRows": 388,
+        "treeRowKm": 33.03,
+        "greenKm2": 12.11,
+        "greenSharePct": 82.3,
+        "woodKm2": 5.11,
+        "parkKm2": 5.31,
+        "treeNodesPerGreenKm2": 48.66,
+        "treeDensityRank": 76,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Гагаринский район",
+        "nameEn": "Gagarinsky District",
+        "osmRelationId": 1281648,
+        "areaKm2": 5.5,
+        "treeNodes": 243,
+        "treeNodeDensityPerKm2": 44.16,
+        "namedNodes": 0,
+        "identifiedNodes": 20,
+        "identifiedPct": 8.23,
+        "treeRows": 29,
+        "treeRowKm": 3.53,
+        "greenKm2": 1.99,
+        "greenSharePct": 36.09,
+        "woodKm2": 0.53,
+        "parkKm2": 0.99,
+        "treeNodesPerGreenKm2": 122.36,
+        "treeDensityRank": 77,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Аэропорт",
+        "nameEn": "Aeroport District",
+        "osmRelationId": 446079,
+        "areaKm2": 4.65,
+        "treeNodes": 206,
+        "treeNodeDensityPerKm2": 44.27,
+        "namedNodes": 0,
+        "identifiedNodes": 27,
+        "identifiedPct": 13.11,
+        "treeRows": 39,
+        "treeRowKm": 2.51,
+        "greenKm2": 1.07,
+        "greenSharePct": 23.08,
+        "woodKm2": 0.32,
+        "parkKm2": 0.41,
+        "treeNodesPerGreenKm2": 191.84,
+        "treeDensityRank": 78,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Свиблово",
+        "nameEn": "Sviblovo District",
+        "osmRelationId": 1250618,
+        "areaKm2": 4.41,
+        "treeNodes": 206,
+        "treeNodeDensityPerKm2": 46.72,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 16,
+        "treeRowKm": 1.03,
+        "greenKm2": 1.82,
+        "greenSharePct": 41.35,
+        "woodKm2": 0.44,
+        "parkKm2": 1.15,
+        "treeNodesPerGreenKm2": 113.0,
+        "treeDensityRank": 79,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Сокольники",
+        "nameEn": "Sokolniki District",
+        "osmRelationId": 364551,
+        "areaKm2": 10.21,
+        "treeNodes": 482,
+        "treeNodeDensityPerKm2": 47.23,
+        "namedNodes": 2,
+        "identifiedNodes": 174,
+        "identifiedPct": 36.1,
+        "treeRows": 398,
+        "treeRowKm": 37.58,
+        "greenKm2": 10.41,
+        "greenSharePct": 102.02,
+        "woodKm2": 4.45,
+        "parkKm2": 4.82,
+        "treeNodesPerGreenKm2": 46.29,
+        "treeDensityRank": 80,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Ярославский район",
+        "nameEn": "Yaroslavsky District",
+        "osmRelationId": 446271,
+        "areaKm2": 8.33,
+        "treeNodes": 394,
+        "treeNodeDensityPerKm2": 47.31,
+        "namedNodes": 0,
+        "identifiedNodes": 7,
+        "identifiedPct": 1.78,
+        "treeRows": 15,
+        "treeRowKm": 1.23,
+        "greenKm2": 2.34,
+        "greenSharePct": 28.12,
+        "woodKm2": 1.54,
+        "parkKm2": 0.13,
+        "treeNodesPerGreenKm2": 168.28,
+        "treeDensityRank": 81,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Раменки",
+        "nameEn": "Ramenki District",
+        "osmRelationId": 446115,
+        "areaKm2": 18.7,
+        "treeNodes": 891,
+        "treeNodeDensityPerKm2": 47.66,
+        "namedNodes": 0,
+        "identifiedNodes": 5,
+        "identifiedPct": 0.56,
+        "treeRows": 108,
+        "treeRowKm": 13.78,
+        "greenKm2": 7.08,
+        "greenSharePct": 37.86,
+        "woodKm2": 2.94,
+        "parkKm2": 1.76,
+        "treeNodesPerGreenKm2": 125.87,
+        "treeDensityRank": 82,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Даниловский район",
+        "nameEn": "Danilovsky District",
+        "osmRelationId": 1281209,
+        "areaKm2": 12.44,
+        "treeNodes": 672,
+        "treeNodeDensityPerKm2": 54.03,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 21,
+        "treeRowKm": 4.44,
+        "greenKm2": 1.44,
+        "greenSharePct": 11.57,
+        "woodKm2": 0.13,
+        "parkKm2": 0.48,
+        "treeNodesPerGreenKm2": 467.01,
+        "treeDensityRank": 83,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Дорогомилово",
+        "nameEn": "Dorogomilovo District",
+        "osmRelationId": 446114,
+        "areaKm2": 7.75,
+        "treeNodes": 437,
+        "treeNodeDensityPerKm2": 56.38,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 67,
+        "treeRowKm": 3.97,
+        "greenKm2": 2.13,
+        "greenSharePct": 27.43,
+        "woodKm2": 0.43,
+        "parkKm2": 1.23,
+        "treeNodesPerGreenKm2": 205.56,
+        "treeDensityRank": 84,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Донской район",
+        "nameEn": "Donskoy District",
+        "osmRelationId": 444908,
+        "areaKm2": 5.66,
+        "treeNodes": 325,
+        "treeNodeDensityPerKm2": 57.45,
+        "namedNodes": 0,
+        "identifiedNodes": 9,
+        "identifiedPct": 2.77,
+        "treeRows": 20,
+        "treeRowKm": 0.97,
+        "greenKm2": 1.11,
+        "greenSharePct": 19.66,
+        "woodKm2": 0.34,
+        "parkKm2": 0.21,
+        "treeNodesPerGreenKm2": 292.3,
+        "treeDensityRank": 85,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Пресненский район",
+        "nameEn": "Presnensky District",
+        "osmRelationId": 1275551,
+        "areaKm2": 11.59,
+        "treeNodes": 669,
+        "treeNodeDensityPerKm2": 57.72,
+        "namedNodes": 2,
+        "identifiedNodes": 4,
+        "identifiedPct": 0.6,
+        "treeRows": 28,
+        "treeRowKm": 2.06,
+        "greenKm2": 1.8,
+        "greenSharePct": 15.55,
+        "woodKm2": 0.38,
+        "parkKm2": 0.49,
+        "treeNodesPerGreenKm2": 371.17,
+        "treeDensityRank": 86,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Крылатское",
+        "nameEn": "Krylatskoye District",
+        "osmRelationId": 240229,
+        "areaKm2": 12.14,
+        "treeNodes": 744,
+        "treeNodeDensityPerKm2": 61.31,
+        "namedNodes": 0,
+        "identifiedNodes": 68,
+        "identifiedPct": 9.14,
+        "treeRows": 4,
+        "treeRowKm": 4.07,
+        "greenKm2": 7.22,
+        "greenSharePct": 59.51,
+        "woodKm2": 2.32,
+        "parkKm2": 2.2,
+        "treeNodesPerGreenKm2": 103.02,
+        "treeDensityRank": 87,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Бутырский район",
+        "nameEn": "Butyrsky District",
+        "osmRelationId": 1252424,
+        "areaKm2": 5.02,
+        "treeNodes": 311,
+        "treeNodeDensityPerKm2": 62.01,
+        "namedNodes": 0,
+        "identifiedNodes": 56,
+        "identifiedPct": 18.01,
+        "treeRows": 34,
+        "treeRowKm": 2.13,
+        "greenKm2": 0.39,
+        "greenSharePct": 7.85,
+        "woodKm2": 0.11,
+        "parkKm2": 0.11,
+        "treeNodesPerGreenKm2": 789.62,
+        "treeDensityRank": 88,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Северное Измайлово",
+        "nameEn": "Severnoye Izmaylovo District",
+        "osmRelationId": 1255680,
+        "areaKm2": 4.15,
+        "treeNodes": 268,
+        "treeNodeDensityPerKm2": 64.54,
+        "namedNodes": 0,
+        "identifiedNodes": 7,
+        "identifiedPct": 2.61,
+        "treeRows": 12,
+        "treeRowKm": 1.32,
+        "greenKm2": 0.46,
+        "greenSharePct": 10.98,
+        "woodKm2": 0.12,
+        "parkKm2": 0.08,
+        "treeNodesPerGreenKm2": 588.01,
+        "treeDensityRank": 89,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Преображенское",
+        "nameEn": "Preobrazhenskoye District",
+        "osmRelationId": 1299106,
+        "areaKm2": 5.56,
+        "treeNodes": 409,
+        "treeNodeDensityPerKm2": 73.52,
+        "namedNodes": 0,
+        "identifiedNodes": 31,
+        "identifiedPct": 7.58,
+        "treeRows": 66,
+        "treeRowKm": 4.01,
+        "greenKm2": 1.55,
+        "greenSharePct": 27.81,
+        "woodKm2": 0.37,
+        "parkKm2": 0.34,
+        "treeNodesPerGreenKm2": 264.32,
+        "treeDensityRank": 90,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Красносельский район",
+        "nameEn": "Krasnoselsky District",
+        "osmRelationId": 1257218,
+        "areaKm2": 4.97,
+        "treeNodes": 393,
+        "treeNodeDensityPerKm2": 79.03,
+        "namedNodes": 0,
+        "identifiedNodes": 7,
+        "identifiedPct": 1.78,
+        "treeRows": 46,
+        "treeRowKm": 1.7,
+        "greenKm2": 0.29,
+        "greenSharePct": 5.77,
+        "woodKm2": 0.11,
+        "parkKm2": 0.06,
+        "treeNodesPerGreenKm2": 1369.0,
+        "treeDensityRank": 91,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Выхино-Жулебино",
+        "nameEn": "Vykhino-Zhulebino District",
+        "osmRelationId": 548619,
+        "areaKm2": 15.01,
+        "treeNodes": 1307,
+        "treeNodeDensityPerKm2": 87.07,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 2,
+        "treeRowKm": 0.03,
+        "greenKm2": 8.1,
+        "greenSharePct": 54.0,
+        "woodKm2": 3.79,
+        "parkKm2": 3.06,
+        "treeNodesPerGreenKm2": 161.26,
+        "treeDensityRank": 92,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Беговой",
+        "nameEn": "Begovoy District",
+        "osmRelationId": 445298,
+        "areaKm2": 4.04,
+        "treeNodes": 400,
+        "treeNodeDensityPerKm2": 98.96,
+        "namedNodes": 0,
+        "identifiedNodes": 33,
+        "identifiedPct": 8.25,
+        "treeRows": 17,
+        "treeRowKm": 0.96,
+        "greenKm2": 0.83,
+        "greenSharePct": 20.63,
+        "woodKm2": 0.04,
+        "parkKm2": 0.01,
+        "treeNodesPerGreenKm2": 479.79,
+        "treeDensityRank": 93,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Замоскворечье",
+        "nameEn": "Zamoskvorechye District",
+        "osmRelationId": 1255942,
+        "areaKm2": 4.26,
+        "treeNodes": 443,
+        "treeNodeDensityPerKm2": 103.91,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 9,
+        "treeRowKm": 0.55,
+        "greenKm2": 0.22,
+        "greenSharePct": 5.15,
+        "woodKm2": 0.05,
+        "parkKm2": 0.08,
+        "treeNodesPerGreenKm2": 2018.39,
+        "treeDensityRank": 94,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Алтуфьевский район",
+        "nameEn": "Altufyevsky District",
+        "osmRelationId": 446083,
+        "areaKm2": 3.29,
+        "treeNodes": 349,
+        "treeNodeDensityPerKm2": 106.09,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 5,
+        "treeRowKm": 0.46,
+        "greenKm2": 0.3,
+        "greenSharePct": 9.08,
+        "woodKm2": 0.1,
+        "parkKm2": 0.06,
+        "treeNodesPerGreenKm2": 1169.06,
+        "treeDensityRank": 95,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Таганский район",
+        "nameEn": "Tagansky District",
+        "osmRelationId": 1275608,
+        "areaKm2": 8.05,
+        "treeNodes": 937,
+        "treeNodeDensityPerKm2": 116.39,
+        "namedNodes": 0,
+        "identifiedNodes": 40,
+        "identifiedPct": 4.27,
+        "treeRows": 22,
+        "treeRowKm": 0.88,
+        "greenKm2": 0.98,
+        "greenSharePct": 12.16,
+        "woodKm2": 0.18,
+        "parkKm2": 0.35,
+        "treeNodesPerGreenKm2": 957.39,
+        "treeDensityRank": 96,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Хамовники",
+        "nameEn": "Khamovniki District",
+        "osmRelationId": 1255987,
+        "areaKm2": 10.02,
+        "treeNodes": 1179,
+        "treeNodeDensityPerKm2": 117.64,
+        "namedNodes": 1,
+        "identifiedNodes": 2,
+        "identifiedPct": 0.17,
+        "treeRows": 19,
+        "treeRowKm": 1.59,
+        "greenKm2": 3.19,
+        "greenSharePct": 31.78,
+        "woodKm2": 0.25,
+        "parkKm2": 0.52,
+        "treeNodesPerGreenKm2": 370.16,
+        "treeDensityRank": 97,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Ростокино",
+        "nameEn": "Rostokino District",
+        "osmRelationId": 446272,
+        "areaKm2": 3.5,
+        "treeNodes": 425,
+        "treeNodeDensityPerKm2": 121.44,
+        "namedNodes": 1,
+        "identifiedNodes": 2,
+        "identifiedPct": 0.47,
+        "treeRows": 22,
+        "treeRowKm": 1.35,
+        "greenKm2": 1.62,
+        "greenSharePct": 46.24,
+        "woodKm2": 0.46,
+        "parkKm2": 0.95,
+        "treeNodesPerGreenKm2": 262.65,
+        "treeDensityRank": 98,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Басманный район",
+        "nameEn": "Basmanny District",
+        "osmRelationId": 2162195,
+        "areaKm2": 8.37,
+        "treeNodes": 1105,
+        "treeNodeDensityPerKm2": 132.04,
+        "namedNodes": 1,
+        "identifiedNodes": 72,
+        "identifiedPct": 6.52,
+        "treeRows": 60,
+        "treeRowKm": 2.65,
+        "greenKm2": 0.9,
+        "greenSharePct": 10.75,
+        "woodKm2": 0.23,
+        "parkKm2": 0.24,
+        "treeNodesPerGreenKm2": 1228.71,
+        "treeDensityRank": 99,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Арбат",
+        "nameEn": "Arbat District",
+        "osmRelationId": 1257484,
+        "areaKm2": 2.07,
+        "treeNodes": 301,
+        "treeNodeDensityPerKm2": 145.19,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 8,
+        "treeRowKm": 0.22,
+        "greenKm2": 0.12,
+        "greenSharePct": 5.74,
+        "woodKm2": 0.03,
+        "parkKm2": 0.04,
+        "treeNodesPerGreenKm2": 2530.43,
+        "treeDensityRank": 100,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Алексеевский район",
+        "nameEn": "Alexeyevsky District",
+        "osmRelationId": 1250526,
+        "areaKm2": 5.17,
+        "treeNodes": 876,
+        "treeNodeDensityPerKm2": 169.48,
+        "namedNodes": 0,
+        "identifiedNodes": 11,
+        "identifiedPct": 1.26,
+        "treeRows": 56,
+        "treeRowKm": 5.38,
+        "greenKm2": 0.76,
+        "greenSharePct": 14.62,
+        "woodKm2": 0.18,
+        "parkKm2": 0.18,
+        "treeNodesPerGreenKm2": 1158.9,
+        "treeDensityRank": 101,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": true,
+        "plantingPriorityFlag": true,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Бибирево",
+        "nameEn": "Bibirevo District",
+        "osmRelationId": 446085,
+        "areaKm2": 6.41,
+        "treeNodes": 1142,
+        "treeNodeDensityPerKm2": 178.28,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 8,
+        "treeRowKm": 1.07,
+        "greenKm2": 1.26,
+        "greenSharePct": 19.7,
+        "woodKm2": 0.71,
+        "parkKm2": 0.21,
+        "treeNodesPerGreenKm2": 904.85,
+        "treeDensityRank": 102,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Бескудниковский район",
+        "nameEn": "Beskudnikovsky District",
+        "osmRelationId": 446082,
+        "areaKm2": 3.29,
+        "treeNodes": 599,
+        "treeNodeDensityPerKm2": 182.06,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 5,
+        "treeRowKm": 0.43,
+        "greenKm2": 0.66,
+        "greenSharePct": 20.02,
+        "woodKm2": 0.17,
+        "parkKm2": 0.33,
+        "treeNodesPerGreenKm2": 909.35,
+        "treeDensityRank": 103,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Лианозово",
+        "nameEn": "Lianozovo District",
+        "osmRelationId": 446084,
+        "areaKm2": 5.64,
+        "treeNodes": 1069,
+        "treeNodeDensityPerKm2": 189.55,
+        "namedNodes": 0,
+        "identifiedNodes": 0,
+        "identifiedPct": 0.0,
+        "treeRows": 7,
+        "treeRowKm": 0.31,
+        "greenKm2": 2.26,
+        "greenSharePct": 40.03,
+        "woodKm2": 0.89,
+        "parkKm2": 1.07,
+        "treeNodesPerGreenKm2": 473.53,
+        "treeDensityRank": 104,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Дмитровский район",
+        "nameEn": "Dmitrovsky District",
+        "osmRelationId": 445278,
+        "areaKm2": 7.07,
+        "treeNodes": 1385,
+        "treeNodeDensityPerKm2": 195.98,
+        "namedNodes": 0,
+        "identifiedNodes": 432,
+        "identifiedPct": 31.19,
+        "treeRows": 17,
+        "treeRowKm": 1.07,
+        "greenKm2": 1.65,
+        "greenSharePct": 23.4,
+        "woodKm2": 0.5,
+        "parkKm2": 0.43,
+        "treeNodesPerGreenKm2": 837.63,
+        "treeDensityRank": 105,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Марфино",
+        "nameEn": "Marfino District",
+        "osmRelationId": 1250724,
+        "areaKm2": 2.1,
+        "treeNodes": 418,
+        "treeNodeDensityPerKm2": 199.28,
+        "namedNodes": 0,
+        "identifiedNodes": 3,
+        "identifiedPct": 0.72,
+        "treeRows": 2,
+        "treeRowKm": 0.1,
+        "greenKm2": 0.36,
+        "greenSharePct": 17.27,
+        "woodKm2": 0.11,
+        "parkKm2": 0.02,
+        "treeNodesPerGreenKm2": 1153.91,
+        "treeDensityRank": 106,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Мещанский район",
+        "nameEn": "Meshchansky District",
+        "osmRelationId": 364001,
+        "areaKm2": 4.5,
+        "treeNodes": 925,
+        "treeNodeDensityPerKm2": 205.68,
+        "namedNodes": 2,
+        "identifiedNodes": 4,
+        "identifiedPct": 0.43,
+        "treeRows": 20,
+        "treeRowKm": 0.93,
+        "greenKm2": 0.83,
+        "greenSharePct": 18.49,
+        "woodKm2": 0.2,
+        "parkKm2": 0.41,
+        "treeNodesPerGreenKm2": 1112.34,
+        "treeDensityRank": 107,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "район Якиманка",
+        "nameEn": "Yakimanka District",
+        "osmRelationId": 1275627,
+        "areaKm2": 4.78,
+        "treeNodes": 1073,
+        "treeNodeDensityPerKm2": 224.65,
+        "namedNodes": 0,
+        "identifiedNodes": 2,
+        "identifiedPct": 0.19,
+        "treeRows": 84,
+        "treeRowKm": 4.73,
+        "greenKm2": 2.2,
+        "greenSharePct": 45.98,
+        "woodKm2": 0.57,
+        "parkKm2": 1.41,
+        "treeNodesPerGreenKm2": 488.6,
+        "treeDensityRank": 108,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Хорошёвский район",
+        "nameEn": "Khoroshyovsky District",
+        "osmRelationId": 445299,
+        "areaKm2": 8.52,
+        "treeNodes": 2122,
+        "treeNodeDensityPerKm2": 249.03,
+        "namedNodes": 0,
+        "identifiedNodes": 39,
+        "identifiedPct": 1.84,
+        "treeRows": 24,
+        "treeRowKm": 1.74,
+        "greenKm2": 2.02,
+        "greenSharePct": 23.75,
+        "woodKm2": 0.45,
+        "parkKm2": 0.72,
+        "treeNodesPerGreenKm2": 1048.37,
+        "treeDensityRank": 109,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Тверской район",
+        "nameEn": "Tverskoy District",
+        "osmRelationId": 1257786,
+        "areaKm2": 7.28,
+        "treeNodes": 3854,
+        "treeNodeDensityPerKm2": 529.76,
+        "namedNodes": 1,
+        "identifiedNodes": 139,
+        "identifiedPct": 3.61,
+        "treeRows": 21,
+        "treeRowKm": 0.8,
+        "greenKm2": 1.48,
+        "greenSharePct": 20.33,
+        "woodKm2": 0.3,
+        "parkKm2": 0.69,
+        "treeNodesPerGreenKm2": 2605.9,
+        "treeDensityRank": 110,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      },
+      {
+        "district": "Останкинский район",
+        "nameEn": "Ostankinsky District",
+        "osmRelationId": 1250619,
+        "areaKm2": 12.5,
+        "treeNodes": 6792,
+        "treeNodeDensityPerKm2": 543.41,
+        "namedNodes": 1,
+        "identifiedNodes": 1165,
+        "identifiedPct": 17.15,
+        "treeRows": 36,
+        "treeRowKm": 3.87,
+        "greenKm2": 13.48,
+        "greenSharePct": 107.82,
+        "woodKm2": 4.27,
+        "parkKm2": 6.72,
+        "treeNodesPerGreenKm2": 504.0,
+        "treeDensityRank": 111,
+        "lowTreeDensityFlag": false,
+        "lowGreenShareFlag": false,
+        "plantingPriorityFlag": false,
+        "mappingPriorityFlag": false
+      }
+    ]
+  },
+  "species_palette_10_required_taxa": [
+    {
+      "id": "birch",
+      "en": "Birch",
+      "ru": "Берёза",
+      "latin": "Betula spp.",
+      "observedTreeNodes": 260,
+      "observedTreeRows": 58,
+      "observedTotal": 318,
+      "observedSharePct": 21.4,
+      "observedLeafTypeNodes": {
+        "broadleaved": 251,
+        "unknown": 9
+      },
+      "proposed": {
+        "shape": "narrow oval, airy weeping tips",
+        "heightsM": [
+          12,
+          22
+        ],
+        "crownHex": [
+          "#6d8f45",
+          "#88a65a",
+          "#a8bd6b"
+        ],
+        "trunkHex": [
+          "#ddd8ca",
+          "#3b3a33"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "linden",
+      "en": "Linden",
+      "ru": "Липа",
+      "latin": "Tilia spp.",
+      "observedTreeNodes": 138,
+      "observedTreeRows": 100,
+      "observedTotal": 238,
+      "observedSharePct": 16.0,
+      "observedLeafTypeNodes": {
+        "broadleaved": 99,
+        "unknown": 39
+      },
+      "proposed": {
+        "shape": "broad rounded / heart-shaped, dense",
+        "heightsM": [
+          15,
+          25
+        ],
+        "crownHex": [
+          "#3d672f",
+          "#577d38",
+          "#719045"
+        ],
+        "trunkHex": [
+          "#4c3c2c",
+          "#5d4a37"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "maple",
+      "en": "Maple",
+      "ru": "Клён",
+      "latin": "Acer spp.",
+      "observedTreeNodes": 103,
+      "observedTreeRows": 18,
+      "observedTotal": 121,
+      "observedSharePct": 8.2,
+      "observedLeafTypeNodes": {
+        "broadleaved": 78,
+        "unknown": 25
+      },
+      "proposed": {
+        "shape": "rounded, dense, lobed canopy",
+        "heightsM": [
+          12,
+          22
+        ],
+        "crownHex": [
+          "#4b7a2f",
+          "#658e3b",
+          "#84a54b"
+        ],
+        "trunkHex": [
+          "#4a3d2f",
+          "#5d4d3a"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "poplar",
+      "en": "Poplar",
+      "ru": "Тополь",
+      "latin": "Populus spp.",
+      "observedTreeNodes": 87,
+      "observedTreeRows": 41,
+      "observedTotal": 128,
+      "observedSharePct": 8.6,
+      "observedLeafTypeNodes": {
+        "broadleaved": 81,
+        "unknown": 6
+      },
+      "proposed": {
+        "shape": "tall columnar / fastigiate",
+        "heightsM": [
+          20,
+          35
+        ],
+        "crownHex": [
+          "#5b8340",
+          "#759b4f",
+          "#8fae5c"
+        ],
+        "trunkHex": [
+          "#b6b1a2",
+          "#4c4438"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "oak",
+      "en": "Oak",
+      "ru": "Дуб",
+      "latin": "Quercus spp.",
+      "observedTreeNodes": 152,
+      "observedTreeRows": 3,
+      "observedTotal": 155,
+      "observedSharePct": 10.4,
+      "observedLeafTypeNodes": {
+        "broadleaved": 141,
+        "unknown": 11
+      },
+      "proposed": {
+        "shape": "wide spreading, heavy limbs",
+        "heightsM": [
+          15,
+          25
+        ],
+        "crownHex": [
+          "#3a5d2a",
+          "#507436",
+          "#68863f"
+        ],
+        "trunkHex": [
+          "#3c3026",
+          "#554536"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "pine",
+      "en": "Pine",
+      "ru": "Сосна",
+      "latin": "Pinus spp.",
+      "observedTreeNodes": 134,
+      "observedTreeRows": 8,
+      "observedTotal": 142,
+      "observedSharePct": 9.6,
+      "observedLeafTypeNodes": {
+        "needleleaved": 132,
+        "unknown": 2
+      },
+      "proposed": {
+        "shape": "tall, open irregular crown",
+        "heightsM": [
+          18,
+          30
+        ],
+        "crownHex": [
+          "#2c5635",
+          "#3e6a3d",
+          "#557c48"
+        ],
+        "trunkHex": [
+          "#8a5a3a",
+          "#5a3e2a"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "spruce",
+      "en": "Spruce",
+      "ru": "Ель",
+      "latin": "Picea spp.",
+      "observedTreeNodes": 168,
+      "observedTreeRows": 32,
+      "observedTotal": 200,
+      "observedSharePct": 13.5,
+      "observedLeafTypeNodes": {
+        "needleleaved": 160,
+        "unknown": 8
+      },
+      "proposed": {
+        "shape": "tight conical, tiered branches",
+        "heightsM": [
+          15,
+          30
+        ],
+        "crownHex": [
+          "#214a31",
+          "#2e5c3b",
+          "#3b6c48"
+        ],
+        "trunkHex": [
+          "#4a3a2b",
+          "#5c4936"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "willow",
+      "en": "Willow",
+      "ru": "Ива",
+      "latin": "Salix spp.",
+      "observedTreeNodes": 66,
+      "observedTreeRows": 10,
+      "observedTotal": 76,
+      "observedSharePct": 5.1,
+      "observedLeafTypeNodes": {
+        "broadleaved": 56,
+        "unknown": 10
+      },
+      "proposed": {
+        "shape": "broad, drooping / weeping",
+        "heightsM": [
+          10,
+          20
+        ],
+        "crownHex": [
+          "#6a8b4a",
+          "#84a15d",
+          "#9fb673"
+        ],
+        "trunkHex": [
+          "#5a4a3b",
+          "#6d5a47"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "chestnut",
+      "en": "Chestnut",
+      "ru": "Каштан",
+      "latin": "Aesculus hippocastanum / Castanea spp.",
+      "observedTreeNodes": 53,
+      "observedTreeRows": 16,
+      "observedTotal": 69,
+      "observedSharePct": 4.6,
+      "observedLeafTypeNodes": {
+        "broadleaved": 48,
+        "unknown": 5
+      },
+      "proposed": {
+        "shape": "broad rounded, large palmate crown",
+        "heightsM": [
+          15,
+          25
+        ],
+        "crownHex": [
+          "#3a682e",
+          "#4f7b36",
+          "#688e45"
+        ],
+        "trunkHex": [
+          "#4b3d30",
+          "#5c4b3a"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    },
+    {
+      "id": "rowan",
+      "en": "Rowan",
+      "ru": "Рябина",
+      "latin": "Sorbus spp.",
+      "observedTreeNodes": 22,
+      "observedTreeRows": 15,
+      "observedTotal": 37,
+      "observedSharePct": 2.5,
+      "observedLeafTypeNodes": {
+        "broadleaved": 22
+      },
+      "proposed": {
+        "shape": "small rounded, open canopy",
+        "heightsM": [
+          6,
+          12
+        ],
+        "crownHex": [
+          "#597b34",
+          "#739343",
+          "#90a954"
+        ],
+        "trunkHex": [
+          "#5a4b3b",
+          "#6a5845"
+        ]
+      },
+      "proposalStatus": "design proposal (hex, height range, silhouette), not measured"
+    }
+  ],
+  "caveats": [
+    "All counts are from the single BBBike Moscow extract (header timestamp 2026-12-19T00:00:00Z, sha256 in input); they are not a field census.",
+    "natural=tree node counts reflect mapper effort; only ~1.0% carry species/genus/taxon, ~45.8% carry leaf_type, and 28 nodes (0.069%) have name.",
+    "Taxon mapping is regex over species/genus/taxon + :ru/:en fields after diacritic/homoglyph folding; it is a transparent heuristic, not botanical verification. A record can match more than one required taxon (e.g. Aesculus vs Castanea are both Chestnut); reported counts are per-taxon matches.",
+    "Green areas come from osmium area assembly and green_class(); polygons crossing district borders are split by intersection. Small overlaps/duplicates from OSM tagging are not deduplicated.",
+    "Tree rows are counted as ways and metres, not individual trees; no adjacency join to highways was computed.",
+    "highway verge: no verge=* tags; 0 highway ways carry any probed vegetation key in this extract.",
+    "Palette hex colours, height ranges and silhouette notes are design proposals, not measured data; observed counts are the only OSM-derived part.",
+    "111 admin_level=8 districts were assembled; districts absent from this extract (e.g. Zelenograd/New Moscow outliers) are not assessed."
+  ],
+  "sources": [
+    {
+      "url": "https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf",
+      "use": "raw input extract (ODbL 1.0, (c) OpenStreetMap contributors)"
+    },
+    {
+      "url": "https://www.openstreetmap.org/copyright",
+      "use": "ODbL attribution"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree",
+      "use": "tag semantics: natural=tree"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:species",
+      "use": "species key semantics"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:genus",
+      "use": "genus key semantics"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:leaf_type",
+      "use": "broadleaved/needleleaved/mixed semantics"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Tag:natural%3Dtree_row",
+      "use": "tree row semantics"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:taxon",
+      "use": "taxon key semantics"
+    },
+    {
+      "url": "https://wiki.openstreetmap.org/wiki/Key:verge",
+      "use": "verge key probe (page exists; 0 ways in this extract)"
+    }
+  ],
+  "reproduce": {
+    "command": ".venv/bin/python tools/geo/enrich/audit_trees.py",
+    "runtimeSeconds": 21.2
+  },
+  "limitations": [
+    "No external tree inventory was ingested; Moscow Open Data / other inventories were out of scope for this task (see D17 vegetation assessment).",
+    "No individual-tree dedupe between natural=tree nodes and natural=tree_row ways."
+  ]
+}

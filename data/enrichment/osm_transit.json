@@ -1,0 +1,12678 @@
+{
+ "schema": "bike-moscow.osm-transit.v1",
+ "generated_at_utc": "2026-12-22T14:23:53Z",
+ "task": "task-34 / osm-transit (Phase 0A data mining; no rendering, no tile changes)",
+ "input": {
+  "path": "data/raw/Moscow.osm.pbf",
+  "bytes": 85994364,
+  "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+  "pbf_header": {
+   "generator": "https://download.BBBike.org",
+   "timestamp": "2026-12-19T00:00:00Z",
+   "osmosis_replication_timestamp": "2026-12-19T00:00:00Z",
+   "osmosis_replication_sequence_number": "",
+   "osmosis_replication_base_url": "",
+   "bbox": [
+    37.322,
+    55.566,
+    37.881,
+    55.916
+   ]
+  }
+ },
+ "method": {
+  "scan": "pyosmium SimpleHandler over the PBF; node, way and relation counts are raw tag-carrier counts (not deduplicated geometry)",
+  "node_filter_keys": [
+   "public_transport",
+   "railway",
+   "highway",
+   "amenity",
+   "station",
+   "subway",
+   "bus",
+   "tram",
+   "trolleybus",
+   "route_ref"
+  ],
+  "way_filter_keys": [
+   "public_transport",
+   "railway",
+   "amenity",
+   "station",
+   "subway",
+   "bus",
+   "tram",
+   "trolleybus",
+   "route_ref",
+   "TagFilter(highway,platform)",
+   "TagFilter(highway,bus_stop)"
+  ],
+  "relation_filter_keys": [
+   "route",
+   "route_master",
+   "public_transport"
+  ],
+  "tile_crs": "tools/geo/crs.py: LAT0=55.7558 LON0=37.6173 TILE_SIZE=1024; x east, z south",
+  "way_position": "unweighted mean of way node lon/lat (centroid), used only for tile coverage",
+  "duplicate_rule": "same normalised name (NFKC, lower, yo->e, whitespace collapsed) within 30 m; union-find over surface stop node anchors (bus_stop, tram_stop, stop_position, platform node)",
+  "read_only": true,
+  "runtime_seconds": 39.4
+ },
+ "universe": {
+  "nodes": 5192330,
+  "ways": 1101606,
+  "relations": 118069,
+  "pbf_bbox": [
+   37.322,
+   55.566,
+   37.881,
+   55.916
+  ],
+  "note": "whole extract; before any transit classification"
+ },
+ "tagCensus": {
+  "node": {
+   "public_transport": [
+    {
+     "value": "stop_position",
+     "n": 12892
+    },
+    {
+     "value": "platform",
+     "n": 11452
+    },
+    {
+     "value": "station",
+     "n": 351
+    },
+    {
+     "value": "dispatcher",
+     "n": 32
+    },
+    {
+     "value": "departures_board",
+     "n": 17
+    },
+    {
+     "value": "entrance",
+     "n": 2
+    },
+    {
+     "value": "dispath",
+     "n": 2
+    },
+    {
+     "value": "ticket_office",
+     "n": 1
+    },
+    {
+     "value": "timetable",
+     "n": 1
+    },
+    {
+     "value": "yes",
+     "n": 1
+    },
+    {
+     "value": "no",
+     "n": 1
+    }
+   ],
+   "railway": [
+    {
+     "value": "switch",
+     "n": 7016
+    },
+    {
+     "value": "milestone",
+     "n": 2861
+    },
+    {
+     "value": "tram_level_crossing",
+     "n": 1978
+    },
+    {
+     "value": "tram_crossing",
+     "n": 1773
+    },
+    {
+     "value": "buffer_stop",
+     "n": 1363
+    },
+    {
+     "value": "subway_entrance",
+     "n": 1233
+    },
+    {
+     "value": "stop",
+     "n": 1016
+    },
+    {
+     "value": "level_crossing",
+     "n": 906
+    },
+    {
+     "value": "tram_stop",
+     "n": 882
+    },
+    {
+     "value": "crossing",
+     "n": 773
+    },
+    {
+     "value": "station",
+     "n": 327
+    },
+    {
+     "value": "signal",
+     "n": 318
+    },
+    {
+     "value": "railway_crossing",
+     "n": 295
+    },
+    {
+     "value": "train_station_entrance",
+     "n": 251
+    },
+    {
+     "value": "derail",
+     "n": 145
+    }
+   ],
+   "highway": [
+    {
+     "value": "crossing",
+     "n": 34290
+    },
+    {
+     "value": "street_lamp",
+     "n": 11635
+    },
+    {
+     "value": "bus_stop",
+     "n": 11288
+    },
+    {
+     "value": "traffic_signals",
+     "n": 5514
+    },
+    {
+     "value": "give_way",
+     "n": 2808
+    },
+    {
+     "value": "speed_camera",
+     "n": 947
+    },
+    {
+     "value": "elevator",
+     "n": 746
+    },
+    {
+     "value": "motorway_junction",
+     "n": 276
+    },
+    {
+     "value": "turning_circle",
+     "n": 196
+    },
+    {
+     "value": "traffic_mirror",
+     "n": 137
+    },
+    {
+     "value": "stop",
+     "n": 117
+    },
+    {
+     "value": "milestone",
+     "n": 76
+    },
+    {
+     "value": "fake_speed_camera",
+     "n": 63
+    },
+    {
+     "value": "steps",
+     "n": 39
+    },
+    {
+     "value": "turning_loop",
+     "n": 22
+    }
+   ],
+   "bus": [
+    {
+     "value": "yes",
+     "n": 21107
+    },
+    {
+     "value": "designated",
+     "n": 141
+    },
+    {
+     "value": "no",
+     "n": 87
+    }
+   ],
+   "amenity": [
+    {
+     "value": "bench",
+     "n": 24723
+    },
+    {
+     "value": "waste_basket",
+     "n": 10453
+    },
+    {
+     "value": "waste_disposal",
+     "n": 8355
+    },
+    {
+     "value": "cafe",
+     "n": 5363
+    },
+    {
+     "value": "pharmacy",
+     "n": 4753
+    },
+    {
+     "value": "fast_food",
+     "n": 4369
+    },
+    {
+     "value": "bicycle_parking",
+     "n": 3267
+    },
+    {
+     "value": "parking",
+     "n": 2715
+    },
+    {
+     "value": "restaurant",
+     "n": 2648
+    },
+    {
+     "value": "atm",
+     "n": 2251
+    },
+    {
+     "value": "parking_entrance",
+     "n": 2126
+    },
+    {
+     "value": "bank",
+     "n": 1878
+    },
+    {
+     "value": "dentist",
+     "n": 1599
+    },
+    {
+     "value": "vending_machine",
+     "n": 1482
+    },
+    {
+     "value": "toilets",
+     "n": 1424
+    }
+   ],
+   "station": [
+    {
+     "value": "subway",
+     "n": 267
+    },
+    {
+     "value": "monorail",
+     "n": 6
+    }
+   ],
+   "subway": [
+    {
+     "value": "yes",
+     "n": 812
+    },
+    {
+     "value": "ventilation_shaft",
+     "n": 6
+    }
+   ],
+   "tram": [
+    {
+     "value": "yes",
+     "n": 1306
+    },
+    {
+     "value": "no",
+     "n": 4
+    }
+   ],
+   "trolleybus": [
+    {
+     "value": "yes",
+     "n": 90
+    },
+    {
+     "value": "no",
+     "n": 7
+    }
+   ]
+  },
+  "way": {
+   "railway": [
+    {
+     "value": "rail",
+     "n": 6319
+    },
+    {
+     "value": "subway",
+     "n": 3735
+    },
+    {
+     "value": "tram",
+     "n": 2824
+    },
+    {
+     "value": "platform",
+     "n": 896
+    },
+    {
+     "value": "abandoned",
+     "n": 398
+    },
+    {
+     "value": "disused",
+     "n": 348
+    },
+    {
+     "value": "proposed",
+     "n": 318
+    },
+    {
+     "value": "ventilation_shaft",
+     "n": 262
+    },
+    {
+     "value": "construction",
+     "n": 162
+    },
+    {
+     "value": "razed",
+     "n": 108
+    },
+    {
+     "value": "turntable",
+     "n": 31
+    },
+    {
+     "value": "radio",
+     "n": 21
+    }
+   ],
+   "amenity": [
+    {
+     "value": "parking",
+     "n": 18114
+    },
+    {
+     "value": "parking_space",
+     "n": 3694
+    },
+    {
+     "value": "kindergarten",
+     "n": 1905
+    },
+    {
+     "value": "bench",
+     "n": 1606
+    },
+    {
+     "value": "school",
+     "n": 1284
+    },
+    {
+     "value": "place_of_worship",
+     "n": 601
+    },
+    {
+     "value": "shelter",
+     "n": 542
+    },
+    {
+     "value": "clinic",
+     "n": 436
+    },
+    {
+     "value": "toilets",
+     "n": 339
+    },
+    {
+     "value": "fuel",
+     "n": 243
+    },
+    {
+     "value": "fountain",
+     "n": 217
+    },
+    {
+     "value": "waste_disposal",
+     "n": 184
+    }
+   ],
+   "highway": [
+    {
+     "value": "footway",
+     "n": 205
+    },
+    {
+     "value": "service",
+     "n": 150
+    },
+    {
+     "value": "platform",
+     "n": 44
+    },
+    {
+     "value": "residential",
+     "n": 18
+    },
+    {
+     "value": "tertiary",
+     "n": 16
+    },
+    {
+     "value": "unclassified",
+     "n": 9
+    },
+    {
+     "value": "path",
+     "n": 7
+    },
+    {
+     "value": "bus_stop",
+     "n": 5
+    },
+    {
+     "value": "pedestrian",
+     "n": 2
+    },
+    {
+     "value": "steps",
+     "n": 2
+    },
+    {
+     "value": "construction",
+     "n": 2
+    },
+    {
+     "value": "secondary_link",
+     "n": 1
+    }
+   ],
+   "bus": [
+    {
+     "value": "yes",
+     "n": 141
+    },
+    {
+     "value": "designated",
+     "n": 82
+    },
+    {
+     "value": "no",
+     "n": 6
+    },
+    {
+     "value": "only",
+     "n": 3
+    }
+   ],
+   "subway": [
+    {
+     "value": "yes",
+     "n": 200
+    },
+    {
+     "value": "construction",
+     "n": 3
+    },
+    {
+     "value": "ventilation_shaft",
+     "n": 1
+    }
+   ],
+   "public_transport": [
+    {
+     "value": "platform",
+     "n": 923
+    },
+    {
+     "value": "dispatcher",
+     "n": 23
+    },
+    {
+     "value": "station",
+     "n": 21
+    },
+    {
+     "value": "no",
+     "n": 7
+    },
+    {
+     "value": "bus_park",
+     "n": 1
+    }
+   ],
+   "tram": [
+    {
+     "value": "yes",
+     "n": 467
+    },
+    {
+     "value": "no",
+     "n": 4
+    }
+   ]
+  }
+ },
+ "nodeClasses": {
+  "classCountsOverlapping": {
+   "bus_station": 7,
+   "bus_stop": 11288,
+   "metro_entrance": 1233,
+   "metro_station": 267,
+   "platform": 11452,
+   "rail_station": 180,
+   "stop_position": 12892,
+   "train_station_entrance": 251,
+   "tram_stop": 882
+  },
+  "primaryKindCounts": {
+   "bus_station": 7,
+   "bus_stop": 11288,
+   "metro_entrance": 1233,
+   "metro_station": 267,
+   "platform": 304,
+   "rail_station": 180,
+   "stop_position": 12005,
+   "train_station_entrance": 251,
+   "tram_stop": 882
+  },
+  "totalAnchors": 26417,
+  "otherTaggedNodesSeen": 170662
+ },
+ "wayClasses": {
+  "classCountsOverlapping": {
+   "bus_station": 5,
+   "metro_platform": 180,
+   "metro_track": 3735,
+   "platform": 995,
+   "rail_station": 17,
+   "rail_track": 6319,
+   "tram_track": 2824
+  },
+  "pointAnchors": 1017,
+  "waysSeen": 47462
+ },
+ "nodeQuality": {
+  "rail_station": {
+   "features": 180,
+   "named": 179,
+   "name_en": 134,
+   "ref_or_local_ref": 0,
+   "wheelchair_tag": 85,
+   "wheelchair_yes": 55,
+   "shelter_yes": 0,
+   "covered_yes": 0,
+   "bench_yes": 0,
+   "route_ref": 0,
+   "public_transport_tag": 81
+  },
+  "stop_position": {
+   "features": 12005,
+   "named": 11986,
+   "name_en": 316,
+   "ref_or_local_ref": 127,
+   "wheelchair_tag": 20,
+   "wheelchair_yes": 1,
+   "shelter_yes": 2,
+   "covered_yes": 0,
+   "bench_yes": 3,
+   "route_ref": 0,
+   "public_transport_tag": 12005
+  },
+  "metro_entrance": {
+   "features": 1233,
+   "named": 4,
+   "name_en": 0,
+   "ref_or_local_ref": 1223,
+   "wheelchair_tag": 628,
+   "wheelchair_yes": 175,
+   "shelter_yes": 0,
+   "covered_yes": 0,
+   "bench_yes": 0,
+   "route_ref": 0,
+   "public_transport_tag": 0
+  },
+  "metro_station": {
+   "features": 267,
+   "named": 267,
+   "name_en": 242,
+   "ref_or_local_ref": 0,
+   "wheelchair_tag": 143,
+   "wheelchair_yes": 79,
+   "shelter_yes": 0,
+   "covered_yes": 0,
+   "bench_yes": 0,
+   "route_ref": 0,
+   "public_transport_tag": 266
+  },
+  "platform": {
+   "features": 304,
+   "named": 297,
+   "name_en": 0,
+   "ref_or_local_ref": 1,
+   "wheelchair_tag": 240,
+   "wheelchair_yes": 46,
+   "shelter_yes": 209,
+   "covered_yes": 3,
+   "bench_yes": 194,
+   "route_ref": 0,
+   "public_transport_tag": 304
+  },
+  "tram_stop": {
+   "features": 882,
+   "named": 881,
+   "name_en": 15,
+   "ref_or_local_ref": 12,
+   "wheelchair_tag": 11,
+   "wheelchair_yes": 3,
+   "shelter_yes": 15,
+   "covered_yes": 0,
+   "bench_yes": 11,
+   "route_ref": 0,
+   "public_transport_tag": 878
+  },
+  "bus_stop": {
+   "features": 11288,
+   "named": 11156,
+   "name_en": 96,
+   "ref_or_local_ref": 278,
+   "wheelchair_tag": 273,
+   "wheelchair_yes": 143,
+   "shelter_yes": 8123,
+   "covered_yes": 64,
+   "bench_yes": 7466,
+   "route_ref": 46,
+   "public_transport_tag": 11157
+  },
+  "train_station_entrance": {
+   "features": 251,
+   "named": 0,
+   "name_en": 0,
+   "ref_or_local_ref": 240,
+   "wheelchair_tag": 21,
+   "wheelchair_yes": 14,
+   "shelter_yes": 0,
+   "covered_yes": 0,
+   "bench_yes": 0,
+   "route_ref": 0,
+   "public_transport_tag": 0
+  },
+  "bus_station": {
+   "features": 7,
+   "named": 7,
+   "name_en": 0,
+   "ref_or_local_ref": 0,
+   "wheelchair_tag": 0,
+   "wheelchair_yes": 0,
+   "shelter_yes": 0,
+   "covered_yes": 0,
+   "bench_yes": 0,
+   "route_ref": 0,
+   "public_transport_tag": 4
+  }
+ },
+ "wayQuality": {
+  "platform": {
+   "features": 995,
+   "named": 813,
+   "with_geometry_centroid": 995,
+   "wheelchair_tag": 631,
+   "subway_yes": 180,
+   "tram_yes": 459,
+   "bus_yes": 60
+  },
+  "rail_station": {
+   "features": 17,
+   "named": 7,
+   "with_geometry_centroid": 17,
+   "wheelchair_tag": 0,
+   "subway_yes": 0,
+   "tram_yes": 0,
+   "bus_yes": 0
+  },
+  "bus_station": {
+   "features": 5,
+   "named": 5,
+   "with_geometry_centroid": 5,
+   "wheelchair_tag": 0,
+   "subway_yes": 0,
+   "tram_yes": 0,
+   "bus_yes": 3
+  }
+ },
+ "stopPositionModes": {
+  "bus": 10898,
+  "rail": 467,
+  "rail+subway": 541,
+  "unspecified": 53,
+  "bus+trolleybus": 43,
+  "subway": 1,
+  "trolleybus": 2
+ },
+ "platformNodeModes": {
+  "tram": 266,
+  "unspecified": 22,
+  "bus+tram": 4,
+  "bus": 12
+ },
+ "busStopNodeModes": {
+  "bus": 11176,
+  "bus+tram": 67,
+  "bus+trolleybus": 43,
+  "bus+tram+trolleybus": 2
+ },
+ "metro": {
+  "entrances": {
+   "nodes": 1233,
+   "named": 4,
+   "nameEn": 0,
+   "withRef": 1223,
+   "wheelchairTagged": 628,
+   "wheelchairYes": 175,
+   "coveredYes": 0,
+   "withLevel": 45,
+   "distinctNames": 2,
+   "topNames": [
+    {
+     "name": "Мичуринский проспект",
+     "n": 2
+    },
+    {
+     "name": "Новаторская",
+     "n": 2
+    }
+   ],
+   "within3kmRedSquare": 138,
+   "examples": [
+    {
+     "id": 59606732,
+     "name": null,
+     "lat": 55.718731,
+     "lon": 37.60789,
+     "wheelchair": null
+    },
+    {
+     "id": 59629973,
+     "name": null,
+     "lat": 55.814141,
+     "lon": 37.735617,
+     "wheelchair": "no"
+    },
+    {
+     "id": 59630005,
+     "name": null,
+     "lat": 55.815364,
+     "lon": 37.732944,
+     "wheelchair": "no"
+    },
+    {
+     "id": 59630257,
+     "name": null,
+     "lat": 55.815039,
+     "lon": 37.732096,
+     "wheelchair": "no"
+    },
+    {
+     "id": 59631058,
+     "name": null,
+     "lat": 55.789233,
+     "lon": 37.679507,
+     "wheelchair": "no"
+    },
+    {
+     "id": 59642700,
+     "name": null,
+     "lat": 55.802753,
+     "lon": 37.744459,
+     "wheelchair": "limited"
+    },
+    {
+     "id": 59748384,
+     "name": null,
+     "lat": 55.769719,
+     "lon": 37.650247,
+     "wheelchair": null
+    },
+    {
+     "id": 59748391,
+     "name": null,
+     "lat": 55.768369,
+     "lon": 37.648063,
+     "wheelchair": null
+    },
+    {
+     "id": 59842699,
+     "name": null,
+     "lat": 55.76499,
+     "lon": 37.638236,
+     "wheelchair": "no"
+    },
+    {
+     "id": 60271651,
+     "name": null,
+     "lat": 55.708674,
+     "lon": 37.657317,
+     "wheelchair": "no"
+    }
+   ]
+  },
+  "stations": {
+   "nodes": 267,
+   "named": 267,
+   "distinctNames": 232,
+   "nameEn": 242,
+   "within3kmRedSquare": 47,
+   "stationNames": [
+    {
+     "name": "Деловой центр",
+     "n": 3
+    },
+    {
+     "name": "Киевская",
+     "n": 3
+    },
+    {
+     "name": "Кунцевская",
+     "n": 3
+    },
+    {
+     "name": "Авиамоторная",
+     "n": 2
+    },
+    {
+     "name": "Академическая",
+     "n": 2
+    },
+    {
+     "name": "Арбатская",
+     "n": 2
+    },
+    {
+     "name": "Белорусская",
+     "n": 2
+    },
+    {
+     "name": "Каширская",
+     "n": 2
+    },
+    {
+     "name": "Китай-город",
+     "n": 2
+    },
+    {
+     "name": "Комсомольская",
+     "n": 2
+    },
+    {
+     "name": "Курская",
+     "n": 2
+    },
+    {
+     "name": "Марьина Роща",
+     "n": 2
+    },
+    {
+     "name": "Мичуринский проспект",
+     "n": 2
+    },
+    {
+     "name": "Народное Ополчение",
+     "n": 2
+    },
+    {
+     "name": "Нижегородская",
+     "n": 2
+    },
+    {
+     "name": "Новаторская",
+     "n": 2
+    },
+    {
+     "name": "Октябрьская",
+     "n": 2
+    },
+    {
+     "name": "Павелецкая",
+     "n": 2
+    },
+    {
+     "name": "Парк Культуры",
+     "n": 2
+    },
+    {
+     "name": "Парк Победы",
+     "n": 2
+    },
+    {
+     "name": "Петровско-Разумовская",
+     "n": 2
+    },
+    {
+     "name": "Печатники",
+     "n": 2
+    },
+    {
+     "name": "Проспект Вернадского",
+     "n": 2
+    },
+    {
+     "name": "Проспект Мира",
+     "n": 2
+    },
+    {
+     "name": "Рижская",
+     "n": 2
+    },
+    {
+     "name": "Савёловская",
+     "n": 2
+    },
+    {
+     "name": "Смоленская",
+     "n": 2
+    },
+    {
+     "name": "Сокольники",
+     "n": 2
+    },
+    {
+     "name": "Таганская",
+     "n": 2
+    },
+    {
+     "name": "Текстильщики",
+     "n": 2
+    },
+    {
+     "name": "Третьяковская",
+     "n": 2
+    },
+    {
+     "name": "Электрозаводская",
+     "n": 2
+    },
+    {
+     "name": "Автозаводская",
+     "n": 1
+    },
+    {
+     "name": "Александровский сад",
+     "n": 1
+    },
+    {
+     "name": "Алексеевская",
+     "n": 1
+    },
+    {
+     "name": "Алма-Атинская",
+     "n": 1
+    },
+    {
+     "name": "Алтуфьево",
+     "n": 1
+    },
+    {
+     "name": "Аминьевская",
+     "n": 1
+    },
+    {
+     "name": "Аннино",
+     "n": 1
+    },
+    {
+     "name": "Аэропорт",
+     "n": 1
+    },
+    {
+     "name": "Бабушкинская",
+     "n": 1
+    },
+    {
+     "name": "Багратионовская",
+     "n": 1
+    },
+    {
+     "name": "Баррикадная",
+     "n": 1
+    },
+    {
+     "name": "Бауманская",
+     "n": 1
+    },
+    {
+     "name": "Беговая",
+     "n": 1
+    },
+    {
+     "name": "Беломорская",
+     "n": 1
+    },
+    {
+     "name": "Беляево",
+     "n": 1
+    },
+    {
+     "name": "Бибирево",
+     "n": 1
+    },
+    {
+     "name": "Библиотека имени Ленина",
+     "n": 1
+    },
+    {
+     "name": "Битцевский парк",
+     "n": 1
+    },
+    {
+     "name": "Борисово",
+     "n": 1
+    },
+    {
+     "name": "Боровицкая",
+     "n": 1
+    },
+    {
+     "name": "Боровское шоссе",
+     "n": 1
+    },
+    {
+     "name": "Ботанический сад",
+     "n": 1
+    },
+    {
+     "name": "Братиславская",
+     "n": 1
+    },
+    {
+     "name": "Бульвар Генерала Карбышева",
+     "n": 1
+    },
+    {
+     "name": "Бульвар Дмитрия Донского",
+     "n": 1
+    },
+    {
+     "name": "Бульвар Рокоссовского",
+     "n": 1
+    },
+    {
+     "name": "Бутырская",
+     "n": 1
+    },
+    {
+     "name": "ВДНХ",
+     "n": 1
+    },
+    {
+     "name": "Вавиловская",
+     "n": 1
+    },
+    {
+     "name": "Варшавская",
+     "n": 1
+    },
+    {
+     "name": "Верхние Лихоборы",
+     "n": 1
+    },
+    {
+     "name": "Владыкино",
+     "n": 1
+    },
+    {
+     "name": "Водный стадион",
+     "n": 1
+    },
+    {
+     "name": "Войковская",
+     "n": 1
+    },
+    {
+     "name": "Волгоградский проспект",
+     "n": 1
+    },
+    {
+     "name": "Волжская",
+     "n": 1
+    },
+    {
+     "name": "Волоколамская",
+     "n": 1
+    },
+    {
+     "name": "Воробьёвы горы",
+     "n": 1
+    },
+    {
+     "name": "Воронцовская",
+     "n": 1
+    },
+    {
+     "name": "Выхино",
+     "n": 1
+    },
+    {
+     "name": "Генерала Тюленева",
+     "n": 1
+    },
+    {
+     "name": "Говорово",
+     "n": 1
+    },
+    {
+     "name": "Гольяново",
+     "n": 1
+    },
+    {
+     "name": "Давыдково",
+     "n": 1
+    },
+    {
+     "name": "Динамо",
+     "n": 1
+    },
+    {
+     "name": "Дмитровская",
+     "n": 1
+    },
+    {
+     "name": "Добрынинская",
+     "n": 1
+    },
+    {
+     "name": "Домодедовская",
+     "n": 1
+    },
+    {
+     "name": "Достоевская",
+     "n": 1
+    },
+    {
+     "name": "Дубровка",
+     "n": 1
+    },
+    {
+     "name": "Жулебино",
+     "n": 1
+    },
+    {
+     "name": "ЗИЛ",
+     "n": 1
+    },
+    {
+     "name": "Звенигородская",
+     "n": 1
+    },
+    {
+     "name": "Зюзино",
+     "n": 1
+    },
+    {
+     "name": "Зябликово",
+     "n": 1
+    },
+    {
+     "name": "Измайловская",
+     "n": 1
+    },
+    {
+     "name": "Калужская",
+     "n": 1
+    },
+    {
+     "name": "Кантемировская",
+     "n": 1
+    },
+    {
+     "name": "Каховская",
+     "n": 1
+    },
+    {
+     "name": "Кленовый бульвар",
+     "n": 1
+    },
+    {
+     "name": "Кожуховская",
+     "n": 1
+    },
+    {
+     "name": "Коломенская",
+     "n": 1
+    },
+    {
+     "name": "Коммунарка",
+     "n": 1
+    },
+    {
+     "name": "Коньково",
+     "n": 1
+    },
+    {
+     "name": "Корниловская",
+     "n": 1
+    },
+    {
+     "name": "Косино",
+     "n": 1
+    },
+    {
+     "name": "Котельники",
+     "n": 1
+    },
+    {
+     "name": "Красногвардейская",
+     "n": 1
+    },
+    {
+     "name": "Краснопресненская",
+     "n": 1
+    },
+    {
+     "name": "Красносельская",
+     "n": 1
+    },
+    {
+     "name": "Красные Ворота",
+     "n": 1
+    },
+    {
+     "name": "Крестьянская Застава",
+     "n": 1
+    },
+    {
+     "name": "Кропоткинская",
+     "n": 1
+    },
+    {
+     "name": "Крылатское",
+     "n": 1
+    },
+    {
+     "name": "Крымская",
+     "n": 1
+    },
+    {
+     "name": "Кузнецкий Мост",
+     "n": 1
+    },
+    {
+     "name": "Кузьминки",
+     "n": 1
+    },
+    {
+     "name": "Кутузовская",
+     "n": 1
+    },
+    {
+     "name": "Ленинский проспект",
+     "n": 1
+    },
+    {
+     "name": "Лермонтовский проспект",
+     "n": 1
+    },
+    {
+     "name": "Лесопарковая",
+     "n": 1
+    },
+    {
+     "name": "Лефортово",
+     "n": 1
+    },
+    {
+     "name": "Лианозово",
+     "n": 1
+    },
+    {
+     "name": "Ломоносовский проспект",
+     "n": 1
+    },
+    {
+     "name": "Лубянка",
+     "n": 1
+    },
+    {
+     "name": "Люблино",
+     "n": 1
+    },
+    {
+     "name": "Марксистская",
+     "n": 1
+    },
+    {
+     "name": "Марьино",
+     "n": 1
+    },
+    {
+     "name": "Маяковская",
+     "n": 1
+    },
+    {
+     "name": "Медведково",
+     "n": 1
+    },
+    {
+     "name": "Менделеевская",
+     "n": 1
+    },
+    {
+     "name": "Минская",
+     "n": 1
+    },
+    {
+     "name": "Митино",
+     "n": 1
+    },
+    {
+     "name": "Мнёвники",
+     "n": 1
+    },
+    {
+     "name": "Молодёжная",
+     "n": 1
+    },
+    {
+     "name": "Москва-Сити",
+     "n": 1
+    },
+    {
+     "name": "Мякинино",
+     "n": 1
+    },
+    {
+     "name": "Нагатинская",
+     "n": 1
+    },
+    {
+     "name": "Нагатинский Затон",
+     "n": 1
+    },
+    {
+     "name": "Нагорная",
+     "n": 1
+    },
+    {
+     "name": "Нахимовский проспект",
+     "n": 1
+    },
+    {
+     "name": "Новогиреево",
+     "n": 1
+    },
+    {
+     "name": "Новокосино",
+     "n": 1
+    },
+    {
+     "name": "Новокузнецкая",
+     "n": 1
+    },
+    {
+     "name": "Новопеределкино",
+     "n": 1
+    },
+    {
+     "name": "Новослободская",
+     "n": 1
+    },
+    {
+     "name": "Новоясеневская",
+     "n": 1
+    },
+    {
+     "name": "Новые Черёмушки",
+     "n": 1
+    },
+    {
+     "name": "Озёрная",
+     "n": 1
+    },
+    {
+     "name": "Окружная",
+     "n": 1
+    },
+    {
+     "name": "Окская",
+     "n": 1
+    },
+    {
+     "name": "Октябрьское Поле",
+     "n": 1
+    },
+    {
+     "name": "Ольховая",
+     "n": 1
+    },
+    {
+     "name": "Орехово",
+     "n": 1
+    },
+    {
+     "name": "Отрадное",
+     "n": 1
+    },
+    {
+     "name": "Охотный ряд",
+     "n": 1
+    },
+    {
+     "name": "Партизанская",
+     "n": 1
+    },
+    {
+     "name": "Первомайская",
+     "n": 1
+    },
+    {
+     "name": "Перово",
+     "n": 1
+    },
+    {
+     "name": "Петровский парк",
+     "n": 1
+    },
+    {
+     "name": "Пионерская",
+     "n": 1
+    },
+    {
+     "name": "Планерная",
+     "n": 1
+    },
+    {
+     "name": "Площадь Ильича",
+     "n": 1
+    },
+    {
+     "name": "Площадь Революции",
+     "n": 1
+    },
+    {
+     "name": "Полежаевская",
+     "n": 1
+    },
+    {
+     "name": "Полянка",
+     "n": 1
+    },
+    {
+     "name": "Пражская",
+     "n": 1
+    },
+    {
+     "name": "Преображенская площадь",
+     "n": 1
+    },
+    {
+     "name": "Прокшино",
+     "n": 1
+    },
+    {
+     "name": "Пролетарская",
+     "n": 1
+    },
+    {
+     "name": "Профсоюзная",
+     "n": 1
+    },
+    {
+     "name": "Пушкинская",
+     "n": 1
+    },
+    {
+     "name": "Пятницкое шоссе",
+     "n": 1
+    },
+    {
+     "name": "Раменки",
+     "n": 1
+    },
+    {
+     "name": "Рассказовка",
+     "n": 1
+    },
+    {
+     "name": "Речной вокзал",
+     "n": 1
+    },
+    {
+     "name": "Римская",
+     "n": 1
+    },
+    {
+     "name": "Румянцево",
+     "n": 1
+    },
+    {
+     "name": "Рязанский проспект",
+     "n": 1
+    },
+    {
+     "name": "Саларьево",
+     "n": 1
+    },
+    {
+     "name": "Свиблово",
+     "n": 1
+    },
+    {
+     "name": "Севастопольская",
+     "n": 1
+    },
+    {
+     "name": "Селигерская",
+     "n": 1
+    },
+    {
+     "name": "Семёновская",
+     "n": 1
+    },
+    {
+     "name": "Серпуховская",
+     "n": 1
+    },
+    {
+     "name": "Славянский бульвар",
+     "n": 1
+    },
+    {
+     "name": "Сокол",
+     "n": 1
+    },
+    {
+     "name": "Солнцево",
+     "n": 1
+    },
+    {
+     "name": "Спартак",
+     "n": 1
+    },
+    {
+     "name": "Спортивная",
+     "n": 1
+    },
+    {
+     "name": "Сретенский бульвар",
+     "n": 1
+    },
+    {
+     "name": "Стахановская",
+     "n": 1
+    },
+    {
+     "name": "Строгино",
+     "n": 1
+    },
+    {
+     "name": "Студенческая",
+     "n": 1
+    },
+    {
+     "name": "Сухаревская",
+     "n": 1
+    },
+    {
+     "name": "Сходненская",
+     "n": 1
+    },
+    {
+     "name": "Тверская",
+     "n": 1
+    },
+    {
+     "name": "Театральная",
+     "n": 1
+    },
+    {
+     "name": "Терехово",
+     "n": 1
+    },
+    {
+     "name": "Технопарк",
+     "n": 1
+    },
+    {
+     "name": "Тимирязевская",
+     "n": 1
+    },
+    {
+     "name": "Тропарёво",
+     "n": 1
+    },
+    {
+     "name": "Трубная",
+     "n": 1
+    },
+    {
+     "name": "Тульская",
+     "n": 1
+    },
+    {
+     "name": "Тургеневская",
+     "n": 1
+    },
+    {
+     "name": "Тушинская",
+     "n": 1
+    },
+    {
+     "name": "Тютчевская",
+     "n": 1
+    },
+    {
+     "name": "Тёплый Стан",
+     "n": 1
+    },
+    {
+     "name": "Улица 1905 года",
+     "n": 1
+    },
+    {
+     "name": "Улица Академика Янгеля",
+     "n": 1
+    },
+    {
+     "name": "Улица Дмитриевского",
+     "n": 1
+    },
+    {
+     "name": "Улица Старокачаловская",
+     "n": 1
+    },
+    {
+     "name": "Университет",
+     "n": 1
+    },
+    {
+     "name": "Университет дружбы народов",
+     "n": 1
+    },
+    {
+     "name": "Филатов Луг",
+     "n": 1
+    },
+    {
+     "name": "Фили",
+     "n": 1
+    },
+    {
+     "name": "Филёвский парк",
+     "n": 1
+    },
+    {
+     "name": "Фонвизинская",
+     "n": 1
+    },
+    {
+     "name": "Фрунзенская",
+     "n": 1
+    },
+    {
+     "name": "Ховрино",
+     "n": 1
+    },
+    {
+     "name": "Хорошёвская",
+     "n": 1
+    },
+    {
+     "name": "ЦСКА",
+     "n": 1
+    },
+    {
+     "name": "Царицыно",
+     "n": 1
+    },
+    {
+     "name": "Цветной бульвар",
+     "n": 1
+    },
+    {
+     "name": "Черкизовская",
+     "n": 1
+    },
+    {
+     "name": "Чертановская",
+     "n": 1
+    },
+    {
+     "name": "Чеховская",
+     "n": 1
+    },
+    {
+     "name": "Чистые пруды",
+     "n": 1
+    },
+    {
+     "name": "Чкаловская",
+     "n": 1
+    },
+    {
+     "name": "Шаболовская",
+     "n": 1
+    },
+    {
+     "name": "Шелепиха",
+     "n": 1
+    },
+    {
+     "name": "Шипиловская",
+     "n": 1
+    },
+    {
+     "name": "Шоссе Энтузиастов",
+     "n": 1
+    },
+    {
+     "name": "Щукинская",
+     "n": 1
+    },
+    {
+     "name": "Щёлковская",
+     "n": 1
+    },
+    {
+     "name": "Юго-Восточная",
+     "n": 1
+    },
+    {
+     "name": "Юго-Западная",
+     "n": 1
+    },
+    {
+     "name": "Южная",
+     "n": 1
+    },
+    {
+     "name": "Ясенево",
+     "n": 1
+    },
+    {
+     "name": "Яхромская",
+     "n": 1
+    }
+   ],
+   "examples": [
+    {
+     "id": 60660466,
+     "name": "Медведково",
+     "lat": 55.887177,
+     "lon": 37.66155
+    },
+    {
+     "id": 60660469,
+     "name": "Бабушкинская",
+     "lat": 55.869634,
+     "lon": 37.66411
+    },
+    {
+     "id": 68916801,
+     "name": "Партизанская",
+     "lat": 55.788503,
+     "lon": 37.750993
+    },
+    {
+     "id": 68937012,
+     "name": "Семёновская",
+     "lat": 55.783307,
+     "lon": 37.721282
+    },
+    {
+     "id": 241158259,
+     "name": "Филёвский парк",
+     "lat": 55.739508,
+     "lon": 37.483372
+    },
+    {
+     "id": 241158281,
+     "name": "Багратионовская",
+     "lat": 55.743732,
+     "lon": 37.497737
+    },
+    {
+     "id": 241158327,
+     "name": "Фили",
+     "lat": 55.746127,
+     "lon": 37.514827
+    },
+    {
+     "id": 241158369,
+     "name": "Кутузовская",
+     "lat": 55.739991,
+     "lon": 37.534386
+    },
+    {
+     "id": 241158415,
+     "name": "Студенческая",
+     "lat": 55.73883,
+     "lon": 37.54841
+    },
+    {
+     "id": 242546355,
+     "name": "Электрозаводская",
+     "lat": 55.781713,
+     "lon": 37.703788
+    }
+   ]
+  }
+ },
+ "duplicates": {
+  "exactCoordinateGroups": {
+   "note": "groups of >=2 node anchors sharing lat/lon to 5 decimals (~1.1 m); any class",
+   "groups": 4,
+   "items": 8,
+   "topKindCombinations": [
+    {
+     "v": "metro_station+stop_position",
+     "n": 2
+    },
+    {
+     "v": "rail_station+stop_position",
+     "n": 1
+    },
+    {
+     "v": "bus_stop+stop_position",
+     "n": 1
+    }
+   ],
+   "examples": [
+    {
+     "lat": 55.788503,
+     "lon": 37.7509929,
+     "ids": [
+      68916801,
+      6939665037
+     ],
+     "kinds": [
+      "metro_station",
+      "stop_position"
+     ],
+     "names": [
+      "Партизанская",
+      "Партизанская"
+     ]
+    },
+    {
+     "lat": 55.7775087,
+     "lon": 37.5192899,
+     "ids": [
+      296959507,
+      6939553007
+     ],
+     "kinds": [
+      "metro_station",
+      "stop_position"
+     ],
+     "names": [
+      "Полежаевская",
+      "Полежаевская"
+     ]
+    },
+    {
+     "lat": 55.7713279,
+     "lon": 37.7450696,
+     "ids": [
+      4375787483,
+      4379061187
+     ],
+     "kinds": [
+      "rail_station",
+      "stop_position"
+     ],
+     "names": [
+      "Соколиная Гора",
+      "Соколиная Гора"
+     ]
+    },
+    {
+     "lat": 55.8332559,
+     "lon": 37.4260802,
+     "ids": [
+      10794936444,
+      10794936446
+     ],
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "names": [
+      "2-й Тушинский проезд",
+      "2-й Тушинский проезд"
+     ]
+    }
+   ]
+  },
+  "sameNameWithin30m": {
+   "note": "pairs of surface stop node anchors with identical normalised name and <=30 m apart; union-find components reported below",
+   "namedAnchorsConsidered": 24320,
+   "pairs": 16834,
+   "pairsByKind": [
+    {
+     "pair": "bus_stop<->stop_position",
+     "n": 12711
+    },
+    {
+     "pair": "stop_position<->stop_position",
+     "n": 1947
+    },
+    {
+     "pair": "bus_stop<->bus_stop",
+     "n": 689
+    },
+    {
+     "pair": "stop_position<->tram_stop",
+     "n": 394
+    },
+    {
+     "pair": "platform<->tram_stop",
+     "n": 388
+    },
+    {
+     "pair": "bus_stop<->tram_stop",
+     "n": 357
+    },
+    {
+     "pair": "tram_stop<->tram_stop",
+     "n": 187
+    },
+    {
+     "pair": "platform<->stop_position",
+     "n": 77
+    },
+    {
+     "pair": "bus_stop<->platform",
+     "n": 45
+    },
+    {
+     "pair": "platform<->platform",
+     "n": 39
+    }
+   ],
+   "examples": [
+    {
+     "a": 27717692,
+     "b": 9737137903,
+     "kinds": [
+      "platform",
+      "stop_position"
+     ],
+     "name": "Улица Пожарского",
+     "distance_m": 11.5
+    },
+    {
+     "a": 31447619,
+     "b": 446113557,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "66-й квартал Кунцева",
+     "distance_m": 7.6
+    },
+    {
+     "a": 36160947,
+     "b": 839438468,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Поликлиника",
+     "distance_m": 9.8
+    },
+    {
+     "a": 36161296,
+     "b": 608550658,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "МЦК «Коптево»",
+     "distance_m": 8.6
+    },
+    {
+     "a": 50484373,
+     "b": 50487729,
+     "kinds": [
+      "stop_position",
+      "stop_position"
+     ],
+     "name": "Пляж «Динамо»",
+     "distance_m": 21.3
+    },
+    {
+     "a": 50484373,
+     "b": 1966894569,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Пляж «Динамо»",
+     "distance_m": 19.7
+    },
+    {
+     "a": 50487729,
+     "b": 1966894579,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Пляж «Динамо»",
+     "distance_m": 16.8
+    },
+    {
+     "a": 50488052,
+     "b": 1966894587,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Пулковская улица",
+     "distance_m": 13.7
+    },
+    {
+     "a": 59842920,
+     "b": 4203448049,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Кривоколенный переулок",
+     "distance_m": 9.9
+    },
+    {
+     "a": 59956423,
+     "b": 2565946472,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Спорткомплекс «Сетунь»",
+     "distance_m": 8.9
+    },
+    {
+     "a": 60571818,
+     "b": 3739457850,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "Улица Соловьиная Роща, 8",
+     "distance_m": 9.0
+    },
+    {
+     "a": 60656485,
+     "b": 1991660862,
+     "kinds": [
+      "bus_stop",
+      "stop_position"
+     ],
+     "name": "МЦД Марк",
+     "distance_m": 19.2
+    }
+   ]
+  },
+  "surfaceStopClusters": {
+   "method": "union-find over same-name <=30 m edges among named surface stop node anchors",
+   "namedAnchors": 24320,
+   "clustersAfterMerge": 11014,
+   "anchorReduction": 13306,
+   "clusterSizeHistogram": {
+    "1": 599,
+    "2": 9103,
+    "3": 180,
+    "4": 979,
+    "5": 34,
+    "6": 82,
+    "7": 3,
+    "8": 14,
+    "10": 7,
+    "11": 1,
+    "12": 5,
+    "14": 3,
+    "17": 1,
+    "18": 2,
+    "28": 1
+   },
+   "anchorsInMultiAnchorClusters": 23721
+  },
+  "stopPositionExactCoordDuplicateGroups": 0
+ },
+ "routes": {
+  "routeRelationsTotal": 3421,
+  "routeByValue": {
+   "bus": 2095,
+   "train": 978,
+   "road": 124,
+   "tram": 69,
+   "subway": 34,
+   "railway": 27,
+   "share_taxi": 23,
+   "piste": 16,
+   "ferry": 13,
+   "foot": 9,
+   "bicycle": 8,
+   "trolleybus": 7,
+   "fitness_trail": 3,
+   "ski": 3,
+   "hiking": 3,
+   "cruise": 2,
+   "running": 2,
+   "junction": 1,
+   "tracks": 1,
+   "waterway": 1,
+   "pipeline": 1,
+   "historic": 1
+  },
+  "transitRouteValuesUsed": [
+   "bus",
+   "ferry",
+   "funicular",
+   "light_rail",
+   "monorail",
+   "railway",
+   "subway",
+   "train",
+   "tram",
+   "trolleybus"
+  ],
+  "transitRouteRelations": 3223,
+  "typeRouteRelationsByTypeFilter": 3424,
+  "typeRouteMasterRelationsByTypeFilter": 1400,
+  "routeMasterByValue": {
+   "bus": 966,
+   "train": 362,
+   "tram": 33,
+   "subway": 16,
+   "share_taxi": 13,
+   "ferry": 5,
+   "trolleybus": 3
+  },
+  "routeMasterRelations": 1398,
+  "routeMasterWithMembers": 1398,
+  "routeMasterMembersResolvable": 3005,
+  "routeMemberTypes": {
+   "w": 661324,
+   "n": 124265,
+   "r": 342
+  },
+  "routeMemberRoles": {
+   "": 643791,
+   "stop": 68374,
+   "platform": 47236,
+   "forward": 14509,
+   "stop_entry_only": 2718,
+   "stop_exit_only": 2700,
+   "platform_exit_only": 1811,
+   "platform_entry_only": 1809,
+   "link": 1218,
+   "backward": 827,
+   "halt": 396,
+   "station": 293,
+   "guidepost": 61,
+   "branch": 53,
+   "spur": 47,
+   "both": 26,
+   "route": 18,
+   "ruins": 14,
+   "main": 9,
+   "bridge_hypoth": 5,
+   "disused": 4,
+   "start": 4,
+   "shortcut": 3,
+   "disused:halt": 1,
+   "finish": 1,
+   "start_stop": 1,
+   "route_marker": 1,
+   "excursion": 1
+  },
+  "routesWithStopOrPlatformRole": 3206,
+  "routesWithoutStopOrPlatformRole": 215,
+  "routeEmpty": 0,
+  "routeNamePresenceByName": {
+   "road": 123,
+   "bus": 2092,
+   "subway": 34,
+   "train": 978,
+   "tram": 69,
+   "share_taxi": 23,
+   "cruise": 2,
+   "railway": 27,
+   "trolleybus": 7,
+   "fitness_trail": 3,
+   "ski": 2,
+   "tracks": 1,
+   "piste": 9,
+   "hiking": 3,
+   "foot": 9,
+   "waterway": 1,
+   "bicycle": 8,
+   "ferry": 13,
+   "pipeline": 1,
+   "historic": 1
+  },
+  "routeRefPresenceByValue": {
+   "bus": 2094,
+   "road": 98,
+   "subway": 34,
+   "train": 978,
+   "tram": 69,
+   "share_taxi": 23,
+   "trolleybus": 7,
+   "railway": 1,
+   "ski": 1,
+   "piste": 10,
+   "bicycle": 4,
+   "ferry": 13
+  },
+  "routeNetworkPresenceByValue": {
+   "bus": 2019,
+   "road": 105,
+   "subway": 34,
+   "train": 509,
+   "tram": 69,
+   "share_taxi": 22,
+   "trolleybus": 7,
+   "railway": 13,
+   "fitness_trail": 1,
+   "hiking": 3,
+   "foot": 6,
+   "waterway": 1,
+   "bicycle": 6,
+   "ferry": 11
+  },
+  "stopNodeIdsReferencedByAnyRoute": 35369,
+  "anchorNodesReferencedByAnyRoute": 23490,
+  "anchorNodesReferencedByTransitRoutes": 23459,
+  "anchorNodesNotReferencedByAnyRoute": 2927,
+  "referencedByKind": {
+   "bus_stop": 10657,
+   "platform": 284,
+   "rail_station": 123,
+   "stop_position": 11573,
+   "tram_stop": 853
+  }
+ },
+ "stopAreas": {
+  "stopAreaRelations": 11810,
+  "stopAreaGroupRelations": 78,
+  "stopAreaEmpty": 0,
+  "memberTypes": {
+   "n": 25744,
+   "w": 882,
+   "r": 244
+  },
+  "memberRoles": {
+   "stop": 12549,
+   "platform": 12051,
+   "": 2227,
+   "entrance": 20,
+   "exit": 10,
+   "entry": 6,
+   "train_station": 2,
+   "terminal": 1,
+   "station": 1,
+   "stop_exit_only": 1,
+   "stop_entry_only": 1,
+   "building": 1
+  },
+  "distinctNodeMembers": 25512,
+  "distinctWayMembers": 882,
+  "nodeMembersResolvedToAnchorNodes": 25429,
+  "wayMembersResolvedToPointWays": 852,
+  "resolvedAnchorNodesByKind": {
+   "bus_station": 1,
+   "bus_stop": 10705,
+   "metro_entrance": 1231,
+   "metro_station": 266,
+   "platform": 289,
+   "rail_station": 140,
+   "stop_position": 11680,
+   "train_station_entrance": 247,
+   "tram_stop": 870
+  }
+ },
+ "names": {
+  "topStopNames": [
+   {
+    "name": "Поликлиника",
+    "n": 210
+   },
+   {
+    "name": "Школа",
+    "n": 146
+   },
+   {
+    "name": "Детская поликлиника",
+    "n": 102
+   },
+   {
+    "name": "Почта",
+    "n": 53
+   },
+   {
+    "name": "Детский сад",
+    "n": 52
+   },
+   {
+    "name": "Метро «Юго-Западная»",
+    "n": 50
+   },
+   {
+    "name": "Метро «Планерная»",
+    "n": 50
+   },
+   {
+    "name": "Метро «ВДНХ»",
+    "n": 47
+   },
+   {
+    "name": "Метро «Щёлковская»",
+    "n": 42
+   },
+   {
+    "name": "Метро «Котельники»",
+    "n": 39
+   },
+   {
+    "name": "Бассейн",
+    "n": 38
+   },
+   {
+    "name": "Метро «Новогиреево»",
+    "n": 36
+   },
+   {
+    "name": "Стадион",
+    "n": 36
+   },
+   {
+    "name": "Музыкальная школа",
+    "n": 36
+   },
+   {
+    "name": "Метро «Домодедовская»",
+    "n": 34
+   },
+   {
+    "name": "Аптека",
+    "n": 32
+   },
+   {
+    "name": "Метро «Выхино»",
+    "n": 32
+   },
+   {
+    "name": "Метро «Тушинская»",
+    "n": 32
+   },
+   {
+    "name": "Метро «Авиамоторная»",
+    "n": 30
+   },
+   {
+    "name": "Метро «Тёплый Стан»",
+    "n": 28
+   },
+   {
+    "name": "Метро «Новаторская»",
+    "n": 27
+   },
+   {
+    "name": "Метро «Сокол»",
+    "n": 26
+   },
+   {
+    "name": "Метро «Новокосино»",
+    "n": 26
+   },
+   {
+    "name": "Киевский вокзал",
+    "n": 24
+   },
+   {
+    "name": "Библиотека",
+    "n": 24
+   },
+   {
+    "name": "Метро «Кузьминки»",
+    "n": 24
+   },
+   {
+    "name": "Стоматологическая поликлиника",
+    "n": 24
+   },
+   {
+    "name": "Метро «Саларьево»",
+    "n": 24
+   },
+   {
+    "name": "Метро «Семёновская»",
+    "n": 23
+   },
+   {
+    "name": "Метро «Кантемировская»",
+    "n": 23
+   }
+  ],
+  "distinctSurfaceStopNames": 5074,
+  "metroEntranceTopNames": [
+   {
+    "name": "Мичуринский проспект",
+    "n": 2
+   },
+   {
+    "name": "Новаторская",
+    "n": 2
+   }
+  ]
+ },
+ "tileCoverage": {
+  "grid": {
+   "tileSize": 1024,
+   "source": "public/world/manifest.json",
+   "tiles": 1404,
+   "minTx": -19,
+   "maxTx": 16,
+   "minTz": -18,
+   "maxTz": 20
+  },
+  "nodeAnchorsOnGrid": 26382,
+  "nodeAnchorsOutsideGrid": 35,
+  "nodeAnchorsOutsideGridByKind": {
+   "bus_stop": 6,
+   "stop_position": 29
+  },
+  "nodeAnchorsOutsideGridExamples": [
+   {
+    "id": 253324063,
+    "kind": "stop_position",
+    "name": "Раздоры",
+    "tx": -20,
+    "tz": 1,
+    "lat": 55.73899,
+    "lon": 37.29467
+   },
+   {
+    "id": 253438544,
+    "kind": "stop_position",
+    "name": "Красногорская",
+    "tx": -20,
+    "tz": -7,
+    "lat": 55.81473,
+    "lon": 37.30317
+   },
+   {
+    "id": 1194138018,
+    "kind": "stop_position",
+    "name": "Красногорская",
+    "tx": -20,
+    "tz": -7,
+    "lat": 55.81476,
+    "lon": 37.30321
+   },
+   {
+    "id": 1994411921,
+    "kind": "stop_position",
+    "name": "Новодачная",
+    "tx": -6,
+    "tz": -19,
+    "lat": 55.9243,
+    "lon": 37.52796
+   },
+   {
+    "id": 1994411923,
+    "kind": "stop_position",
+    "name": "Новодачная",
+    "tx": -6,
+    "tz": -19,
+    "lat": 55.92431,
+    "lon": 37.52803
+   },
+   {
+    "id": 1994609657,
+    "kind": "stop_position",
+    "name": "Люберцы I",
+    "tx": 17,
+    "tz": 7,
+    "lat": 55.6829,
+    "lon": 37.89633
+   },
+   {
+    "id": 1994609658,
+    "kind": "stop_position",
+    "name": "Люберцы I",
+    "tx": 17,
+    "tz": 7,
+    "lat": 55.68312,
+    "lon": 37.89557
+   },
+   {
+    "id": 2261675803,
+    "kind": "stop_position",
+    "name": "Никольское",
+    "tx": 17,
+    "tz": -1,
+    "lat": 55.7596,
+    "lon": 37.89713
+   },
+   {
+    "id": 2263168279,
+    "kind": "stop_position",
+    "name": "Салтыковская",
+    "tx": 18,
+    "tz": -1,
+    "lat": 55.75764,
+    "lon": 37.92316
+   },
+   {
+    "id": 2924361515,
+    "kind": "stop_position",
+    "name": "Никольское",
+    "tx": 17,
+    "tz": -1,
+    "lat": 55.75951,
+    "lon": 37.89718
+   },
+   {
+    "id": 3722594670,
+    "kind": "bus_stop",
+    "name": "СНТ «Берёзка-Коммунарка-1»",
+    "tx": -8,
+    "tz": 21,
+    "lat": 55.55948,
+    "lon": 37.48887
+   },
+   {
+    "id": 6939601873,
+    "kind": "stop_position",
+    "name": "Лухмановская",
+    "tx": 17,
+    "tz": 5,
+    "lat": 55.70853,
+    "lon": 37.89985
+   }
+  ],
+  "nodeAnchorsOutsideGridNote": "node anchors lying outside the 1404-tile world grid (PBF contains some nodes outside the extract bbox); excluded from tile counts and not covered by the current build",
+  "nodeAnchorsInvalidCoords": 0,
+  "tilesWithAnyNodeAnchor": 1122,
+  "tilesWithAnyAnchor": 1122,
+  "tilesWithAnyAnchorShare": 0.7991,
+  "topTilesByAnyAnchor": [
+   {
+    "tx": 2,
+    "tz": -3,
+    "n": 116
+   },
+   {
+    "tx": 1,
+    "tz": -8,
+    "n": 104
+   },
+   {
+    "tx": -12,
+    "tz": -12,
+    "n": 96
+   },
+   {
+    "tx": 6,
+    "tz": 15,
+    "n": 83
+   },
+   {
+    "tx": 1,
+    "tz": 2,
+    "n": 82
+   },
+   {
+    "tx": 8,
+    "tz": 8,
+    "n": 82
+   },
+   {
+    "tx": 12,
+    "tz": 0,
+    "n": 80
+   },
+   {
+    "tx": 11,
+    "tz": -6,
+    "n": 78
+   },
+   {
+    "tx": -1,
+    "tz": -3,
+    "n": 77
+   },
+   {
+    "tx": 3,
+    "tz": -4,
+    "n": 75
+   },
+   {
+    "tx": -6,
+    "tz": 0,
+    "n": 74
+   },
+   {
+    "tx": 6,
+    "tz": 0,
+    "n": 74
+   }
+  ],
+  "byCategory": {
+   "rail_station": {
+    "features": 180,
+    "tilesWithAtLeastOne": 155,
+    "maxPerTile": 4,
+    "topTiles": [
+     {
+      "tx": 2,
+      "tz": -3,
+      "n": 4
+     },
+     {
+      "tx": -6,
+      "tz": 0,
+      "n": 3
+     },
+     {
+      "tx": -10,
+      "tz": -15,
+      "n": 3
+     },
+     {
+      "tx": 7,
+      "tz": -6,
+      "n": 2
+     },
+     {
+      "tx": 0,
+      "tz": -5,
+      "n": 2
+     },
+     {
+      "tx": 4,
+      "tz": 4,
+      "n": 2
+     },
+     {
+      "tx": -6,
+      "tz": -10,
+      "n": 2
+     },
+     {
+      "tx": -6,
+      "tz": -7,
+      "n": 2
+     },
+     {
+      "tx": 7,
+      "tz": -1,
+      "n": 2
+     },
+     {
+      "tx": -2,
+      "tz": -10,
+      "n": 2
+     },
+     {
+      "tx": 6,
+      "tz": 3,
+      "n": 2
+     },
+     {
+      "tx": -2,
+      "tz": 5,
+      "n": 2
+     }
+    ]
+   },
+   "stop_position": {
+    "features": 11976,
+    "tilesWithAtLeastOne": 1087,
+    "maxPerTile": 60,
+    "topTiles": [
+     {
+      "tx": 2,
+      "tz": -3,
+      "n": 60
+     },
+     {
+      "tx": -12,
+      "tz": -12,
+      "n": 42
+     },
+     {
+      "tx": 1,
+      "tz": -8,
+      "n": 41
+     },
+     {
+      "tx": 8,
+      "tz": 8,
+      "n": 38
+     },
+     {
+      "tx": -4,
+      "tz": 1,
+      "n": 36
+     },
+     {
+      "tx": 11,
+      "tz": -6,
+      "n": 35
+     },
+     {
+      "tx": 1,
+      "tz": 2,
+      "n": 34
+     },
+     {
+      "tx": 2,
+      "tz": 1,
+      "n": 34
+     },
+     {
+      "tx": 6,
+      "tz": 15,
+      "n": 34
+     },
+     {
+      "tx": 12,
+      "tz": 0,
+      "n": 32
+     },
+     {
+      "tx": 2,
+      "tz": -2,
+      "n": 32
+     },
+     {
+      "tx": -3,
+      "tz": -3,
+      "n": 31
+     }
+    ]
+   },
+   "metro_entrance": {
+    "features": 1233,
+    "tilesWithAtLeastOne": 268,
+    "maxPerTile": 28,
+    "topTiles": [
+     {
+      "tx": 0,
+      "tz": -1,
+      "n": 28
+     },
+     {
+      "tx": 6,
+      "tz": 15,
+      "n": 14
+     },
+     {
+      "tx": 6,
+      "tz": 0,
+      "n": 13
+     },
+     {
+      "tx": 2,
+      "tz": -3,
+      "n": 13
+     },
+     {
+      "tx": -5,
+      "tz": -16,
+      "n": 13
+     },
+     {
+      "tx": -3,
+      "tz": 7,
+      "n": 12
+     },
+     {
+      "tx": -5,
+      "tz": 10,
+      "n": 12
+     },
+     {
+      "tx": -1,
+      "tz": 15,
+      "n": 12
+     },
+     {
+      "tx": -12,
+      "tz": 14,
+      "n": 12
+     },
+     {
+      "tx": -1,
+      "tz": 0,
+      "n": 11
+     },
+     {
+      "tx": 7,
+      "tz": 15,
+      "n": 11
+     },
+     {
+      "tx": -2,
+      "tz": 11,
+      "n": 11
+     }
+    ]
+   },
+   "metro_station": {
+    "features": 267,
+    "tilesWithAtLeastOne": 204,
+    "maxPerTile": 4,
+    "topTiles": [
+     {
+      "tx": 0,
+      "tz": -1,
+      "n": 4
+     },
+     {
+      "tx": -1,
+      "tz": 0,
+      "n": 4
+     },
+     {
+      "tx": 1,
+      "tz": -2,
+      "n": 4
+     },
+     {
+      "tx": 2,
+      "tz": 1,
+      "n": 3
+     },
+     {
+      "tx": -5,
+      "tz": 0,
+      "n": 3
+     },
+     {
+      "tx": -4,
+      "tz": 1,
+      "n": 3
+     },
+     {
+      "tx": -1,
+      "tz": -1,
+      "n": 3
+     },
+     {
+      "tx": 0,
+      "tz": -2,
+      "n": 3
+     },
+     {
+      "tx": 0,
+      "tz": 1,
+      "n": 3
+     },
+     {
+      "tx": -1,
+      "tz": -3,
+      "n": 3
+     },
+     {
+      "tx": 2,
+      "tz": -1,
+      "n": 3
+     },
+     {
+      "tx": -11,
+      "tz": 2,
+      "n": 3
+     }
+    ]
+   },
+   "platform": {
+    "features": 304,
+    "tilesWithAtLeastOne": 105,
+    "maxPerTile": 13,
+    "topTiles": [
+     {
+      "tx": -1,
+      "tz": -4,
+      "n": 13
+     },
+     {
+      "tx": 3,
+      "tz": 1,
+      "n": 13
+     },
+     {
+      "tx": 4,
+      "tz": -6,
+      "n": 8
+     },
+     {
+      "tx": 4,
+      "tz": 4,
+      "n": 7
+     },
+     {
+      "tx": 4,
+      "tz": 2,
+      "n": 7
+     },
+     {
+      "tx": -4,
+      "tz": 7,
+      "n": 6
+     },
+     {
+      "tx": 10,
+      "tz": -1,
+      "n": 6
+     },
+     {
+      "tx": 11,
+      "tz": 0,
+      "n": 6
+     },
+     {
+      "tx": 7,
+      "tz": -1,
+      "n": 6
+     },
+     {
+      "tx": 6,
+      "tz": -3,
+      "n": 6
+     },
+     {
+      "tx": 8,
+      "tz": -1,
+      "n": 6
+     },
+     {
+      "tx": 5,
+      "tz": -7,
+      "n": 6
+     }
+    ]
+   },
+   "tram_stop": {
+    "features": 882,
+    "tilesWithAtLeastOne": 166,
+    "maxPerTile": 17,
+    "topTiles": [
+     {
+      "tx": -1,
+      "tz": -4,
+      "n": 17
+     },
+     {
+      "tx": 3,
+      "tz": 0,
+      "n": 16
+     },
+     {
+      "tx": 3,
+      "tz": 1,
+      "n": 15
+     },
+     {
+      "tx": -8,
+      "tz": -7,
+      "n": 14
+     },
+     {
+      "tx": -1,
+      "tz": -3,
+      "n": 13
+     },
+     {
+      "tx": 4,
+      "tz": -7,
+      "n": 11
+     },
+     {
+      "tx": 6,
+      "tz": -3,
+      "n": 11
+     },
+     {
+      "tx": 0,
+      "tz": 4,
+      "n": 11
+     },
+     {
+      "tx": 0,
+      "tz": 8,
+      "n": 11
+     },
+     {
+      "tx": 3,
+      "tz": -3,
+      "n": 11
+     },
+     {
+      "tx": 3,
+      "tz": -1,
+      "n": 10
+     },
+     {
+      "tx": -1,
+      "tz": 4,
+      "n": 10
+     }
+    ]
+   },
+   "bus_stop": {
+    "features": 11282,
+    "tilesWithAtLeastOne": 1096,
+    "maxPerTile": 44,
+    "topTiles": [
+     {
+      "tx": 1,
+      "tz": -8,
+      "n": 44
+     },
+     {
+      "tx": -12,
+      "tz": -12,
+      "n": 40
+     },
+     {
+      "tx": 8,
+      "tz": 8,
+      "n": 36
+     },
+     {
+      "tx": 11,
+      "tz": -6,
+      "n": 35
+     },
+     {
+      "tx": 6,
+      "tz": 15,
+      "n": 33
+     },
+     {
+      "tx": 12,
+      "tz": 0,
+      "n": 30
+     },
+     {
+      "tx": 14,
+      "tz": 8,
+      "n": 30
+     },
+     {
+      "tx": 2,
+      "tz": 1,
+      "n": 28
+     },
+     {
+      "tx": -4,
+      "tz": -5,
+      "n": 28
+     },
+     {
+      "tx": 11,
+      "tz": -7,
+      "n": 27
+     },
+     {
+      "tx": -9,
+      "tz": 10,
+      "n": 27
+     },
+     {
+      "tx": -4,
+      "tz": -1,
+      "n": 27
+     }
+    ]
+   },
+   "train_station_entrance": {
+    "features": 251,
+    "tilesWithAtLeastOne": 91,
+    "maxPerTile": 12,
+    "topTiles": [
+     {
+      "tx": -6,
+      "tz": 0,
+      "n": 12
+     },
+     {
+      "tx": -5,
+      "tz": -16,
+      "n": 8
+     },
+     {
+      "tx": -3,
+      "tz": -3,
+      "n": 7
+     },
+     {
+      "tx": 8,
+      "tz": 2,
+      "n": 6
+     },
+     {
+      "tx": -1,
+      "tz": -7,
+      "n": 6
+     },
+     {
+      "tx": -14,
+      "tz": -9,
+      "n": 6
+     },
+     {
+      "tx": -14,
+      "tz": 3,
+      "n": 6
+     },
+     {
+      "tx": 2,
+      "tz": -1,
+      "n": 5
+     },
+     {
+      "tx": -15,
+      "tz": 10,
+      "n": 5
+     },
+     {
+      "tx": 5,
+      "tz": 2,
+      "n": 5
+     },
+     {
+      "tx": -3,
+      "tz": -9,
+      "n": 5
+     },
+     {
+      "tx": -6,
+      "tz": -7,
+      "n": 4
+     }
+    ]
+   },
+   "bus_station": {
+    "features": 7,
+    "tilesWithAtLeastOne": 7,
+    "maxPerTile": 1,
+    "topTiles": [
+     {
+      "tx": 7,
+      "tz": 15,
+      "n": 1
+     },
+     {
+      "tx": 9,
+      "tz": 5,
+      "n": 1
+     },
+     {
+      "tx": 14,
+      "tz": 9,
+      "n": 1
+     },
+     {
+      "tx": -4,
+      "tz": 17,
+      "n": 1
+     },
+     {
+      "tx": 7,
+      "tz": -4,
+      "n": 1
+     },
+     {
+      "tx": 7,
+      "tz": -6,
+      "n": 1
+     },
+     {
+      "tx": 11,
+      "tz": -7,
+      "n": 1
+     }
+    ]
+   },
+   "way:platform": {
+    "features": 995,
+    "tilesWithAtLeastOne": 340,
+    "maxPerTile": 12,
+    "topTiles": [
+     {
+      "tx": 0,
+      "tz": 8,
+      "n": 12
+     },
+     {
+      "tx": 1,
+      "tz": 3,
+      "n": 12
+     },
+     {
+      "tx": 2,
+      "tz": -3,
+      "n": 10
+     },
+     {
+      "tx": -10,
+      "tz": -6,
+      "n": 10
+     },
+     {
+      "tx": -8,
+      "tz": -7,
+      "n": 10
+     },
+     {
+      "tx": 1,
+      "tz": 2,
+      "n": 10
+     },
+     {
+      "tx": -1,
+      "tz": -3,
+      "n": 10
+     },
+     {
+      "tx": 3,
+      "tz": -4,
+      "n": 10
+     },
+     {
+      "tx": 2,
+      "tz": -13,
+      "n": 9
+     },
+     {
+      "tx": 2,
+      "tz": 8,
+      "n": 9
+     },
+     {
+      "tx": -2,
+      "tz": -16,
+      "n": 9
+     },
+     {
+      "tx": 0,
+      "tz": 5,
+      "n": 9
+     }
+    ]
+   },
+   "way:rail_station": {
+    "features": 17,
+    "tilesWithAtLeastOne": 15,
+    "maxPerTile": 2,
+    "topTiles": [
+     {
+      "tx": -17,
+      "tz": -7,
+      "n": 2
+     },
+     {
+      "tx": -5,
+      "tz": 4,
+      "n": 2
+     },
+     {
+      "tx": -3,
+      "tz": -1,
+      "n": 1
+     },
+     {
+      "tx": 0,
+      "tz": 2,
+      "n": 1
+     },
+     {
+      "tx": 5,
+      "tz": -14,
+      "n": 1
+     },
+     {
+      "tx": -1,
+      "tz": 12,
+      "n": 1
+     },
+     {
+      "tx": 6,
+      "tz": -15,
+      "n": 1
+     },
+     {
+      "tx": 7,
+      "tz": -7,
+      "n": 1
+     },
+     {
+      "tx": -12,
+      "tz": -4,
+      "n": 1
+     },
+     {
+      "tx": 11,
+      "tz": -6,
+      "n": 1
+     },
+     {
+      "tx": 12,
+      "tz": -8,
+      "n": 1
+     },
+     {
+      "tx": 3,
+      "tz": 7,
+      "n": 1
+     }
+    ]
+   },
+   "way:bus_station": {
+    "features": 5,
+    "tilesWithAtLeastOne": 5,
+    "maxPerTile": 1,
+    "topTiles": [
+     {
+      "tx": -2,
+      "tz": 20,
+      "n": 1
+     },
+     {
+      "tx": 10,
+      "tz": 14,
+      "n": 1
+     },
+     {
+      "tx": -9,
+      "tz": -14,
+      "n": 1
+     },
+     {
+      "tx": -12,
+      "tz": 14,
+      "n": 1
+     },
+     {
+      "tx": -5,
+      "tz": -12,
+      "n": 1
+     }
+    ]
+   }
+  },
+  "tileTableFields": {
+   "me": "metro_entrance",
+   "ms": "metro_station",
+   "rs": "rail_station",
+   "te": "train_station_entrance",
+   "bs": "bus_station",
+   "tr": "tram_stop",
+   "bus": "bus_stop",
+   "pn": "platform node",
+   "sp": "stop_position",
+   "pw": "platform way (centroid)",
+   "w_bus_station": "bus_station way",
+   "w_rail_station": "rail_station way",
+   "w_metro_station": "metro_station way",
+   "all": "sum of all listed anchor counts (node + way)"
+  },
+  "tiles": [
+   {
+    "tx": -19,
+    "tz": -9,
+    "sp": 2,
+    "all": 2
+   },
+   {
+    "tx": -19,
+    "tz": -6,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": -19,
+    "tz": 7,
+    "sp": 6,
+    "bus": 2,
+    "all": 8
+   },
+   {
+    "tx": -19,
+    "tz": 8,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": -19,
+    "tz": 11,
+    "sp": 4,
+    "bus": 1,
+    "all": 5
+   },
+   {
+    "tx": -19,
+    "tz": 12,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": -19,
+    "tz": 13,
+    "sp": 3,
+    "all": 3
+   },
+   {
+    "tx": -19,
+    "tz": 16,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": -18,
+    "tz": -17,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -18,
+    "tz": -14,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -18,
+    "tz": -13,
+    "sp": 3,
+    "pn": 1,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -18,
+    "tz": -12,
+    "bus": 2,
+    "all": 2
+   },
+   {
+    "tx": -18,
+    "tz": -10,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -18,
+    "tz": -9,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -18,
+    "tz": -8,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -18,
+    "tz": -7,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -18,
+    "tz": -6,
+    "sp": 6,
+    "bus": 7,
+    "all": 13
+   },
+   {
+    "tx": -18,
+    "tz": -4,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -18,
+    "tz": 2,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -18,
+    "tz": 3,
+    "sp": 3,
+    "bus": 5,
+    "all": 8
+   },
+   {
+    "tx": -18,
+    "tz": 5,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -18,
+    "tz": 6,
+    "sp": 8,
+    "bus": 13,
+    "all": 21
+   },
+   {
+    "tx": -18,
+    "tz": 7,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -18,
+    "tz": 8,
+    "sp": 3,
+    "bus": 4,
+    "all": 7
+   },
+   {
+    "tx": -18,
+    "tz": 9,
+    "bus": 3,
+    "all": 3
+   },
+   {
+    "tx": -18,
+    "tz": 10,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -18,
+    "tz": 11,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -18,
+    "tz": 12,
+    "sp": 21,
+    "bus": 23,
+    "all": 44
+   },
+   {
+    "tx": -18,
+    "tz": 13,
+    "sp": 24,
+    "me": 5,
+    "ms": 1,
+    "bus": 22,
+    "pw": 1,
+    "all": 53
+   },
+   {
+    "tx": -18,
+    "tz": 14,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -18,
+    "tz": 16,
+    "sp": 2,
+    "bus": 3,
+    "all": 5
+   },
+   {
+    "tx": -17,
+    "tz": -17,
+    "sp": 4,
+    "pn": 2,
+    "bus": 2,
+    "all": 8
+   },
+   {
+    "tx": -17,
+    "tz": -15,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -17,
+    "tz": -13,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -17,
+    "tz": -12,
+    "sp": 9,
+    "me": 1,
+    "bus": 8,
+    "all": 18
+   },
+   {
+    "tx": -17,
+    "tz": -11,
+    "sp": 16,
+    "me": 4,
+    "ms": 1,
+    "bus": 15,
+    "pw": 1,
+    "all": 37
+   },
+   {
+    "tx": -17,
+    "tz": -10,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -17,
+    "tz": -9,
+    "sp": 15,
+    "bus": 13,
+    "all": 28
+   },
+   {
+    "tx": -17,
+    "tz": -8,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -17,
+    "tz": -7,
+    "rs": 1,
+    "sp": 19,
+    "bus": 17,
+    "te": 2,
+    "pw": 1,
+    "w_rail_station": 2,
+    "all": 42
+   },
+   {
+    "tx": -17,
+    "tz": -6,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -17,
+    "tz": -4,
+    "sp": 5,
+    "pn": 1,
+    "bus": 3,
+    "all": 9
+   },
+   {
+    "tx": -17,
+    "tz": -3,
+    "rs": 1,
+    "all": 1
+   },
+   {
+    "tx": -17,
+    "tz": 2,
+    "rs": 1,
+    "sp": 4,
+    "bus": 2,
+    "pw": 1,
+    "all": 8
+   },
+   {
+    "tx": -17,
+    "tz": 3,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -17,
+    "tz": 5,
+    "sp": 1,
+    "bus": 3,
+    "all": 4
+   },
+   {
+    "tx": -17,
+    "tz": 6,
+    "rs": 1,
+    "sp": 11,
+    "bus": 12,
+    "te": 2,
+    "pw": 2,
+    "all": 28
+   },
+   {
+    "tx": -17,
+    "tz": 7,
+    "sp": 10,
+    "bus": 12,
+    "all": 22
+   },
+   {
+    "tx": -17,
+    "tz": 8,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -17,
+    "tz": 10,
+    "sp": 6,
+    "bus": 6,
+    "te": 2,
+    "all": 14
+   },
+   {
+    "tx": -17,
+    "tz": 11,
+    "sp": 11,
+    "bus": 10,
+    "all": 21
+   },
+   {
+    "tx": -17,
+    "tz": 12,
+    "sp": 22,
+    "me": 2,
+    "ms": 1,
+    "bus": 22,
+    "pw": 1,
+    "all": 48
+   },
+   {
+    "tx": -17,
+    "tz": 13,
+    "sp": 5,
+    "bus": 6,
+    "all": 11
+   },
+   {
+    "tx": -17,
+    "tz": 14,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -17,
+    "tz": 15,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -17,
+    "tz": 16,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -17,
+    "tz": 17,
+    "sp": 13,
+    "bus": 12,
+    "all": 25
+   },
+   {
+    "tx": -17,
+    "tz": 18,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -17,
+    "tz": 19,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -17,
+    "tz": 20,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -16,
+    "tz": -17,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -16,
+    "tz": -16,
+    "sp": 1,
+    "pn": 1,
+    "all": 2
+   },
+   {
+    "tx": -16,
+    "tz": -15,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -16,
+    "tz": -14,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -16,
+    "tz": -12,
+    "sp": 7,
+    "bus": 8,
+    "all": 15
+   },
+   {
+    "tx": -16,
+    "tz": -11,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -16,
+    "tz": -10,
+    "sp": 18,
+    "me": 10,
+    "ms": 1,
+    "bus": 16,
+    "pw": 1,
+    "all": 46
+   },
+   {
+    "tx": -16,
+    "tz": -9,
+    "sp": 8,
+    "bus": 10,
+    "all": 18
+   },
+   {
+    "tx": -16,
+    "tz": -8,
+    "rs": 1,
+    "sp": 9,
+    "bus": 10,
+    "te": 3,
+    "pw": 1,
+    "all": 24
+   },
+   {
+    "tx": -16,
+    "tz": -7,
+    "sp": 7,
+    "bus": 11,
+    "all": 18
+   },
+   {
+    "tx": -16,
+    "tz": -6,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -16,
+    "tz": -5,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -16,
+    "tz": -4,
+    "sp": 4,
+    "bus": 5,
+    "all": 9
+   },
+   {
+    "tx": -16,
+    "tz": -3,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -16,
+    "tz": -2,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -16,
+    "tz": 0,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -16,
+    "tz": 3,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -16,
+    "tz": 4,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -16,
+    "tz": 5,
+    "sp": 3,
+    "bus": 2,
+    "all": 5
+   },
+   {
+    "tx": -16,
+    "tz": 6,
+    "sp": 4,
+    "bus": 7,
+    "all": 11
+   },
+   {
+    "tx": -16,
+    "tz": 7,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -16,
+    "tz": 10,
+    "rs": 1,
+    "sp": 8,
+    "bus": 4,
+    "pw": 2,
+    "all": 15
+   },
+   {
+    "tx": -16,
+    "tz": 11,
+    "sp": 10,
+    "me": 3,
+    "ms": 1,
+    "bus": 9,
+    "pw": 1,
+    "all": 24
+   },
+   {
+    "tx": -16,
+    "tz": 12,
+    "sp": 14,
+    "me": 2,
+    "bus": 13,
+    "all": 29
+   },
+   {
+    "tx": -16,
+    "tz": 13,
+    "sp": 3,
+    "bus": 4,
+    "all": 7
+   },
+   {
+    "tx": -16,
+    "tz": 16,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -16,
+    "tz": 17,
+    "sp": 9,
+    "bus": 10,
+    "all": 19
+   },
+   {
+    "tx": -16,
+    "tz": 18,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -16,
+    "tz": 19,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -16,
+    "tz": 20,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -15,
+    "tz": -17,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -15,
+    "tz": -16,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -15,
+    "tz": -15,
+    "sp": 13,
+    "bus": 12,
+    "all": 25
+   },
+   {
+    "tx": -15,
+    "tz": -12,
+    "sp": 6,
+    "bus": 5,
+    "all": 11
+   },
+   {
+    "tx": -15,
+    "tz": -11,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -15,
+    "tz": -10,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -15,
+    "tz": -9,
+    "rs": 1,
+    "sp": 10,
+    "me": 4,
+    "ms": 1,
+    "bus": 6,
+    "te": 1,
+    "pw": 2,
+    "all": 25
+   },
+   {
+    "tx": -15,
+    "tz": -8,
+    "rs": 1,
+    "sp": 9,
+    "me": 4,
+    "ms": 1,
+    "bus": 7,
+    "pw": 2,
+    "all": 24
+   },
+   {
+    "tx": -15,
+    "tz": -7,
+    "sp": 5,
+    "bus": 6,
+    "all": 11
+   },
+   {
+    "tx": -15,
+    "tz": -6,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -15,
+    "tz": -5,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -15,
+    "tz": -4,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -15,
+    "tz": -2,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -15,
+    "tz": -1,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -15,
+    "tz": 2,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -15,
+    "tz": 3,
+    "sp": 8,
+    "bus": 9,
+    "all": 17
+   },
+   {
+    "tx": -15,
+    "tz": 4,
+    "rs": 1,
+    "sp": 11,
+    "bus": 9,
+    "te": 3,
+    "pw": 2,
+    "all": 26
+   },
+   {
+    "tx": -15,
+    "tz": 5,
+    "sp": 2,
+    "bus": 4,
+    "all": 6
+   },
+   {
+    "tx": -15,
+    "tz": 6,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -15,
+    "tz": 7,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -15,
+    "tz": 8,
+    "sp": 1,
+    "pn": 1,
+    "all": 2
+   },
+   {
+    "tx": -15,
+    "tz": 10,
+    "rs": 1,
+    "sp": 7,
+    "bus": 2,
+    "te": 5,
+    "pw": 3,
+    "all": 18
+   },
+   {
+    "tx": -15,
+    "tz": 11,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -15,
+    "tz": 12,
+    "rs": 1,
+    "sp": 15,
+    "bus": 13,
+    "te": 1,
+    "pw": 1,
+    "all": 31
+   },
+   {
+    "tx": -15,
+    "tz": 13,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -15,
+    "tz": 14,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": -15,
+    "tz": 15,
+    "sp": 4,
+    "bus": 3,
+    "all": 7
+   },
+   {
+    "tx": -15,
+    "tz": 16,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -15,
+    "tz": 17,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -15,
+    "tz": 18,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -15,
+    "tz": 19,
+    "sp": 8,
+    "bus": 7,
+    "all": 15
+   },
+   {
+    "tx": -15,
+    "tz": 20,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": -14,
+    "tz": -18,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -14,
+    "tz": -17,
+    "sp": 17,
+    "bus": 18,
+    "all": 35
+   },
+   {
+    "tx": -14,
+    "tz": -16,
+    "sp": 17,
+    "bus": 18,
+    "all": 35
+   },
+   {
+    "tx": -14,
+    "tz": -15,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": -14,
+    "tz": -13,
+    "sp": 3,
+    "bus": 7,
+    "all": 10
+   },
+   {
+    "tx": -14,
+    "tz": -12,
+    "sp": 5,
+    "bus": 6,
+    "all": 11
+   },
+   {
+    "tx": -14,
+    "tz": -11,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -14,
+    "tz": -10,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -14,
+    "tz": -9,
+    "rs": 1,
+    "sp": 13,
+    "bus": 11,
+    "te": 6,
+    "all": 31
+   },
+   {
+    "tx": -14,
+    "tz": -7,
+    "sp": 19,
+    "tr": 2,
+    "bus": 19,
+    "pw": 2,
+    "all": 42
+   },
+   {
+    "tx": -14,
+    "tz": -6,
+    "sp": 18,
+    "me": 3,
+    "ms": 1,
+    "tr": 6,
+    "bus": 16,
+    "pw": 6,
+    "all": 50
+   },
+   {
+    "tx": -14,
+    "tz": -5,
+    "sp": 16,
+    "tr": 8,
+    "bus": 16,
+    "pw": 8,
+    "all": 48
+   },
+   {
+    "tx": -14,
+    "tz": -4,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -14,
+    "tz": -2,
+    "sp": 3,
+    "bus": 4,
+    "all": 7
+   },
+   {
+    "tx": -14,
+    "tz": -1,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -14,
+    "tz": 0,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -14,
+    "tz": 1,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -14,
+    "tz": 2,
+    "rs": 1,
+    "sp": 6,
+    "bus": 6,
+    "pw": 1,
+    "all": 14
+   },
+   {
+    "tx": -14,
+    "tz": 3,
+    "rs": 1,
+    "sp": 21,
+    "bus": 18,
+    "te": 6,
+    "pw": 2,
+    "all": 48
+   },
+   {
+    "tx": -14,
+    "tz": 4,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": -14,
+    "tz": 5,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -14,
+    "tz": 6,
+    "sp": 7,
+    "bus": 9,
+    "all": 16
+   },
+   {
+    "tx": -14,
+    "tz": 7,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -14,
+    "tz": 8,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -14,
+    "tz": 10,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -14,
+    "tz": 11,
+    "sp": 15,
+    "me": 4,
+    "ms": 1,
+    "bus": 15,
+    "pw": 1,
+    "all": 36
+   },
+   {
+    "tx": -14,
+    "tz": 12,
+    "sp": 15,
+    "pn": 3,
+    "bus": 12,
+    "all": 30
+   },
+   {
+    "tx": -14,
+    "tz": 13,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -14,
+    "tz": 15,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -14,
+    "tz": 16,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -14,
+    "tz": 18,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -14,
+    "tz": 20,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -13,
+    "tz": -18,
+    "sp": 3,
+    "bus": 4,
+    "all": 7
+   },
+   {
+    "tx": -13,
+    "tz": -17,
+    "sp": 9,
+    "bus": 10,
+    "all": 19
+   },
+   {
+    "tx": -13,
+    "tz": -16,
+    "sp": 17,
+    "pn": 1,
+    "bus": 19,
+    "all": 37
+   },
+   {
+    "tx": -13,
+    "tz": -15,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -13,
+    "tz": -14,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -13,
+    "tz": -12,
+    "sp": 10,
+    "pn": 1,
+    "tr": 5,
+    "bus": 10,
+    "pw": 3,
+    "all": 29
+   },
+   {
+    "tx": -13,
+    "tz": -11,
+    "sp": 19,
+    "pn": 1,
+    "tr": 9,
+    "bus": 19,
+    "pw": 5,
+    "all": 53
+   },
+   {
+    "tx": -13,
+    "tz": -10,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -13,
+    "tz": -9,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -13,
+    "tz": -8,
+    "sp": 4,
+    "bus": 5,
+    "all": 9
+   },
+   {
+    "tx": -13,
+    "tz": -7,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -13,
+    "tz": -6,
+    "sp": 14,
+    "me": 3,
+    "tr": 7,
+    "bus": 14,
+    "pw": 7,
+    "all": 45
+   },
+   {
+    "tx": -13,
+    "tz": -5,
+    "sp": 8,
+    "tr": 1,
+    "bus": 8,
+    "pw": 2,
+    "all": 19
+   },
+   {
+    "tx": -13,
+    "tz": -4,
+    "sp": 10,
+    "bus": 8,
+    "all": 18
+   },
+   {
+    "tx": -13,
+    "tz": -3,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -13,
+    "tz": -2,
+    "sp": 11,
+    "bus": 10,
+    "all": 21
+   },
+   {
+    "tx": -13,
+    "tz": -1,
+    "sp": 20,
+    "me": 4,
+    "ms": 1,
+    "bus": 18,
+    "pw": 1,
+    "all": 44
+   },
+   {
+    "tx": -13,
+    "tz": 0,
+    "sp": 19,
+    "me": 4,
+    "bus": 19,
+    "all": 42
+   },
+   {
+    "tx": -13,
+    "tz": 1,
+    "sp": 22,
+    "me": 4,
+    "ms": 1,
+    "bus": 20,
+    "pw": 1,
+    "all": 48
+   },
+   {
+    "tx": -13,
+    "tz": 2,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": -13,
+    "tz": 3,
+    "rs": 1,
+    "sp": 17,
+    "bus": 11,
+    "te": 4,
+    "pw": 2,
+    "all": 35
+   },
+   {
+    "tx": -13,
+    "tz": 4,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -13,
+    "tz": 5,
+    "sp": 3,
+    "bus": 4,
+    "all": 7
+   },
+   {
+    "tx": -13,
+    "tz": 6,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -13,
+    "tz": 7,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -13,
+    "tz": 8,
+    "sp": 7,
+    "bus": 6,
+    "all": 13
+   },
+   {
+    "tx": -13,
+    "tz": 9,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -13,
+    "tz": 10,
+    "sp": 15,
+    "me": 4,
+    "ms": 1,
+    "bus": 13,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": -13,
+    "tz": 11,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -13,
+    "tz": 12,
+    "sp": 13,
+    "pn": 1,
+    "bus": 12,
+    "all": 26
+   },
+   {
+    "tx": -13,
+    "tz": 13,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -13,
+    "tz": 14,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -13,
+    "tz": 15,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -13,
+    "tz": 16,
+    "sp": 9,
+    "me": 2,
+    "ms": 1,
+    "bus": 7,
+    "pw": 1,
+    "all": 20
+   },
+   {
+    "tx": -13,
+    "tz": 17,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -13,
+    "tz": 19,
+    "bus": 4,
+    "all": 4
+   },
+   {
+    "tx": -13,
+    "tz": 20,
+    "bus": 5,
+    "all": 5
+   },
+   {
+    "tx": -12,
+    "tz": -18,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": -12,
+    "tz": -17,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -12,
+    "tz": -16,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -12,
+    "tz": -15,
+    "sp": 11,
+    "bus": 13,
+    "all": 24
+   },
+   {
+    "tx": -12,
+    "tz": -14,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -12,
+    "tz": -13,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -12,
+    "tz": -12,
+    "sp": 42,
+    "me": 4,
+    "ms": 1,
+    "pn": 1,
+    "tr": 4,
+    "bus": 40,
+    "pw": 4,
+    "all": 96
+   },
+   {
+    "tx": -12,
+    "tz": -11,
+    "sp": 11,
+    "tr": 2,
+    "bus": 11,
+    "pw": 2,
+    "all": 26
+   },
+   {
+    "tx": -12,
+    "tz": -10,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -12,
+    "tz": -9,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -12,
+    "tz": -8,
+    "sp": 22,
+    "me": 3,
+    "ms": 1,
+    "bus": 21,
+    "pw": 1,
+    "all": 48
+   },
+   {
+    "tx": -12,
+    "tz": -7,
+    "sp": 9,
+    "me": 7,
+    "ms": 1,
+    "bus": 6,
+    "pw": 1,
+    "all": 24
+   },
+   {
+    "tx": -12,
+    "tz": -6,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -12,
+    "tz": -4,
+    "sp": 5,
+    "bus": 5,
+    "w_rail_station": 1,
+    "all": 11
+   },
+   {
+    "tx": -12,
+    "tz": -3,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -12,
+    "tz": -2,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -12,
+    "tz": -1,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -12,
+    "tz": 0,
+    "rs": 1,
+    "sp": 13,
+    "bus": 13,
+    "all": 27
+   },
+   {
+    "tx": -12,
+    "tz": 1,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -12,
+    "tz": 2,
+    "sp": 21,
+    "bus": 21,
+    "all": 42
+   },
+   {
+    "tx": -12,
+    "tz": 3,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": -12,
+    "tz": 4,
+    "sp": 13,
+    "bus": 12,
+    "all": 25
+   },
+   {
+    "tx": -12,
+    "tz": 5,
+    "sp": 3,
+    "bus": 2,
+    "all": 5
+   },
+   {
+    "tx": -12,
+    "tz": 6,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -12,
+    "tz": 7,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -12,
+    "tz": 8,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -12,
+    "tz": 9,
+    "rs": 1,
+    "sp": 12,
+    "bus": 9,
+    "te": 3,
+    "pw": 2,
+    "all": 27
+   },
+   {
+    "tx": -12,
+    "tz": 10,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -12,
+    "tz": 13,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -12,
+    "tz": 14,
+    "sp": 15,
+    "me": 12,
+    "ms": 1,
+    "bus": 13,
+    "pw": 5,
+    "w_bus_station": 1,
+    "all": 47
+   },
+   {
+    "tx": -12,
+    "tz": 16,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -12,
+    "tz": 17,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -12,
+    "tz": 18,
+    "sp": 4,
+    "me": 2,
+    "ms": 1,
+    "bus": 2,
+    "pw": 1,
+    "all": 10
+   },
+   {
+    "tx": -12,
+    "tz": 19,
+    "bus": 4,
+    "all": 4
+   },
+   {
+    "tx": -11,
+    "tz": -17,
+    "sp": 2,
+    "bus": 3,
+    "all": 5
+   },
+   {
+    "tx": -11,
+    "tz": -16,
+    "sp": 14,
+    "bus": 15,
+    "te": 4,
+    "pw": 3,
+    "all": 36
+   },
+   {
+    "tx": -11,
+    "tz": -15,
+    "sp": 18,
+    "bus": 18,
+    "te": 1,
+    "all": 37
+   },
+   {
+    "tx": -11,
+    "tz": -14,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -11,
+    "tz": -13,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -11,
+    "tz": -12,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -11,
+    "tz": -11,
+    "sp": 20,
+    "me": 9,
+    "ms": 1,
+    "tr": 2,
+    "bus": 18,
+    "pw": 3,
+    "all": 53
+   },
+   {
+    "tx": -11,
+    "tz": -10,
+    "sp": 8,
+    "pn": 1,
+    "tr": 4,
+    "bus": 7,
+    "pw": 2,
+    "all": 22
+   },
+   {
+    "tx": -11,
+    "tz": -9,
+    "sp": 5,
+    "pn": 5,
+    "tr": 8,
+    "bus": 5,
+    "pw": 1,
+    "all": 24
+   },
+   {
+    "tx": -11,
+    "tz": -8,
+    "rs": 1,
+    "sp": 18,
+    "me": 3,
+    "pn": 1,
+    "tr": 4,
+    "bus": 16,
+    "te": 3,
+    "pw": 1,
+    "all": 47
+   },
+   {
+    "tx": -11,
+    "tz": -7,
+    "pn": 2,
+    "tr": 2,
+    "bus": 1,
+    "all": 5
+   },
+   {
+    "tx": -11,
+    "tz": -6,
+    "sp": 4,
+    "tr": 2,
+    "bus": 4,
+    "pw": 1,
+    "all": 11
+   },
+   {
+    "tx": -11,
+    "tz": -5,
+    "pn": 1,
+    "tr": 2,
+    "pw": 1,
+    "all": 4
+   },
+   {
+    "tx": -11,
+    "tz": -4,
+    "sp": 4,
+    "bus": 3,
+    "all": 7
+   },
+   {
+    "tx": -11,
+    "tz": -3,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -11,
+    "tz": -1,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -11,
+    "tz": 0,
+    "sp": 6,
+    "bus": 7,
+    "all": 13
+   },
+   {
+    "tx": -11,
+    "tz": 1,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -11,
+    "tz": 2,
+    "sp": 20,
+    "me": 9,
+    "ms": 3,
+    "bus": 15,
+    "pw": 4,
+    "all": 51
+   },
+   {
+    "tx": -11,
+    "tz": 3,
+    "rs": 1,
+    "sp": 22,
+    "me": 2,
+    "bus": 19,
+    "te": 3,
+    "pw": 1,
+    "all": 48
+   },
+   {
+    "tx": -11,
+    "tz": 4,
+    "sp": 12,
+    "me": 2,
+    "ms": 1,
+    "bus": 11,
+    "pw": 2,
+    "all": 28
+   },
+   {
+    "tx": -11,
+    "tz": 5,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -11,
+    "tz": 6,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -11,
+    "tz": 7,
+    "rs": 1,
+    "sp": 15,
+    "bus": 11,
+    "te": 2,
+    "pw": 2,
+    "all": 31
+   },
+   {
+    "tx": -11,
+    "tz": 8,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -11,
+    "tz": 9,
+    "sp": 17,
+    "me": 4,
+    "ms": 1,
+    "bus": 15,
+    "pw": 1,
+    "all": 38
+   },
+   {
+    "tx": -11,
+    "tz": 10,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -11,
+    "tz": 13,
+    "sp": 5,
+    "me": 2,
+    "ms": 1,
+    "bus": 3,
+    "pw": 1,
+    "all": 12
+   },
+   {
+    "tx": -11,
+    "tz": 14,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -11,
+    "tz": 15,
+    "sp": 5,
+    "bus": 8,
+    "all": 13
+   },
+   {
+    "tx": -11,
+    "tz": 16,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -11,
+    "tz": 17,
+    "sp": 2,
+    "bus": 4,
+    "all": 6
+   },
+   {
+    "tx": -11,
+    "tz": 18,
+    "sp": 6,
+    "bus": 9,
+    "all": 15
+   },
+   {
+    "tx": -11,
+    "tz": 19,
+    "bus": 2,
+    "all": 2
+   },
+   {
+    "tx": -11,
+    "tz": 20,
+    "sp": 4,
+    "bus": 3,
+    "all": 7
+   },
+   {
+    "tx": -10,
+    "tz": -17,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -10,
+    "tz": -16,
+    "sp": 9,
+    "bus": 11,
+    "all": 20
+   },
+   {
+    "tx": -10,
+    "tz": -15,
+    "rs": 3,
+    "sp": 4,
+    "bus": 1,
+    "te": 2,
+    "pw": 4,
+    "all": 14
+   },
+   {
+    "tx": -10,
+    "tz": -14,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -10,
+    "tz": -13,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -10,
+    "tz": -12,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -10,
+    "tz": -11,
+    "sp": 4,
+    "bus": 7,
+    "all": 11
+   },
+   {
+    "tx": -10,
+    "tz": -10,
+    "sp": 9,
+    "bus": 14,
+    "all": 23
+   },
+   {
+    "tx": -10,
+    "tz": -9,
+    "sp": 6,
+    "pn": 1,
+    "bus": 6,
+    "all": 13
+   },
+   {
+    "tx": -10,
+    "tz": -8,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -10,
+    "tz": -7,
+    "rs": 1,
+    "sp": 9,
+    "tr": 4,
+    "bus": 7,
+    "te": 1,
+    "pw": 5,
+    "all": 27
+   },
+   {
+    "tx": -10,
+    "tz": -6,
+    "sp": 24,
+    "me": 4,
+    "ms": 1,
+    "pn": 2,
+    "tr": 7,
+    "bus": 23,
+    "te": 1,
+    "pw": 10,
+    "all": 72
+   },
+   {
+    "tx": -10,
+    "tz": -5,
+    "sp": 12,
+    "tr": 2,
+    "bus": 12,
+    "pw": 2,
+    "all": 28
+   },
+   {
+    "tx": -10,
+    "tz": -4,
+    "sp": 17,
+    "tr": 4,
+    "bus": 17,
+    "pw": 4,
+    "all": 42
+   },
+   {
+    "tx": -10,
+    "tz": -3,
+    "sp": 19,
+    "pn": 1,
+    "tr": 3,
+    "bus": 19,
+    "pw": 1,
+    "all": 43
+   },
+   {
+    "tx": -10,
+    "tz": -2,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -10,
+    "tz": -1,
+    "sp": 2,
+    "bus": 4,
+    "all": 6
+   },
+   {
+    "tx": -10,
+    "tz": 0,
+    "sp": 6,
+    "me": 4,
+    "ms": 1,
+    "bus": 4,
+    "pw": 2,
+    "all": 17
+   },
+   {
+    "tx": -10,
+    "tz": 1,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -10,
+    "tz": 2,
+    "sp": 18,
+    "me": 5,
+    "ms": 1,
+    "bus": 16,
+    "all": 40
+   },
+   {
+    "tx": -10,
+    "tz": 3,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -10,
+    "tz": 4,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -10,
+    "tz": 5,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": -10,
+    "tz": 6,
+    "rs": 1,
+    "sp": 24,
+    "me": 7,
+    "ms": 1,
+    "bus": 19,
+    "te": 1,
+    "pw": 3,
+    "all": 56
+   },
+   {
+    "tx": -10,
+    "tz": 7,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -10,
+    "tz": 8,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -10,
+    "tz": 9,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -10,
+    "tz": 10,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -10,
+    "tz": 11,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -10,
+    "tz": 12,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -10,
+    "tz": 13,
+    "sp": 1,
+    "bus": 2,
+    "all": 3
+   },
+   {
+    "tx": -10,
+    "tz": 14,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -10,
+    "tz": 15,
+    "sp": 7,
+    "bus": 6,
+    "all": 13
+   },
+   {
+    "tx": -10,
+    "tz": 16,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -10,
+    "tz": 17,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -10,
+    "tz": 18,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -10,
+    "tz": 19,
+    "sp": 15,
+    "me": 2,
+    "ms": 1,
+    "bus": 13,
+    "pw": 1,
+    "all": 32
+   },
+   {
+    "tx": -10,
+    "tz": 20,
+    "sp": 14,
+    "me": 2,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 32
+   },
+   {
+    "tx": -9,
+    "tz": -18,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -9,
+    "tz": -17,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": -9,
+    "tz": -16,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -9,
+    "tz": -15,
+    "sp": 9,
+    "pn": 1,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -9,
+    "tz": -14,
+    "sp": 20,
+    "me": 6,
+    "ms": 1,
+    "bus": 18,
+    "te": 3,
+    "pw": 2,
+    "w_bus_station": 1,
+    "all": 51
+   },
+   {
+    "tx": -9,
+    "tz": -13,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": -9,
+    "tz": -12,
+    "sp": 21,
+    "me": 2,
+    "ms": 1,
+    "bus": 19,
+    "pw": 1,
+    "all": 44
+   },
+   {
+    "tx": -9,
+    "tz": -11,
+    "sp": 14,
+    "me": 4,
+    "ms": 1,
+    "bus": 12,
+    "pw": 2,
+    "all": 33
+   },
+   {
+    "tx": -9,
+    "tz": -10,
+    "sp": 3,
+    "me": 2,
+    "bus": 6,
+    "all": 11
+   },
+   {
+    "tx": -9,
+    "tz": -9,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -9,
+    "tz": -7,
+    "sp": 7,
+    "me": 1,
+    "bus": 6,
+    "all": 14
+   },
+   {
+    "tx": -9,
+    "tz": -6,
+    "sp": 14,
+    "pn": 1,
+    "tr": 6,
+    "bus": 14,
+    "pw": 5,
+    "all": 40
+   },
+   {
+    "tx": -9,
+    "tz": -5,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -9,
+    "tz": -4,
+    "sp": 15,
+    "me": 4,
+    "ms": 1,
+    "bus": 12,
+    "all": 32
+   },
+   {
+    "tx": -9,
+    "tz": -3,
+    "sp": 15,
+    "me": 2,
+    "ms": 1,
+    "bus": 15,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": -9,
+    "tz": -2,
+    "sp": 16,
+    "bus": 15,
+    "all": 31
+   },
+   {
+    "tx": -9,
+    "tz": -1,
+    "sp": 14,
+    "me": 4,
+    "ms": 1,
+    "bus": 12,
+    "all": 31
+   },
+   {
+    "tx": -9,
+    "tz": 0,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": -9,
+    "tz": 1,
+    "sp": 21,
+    "me": 4,
+    "ms": 1,
+    "bus": 20,
+    "all": 46
+   },
+   {
+    "tx": -9,
+    "tz": 2,
+    "rs": 1,
+    "sp": 18,
+    "me": 1,
+    "ms": 1,
+    "bus": 11,
+    "te": 1,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": -9,
+    "tz": 3,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -9,
+    "tz": 4,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -9,
+    "tz": 5,
+    "rs": 1,
+    "sp": 12,
+    "bus": 10,
+    "te": 2,
+    "pw": 2,
+    "all": 27
+   },
+   {
+    "tx": -9,
+    "tz": 6,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -9,
+    "tz": 7,
+    "sp": 19,
+    "me": 6,
+    "ms": 2,
+    "bus": 15,
+    "pw": 2,
+    "all": 44
+   },
+   {
+    "tx": -9,
+    "tz": 8,
+    "sp": 11,
+    "bus": 10,
+    "all": 21
+   },
+   {
+    "tx": -9,
+    "tz": 9,
+    "sp": 20,
+    "me": 4,
+    "bus": 20,
+    "all": 44
+   },
+   {
+    "tx": -9,
+    "tz": 10,
+    "sp": 29,
+    "me": 4,
+    "ms": 1,
+    "bus": 27,
+    "all": 61
+   },
+   {
+    "tx": -9,
+    "tz": 11,
+    "sp": 14,
+    "me": 3,
+    "ms": 1,
+    "bus": 12,
+    "pw": 1,
+    "all": 31
+   },
+   {
+    "tx": -9,
+    "tz": 12,
+    "sp": 6,
+    "me": 5,
+    "bus": 5,
+    "all": 16
+   },
+   {
+    "tx": -9,
+    "tz": 13,
+    "sp": 19,
+    "bus": 18,
+    "all": 37
+   },
+   {
+    "tx": -9,
+    "tz": 14,
+    "sp": 16,
+    "me": 3,
+    "ms": 2,
+    "bus": 12,
+    "pw": 2,
+    "all": 35
+   },
+   {
+    "tx": -9,
+    "tz": 15,
+    "sp": 6,
+    "bus": 9,
+    "all": 15
+   },
+   {
+    "tx": -9,
+    "tz": 16,
+    "sp": 13,
+    "me": 1,
+    "bus": 13,
+    "all": 27
+   },
+   {
+    "tx": -9,
+    "tz": 17,
+    "sp": 5,
+    "me": 1,
+    "ms": 1,
+    "bus": 4,
+    "pw": 1,
+    "all": 12
+   },
+   {
+    "tx": -9,
+    "tz": 18,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -9,
+    "tz": 19,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -9,
+    "tz": 20,
+    "sp": 7,
+    "bus": 5,
+    "all": 12
+   },
+   {
+    "tx": -8,
+    "tz": -18,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": -8,
+    "tz": -17,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -8,
+    "tz": -15,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -8,
+    "tz": -14,
+    "rs": 1,
+    "sp": 18,
+    "bus": 16,
+    "pw": 2,
+    "all": 37
+   },
+   {
+    "tx": -8,
+    "tz": -13,
+    "sp": 13,
+    "bus": 12,
+    "all": 25
+   },
+   {
+    "tx": -8,
+    "tz": -12,
+    "sp": 12,
+    "bus": 13,
+    "all": 25
+   },
+   {
+    "tx": -8,
+    "tz": -11,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -8,
+    "tz": -10,
+    "sp": 24,
+    "me": 2,
+    "ms": 1,
+    "bus": 22,
+    "pw": 1,
+    "all": 50
+   },
+   {
+    "tx": -8,
+    "tz": -9,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -8,
+    "tz": -8,
+    "rs": 1,
+    "sp": 12,
+    "me": 2,
+    "bus": 11,
+    "pw": 3,
+    "all": 29
+   },
+   {
+    "tx": -8,
+    "tz": -7,
+    "rs": 2,
+    "sp": 16,
+    "me": 8,
+    "ms": 1,
+    "pn": 4,
+    "tr": 14,
+    "bus": 11,
+    "te": 4,
+    "pw": 10,
+    "all": 70
+   },
+   {
+    "tx": -8,
+    "tz": -6,
+    "rs": 1,
+    "sp": 11,
+    "pn": 2,
+    "tr": 6,
+    "bus": 11,
+    "pw": 4,
+    "all": 35
+   },
+   {
+    "tx": -8,
+    "tz": -5,
+    "rs": 1,
+    "sp": 27,
+    "me": 11,
+    "ms": 1,
+    "bus": 23,
+    "pw": 3,
+    "all": 66
+   },
+   {
+    "tx": -8,
+    "tz": -4,
+    "sp": 11,
+    "me": 1,
+    "bus": 11,
+    "all": 23
+   },
+   {
+    "tx": -8,
+    "tz": -3,
+    "sp": 17,
+    "me": 8,
+    "ms": 1,
+    "bus": 16,
+    "all": 42
+   },
+   {
+    "tx": -8,
+    "tz": -2,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": -8,
+    "tz": -1,
+    "sp": 7,
+    "bus": 8,
+    "all": 15
+   },
+   {
+    "tx": -8,
+    "tz": 0,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -8,
+    "tz": 1,
+    "sp": 18,
+    "me": 4,
+    "ms": 1,
+    "bus": 16,
+    "all": 39
+   },
+   {
+    "tx": -8,
+    "tz": 2,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -8,
+    "tz": 3,
+    "rs": 1,
+    "sp": 12,
+    "me": 2,
+    "ms": 1,
+    "bus": 6,
+    "te": 1,
+    "pw": 2,
+    "all": 25
+   },
+   {
+    "tx": -8,
+    "tz": 4,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -8,
+    "tz": 5,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -8,
+    "tz": 6,
+    "sp": 20,
+    "me": 7,
+    "ms": 1,
+    "bus": 19,
+    "all": 47
+   },
+   {
+    "tx": -8,
+    "tz": 7,
+    "sp": 7,
+    "me": 1,
+    "bus": 6,
+    "all": 14
+   },
+   {
+    "tx": -8,
+    "tz": 8,
+    "sp": 10,
+    "me": 1,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -8,
+    "tz": 9,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -8,
+    "tz": 10,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -8,
+    "tz": 11,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -8,
+    "tz": 12,
+    "sp": 9,
+    "bus": 10,
+    "all": 19
+   },
+   {
+    "tx": -8,
+    "tz": 13,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -8,
+    "tz": 14,
+    "sp": 11,
+    "me": 2,
+    "bus": 11,
+    "all": 24
+   },
+   {
+    "tx": -8,
+    "tz": 15,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -8,
+    "tz": 16,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -8,
+    "tz": 19,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -8,
+    "tz": 20,
+    "sp": 11,
+    "bus": 9,
+    "all": 20
+   },
+   {
+    "tx": -7,
+    "tz": -15,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -7,
+    "tz": -14,
+    "sp": 13,
+    "bus": 14,
+    "all": 27
+   },
+   {
+    "tx": -7,
+    "tz": -13,
+    "rs": 1,
+    "sp": 18,
+    "bus": 16,
+    "te": 2,
+    "pw": 2,
+    "all": 39
+   },
+   {
+    "tx": -7,
+    "tz": -12,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -7,
+    "tz": -11,
+    "sp": 14,
+    "bus": 13,
+    "all": 27
+   },
+   {
+    "tx": -7,
+    "tz": -10,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -7,
+    "tz": -9,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -7,
+    "tz": -8,
+    "sp": 13,
+    "pn": 3,
+    "tr": 8,
+    "bus": 12,
+    "pw": 4,
+    "all": 40
+   },
+   {
+    "tx": -7,
+    "tz": -7,
+    "sp": 8,
+    "pn": 1,
+    "tr": 2,
+    "bus": 9,
+    "pw": 1,
+    "all": 21
+   },
+   {
+    "tx": -7,
+    "tz": -6,
+    "sp": 25,
+    "me": 8,
+    "ms": 1,
+    "tr": 4,
+    "bus": 23,
+    "pw": 5,
+    "all": 66
+   },
+   {
+    "tx": -7,
+    "tz": -5,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -7,
+    "tz": -4,
+    "rs": 1,
+    "sp": 15,
+    "me": 3,
+    "bus": 13,
+    "pw": 2,
+    "all": 34
+   },
+   {
+    "tx": -7,
+    "tz": -3,
+    "rs": 1,
+    "sp": 16,
+    "me": 6,
+    "bus": 12,
+    "all": 35
+   },
+   {
+    "tx": -7,
+    "tz": -2,
+    "rs": 1,
+    "sp": 11,
+    "ms": 1,
+    "bus": 9,
+    "pw": 1,
+    "all": 23
+   },
+   {
+    "tx": -7,
+    "tz": -1,
+    "sp": 19,
+    "bus": 16,
+    "all": 35
+   },
+   {
+    "tx": -7,
+    "tz": 0,
+    "sp": 18,
+    "me": 3,
+    "bus": 18,
+    "all": 39
+   },
+   {
+    "tx": -7,
+    "tz": 1,
+    "rs": 1,
+    "sp": 15,
+    "me": 3,
+    "ms": 1,
+    "bus": 10,
+    "te": 3,
+    "pw": 4,
+    "all": 37
+   },
+   {
+    "tx": -7,
+    "tz": 2,
+    "rs": 1,
+    "sp": 14,
+    "me": 6,
+    "ms": 2,
+    "bus": 9,
+    "all": 32
+   },
+   {
+    "tx": -7,
+    "tz": 3,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -7,
+    "tz": 4,
+    "sp": 11,
+    "bus": 12,
+    "all": 23
+   },
+   {
+    "tx": -7,
+    "tz": 5,
+    "sp": 20,
+    "me": 6,
+    "ms": 1,
+    "bus": 18,
+    "all": 45
+   },
+   {
+    "tx": -7,
+    "tz": 6,
+    "sp": 19,
+    "bus": 20,
+    "all": 39
+   },
+   {
+    "tx": -7,
+    "tz": 7,
+    "sp": 5,
+    "bus": 4,
+    "all": 9
+   },
+   {
+    "tx": -7,
+    "tz": 8,
+    "sp": 24,
+    "me": 9,
+    "ms": 2,
+    "bus": 21,
+    "pw": 1,
+    "all": 57
+   },
+   {
+    "tx": -7,
+    "tz": 9,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -7,
+    "tz": 10,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -7,
+    "tz": 11,
+    "sp": 16,
+    "me": 2,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": -7,
+    "tz": 12,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -7,
+    "tz": 13,
+    "sp": 8,
+    "me": 3,
+    "ms": 1,
+    "bus": 5,
+    "pw": 1,
+    "all": 18
+   },
+   {
+    "tx": -7,
+    "tz": 14,
+    "sp": 16,
+    "me": 6,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 38
+   },
+   {
+    "tx": -7,
+    "tz": 15,
+    "sp": 7,
+    "me": 3,
+    "bus": 7,
+    "all": 17
+   },
+   {
+    "tx": -7,
+    "tz": 16,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -7,
+    "tz": 17,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": -6,
+    "tz": -18,
+    "sp": 2,
+    "all": 2
+   },
+   {
+    "tx": -6,
+    "tz": -16,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -6,
+    "tz": -15,
+    "sp": 23,
+    "bus": 23,
+    "all": 46
+   },
+   {
+    "tx": -6,
+    "tz": -14,
+    "sp": 18,
+    "bus": 17,
+    "all": 35
+   },
+   {
+    "tx": -6,
+    "tz": -13,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -6,
+    "tz": -12,
+    "rs": 1,
+    "sp": 10,
+    "bus": 8,
+    "te": 2,
+    "pw": 2,
+    "all": 23
+   },
+   {
+    "tx": -6,
+    "tz": -11,
+    "sp": 8,
+    "bus": 9,
+    "all": 17
+   },
+   {
+    "tx": -6,
+    "tz": -10,
+    "rs": 2,
+    "sp": 16,
+    "me": 2,
+    "tr": 4,
+    "bus": 14,
+    "pw": 6,
+    "all": 44
+   },
+   {
+    "tx": -6,
+    "tz": -9,
+    "sp": 10,
+    "tr": 8,
+    "bus": 11,
+    "pw": 8,
+    "all": 37
+   },
+   {
+    "tx": -6,
+    "tz": -8,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -6,
+    "tz": -7,
+    "rs": 2,
+    "sp": 9,
+    "bus": 7,
+    "te": 4,
+    "pw": 3,
+    "all": 25
+   },
+   {
+    "tx": -6,
+    "tz": -6,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -6,
+    "tz": -5,
+    "sp": 10,
+    "me": 4,
+    "ms": 1,
+    "bus": 8,
+    "pw": 1,
+    "all": 24
+   },
+   {
+    "tx": -6,
+    "tz": -4,
+    "sp": 9,
+    "me": 2,
+    "ms": 1,
+    "bus": 7,
+    "all": 19
+   },
+   {
+    "tx": -6,
+    "tz": -3,
+    "sp": 23,
+    "me": 4,
+    "ms": 2,
+    "bus": 20,
+    "all": 49
+   },
+   {
+    "tx": -6,
+    "tz": -2,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -6,
+    "tz": -1,
+    "rs": 1,
+    "sp": 21,
+    "me": 4,
+    "ms": 1,
+    "bus": 17,
+    "pw": 4,
+    "all": 48
+   },
+   {
+    "tx": -6,
+    "tz": 0,
+    "rs": 3,
+    "sp": 27,
+    "me": 8,
+    "ms": 1,
+    "bus": 17,
+    "te": 12,
+    "pw": 6,
+    "all": 74
+   },
+   {
+    "tx": -6,
+    "tz": 1,
+    "rs": 2,
+    "sp": 14,
+    "me": 5,
+    "ms": 1,
+    "bus": 8,
+    "te": 1,
+    "pw": 5,
+    "all": 36
+   },
+   {
+    "tx": -6,
+    "tz": 2,
+    "rs": 1,
+    "sp": 11,
+    "bus": 10,
+    "te": 3,
+    "pw": 2,
+    "all": 27
+   },
+   {
+    "tx": -6,
+    "tz": 3,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -6,
+    "tz": 4,
+    "sp": 12,
+    "bus": 11,
+    "all": 23
+   },
+   {
+    "tx": -6,
+    "tz": 5,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -6,
+    "tz": 6,
+    "sp": 14,
+    "me": 6,
+    "ms": 1,
+    "bus": 12,
+    "all": 33
+   },
+   {
+    "tx": -6,
+    "tz": 7,
+    "sp": 14,
+    "bus": 15,
+    "all": 29
+   },
+   {
+    "tx": -6,
+    "tz": 8,
+    "sp": 20,
+    "me": 1,
+    "bus": 19,
+    "all": 40
+   },
+   {
+    "tx": -6,
+    "tz": 9,
+    "sp": 18,
+    "me": 7,
+    "ms": 2,
+    "pn": 2,
+    "bus": 13,
+    "pw": 2,
+    "all": 44
+   },
+   {
+    "tx": -6,
+    "tz": 10,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -6,
+    "tz": 11,
+    "sp": 11,
+    "bus": 12,
+    "all": 23
+   },
+   {
+    "tx": -6,
+    "tz": 12,
+    "sp": 16,
+    "me": 8,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 40
+   },
+   {
+    "tx": -6,
+    "tz": 13,
+    "sp": 14,
+    "me": 7,
+    "bus": 15,
+    "all": 36
+   },
+   {
+    "tx": -6,
+    "tz": 14,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -6,
+    "tz": 15,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -6,
+    "tz": 16,
+    "sp": 22,
+    "me": 8,
+    "ms": 1,
+    "bus": 20,
+    "pw": 1,
+    "all": 52
+   },
+   {
+    "tx": -6,
+    "tz": 17,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -5,
+    "tz": -18,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -5,
+    "tz": -17,
+    "rs": 1,
+    "sp": 17,
+    "bus": 15,
+    "te": 3,
+    "all": 36
+   },
+   {
+    "tx": -5,
+    "tz": -16,
+    "rs": 1,
+    "sp": 22,
+    "me": 13,
+    "ms": 1,
+    "bus": 18,
+    "te": 8,
+    "pw": 4,
+    "all": 67
+   },
+   {
+    "tx": -5,
+    "tz": -15,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -5,
+    "tz": -14,
+    "sp": 12,
+    "me": 4,
+    "ms": 1,
+    "bus": 11,
+    "pw": 1,
+    "all": 29
+   },
+   {
+    "tx": -5,
+    "tz": -13,
+    "sp": 19,
+    "me": 2,
+    "ms": 1,
+    "bus": 18,
+    "all": 40
+   },
+   {
+    "tx": -5,
+    "tz": -12,
+    "sp": 10,
+    "me": 3,
+    "bus": 9,
+    "w_bus_station": 1,
+    "all": 23
+   },
+   {
+    "tx": -5,
+    "tz": -11,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -5,
+    "tz": -10,
+    "rs": 1,
+    "sp": 21,
+    "bus": 18,
+    "pw": 2,
+    "all": 42
+   },
+   {
+    "tx": -5,
+    "tz": -9,
+    "sp": 8,
+    "pn": 4,
+    "tr": 6,
+    "bus": 9,
+    "pw": 2,
+    "all": 29
+   },
+   {
+    "tx": -5,
+    "tz": -6,
+    "sp": 10,
+    "bus": 10,
+    "te": 2,
+    "all": 22
+   },
+   {
+    "tx": -5,
+    "tz": -5,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": -5,
+    "tz": -4,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -5,
+    "tz": -3,
+    "sp": 14,
+    "me": 2,
+    "bus": 14,
+    "all": 30
+   },
+   {
+    "tx": -5,
+    "tz": -2,
+    "rs": 1,
+    "sp": 12,
+    "me": 5,
+    "ms": 1,
+    "bus": 8,
+    "te": 2,
+    "pw": 3,
+    "all": 32
+   },
+   {
+    "tx": -5,
+    "tz": -1,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -5,
+    "tz": 0,
+    "rs": 1,
+    "sp": 16,
+    "me": 5,
+    "ms": 3,
+    "bus": 9,
+    "pw": 2,
+    "all": 36
+   },
+   {
+    "tx": -5,
+    "tz": 1,
+    "sp": 13,
+    "me": 1,
+    "ms": 1,
+    "bus": 8,
+    "pw": 2,
+    "all": 25
+   },
+   {
+    "tx": -5,
+    "tz": 2,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -5,
+    "tz": 3,
+    "rs": 1,
+    "sp": 2,
+    "bus": 2,
+    "all": 5
+   },
+   {
+    "tx": -5,
+    "tz": 4,
+    "rs": 1,
+    "sp": 4,
+    "bus": 3,
+    "w_rail_station": 2,
+    "all": 10
+   },
+   {
+    "tx": -5,
+    "tz": 5,
+    "rs": 1,
+    "sp": 9,
+    "bus": 9,
+    "w_rail_station": 1,
+    "all": 20
+   },
+   {
+    "tx": -5,
+    "tz": 6,
+    "sp": 13,
+    "pn": 1,
+    "tr": 2,
+    "bus": 13,
+    "pw": 1,
+    "all": 30
+   },
+   {
+    "tx": -5,
+    "tz": 7,
+    "sp": 24,
+    "me": 4,
+    "ms": 1,
+    "pn": 3,
+    "tr": 8,
+    "bus": 22,
+    "pw": 6,
+    "all": 68
+   },
+   {
+    "tx": -5,
+    "tz": 8,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -5,
+    "tz": 9,
+    "sp": 13,
+    "bus": 14,
+    "all": 27
+   },
+   {
+    "tx": -5,
+    "tz": 10,
+    "sp": 20,
+    "me": 12,
+    "ms": 2,
+    "bus": 14,
+    "pw": 2,
+    "all": 50
+   },
+   {
+    "tx": -5,
+    "tz": 11,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -5,
+    "tz": 12,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -5,
+    "tz": 13,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -5,
+    "tz": 14,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -5,
+    "tz": 15,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": -5,
+    "tz": 16,
+    "sp": 11,
+    "bus": 10,
+    "all": 21
+   },
+   {
+    "tx": -5,
+    "tz": 17,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -5,
+    "tz": 18,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": -4,
+    "tz": -18,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -4,
+    "tz": -17,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -4,
+    "tz": -16,
+    "sp": 12,
+    "bus": 12,
+    "te": 1,
+    "pw": 2,
+    "all": 27
+   },
+   {
+    "tx": -4,
+    "tz": -15,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -4,
+    "tz": -14,
+    "rs": 1,
+    "sp": 19,
+    "bus": 17,
+    "te": 2,
+    "pw": 1,
+    "all": 40
+   },
+   {
+    "tx": -4,
+    "tz": -13,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -4,
+    "tz": -12,
+    "sp": 20,
+    "me": 5,
+    "bus": 20,
+    "all": 45
+   },
+   {
+    "tx": -4,
+    "tz": -11,
+    "rs": 1,
+    "sp": 17,
+    "me": 2,
+    "ms": 1,
+    "bus": 13,
+    "te": 1,
+    "pw": 2,
+    "all": 37
+   },
+   {
+    "tx": -4,
+    "tz": -10,
+    "sp": 12,
+    "me": 2,
+    "bus": 12,
+    "all": 26
+   },
+   {
+    "tx": -4,
+    "tz": -9,
+    "sp": 2,
+    "tr": 2,
+    "bus": 2,
+    "pw": 2,
+    "all": 8
+   },
+   {
+    "tx": -4,
+    "tz": -8,
+    "sp": 5,
+    "pn": 2,
+    "tr": 4,
+    "bus": 5,
+    "pw": 2,
+    "all": 18
+   },
+   {
+    "tx": -4,
+    "tz": -7,
+    "sp": 11,
+    "pn": 4,
+    "tr": 4,
+    "bus": 11,
+    "all": 30
+   },
+   {
+    "tx": -4,
+    "tz": -6,
+    "rs": 1,
+    "sp": 10,
+    "bus": 8,
+    "te": 2,
+    "pw": 1,
+    "all": 22
+   },
+   {
+    "tx": -4,
+    "tz": -5,
+    "sp": 27,
+    "me": 1,
+    "bus": 28,
+    "all": 56
+   },
+   {
+    "tx": -4,
+    "tz": -4,
+    "sp": 21,
+    "me": 10,
+    "ms": 2,
+    "bus": 17,
+    "all": 50
+   },
+   {
+    "tx": -4,
+    "tz": -3,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -4,
+    "tz": -2,
+    "rs": 1,
+    "sp": 11,
+    "me": 2,
+    "bus": 11,
+    "all": 25
+   },
+   {
+    "tx": -4,
+    "tz": -1,
+    "sp": 29,
+    "me": 2,
+    "ms": 1,
+    "bus": 27,
+    "pw": 1,
+    "all": 60
+   },
+   {
+    "tx": -4,
+    "tz": 0,
+    "sp": 12,
+    "bus": 11,
+    "all": 23
+   },
+   {
+    "tx": -4,
+    "tz": 1,
+    "rs": 1,
+    "sp": 36,
+    "me": 6,
+    "ms": 3,
+    "bus": 18,
+    "pw": 1,
+    "all": 65
+   },
+   {
+    "tx": -4,
+    "tz": 2,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": -4,
+    "tz": 3,
+    "rs": 1,
+    "sp": 17,
+    "me": 4,
+    "ms": 1,
+    "bus": 13,
+    "pw": 2,
+    "all": 38
+   },
+   {
+    "tx": -4,
+    "tz": 4,
+    "sp": 8,
+    "me": 2,
+    "ms": 1,
+    "bus": 6,
+    "pw": 1,
+    "all": 18
+   },
+   {
+    "tx": -4,
+    "tz": 5,
+    "sp": 6,
+    "me": 2,
+    "bus": 6,
+    "all": 14
+   },
+   {
+    "tx": -4,
+    "tz": 6,
+    "sp": 12,
+    "pn": 4,
+    "tr": 4,
+    "bus": 11,
+    "all": 31
+   },
+   {
+    "tx": -4,
+    "tz": 7,
+    "sp": 7,
+    "pn": 6,
+    "tr": 6,
+    "bus": 8,
+    "all": 27
+   },
+   {
+    "tx": -4,
+    "tz": 8,
+    "sp": 18,
+    "me": 8,
+    "ms": 1,
+    "pn": 2,
+    "tr": 2,
+    "bus": 16,
+    "pw": 1,
+    "all": 48
+   },
+   {
+    "tx": -4,
+    "tz": 9,
+    "sp": 21,
+    "me": 8,
+    "ms": 1,
+    "bus": 19,
+    "pw": 1,
+    "all": 50
+   },
+   {
+    "tx": -4,
+    "tz": 10,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -4,
+    "tz": 11,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": -4,
+    "tz": 12,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -4,
+    "tz": 15,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -4,
+    "tz": 16,
+    "sp": 7,
+    "me": 5,
+    "ms": 2,
+    "bus": 4,
+    "pw": 2,
+    "all": 20
+   },
+   {
+    "tx": -4,
+    "tz": 17,
+    "bs": 1,
+    "all": 1
+   },
+   {
+    "tx": -4,
+    "tz": 19,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -4,
+    "tz": 20,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": -3,
+    "tz": -18,
+    "sp": 1,
+    "bus": 2,
+    "all": 3
+   },
+   {
+    "tx": -3,
+    "tz": -17,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": -3,
+    "tz": -16,
+    "sp": 10,
+    "bus": 10,
+    "pw": 4,
+    "all": 24
+   },
+   {
+    "tx": -3,
+    "tz": -15,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": -3,
+    "tz": -14,
+    "sp": 10,
+    "bus": 10,
+    "te": 1,
+    "all": 21
+   },
+   {
+    "tx": -3,
+    "tz": -13,
+    "sp": 6,
+    "bus": 6,
+    "te": 2,
+    "all": 14
+   },
+   {
+    "tx": -3,
+    "tz": -12,
+    "rs": 1,
+    "sp": 11,
+    "bus": 9,
+    "te": 4,
+    "all": 25
+   },
+   {
+    "tx": -3,
+    "tz": -11,
+    "rs": 1,
+    "sp": 13,
+    "me": 2,
+    "bus": 12,
+    "te": 4,
+    "pw": 4,
+    "all": 36
+   },
+   {
+    "tx": -3,
+    "tz": -10,
+    "rs": 1,
+    "sp": 29,
+    "me": 3,
+    "ms": 1,
+    "bus": 24,
+    "te": 2,
+    "all": 60
+   },
+   {
+    "tx": -3,
+    "tz": -9,
+    "rs": 1,
+    "sp": 21,
+    "me": 7,
+    "ms": 2,
+    "bus": 13,
+    "te": 5,
+    "pw": 1,
+    "all": 50
+   },
+   {
+    "tx": -3,
+    "tz": -8,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": -3,
+    "tz": -7,
+    "rs": 1,
+    "sp": 17,
+    "me": 6,
+    "ms": 1,
+    "pn": 4,
+    "tr": 4,
+    "bus": 13,
+    "pw": 3,
+    "all": 49
+   },
+   {
+    "tx": -3,
+    "tz": -6,
+    "rs": 1,
+    "sp": 23,
+    "me": 4,
+    "ms": 1,
+    "pn": 4,
+    "tr": 4,
+    "bus": 21,
+    "te": 3,
+    "pw": 3,
+    "all": 64
+   },
+   {
+    "tx": -3,
+    "tz": -5,
+    "sp": 28,
+    "me": 1,
+    "bus": 27,
+    "all": 56
+   },
+   {
+    "tx": -3,
+    "tz": -4,
+    "sp": 21,
+    "bus": 21,
+    "all": 42
+   },
+   {
+    "tx": -3,
+    "tz": -3,
+    "rs": 1,
+    "sp": 31,
+    "me": 4,
+    "ms": 2,
+    "tr": 1,
+    "bus": 12,
+    "te": 7,
+    "pw": 3,
+    "all": 61
+   },
+   {
+    "tx": -3,
+    "tz": -2,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": -3,
+    "tz": -1,
+    "sp": 27,
+    "me": 4,
+    "ms": 2,
+    "bus": 23,
+    "pw": 2,
+    "w_rail_station": 1,
+    "all": 59
+   },
+   {
+    "tx": -3,
+    "tz": 0,
+    "sp": 20,
+    "me": 4,
+    "ms": 2,
+    "bus": 16,
+    "all": 42
+   },
+   {
+    "tx": -3,
+    "tz": 1,
+    "sp": 20,
+    "bus": 17,
+    "all": 37
+   },
+   {
+    "tx": -3,
+    "tz": 2,
+    "sp": 17,
+    "bus": 18,
+    "all": 35
+   },
+   {
+    "tx": -3,
+    "tz": 3,
+    "sp": 14,
+    "me": 1,
+    "ms": 1,
+    "bus": 11,
+    "all": 27
+   },
+   {
+    "tx": -3,
+    "tz": 4,
+    "sp": 16,
+    "bus": 14,
+    "all": 30
+   },
+   {
+    "tx": -3,
+    "tz": 5,
+    "sp": 18,
+    "pn": 2,
+    "tr": 2,
+    "bus": 18,
+    "all": 40
+   },
+   {
+    "tx": -3,
+    "tz": 6,
+    "sp": 7,
+    "pn": 4,
+    "tr": 4,
+    "bus": 7,
+    "all": 22
+   },
+   {
+    "tx": -3,
+    "tz": 7,
+    "sp": 22,
+    "me": 12,
+    "ms": 2,
+    "bus": 18,
+    "pw": 2,
+    "all": 56
+   },
+   {
+    "tx": -3,
+    "tz": 8,
+    "sp": 13,
+    "pn": 5,
+    "tr": 5,
+    "bus": 13,
+    "all": 36
+   },
+   {
+    "tx": -3,
+    "tz": 9,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": -3,
+    "tz": 10,
+    "sp": 15,
+    "me": 4,
+    "ms": 1,
+    "bus": 13,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": -3,
+    "tz": 11,
+    "sp": 13,
+    "pn": 1,
+    "bus": 12,
+    "all": 26
+   },
+   {
+    "tx": -3,
+    "tz": 12,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -3,
+    "tz": 14,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -3,
+    "tz": 15,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": -3,
+    "tz": 16,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": -3,
+    "tz": 18,
+    "sp": 10,
+    "me": 1,
+    "ms": 1,
+    "bus": 8,
+    "pw": 2,
+    "all": 22
+   },
+   {
+    "tx": -3,
+    "tz": 19,
+    "sp": 20,
+    "bus": 20,
+    "all": 40
+   },
+   {
+    "tx": -3,
+    "tz": 20,
+    "sp": 18,
+    "me": 10,
+    "ms": 2,
+    "bus": 11,
+    "all": 41
+   },
+   {
+    "tx": -2,
+    "tz": -18,
+    "sp": 2,
+    "bus": 3,
+    "all": 5
+   },
+   {
+    "tx": -2,
+    "tz": -17,
+    "sp": 6,
+    "bus": 5,
+    "all": 11
+   },
+   {
+    "tx": -2,
+    "tz": -16,
+    "sp": 19,
+    "me": 8,
+    "ms": 1,
+    "bus": 17,
+    "pw": 9,
+    "all": 54
+   },
+   {
+    "tx": -2,
+    "tz": -15,
+    "sp": 22,
+    "bus": 22,
+    "all": 44
+   },
+   {
+    "tx": -2,
+    "tz": -14,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -2,
+    "tz": -13,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -2,
+    "tz": -12,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": -2,
+    "tz": -11,
+    "sp": 13,
+    "me": 2,
+    "bus": 13,
+    "all": 28
+   },
+   {
+    "tx": -2,
+    "tz": -10,
+    "rs": 2,
+    "sp": 15,
+    "me": 2,
+    "ms": 1,
+    "bus": 10,
+    "all": 30
+   },
+   {
+    "tx": -2,
+    "tz": -9,
+    "sp": 13,
+    "bus": 12,
+    "all": 25
+   },
+   {
+    "tx": -2,
+    "tz": -8,
+    "sp": 11,
+    "me": 4,
+    "ms": 1,
+    "bus": 9,
+    "all": 25
+   },
+   {
+    "tx": -2,
+    "tz": -7,
+    "sp": 21,
+    "me": 4,
+    "bus": 21,
+    "all": 46
+   },
+   {
+    "tx": -2,
+    "tz": -6,
+    "sp": 4,
+    "bus": 7,
+    "all": 11
+   },
+   {
+    "tx": -2,
+    "tz": -5,
+    "rs": 2,
+    "sp": 17,
+    "me": 6,
+    "bus": 11,
+    "te": 1,
+    "pw": 4,
+    "all": 41
+   },
+   {
+    "tx": -2,
+    "tz": -4,
+    "sp": 21,
+    "ms": 2,
+    "pn": 4,
+    "tr": 5,
+    "bus": 17,
+    "pw": 2,
+    "all": 51
+   },
+   {
+    "tx": -2,
+    "tz": -3,
+    "sp": 10,
+    "me": 5,
+    "tr": 6,
+    "bus": 10,
+    "pw": 6,
+    "all": 37
+   },
+   {
+    "tx": -2,
+    "tz": -2,
+    "sp": 18,
+    "me": 4,
+    "ms": 1,
+    "bus": 16,
+    "pw": 1,
+    "all": 40
+   },
+   {
+    "tx": -2,
+    "tz": -1,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": -2,
+    "tz": 0,
+    "sp": 13,
+    "ms": 1,
+    "bus": 11,
+    "all": 25
+   },
+   {
+    "tx": -2,
+    "tz": 1,
+    "sp": 17,
+    "bus": 18,
+    "all": 35
+   },
+   {
+    "tx": -2,
+    "tz": 2,
+    "rs": 1,
+    "sp": 19,
+    "me": 4,
+    "ms": 2,
+    "bus": 12,
+    "pw": 1,
+    "all": 39
+   },
+   {
+    "tx": -2,
+    "tz": 3,
+    "sp": 9,
+    "bus": 8,
+    "all": 17
+   },
+   {
+    "tx": -2,
+    "tz": 4,
+    "sp": 6,
+    "pn": 3,
+    "tr": 3,
+    "bus": 7,
+    "all": 19
+   },
+   {
+    "tx": -2,
+    "tz": 5,
+    "rs": 2,
+    "sp": 9,
+    "me": 5,
+    "ms": 1,
+    "pn": 4,
+    "tr": 5,
+    "bus": 5,
+    "pw": 3,
+    "all": 34
+   },
+   {
+    "tx": -2,
+    "tz": 6,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": -2,
+    "tz": 7,
+    "sp": 25,
+    "tr": 6,
+    "bus": 25,
+    "pw": 7,
+    "all": 63
+   },
+   {
+    "tx": -2,
+    "tz": 8,
+    "sp": 20,
+    "pn": 1,
+    "tr": 2,
+    "bus": 20,
+    "pw": 1,
+    "all": 44
+   },
+   {
+    "tx": -2,
+    "tz": 9,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -2,
+    "tz": 10,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": -2,
+    "tz": 11,
+    "sp": 17,
+    "me": 11,
+    "ms": 2,
+    "bus": 12,
+    "pw": 1,
+    "all": 43
+   },
+   {
+    "tx": -2,
+    "tz": 12,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": -2,
+    "tz": 13,
+    "sp": 7,
+    "tr": 3,
+    "bus": 7,
+    "pw": 3,
+    "all": 20
+   },
+   {
+    "tx": -2,
+    "tz": 14,
+    "sp": 12,
+    "tr": 4,
+    "bus": 12,
+    "pw": 4,
+    "all": 32
+   },
+   {
+    "tx": -2,
+    "tz": 15,
+    "sp": 16,
+    "tr": 6,
+    "bus": 16,
+    "pw": 6,
+    "all": 44
+   },
+   {
+    "tx": -2,
+    "tz": 16,
+    "sp": 14,
+    "tr": 6,
+    "bus": 14,
+    "pw": 6,
+    "all": 40
+   },
+   {
+    "tx": -2,
+    "tz": 17,
+    "sp": 15,
+    "me": 2,
+    "ms": 1,
+    "tr": 4,
+    "bus": 13,
+    "pw": 5,
+    "all": 40
+   },
+   {
+    "tx": -2,
+    "tz": 18,
+    "sp": 12,
+    "me": 6,
+    "ms": 1,
+    "bus": 10,
+    "pw": 1,
+    "all": 30
+   },
+   {
+    "tx": -2,
+    "tz": 19,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": -2,
+    "tz": 20,
+    "sp": 11,
+    "bus": 9,
+    "w_bus_station": 1,
+    "all": 21
+   },
+   {
+    "tx": -1,
+    "tz": -16,
+    "sp": 22,
+    "bus": 22,
+    "pw": 5,
+    "all": 49
+   },
+   {
+    "tx": -1,
+    "tz": -15,
+    "sp": 14,
+    "bus": 15,
+    "pw": 1,
+    "all": 30
+   },
+   {
+    "tx": -1,
+    "tz": -14,
+    "rs": 1,
+    "sp": 14,
+    "me": 6,
+    "ms": 1,
+    "bus": 11,
+    "all": 33
+   },
+   {
+    "tx": -1,
+    "tz": -13,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": -1,
+    "tz": -12,
+    "sp": 21,
+    "me": 8,
+    "ms": 1,
+    "bus": 19,
+    "pw": 2,
+    "all": 51
+   },
+   {
+    "tx": -1,
+    "tz": -11,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": -1,
+    "tz": -10,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": -1,
+    "tz": -9,
+    "sp": 6,
+    "bus": 7,
+    "all": 13
+   },
+   {
+    "tx": -1,
+    "tz": -8,
+    "sp": 14,
+    "tr": 2,
+    "bus": 14,
+    "pw": 1,
+    "all": 31
+   },
+   {
+    "tx": -1,
+    "tz": -7,
+    "rs": 1,
+    "sp": 11,
+    "me": 3,
+    "ms": 1,
+    "bus": 5,
+    "te": 6,
+    "all": 27
+   },
+   {
+    "tx": -1,
+    "tz": -6,
+    "sp": 10,
+    "bus": 11,
+    "all": 21
+   },
+   {
+    "tx": -1,
+    "tz": -5,
+    "sp": 20,
+    "me": 5,
+    "ms": 2,
+    "bus": 15,
+    "all": 42
+   },
+   {
+    "tx": -1,
+    "tz": -4,
+    "sp": 8,
+    "pn": 13,
+    "tr": 17,
+    "bus": 11,
+    "pw": 3,
+    "all": 52
+   },
+   {
+    "tx": -1,
+    "tz": -3,
+    "sp": 24,
+    "me": 4,
+    "ms": 3,
+    "pn": 5,
+    "tr": 13,
+    "bus": 18,
+    "pw": 10,
+    "all": 77
+   },
+   {
+    "tx": -1,
+    "tz": -2,
+    "sp": 29,
+    "me": 10,
+    "ms": 1,
+    "bus": 26,
+    "all": 66
+   },
+   {
+    "tx": -1,
+    "tz": -1,
+    "sp": 17,
+    "me": 10,
+    "ms": 3,
+    "bus": 12,
+    "all": 42
+   },
+   {
+    "tx": -1,
+    "tz": 0,
+    "sp": 21,
+    "me": 11,
+    "ms": 4,
+    "bus": 13,
+    "pw": 2,
+    "all": 51
+   },
+   {
+    "tx": -1,
+    "tz": 1,
+    "rs": 1,
+    "sp": 23,
+    "me": 4,
+    "ms": 2,
+    "bus": 19,
+    "pw": 2,
+    "all": 51
+   },
+   {
+    "tx": -1,
+    "tz": 2,
+    "sp": 16,
+    "me": 5,
+    "ms": 2,
+    "bus": 11,
+    "pw": 1,
+    "all": 35
+   },
+   {
+    "tx": -1,
+    "tz": 3,
+    "sp": 6,
+    "ms": 1,
+    "pn": 1,
+    "tr": 4,
+    "bus": 5,
+    "pw": 1,
+    "all": 18
+   },
+   {
+    "tx": -1,
+    "tz": 4,
+    "sp": 4,
+    "me": 3,
+    "pn": 4,
+    "tr": 10,
+    "bus": 4,
+    "pw": 1,
+    "all": 26
+   },
+   {
+    "tx": -1,
+    "tz": 5,
+    "sp": 1,
+    "pn": 2,
+    "tr": 5,
+    "bus": 2,
+    "pw": 4,
+    "all": 14
+   },
+   {
+    "tx": -1,
+    "tz": 6,
+    "sp": 12,
+    "pn": 1,
+    "tr": 8,
+    "bus": 12,
+    "pw": 6,
+    "all": 39
+   },
+   {
+    "tx": -1,
+    "tz": 7,
+    "rs": 2,
+    "sp": 19,
+    "me": 6,
+    "ms": 1,
+    "bus": 12,
+    "pw": 2,
+    "all": 42
+   },
+   {
+    "tx": -1,
+    "tz": 8,
+    "sp": 7,
+    "me": 1,
+    "bus": 7,
+    "all": 15
+   },
+   {
+    "tx": -1,
+    "tz": 9,
+    "sp": 14,
+    "me": 3,
+    "ms": 1,
+    "pn": 1,
+    "tr": 2,
+    "bus": 12,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": -1,
+    "tz": 10,
+    "sp": 13,
+    "me": 4,
+    "ms": 1,
+    "tr": 8,
+    "bus": 11,
+    "pw": 5,
+    "all": 42
+   },
+   {
+    "tx": -1,
+    "tz": 11,
+    "sp": 17,
+    "tr": 5,
+    "bus": 18,
+    "pw": 5,
+    "all": 45
+   },
+   {
+    "tx": -1,
+    "tz": 12,
+    "sp": 18,
+    "me": 9,
+    "ms": 1,
+    "tr": 8,
+    "bus": 16,
+    "pw": 8,
+    "w_rail_station": 1,
+    "all": 61
+   },
+   {
+    "tx": -1,
+    "tz": 13,
+    "sp": 11,
+    "tr": 3,
+    "bus": 12,
+    "pw": 3,
+    "all": 29
+   },
+   {
+    "tx": -1,
+    "tz": 14,
+    "sp": 19,
+    "me": 8,
+    "ms": 1,
+    "bus": 17,
+    "pw": 1,
+    "all": 46
+   },
+   {
+    "tx": -1,
+    "tz": 15,
+    "sp": 23,
+    "me": 12,
+    "ms": 1,
+    "bus": 20,
+    "pw": 1,
+    "all": 57
+   },
+   {
+    "tx": -1,
+    "tz": 16,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": -1,
+    "tz": 17,
+    "rs": 1,
+    "sp": 19,
+    "me": 5,
+    "bus": 16,
+    "pw": 2,
+    "all": 43
+   },
+   {
+    "tx": -1,
+    "tz": 18,
+    "sp": 6,
+    "bus": 6,
+    "te": 2,
+    "all": 14
+   },
+   {
+    "tx": -1,
+    "tz": 19,
+    "sp": 2,
+    "bus": 3,
+    "te": 2,
+    "all": 7
+   },
+   {
+    "tx": -1,
+    "tz": 20,
+    "rs": 1,
+    "sp": 2,
+    "bus": 2,
+    "te": 3,
+    "pw": 3,
+    "all": 11
+   },
+   {
+    "tx": 0,
+    "tz": -18,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 0,
+    "tz": -16,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 0,
+    "tz": -15,
+    "sp": 10,
+    "bus": 10,
+    "pw": 4,
+    "all": 24
+   },
+   {
+    "tx": 0,
+    "tz": -14,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 0,
+    "tz": -13,
+    "sp": 20,
+    "bus": 20,
+    "all": 40
+   },
+   {
+    "tx": 0,
+    "tz": -12,
+    "sp": 12,
+    "bus": 16,
+    "all": 28
+   },
+   {
+    "tx": 0,
+    "tz": -11,
+    "sp": 11,
+    "bus": 15,
+    "all": 26
+   },
+   {
+    "tx": 0,
+    "tz": -10,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 0,
+    "tz": -9,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": 0,
+    "tz": -8,
+    "sp": 20,
+    "tr": 4,
+    "bus": 20,
+    "pw": 6,
+    "all": 50
+   },
+   {
+    "tx": 0,
+    "tz": -7,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 0,
+    "tz": -6,
+    "rs": 1,
+    "sp": 12,
+    "bus": 12,
+    "pw": 1,
+    "all": 26
+   },
+   {
+    "tx": 0,
+    "tz": -5,
+    "rs": 2,
+    "sp": 11,
+    "me": 2,
+    "bus": 4,
+    "te": 2,
+    "pw": 4,
+    "all": 25
+   },
+   {
+    "tx": 0,
+    "tz": -4,
+    "sp": 8,
+    "me": 3,
+    "pn": 4,
+    "tr": 7,
+    "bus": 11,
+    "all": 33
+   },
+   {
+    "tx": 0,
+    "tz": -3,
+    "sp": 19,
+    "me": 5,
+    "ms": 2,
+    "pn": 6,
+    "tr": 6,
+    "bus": 15,
+    "all": 53
+   },
+   {
+    "tx": 0,
+    "tz": -2,
+    "sp": 25,
+    "me": 7,
+    "ms": 3,
+    "bus": 19,
+    "pw": 2,
+    "all": 56
+   },
+   {
+    "tx": 0,
+    "tz": -1,
+    "sp": 24,
+    "me": 28,
+    "ms": 4,
+    "bus": 16,
+    "all": 72
+   },
+   {
+    "tx": 0,
+    "tz": 0,
+    "sp": 15,
+    "me": 4,
+    "ms": 2,
+    "bus": 12,
+    "all": 33
+   },
+   {
+    "tx": 0,
+    "tz": 1,
+    "rs": 1,
+    "sp": 21,
+    "me": 4,
+    "ms": 3,
+    "pn": 2,
+    "tr": 4,
+    "bus": 12,
+    "pw": 3,
+    "all": 50
+   },
+   {
+    "tx": 0,
+    "tz": 2,
+    "sp": 23,
+    "me": 3,
+    "ms": 1,
+    "tr": 2,
+    "bus": 21,
+    "w_rail_station": 1,
+    "all": 51
+   },
+   {
+    "tx": 0,
+    "tz": 3,
+    "sp": 16,
+    "me": 2,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": 0,
+    "tz": 4,
+    "sp": 18,
+    "tr": 11,
+    "bus": 18,
+    "pw": 9,
+    "all": 56
+   },
+   {
+    "tx": 0,
+    "tz": 5,
+    "rs": 1,
+    "sp": 24,
+    "me": 2,
+    "ms": 1,
+    "tr": 6,
+    "bus": 17,
+    "pw": 9,
+    "all": 60
+   },
+   {
+    "tx": 0,
+    "tz": 6,
+    "sp": 11,
+    "tr": 2,
+    "bus": 10,
+    "pw": 2,
+    "all": 25
+   },
+   {
+    "tx": 0,
+    "tz": 7,
+    "rs": 2,
+    "sp": 20,
+    "me": 7,
+    "ms": 1,
+    "tr": 4,
+    "bus": 12,
+    "pw": 6,
+    "all": 52
+   },
+   {
+    "tx": 0,
+    "tz": 8,
+    "sp": 14,
+    "me": 1,
+    "tr": 11,
+    "bus": 15,
+    "pw": 12,
+    "all": 53
+   },
+   {
+    "tx": 0,
+    "tz": 9,
+    "sp": 10,
+    "tr": 2,
+    "bus": 10,
+    "pw": 2,
+    "all": 24
+   },
+   {
+    "tx": 0,
+    "tz": 10,
+    "rs": 1,
+    "sp": 13,
+    "bus": 9,
+    "pw": 2,
+    "all": 25
+   },
+   {
+    "tx": 0,
+    "tz": 11,
+    "sp": 18,
+    "me": 7,
+    "ms": 1,
+    "bus": 18,
+    "all": 44
+   },
+   {
+    "tx": 0,
+    "tz": 12,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": 0,
+    "tz": 13,
+    "rs": 1,
+    "sp": 18,
+    "bus": 15,
+    "pw": 2,
+    "all": 36
+   },
+   {
+    "tx": 0,
+    "tz": 14,
+    "rs": 1,
+    "sp": 5,
+    "bus": 5,
+    "all": 11
+   },
+   {
+    "tx": 0,
+    "tz": 15,
+    "sp": 4,
+    "bus": 5,
+    "all": 9
+   },
+   {
+    "tx": 0,
+    "tz": 16,
+    "rs": 1,
+    "sp": 17,
+    "bus": 15,
+    "te": 4,
+    "all": 37
+   },
+   {
+    "tx": 0,
+    "tz": 17,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 0,
+    "tz": 18,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 0,
+    "tz": 19,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 1,
+    "tz": -17,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 1,
+    "tz": -16,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 1,
+    "tz": -15,
+    "sp": 6,
+    "pn": 1,
+    "tr": 3,
+    "bus": 6,
+    "pw": 6,
+    "all": 22
+   },
+   {
+    "tx": 1,
+    "tz": -14,
+    "sp": 10,
+    "tr": 5,
+    "bus": 10,
+    "pw": 4,
+    "all": 29
+   },
+   {
+    "tx": 1,
+    "tz": -13,
+    "sp": 16,
+    "tr": 6,
+    "bus": 16,
+    "pw": 6,
+    "all": 44
+   },
+   {
+    "tx": 1,
+    "tz": -12,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 1,
+    "tz": -11,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": 1,
+    "tz": -10,
+    "rs": 1,
+    "sp": 22,
+    "me": 9,
+    "ms": 1,
+    "bus": 18,
+    "pw": 3,
+    "all": 54
+   },
+   {
+    "tx": 1,
+    "tz": -9,
+    "sp": 19,
+    "tr": 1,
+    "bus": 18,
+    "pw": 1,
+    "all": 39
+   },
+   {
+    "tx": 1,
+    "tz": -8,
+    "sp": 41,
+    "me": 3,
+    "ms": 1,
+    "tr": 8,
+    "bus": 44,
+    "pw": 7,
+    "all": 104
+   },
+   {
+    "tx": 1,
+    "tz": -7,
+    "sp": 18,
+    "me": 3,
+    "bus": 18,
+    "all": 39
+   },
+   {
+    "tx": 1,
+    "tz": -6,
+    "sp": 18,
+    "me": 2,
+    "ms": 1,
+    "bus": 16,
+    "all": 37
+   },
+   {
+    "tx": 1,
+    "tz": -5,
+    "rs": 1,
+    "sp": 9,
+    "ms": 2,
+    "pn": 1,
+    "tr": 1,
+    "bus": 4,
+    "te": 1,
+    "all": 19
+   },
+   {
+    "tx": 1,
+    "tz": -4,
+    "rs": 1,
+    "sp": 16,
+    "me": 8,
+    "bus": 15,
+    "pw": 2,
+    "all": 42
+   },
+   {
+    "tx": 1,
+    "tz": -3,
+    "sp": 9,
+    "tr": 9,
+    "bus": 11,
+    "pw": 7,
+    "all": 36
+   },
+   {
+    "tx": 1,
+    "tz": -2,
+    "sp": 16,
+    "me": 7,
+    "ms": 4,
+    "pn": 1,
+    "tr": 7,
+    "bus": 8,
+    "pw": 6,
+    "all": 49
+   },
+   {
+    "tx": 1,
+    "tz": -1,
+    "sp": 5,
+    "me": 2,
+    "pn": 3,
+    "tr": 9,
+    "bus": 5,
+    "pw": 6,
+    "all": 30
+   },
+   {
+    "tx": 1,
+    "tz": 0,
+    "sp": 22,
+    "me": 3,
+    "tr": 4,
+    "bus": 20,
+    "pw": 6,
+    "all": 55
+   },
+   {
+    "tx": 1,
+    "tz": 1,
+    "sp": 16,
+    "tr": 2,
+    "bus": 16,
+    "pw": 2,
+    "all": 36
+   },
+   {
+    "tx": 1,
+    "tz": 2,
+    "rs": 1,
+    "sp": 34,
+    "me": 7,
+    "ms": 2,
+    "pn": 2,
+    "tr": 9,
+    "bus": 17,
+    "pw": 10,
+    "all": 82
+   },
+   {
+    "tx": 1,
+    "tz": 3,
+    "tr": 6,
+    "pw": 12,
+    "all": 18
+   },
+   {
+    "tx": 1,
+    "tz": 4,
+    "rs": 1,
+    "sp": 11,
+    "bus": 9,
+    "pw": 1,
+    "all": 22
+   },
+   {
+    "tx": 1,
+    "tz": 5,
+    "sp": 18,
+    "bus": 17,
+    "all": 35
+   },
+   {
+    "tx": 1,
+    "tz": 6,
+    "rs": 1,
+    "sp": 9,
+    "me": 4,
+    "ms": 1,
+    "bus": 6,
+    "pw": 2,
+    "all": 23
+   },
+   {
+    "tx": 1,
+    "tz": 7,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 1,
+    "tz": 8,
+    "sp": 2,
+    "tr": 6,
+    "bus": 1,
+    "pw": 6,
+    "all": 15
+   },
+   {
+    "tx": 1,
+    "tz": 9,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": 1,
+    "tz": 10,
+    "sp": 19,
+    "me": 2,
+    "ms": 2,
+    "bus": 15,
+    "pw": 6,
+    "all": 44
+   },
+   {
+    "tx": 1,
+    "tz": 11,
+    "sp": 10,
+    "me": 3,
+    "bus": 10,
+    "pw": 1,
+    "all": 24
+   },
+   {
+    "tx": 1,
+    "tz": 12,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 1,
+    "tz": 13,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 1,
+    "tz": 14,
+    "sp": 7,
+    "bus": 8,
+    "all": 15
+   },
+   {
+    "tx": 1,
+    "tz": 16,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 1,
+    "tz": 17,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 1,
+    "tz": 18,
+    "sp": 22,
+    "bus": 22,
+    "all": 44
+   },
+   {
+    "tx": 1,
+    "tz": 19,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 2,
+    "tz": -18,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 2,
+    "tz": -16,
+    "sp": 3,
+    "bus": 4,
+    "all": 7
+   },
+   {
+    "tx": 2,
+    "tz": -15,
+    "sp": 23,
+    "me": 3,
+    "ms": 1,
+    "bus": 21,
+    "pw": 4,
+    "all": 52
+   },
+   {
+    "tx": 2,
+    "tz": -14,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 2,
+    "tz": -13,
+    "sp": 18,
+    "me": 6,
+    "ms": 1,
+    "tr": 6,
+    "bus": 16,
+    "pw": 9,
+    "all": 56
+   },
+   {
+    "tx": 2,
+    "tz": -12,
+    "sp": 12,
+    "tr": 4,
+    "bus": 12,
+    "pw": 5,
+    "all": 33
+   },
+   {
+    "tx": 2,
+    "tz": -11,
+    "sp": 12,
+    "me": 5,
+    "ms": 1,
+    "tr": 4,
+    "bus": 10,
+    "pw": 4,
+    "all": 36
+   },
+   {
+    "tx": 2,
+    "tz": -10,
+    "rs": 1,
+    "sp": 7,
+    "tr": 2,
+    "bus": 6,
+    "pw": 2,
+    "all": 18
+   },
+   {
+    "tx": 2,
+    "tz": -9,
+    "sp": 21,
+    "tr": 4,
+    "bus": 21,
+    "pw": 4,
+    "all": 50
+   },
+   {
+    "tx": 2,
+    "tz": -8,
+    "sp": 15,
+    "pn": 2,
+    "tr": 6,
+    "bus": 17,
+    "pw": 4,
+    "all": 44
+   },
+   {
+    "tx": 2,
+    "tz": -7,
+    "rs": 1,
+    "sp": 15,
+    "bus": 11,
+    "pw": 3,
+    "all": 30
+   },
+   {
+    "tx": 2,
+    "tz": -6,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 2,
+    "tz": -5,
+    "rs": 1,
+    "sp": 9,
+    "bus": 5,
+    "pw": 2,
+    "all": 17
+   },
+   {
+    "tx": 2,
+    "tz": -4,
+    "sp": 20,
+    "bus": 19,
+    "pw": 1,
+    "all": 40
+   },
+   {
+    "tx": 2,
+    "tz": -3,
+    "rs": 4,
+    "sp": 60,
+    "me": 13,
+    "ms": 2,
+    "pn": 4,
+    "tr": 8,
+    "bus": 13,
+    "te": 2,
+    "pw": 10,
+    "all": 116
+   },
+   {
+    "tx": 2,
+    "tz": -2,
+    "sp": 32,
+    "me": 6,
+    "bus": 21,
+    "all": 59
+   },
+   {
+    "tx": 2,
+    "tz": -1,
+    "rs": 1,
+    "sp": 28,
+    "me": 6,
+    "ms": 3,
+    "bus": 15,
+    "te": 5,
+    "pw": 8,
+    "all": 66
+   },
+   {
+    "tx": 2,
+    "tz": 0,
+    "sp": 22,
+    "pn": 1,
+    "tr": 7,
+    "bus": 20,
+    "pw": 9,
+    "all": 59
+   },
+   {
+    "tx": 2,
+    "tz": 1,
+    "sp": 34,
+    "me": 7,
+    "ms": 3,
+    "bus": 28,
+    "pw": 2,
+    "all": 74
+   },
+   {
+    "tx": 2,
+    "tz": 2,
+    "sp": 20,
+    "me": 7,
+    "ms": 1,
+    "tr": 7,
+    "bus": 17,
+    "pw": 8,
+    "all": 60
+   },
+   {
+    "tx": 2,
+    "tz": 3,
+    "sp": 17,
+    "tr": 4,
+    "bus": 20,
+    "pw": 4,
+    "all": 45
+   },
+   {
+    "tx": 2,
+    "tz": 4,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 2,
+    "tz": 5,
+    "rs": 1,
+    "sp": 21,
+    "me": 6,
+    "ms": 1,
+    "bus": 17,
+    "pw": 2,
+    "all": 48
+   },
+   {
+    "tx": 2,
+    "tz": 6,
+    "rs": 1,
+    "sp": 15,
+    "me": 9,
+    "ms": 1,
+    "bus": 12,
+    "pw": 3,
+    "all": 41
+   },
+   {
+    "tx": 2,
+    "tz": 7,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 2,
+    "tz": 8,
+    "sp": 13,
+    "me": 8,
+    "ms": 1,
+    "tr": 8,
+    "bus": 11,
+    "pw": 9,
+    "all": 50
+   },
+   {
+    "tx": 2,
+    "tz": 9,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": 2,
+    "tz": 10,
+    "sp": 4,
+    "me": 1,
+    "bus": 4,
+    "all": 9
+   },
+   {
+    "tx": 2,
+    "tz": 11,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 2,
+    "tz": 12,
+    "sp": 21,
+    "me": 3,
+    "bus": 22,
+    "all": 46
+   },
+   {
+    "tx": 2,
+    "tz": 13,
+    "sp": 15,
+    "me": 3,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": 2,
+    "tz": 14,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": 2,
+    "tz": 15,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 2,
+    "tz": 16,
+    "sp": 21,
+    "bus": 21,
+    "all": 42
+   },
+   {
+    "tx": 2,
+    "tz": 17,
+    "rs": 1,
+    "sp": 14,
+    "bus": 11,
+    "pw": 2,
+    "all": 28
+   },
+   {
+    "tx": 2,
+    "tz": 18,
+    "rs": 1,
+    "sp": 21,
+    "bus": 18,
+    "pw": 2,
+    "all": 42
+   },
+   {
+    "tx": 2,
+    "tz": 19,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": 3,
+    "tz": -18,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 3,
+    "tz": -17,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 3,
+    "tz": -16,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 3,
+    "tz": -15,
+    "sp": 20,
+    "bus": 20,
+    "pw": 4,
+    "all": 44
+   },
+   {
+    "tx": 3,
+    "tz": -14,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 3,
+    "tz": -13,
+    "sp": 21,
+    "bus": 21,
+    "pw": 1,
+    "all": 43
+   },
+   {
+    "tx": 3,
+    "tz": -12,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": 3,
+    "tz": -11,
+    "sp": 14,
+    "tr": 2,
+    "bus": 14,
+    "pw": 2,
+    "all": 32
+   },
+   {
+    "tx": 3,
+    "tz": -10,
+    "rs": 2,
+    "sp": 10,
+    "me": 2,
+    "tr": 2,
+    "bus": 4,
+    "pw": 5,
+    "all": 25
+   },
+   {
+    "tx": 3,
+    "tz": -9,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": 3,
+    "tz": -8,
+    "rs": 1,
+    "sp": 6,
+    "bus": 2,
+    "pw": 1,
+    "all": 10
+   },
+   {
+    "tx": 3,
+    "tz": -7,
+    "sp": 4,
+    "tr": 4,
+    "bus": 1,
+    "pw": 4,
+    "all": 13
+   },
+   {
+    "tx": 3,
+    "tz": -6,
+    "sp": 6,
+    "bus": 7,
+    "all": 13
+   },
+   {
+    "tx": 3,
+    "tz": -5,
+    "sp": 3,
+    "tr": 1,
+    "bus": 3,
+    "pw": 1,
+    "all": 8
+   },
+   {
+    "tx": 3,
+    "tz": -4,
+    "rs": 1,
+    "sp": 26,
+    "me": 5,
+    "ms": 2,
+    "pn": 1,
+    "tr": 8,
+    "bus": 21,
+    "te": 1,
+    "pw": 10,
+    "all": 75
+   },
+   {
+    "tx": 3,
+    "tz": -3,
+    "sp": 16,
+    "ms": 1,
+    "pn": 2,
+    "tr": 11,
+    "bus": 14,
+    "pw": 8,
+    "all": 52
+   },
+   {
+    "tx": 3,
+    "tz": -2,
+    "sp": 24,
+    "me": 2,
+    "ms": 1,
+    "pn": 5,
+    "tr": 8,
+    "bus": 22,
+    "all": 62
+   },
+   {
+    "tx": 3,
+    "tz": -1,
+    "sp": 13,
+    "pn": 5,
+    "tr": 10,
+    "bus": 13,
+    "all": 41
+   },
+   {
+    "tx": 3,
+    "tz": 0,
+    "rs": 1,
+    "sp": 22,
+    "me": 2,
+    "pn": 1,
+    "tr": 16,
+    "bus": 17,
+    "te": 1,
+    "pw": 8,
+    "all": 68
+   },
+   {
+    "tx": 3,
+    "tz": 1,
+    "sp": 10,
+    "me": 2,
+    "pn": 13,
+    "tr": 15,
+    "bus": 13,
+    "pw": 1,
+    "all": 54
+   },
+   {
+    "tx": 3,
+    "tz": 2,
+    "sp": 18,
+    "me": 3,
+    "ms": 1,
+    "pn": 3,
+    "tr": 3,
+    "bus": 16,
+    "pw": 1,
+    "all": 45
+   },
+   {
+    "tx": 3,
+    "tz": 3,
+    "sp": 13,
+    "ms": 1,
+    "pn": 3,
+    "tr": 4,
+    "bus": 12,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": 3,
+    "tz": 4,
+    "rs": 1,
+    "sp": 17,
+    "me": 6,
+    "pn": 4,
+    "tr": 5,
+    "bus": 17,
+    "pw": 1,
+    "all": 51
+   },
+   {
+    "tx": 3,
+    "tz": 5,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 3,
+    "tz": 6,
+    "sp": 5,
+    "me": 2,
+    "bus": 5,
+    "all": 12
+   },
+   {
+    "tx": 3,
+    "tz": 7,
+    "sp": 15,
+    "tr": 2,
+    "bus": 13,
+    "pw": 2,
+    "w_rail_station": 1,
+    "all": 33
+   },
+   {
+    "tx": 3,
+    "tz": 8,
+    "sp": 14,
+    "me": 3,
+    "ms": 1,
+    "tr": 4,
+    "bus": 13,
+    "pw": 6,
+    "all": 41
+   },
+   {
+    "tx": 3,
+    "tz": 9,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 3,
+    "tz": 11,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 3,
+    "tz": 12,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": 3,
+    "tz": 13,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 3,
+    "tz": 14,
+    "rs": 1,
+    "sp": 20,
+    "me": 6,
+    "ms": 1,
+    "bus": 15,
+    "te": 3,
+    "pw": 2,
+    "all": 48
+   },
+   {
+    "tx": 3,
+    "tz": 15,
+    "sp": 5,
+    "bus": 4,
+    "te": 1,
+    "all": 10
+   },
+   {
+    "tx": 3,
+    "tz": 16,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": 3,
+    "tz": 17,
+    "sp": 6,
+    "bus": 5,
+    "all": 11
+   },
+   {
+    "tx": 3,
+    "tz": 18,
+    "rs": 1,
+    "sp": 17,
+    "bus": 17,
+    "all": 35
+   },
+   {
+    "tx": 3,
+    "tz": 19,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": 3,
+    "tz": 20,
+    "rs": 1,
+    "sp": 2,
+    "pw": 2,
+    "all": 5
+   },
+   {
+    "tx": 4,
+    "tz": -17,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 4,
+    "tz": -16,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 4,
+    "tz": -15,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": 4,
+    "tz": -14,
+    "sp": 20,
+    "bus": 20,
+    "all": 40
+   },
+   {
+    "tx": 4,
+    "tz": -13,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 4,
+    "tz": -12,
+    "rs": 1,
+    "sp": 14,
+    "bus": 9,
+    "all": 24
+   },
+   {
+    "tx": 4,
+    "tz": -11,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 4,
+    "tz": -10,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 4,
+    "tz": -9,
+    "sp": 5,
+    "bus": 5,
+    "pw": 2,
+    "all": 12
+   },
+   {
+    "tx": 4,
+    "tz": -8,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 4,
+    "tz": -7,
+    "sp": 11,
+    "pn": 3,
+    "tr": 11,
+    "bus": 11,
+    "pw": 1,
+    "all": 37
+   },
+   {
+    "tx": 4,
+    "tz": -6,
+    "sp": 4,
+    "pn": 8,
+    "tr": 8,
+    "bus": 4,
+    "all": 24
+   },
+   {
+    "tx": 4,
+    "tz": -5,
+    "sp": 11,
+    "pn": 3,
+    "tr": 7,
+    "bus": 12,
+    "pw": 3,
+    "all": 36
+   },
+   {
+    "tx": 4,
+    "tz": -4,
+    "sp": 17,
+    "tr": 2,
+    "bus": 17,
+    "pw": 1,
+    "all": 37
+   },
+   {
+    "tx": 4,
+    "tz": -3,
+    "sp": 20,
+    "bus": 20,
+    "all": 40
+   },
+   {
+    "tx": 4,
+    "tz": -2,
+    "sp": 16,
+    "pn": 1,
+    "tr": 2,
+    "bus": 16,
+    "pw": 2,
+    "all": 37
+   },
+   {
+    "tx": 4,
+    "tz": -1,
+    "sp": 12,
+    "tr": 9,
+    "bus": 12,
+    "pw": 6,
+    "all": 39
+   },
+   {
+    "tx": 4,
+    "tz": 0,
+    "sp": 11,
+    "ms": 1,
+    "tr": 4,
+    "bus": 12,
+    "pw": 4,
+    "all": 32
+   },
+   {
+    "tx": 4,
+    "tz": 1,
+    "rs": 1,
+    "sp": 16,
+    "ms": 1,
+    "bus": 12,
+    "te": 2,
+    "pw": 2,
+    "all": 34
+   },
+   {
+    "tx": 4,
+    "tz": 2,
+    "sp": 10,
+    "pn": 7,
+    "tr": 8,
+    "bus": 10,
+    "all": 35
+   },
+   {
+    "tx": 4,
+    "tz": 3,
+    "rs": 1,
+    "sp": 15,
+    "me": 4,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 36
+   },
+   {
+    "tx": 4,
+    "tz": 4,
+    "rs": 2,
+    "sp": 12,
+    "me": 3,
+    "pn": 7,
+    "tr": 8,
+    "bus": 9,
+    "pw": 3,
+    "all": 44
+   },
+   {
+    "tx": 4,
+    "tz": 5,
+    "sp": 12,
+    "me": 2,
+    "ms": 1,
+    "bus": 10,
+    "pw": 1,
+    "all": 26
+   },
+   {
+    "tx": 4,
+    "tz": 7,
+    "rs": 1,
+    "sp": 17,
+    "tr": 4,
+    "bus": 22,
+    "pw": 4,
+    "all": 48
+   },
+   {
+    "tx": 4,
+    "tz": 8,
+    "sp": 19,
+    "me": 1,
+    "bus": 21,
+    "all": 41
+   },
+   {
+    "tx": 4,
+    "tz": 11,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 4,
+    "tz": 12,
+    "rs": 1,
+    "sp": 14,
+    "bus": 12,
+    "te": 2,
+    "all": 29
+   },
+   {
+    "tx": 4,
+    "tz": 13,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 4,
+    "tz": 14,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 4,
+    "tz": 15,
+    "sp": 15,
+    "me": 4,
+    "ms": 1,
+    "bus": 13,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": 4,
+    "tz": 16,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 4,
+    "tz": 18,
+    "sp": 12,
+    "bus": 12,
+    "pw": 2,
+    "all": 26
+   },
+   {
+    "tx": 4,
+    "tz": 19,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 4,
+    "tz": 20,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 5,
+    "tz": -18,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 5,
+    "tz": -17,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": 5,
+    "tz": -16,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 5,
+    "tz": -15,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": 5,
+    "tz": -14,
+    "rs": 1,
+    "sp": 23,
+    "bus": 20,
+    "pw": 2,
+    "w_rail_station": 1,
+    "all": 47
+   },
+   {
+    "tx": 5,
+    "tz": -13,
+    "sp": 17,
+    "bus": 17,
+    "pw": 1,
+    "all": 35
+   },
+   {
+    "tx": 5,
+    "tz": -12,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 5,
+    "tz": -9,
+    "rs": 1,
+    "me": 1,
+    "all": 2
+   },
+   {
+    "tx": 5,
+    "tz": -8,
+    "rs": 1,
+    "sp": 6,
+    "me": 1,
+    "bus": 4,
+    "all": 12
+   },
+   {
+    "tx": 5,
+    "tz": -7,
+    "sp": 4,
+    "pn": 6,
+    "tr": 6,
+    "bus": 4,
+    "all": 20
+   },
+   {
+    "tx": 5,
+    "tz": -6,
+    "sp": 17,
+    "pn": 4,
+    "tr": 6,
+    "bus": 17,
+    "all": 44
+   },
+   {
+    "tx": 5,
+    "tz": -5,
+    "sp": 13,
+    "me": 7,
+    "ms": 1,
+    "pn": 2,
+    "tr": 9,
+    "bus": 12,
+    "pw": 5,
+    "all": 49
+   },
+   {
+    "tx": 5,
+    "tz": -4,
+    "sp": 11,
+    "tr": 2,
+    "bus": 11,
+    "pw": 1,
+    "all": 25
+   },
+   {
+    "tx": 5,
+    "tz": -3,
+    "rs": 1,
+    "sp": 16,
+    "me": 3,
+    "ms": 2,
+    "tr": 1,
+    "bus": 12,
+    "te": 2,
+    "pw": 2,
+    "all": 39
+   },
+   {
+    "tx": 5,
+    "tz": -2,
+    "sp": 5,
+    "me": 1,
+    "pn": 4,
+    "tr": 5,
+    "bus": 5,
+    "pw": 2,
+    "all": 22
+   },
+   {
+    "tx": 5,
+    "tz": -1,
+    "sp": 13,
+    "me": 2,
+    "ms": 1,
+    "pn": 1,
+    "tr": 6,
+    "bus": 12,
+    "pw": 4,
+    "all": 39
+   },
+   {
+    "tx": 5,
+    "tz": 0,
+    "sp": 15,
+    "pn": 3,
+    "tr": 8,
+    "bus": 15,
+    "pw": 4,
+    "all": 45
+   },
+   {
+    "tx": 5,
+    "tz": 1,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": 5,
+    "tz": 2,
+    "rs": 1,
+    "sp": 18,
+    "bus": 16,
+    "te": 5,
+    "all": 40
+   },
+   {
+    "tx": 5,
+    "tz": 3,
+    "rs": 1,
+    "sp": 8,
+    "bus": 6,
+    "te": 1,
+    "pw": 1,
+    "all": 17
+   },
+   {
+    "tx": 5,
+    "tz": 4,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 5,
+    "tz": 5,
+    "rs": 1,
+    "sp": 10,
+    "bus": 10,
+    "all": 21
+   },
+   {
+    "tx": 5,
+    "tz": 6,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 5,
+    "tz": 7,
+    "sp": 11,
+    "me": 1,
+    "ms": 1,
+    "bus": 6,
+    "pw": 2,
+    "all": 21
+   },
+   {
+    "tx": 5,
+    "tz": 8,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 5,
+    "tz": 9,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 5,
+    "tz": 10,
+    "sp": 10,
+    "bus": 10,
+    "te": 2,
+    "all": 22
+   },
+   {
+    "tx": 5,
+    "tz": 11,
+    "rs": 1,
+    "sp": 20,
+    "bus": 18,
+    "te": 2,
+    "pw": 1,
+    "all": 42
+   },
+   {
+    "tx": 5,
+    "tz": 12,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 5,
+    "tz": 13,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 5,
+    "tz": 14,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 5,
+    "tz": 15,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 5,
+    "tz": 16,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 5,
+    "tz": 17,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 5,
+    "tz": 18,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 6,
+    "tz": -18,
+    "sp": 10,
+    "bus": 9,
+    "all": 19
+   },
+   {
+    "tx": 6,
+    "tz": -17,
+    "sp": 14,
+    "bus": 15,
+    "all": 29
+   },
+   {
+    "tx": 6,
+    "tz": -16,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 6,
+    "tz": -15,
+    "rs": 1,
+    "sp": 11,
+    "bus": 8,
+    "pw": 3,
+    "w_rail_station": 1,
+    "all": 24
+   },
+   {
+    "tx": 6,
+    "tz": -14,
+    "sp": 13,
+    "bus": 11,
+    "all": 24
+   },
+   {
+    "tx": 6,
+    "tz": -13,
+    "sp": 6,
+    "bus": 7,
+    "all": 13
+   },
+   {
+    "tx": 6,
+    "tz": -8,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 6,
+    "tz": -7,
+    "sp": 13,
+    "pn": 2,
+    "tr": 6,
+    "bus": 13,
+    "pw": 4,
+    "all": 38
+   },
+   {
+    "tx": 6,
+    "tz": -6,
+    "sp": 7,
+    "pn": 2,
+    "tr": 6,
+    "bus": 7,
+    "pw": 4,
+    "all": 26
+   },
+   {
+    "tx": 6,
+    "tz": -5,
+    "sp": 9,
+    "me": 6,
+    "pn": 2,
+    "tr": 6,
+    "bus": 9,
+    "pw": 5,
+    "all": 37
+   },
+   {
+    "tx": 6,
+    "tz": -4,
+    "sp": 6,
+    "pn": 2,
+    "tr": 8,
+    "bus": 5,
+    "pw": 5,
+    "all": 26
+   },
+   {
+    "tx": 6,
+    "tz": -3,
+    "sp": 24,
+    "me": 2,
+    "ms": 1,
+    "pn": 6,
+    "tr": 11,
+    "bus": 21,
+    "pw": 2,
+    "all": 67
+   },
+   {
+    "tx": 6,
+    "tz": -2,
+    "sp": 12,
+    "pn": 4,
+    "tr": 6,
+    "bus": 12,
+    "all": 34
+   },
+   {
+    "tx": 6,
+    "tz": -1,
+    "rs": 1,
+    "sp": 7,
+    "tr": 2,
+    "bus": 5,
+    "te": 4,
+    "pw": 4,
+    "all": 23
+   },
+   {
+    "tx": 6,
+    "tz": 0,
+    "rs": 1,
+    "sp": 21,
+    "me": 13,
+    "ms": 2,
+    "pn": 5,
+    "tr": 8,
+    "bus": 14,
+    "te": 3,
+    "pw": 7,
+    "all": 74
+   },
+   {
+    "tx": 6,
+    "tz": 1,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 6,
+    "tz": 2,
+    "rs": 2,
+    "sp": 22,
+    "me": 4,
+    "ms": 2,
+    "bus": 10,
+    "te": 3,
+    "pw": 6,
+    "all": 49
+   },
+   {
+    "tx": 6,
+    "tz": 3,
+    "rs": 2,
+    "sp": 7,
+    "me": 2,
+    "bus": 7,
+    "pw": 1,
+    "all": 19
+   },
+   {
+    "tx": 6,
+    "tz": 4,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 6,
+    "tz": 5,
+    "rs": 1,
+    "sp": 15,
+    "me": 6,
+    "ms": 2,
+    "bus": 9,
+    "te": 1,
+    "pw": 5,
+    "all": 39
+   },
+   {
+    "tx": 6,
+    "tz": 6,
+    "sp": 17,
+    "me": 9,
+    "ms": 2,
+    "bus": 13,
+    "te": 2,
+    "pw": 2,
+    "all": 45
+   },
+   {
+    "tx": 6,
+    "tz": 7,
+    "sp": 16,
+    "bus": 16,
+    "all": 32
+   },
+   {
+    "tx": 6,
+    "tz": 8,
+    "rs": 1,
+    "sp": 19,
+    "bus": 17,
+    "te": 2,
+    "pw": 1,
+    "all": 40
+   },
+   {
+    "tx": 6,
+    "tz": 9,
+    "rs": 1,
+    "sp": 8,
+    "bus": 8,
+    "all": 17
+   },
+   {
+    "tx": 6,
+    "tz": 10,
+    "rs": 1,
+    "sp": 19,
+    "bus": 18,
+    "te": 2,
+    "pw": 1,
+    "all": 41
+   },
+   {
+    "tx": 6,
+    "tz": 11,
+    "sp": 20,
+    "bus": 20,
+    "all": 40
+   },
+   {
+    "tx": 6,
+    "tz": 12,
+    "sp": 6,
+    "bus": 5,
+    "all": 11
+   },
+   {
+    "tx": 6,
+    "tz": 13,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 6,
+    "tz": 14,
+    "sp": 19,
+    "bus": 19,
+    "pw": 1,
+    "all": 39
+   },
+   {
+    "tx": 6,
+    "tz": 15,
+    "sp": 34,
+    "me": 14,
+    "ms": 1,
+    "bus": 33,
+    "pw": 1,
+    "all": 83
+   },
+   {
+    "tx": 6,
+    "tz": 16,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": 6,
+    "tz": 17,
+    "sp": 7,
+    "bus": 8,
+    "all": 15
+   },
+   {
+    "tx": 6,
+    "tz": 18,
+    "sp": 4,
+    "bus": 3,
+    "all": 7
+   },
+   {
+    "tx": 7,
+    "tz": -18,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 7,
+    "tz": -17,
+    "sp": 10,
+    "bus": 9,
+    "all": 19
+   },
+   {
+    "tx": 7,
+    "tz": -16,
+    "rs": 1,
+    "sp": 8,
+    "bus": 6,
+    "pw": 2,
+    "all": 17
+   },
+   {
+    "tx": 7,
+    "tz": -15,
+    "sp": 10,
+    "bus": 9,
+    "all": 19
+   },
+   {
+    "tx": 7,
+    "tz": -14,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 7,
+    "tz": -9,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 7,
+    "tz": -8,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 7,
+    "tz": -7,
+    "rs": 1,
+    "sp": 9,
+    "me": 6,
+    "ms": 1,
+    "pn": 1,
+    "tr": 7,
+    "bus": 7,
+    "pw": 8,
+    "w_rail_station": 1,
+    "all": 41
+   },
+   {
+    "tx": 7,
+    "tz": -6,
+    "rs": 2,
+    "sp": 15,
+    "me": 9,
+    "ms": 1,
+    "bus": 8,
+    "bs": 1,
+    "pw": 6,
+    "all": 42
+   },
+   {
+    "tx": 7,
+    "tz": -5,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 7,
+    "tz": -4,
+    "rs": 1,
+    "sp": 23,
+    "me": 3,
+    "pn": 2,
+    "tr": 4,
+    "bus": 22,
+    "bs": 1,
+    "pw": 3,
+    "all": 59
+   },
+   {
+    "tx": 7,
+    "tz": -3,
+    "sp": 15,
+    "pn": 2,
+    "tr": 2,
+    "bus": 16,
+    "all": 35
+   },
+   {
+    "tx": 7,
+    "tz": -2,
+    "rs": 1,
+    "sp": 21,
+    "me": 5,
+    "pn": 1,
+    "tr": 2,
+    "bus": 21,
+    "pw": 1,
+    "all": 52
+   },
+   {
+    "tx": 7,
+    "tz": -1,
+    "rs": 2,
+    "sp": 15,
+    "me": 1,
+    "pn": 6,
+    "tr": 8,
+    "bus": 13,
+    "pw": 2,
+    "all": 47
+   },
+   {
+    "tx": 7,
+    "tz": 0,
+    "rs": 1,
+    "sp": 5,
+    "pn": 1,
+    "tr": 2,
+    "bus": 3,
+    "pw": 2,
+    "all": 14
+   },
+   {
+    "tx": 7,
+    "tz": 1,
+    "rs": 2,
+    "sp": 15,
+    "me": 2,
+    "bus": 12,
+    "te": 3,
+    "pw": 2,
+    "all": 36
+   },
+   {
+    "tx": 7,
+    "tz": 2,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 7,
+    "tz": 3,
+    "sp": 11,
+    "bus": 12,
+    "all": 23
+   },
+   {
+    "tx": 7,
+    "tz": 4,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 7,
+    "tz": 5,
+    "sp": 8,
+    "me": 4,
+    "bus": 9,
+    "all": 21
+   },
+   {
+    "tx": 7,
+    "tz": 6,
+    "rs": 1,
+    "sp": 17,
+    "bus": 15,
+    "te": 1,
+    "pw": 2,
+    "all": 36
+   },
+   {
+    "tx": 7,
+    "tz": 7,
+    "rs": 1,
+    "sp": 13,
+    "bus": 11,
+    "te": 4,
+    "all": 29
+   },
+   {
+    "tx": 7,
+    "tz": 8,
+    "sp": 16,
+    "bus": 16,
+    "te": 2,
+    "all": 34
+   },
+   {
+    "tx": 7,
+    "tz": 9,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 7,
+    "tz": 10,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": 7,
+    "tz": 11,
+    "sp": 19,
+    "me": 8,
+    "ms": 1,
+    "bus": 17,
+    "pw": 1,
+    "all": 46
+   },
+   {
+    "tx": 7,
+    "tz": 12,
+    "sp": 9,
+    "bus": 10,
+    "all": 19
+   },
+   {
+    "tx": 7,
+    "tz": 13,
+    "sp": 16,
+    "me": 2,
+    "ms": 1,
+    "bus": 14,
+    "pw": 1,
+    "all": 34
+   },
+   {
+    "tx": 7,
+    "tz": 14,
+    "sp": 19,
+    "me": 5,
+    "ms": 1,
+    "bus": 17,
+    "pw": 1,
+    "all": 43
+   },
+   {
+    "tx": 7,
+    "tz": 15,
+    "sp": 26,
+    "me": 11,
+    "ms": 2,
+    "bus": 21,
+    "bs": 1,
+    "pw": 2,
+    "all": 63
+   },
+   {
+    "tx": 7,
+    "tz": 16,
+    "sp": 17,
+    "bus": 19,
+    "all": 36
+   },
+   {
+    "tx": 7,
+    "tz": 17,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 7,
+    "tz": 18,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 8,
+    "tz": -18,
+    "rs": 1,
+    "sp": 15,
+    "bus": 9,
+    "pw": 1,
+    "all": 26
+   },
+   {
+    "tx": 8,
+    "tz": -16,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 8,
+    "tz": -15,
+    "sp": 6,
+    "bus": 5,
+    "all": 11
+   },
+   {
+    "tx": 8,
+    "tz": -14,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 8,
+    "tz": -8,
+    "sp": 16,
+    "tr": 8,
+    "bus": 16,
+    "pw": 8,
+    "all": 48
+   },
+   {
+    "tx": 8,
+    "tz": -7,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 8,
+    "tz": -6,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 8,
+    "tz": -5,
+    "bus": 2,
+    "all": 2
+   },
+   {
+    "tx": 8,
+    "tz": -4,
+    "sp": 10,
+    "me": 1,
+    "ms": 1,
+    "tr": 4,
+    "bus": 8,
+    "pw": 4,
+    "all": 28
+   },
+   {
+    "tx": 8,
+    "tz": -3,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 8,
+    "tz": -1,
+    "sp": 10,
+    "me": 5,
+    "ms": 1,
+    "pn": 6,
+    "tr": 6,
+    "bus": 8,
+    "pw": 1,
+    "all": 37
+   },
+   {
+    "tx": 8,
+    "tz": 0,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": 8,
+    "tz": 1,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 8,
+    "tz": 2,
+    "rs": 2,
+    "sp": 18,
+    "bus": 14,
+    "te": 6,
+    "pw": 2,
+    "all": 42
+   },
+   {
+    "tx": 8,
+    "tz": 3,
+    "sp": 8,
+    "me": 2,
+    "ms": 1,
+    "bus": 7,
+    "pw": 2,
+    "all": 20
+   },
+   {
+    "tx": 8,
+    "tz": 4,
+    "rs": 1,
+    "sp": 14,
+    "bus": 16,
+    "all": 31
+   },
+   {
+    "tx": 8,
+    "tz": 5,
+    "sp": 18,
+    "me": 4,
+    "bus": 18,
+    "all": 40
+   },
+   {
+    "tx": 8,
+    "tz": 6,
+    "sp": 21,
+    "bus": 21,
+    "all": 42
+   },
+   {
+    "tx": 8,
+    "tz": 7,
+    "sp": 8,
+    "me": 4,
+    "ms": 1,
+    "bus": 6,
+    "pw": 1,
+    "all": 20
+   },
+   {
+    "tx": 8,
+    "tz": 8,
+    "sp": 38,
+    "me": 6,
+    "ms": 1,
+    "bus": 36,
+    "pw": 1,
+    "all": 82
+   },
+   {
+    "tx": 8,
+    "tz": 9,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": 8,
+    "tz": 10,
+    "sp": 25,
+    "me": 6,
+    "ms": 1,
+    "bus": 23,
+    "pw": 1,
+    "all": 56
+   },
+   {
+    "tx": 8,
+    "tz": 11,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": 8,
+    "tz": 12,
+    "rs": 1,
+    "sp": 22,
+    "bus": 21,
+    "all": 44
+   },
+   {
+    "tx": 8,
+    "tz": 13,
+    "sp": 18,
+    "bus": 18,
+    "all": 36
+   },
+   {
+    "tx": 8,
+    "tz": 14,
+    "sp": 17,
+    "bus": 17,
+    "all": 34
+   },
+   {
+    "tx": 8,
+    "tz": 15,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 8,
+    "tz": 16,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 8,
+    "tz": 17,
+    "sp": 7,
+    "bus": 9,
+    "all": 16
+   },
+   {
+    "tx": 8,
+    "tz": 18,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 8,
+    "tz": 19,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 8,
+    "tz": 20,
+    "sp": 1,
+    "bus": 2,
+    "all": 3
+   },
+   {
+    "tx": 9,
+    "tz": -18,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 9,
+    "tz": -17,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 9,
+    "tz": -8,
+    "sp": 3,
+    "pn": 2,
+    "tr": 2,
+    "bus": 3,
+    "all": 10
+   },
+   {
+    "tx": 9,
+    "tz": -7,
+    "sp": 19,
+    "bus": 19,
+    "all": 38
+   },
+   {
+    "tx": 9,
+    "tz": -6,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": 9,
+    "tz": -5,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 9,
+    "tz": -4,
+    "sp": 7,
+    "me": 4,
+    "tr": 4,
+    "bus": 7,
+    "pw": 4,
+    "all": 26
+   },
+   {
+    "tx": 9,
+    "tz": -1,
+    "sp": 15,
+    "pn": 2,
+    "tr": 6,
+    "bus": 16,
+    "pw": 2,
+    "all": 41
+   },
+   {
+    "tx": 9,
+    "tz": 0,
+    "sp": 12,
+    "bus": 13,
+    "all": 25
+   },
+   {
+    "tx": 9,
+    "tz": 1,
+    "sp": 22,
+    "bus": 20,
+    "all": 42
+   },
+   {
+    "tx": 9,
+    "tz": 2,
+    "rs": 1,
+    "sp": 5,
+    "bus": 3,
+    "te": 4,
+    "pw": 2,
+    "all": 15
+   },
+   {
+    "tx": 9,
+    "tz": 3,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 9,
+    "tz": 4,
+    "sp": 13,
+    "me": 1,
+    "bus": 13,
+    "all": 27
+   },
+   {
+    "tx": 9,
+    "tz": 5,
+    "sp": 17,
+    "me": 4,
+    "ms": 1,
+    "bus": 15,
+    "bs": 1,
+    "pw": 1,
+    "all": 39
+   },
+   {
+    "tx": 9,
+    "tz": 6,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 9,
+    "tz": 7,
+    "sp": 2,
+    "bus": 1,
+    "all": 3
+   },
+   {
+    "tx": 9,
+    "tz": 8,
+    "sp": 18,
+    "bus": 19,
+    "all": 37
+   },
+   {
+    "tx": 9,
+    "tz": 9,
+    "sp": 22,
+    "bus": 22,
+    "all": 44
+   },
+   {
+    "tx": 9,
+    "tz": 10,
+    "sp": 20,
+    "bus": 20,
+    "all": 40
+   },
+   {
+    "tx": 9,
+    "tz": 11,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 9,
+    "tz": 12,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 9,
+    "tz": 13,
+    "sp": 8,
+    "me": 3,
+    "ms": 1,
+    "bus": 6,
+    "pw": 1,
+    "all": 19
+   },
+   {
+    "tx": 9,
+    "tz": 15,
+    "sp": 1,
+    "bus": 2,
+    "all": 3
+   },
+   {
+    "tx": 9,
+    "tz": 16,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 9,
+    "tz": 17,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 9,
+    "tz": 20,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 10,
+    "tz": -18,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 10,
+    "tz": -17,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 10,
+    "tz": -7,
+    "sp": 9,
+    "bus": 11,
+    "all": 20
+   },
+   {
+    "tx": 10,
+    "tz": -6,
+    "sp": 24,
+    "bus": 24,
+    "all": 48
+   },
+   {
+    "tx": 10,
+    "tz": -5,
+    "sp": 26,
+    "pn": 1,
+    "tr": 6,
+    "bus": 25,
+    "pw": 6,
+    "all": 64
+   },
+   {
+    "tx": 10,
+    "tz": -4,
+    "sp": 6,
+    "me": 3,
+    "ms": 1,
+    "bus": 4,
+    "pw": 1,
+    "all": 15
+   },
+   {
+    "tx": 10,
+    "tz": -2,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 10,
+    "tz": -1,
+    "sp": 14,
+    "pn": 6,
+    "tr": 9,
+    "bus": 13,
+    "pw": 3,
+    "all": 45
+   },
+   {
+    "tx": 10,
+    "tz": 0,
+    "sp": 12,
+    "me": 8,
+    "ms": 1,
+    "pn": 1,
+    "tr": 2,
+    "bus": 10,
+    "pw": 2,
+    "all": 36
+   },
+   {
+    "tx": 10,
+    "tz": 1,
+    "rs": 1,
+    "sp": 17,
+    "bus": 14,
+    "te": 2,
+    "pw": 1,
+    "all": 35
+   },
+   {
+    "tx": 10,
+    "tz": 3,
+    "sp": 11,
+    "me": 2,
+    "bus": 11,
+    "te": 4,
+    "all": 28
+   },
+   {
+    "tx": 10,
+    "tz": 4,
+    "sp": 14,
+    "me": 5,
+    "ms": 2,
+    "bus": 10,
+    "pw": 3,
+    "all": 34
+   },
+   {
+    "tx": 10,
+    "tz": 5,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 10,
+    "tz": 6,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 10,
+    "tz": 7,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 10,
+    "tz": 8,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 10,
+    "tz": 9,
+    "sp": 13,
+    "bus": 13,
+    "all": 26
+   },
+   {
+    "tx": 10,
+    "tz": 10,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 10,
+    "tz": 11,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 10,
+    "tz": 12,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 10,
+    "tz": 13,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 10,
+    "tz": 14,
+    "sp": 9,
+    "bus": 10,
+    "pw": 4,
+    "w_bus_station": 1,
+    "all": 24
+   },
+   {
+    "tx": 10,
+    "tz": 15,
+    "bus": 4,
+    "all": 4
+   },
+   {
+    "tx": 10,
+    "tz": 16,
+    "sp": 4,
+    "pn": 2,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 10,
+    "tz": 17,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 11,
+    "tz": -18,
+    "sp": 5,
+    "bus": 4,
+    "all": 9
+   },
+   {
+    "tx": 11,
+    "tz": -9,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 11,
+    "tz": -8,
+    "sp": 12,
+    "ms": 1,
+    "bus": 12,
+    "all": 25
+   },
+   {
+    "tx": 11,
+    "tz": -7,
+    "sp": 21,
+    "bus": 27,
+    "bs": 1,
+    "all": 49
+   },
+   {
+    "tx": 11,
+    "tz": -6,
+    "sp": 35,
+    "me": 6,
+    "ms": 1,
+    "bus": 35,
+    "w_rail_station": 1,
+    "all": 78
+   },
+   {
+    "tx": 11,
+    "tz": -5,
+    "sp": 27,
+    "me": 4,
+    "ms": 1,
+    "tr": 6,
+    "bus": 25,
+    "pw": 6,
+    "all": 69
+   },
+   {
+    "tx": 11,
+    "tz": -4,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 11,
+    "tz": -2,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 11,
+    "tz": -1,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": 11,
+    "tz": 0,
+    "sp": 16,
+    "pn": 6,
+    "tr": 8,
+    "bus": 18,
+    "all": 48
+   },
+   {
+    "tx": 11,
+    "tz": 1,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": 11,
+    "tz": 2,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 11,
+    "tz": 3,
+    "rs": 1,
+    "sp": 21,
+    "bus": 19,
+    "te": 1,
+    "all": 42
+   },
+   {
+    "tx": 11,
+    "tz": 4,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 11,
+    "tz": 5,
+    "sp": 8,
+    "bus": 8,
+    "all": 16
+   },
+   {
+    "tx": 11,
+    "tz": 6,
+    "sp": 14,
+    "bus": 15,
+    "all": 29
+   },
+   {
+    "tx": 11,
+    "tz": 7,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 11,
+    "tz": 8,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 11,
+    "tz": 9,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 11,
+    "tz": 10,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 11,
+    "tz": 12,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 11,
+    "tz": 13,
+    "sp": 9,
+    "bus": 14,
+    "all": 23
+   },
+   {
+    "tx": 11,
+    "tz": 14,
+    "sp": 1,
+    "bus": 1,
+    "w_rail_station": 1,
+    "all": 3
+   },
+   {
+    "tx": 11,
+    "tz": 16,
+    "sp": 2,
+    "bus": 3,
+    "all": 5
+   },
+   {
+    "tx": 11,
+    "tz": 18,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 12,
+    "tz": -18,
+    "sp": 6,
+    "bus": 6,
+    "all": 12
+   },
+   {
+    "tx": 12,
+    "tz": -17,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 12,
+    "tz": -9,
+    "sp": 1,
+    "bus": 2,
+    "all": 3
+   },
+   {
+    "tx": 12,
+    "tz": -8,
+    "sp": 21,
+    "bus": 22,
+    "w_rail_station": 1,
+    "all": 44
+   },
+   {
+    "tx": 12,
+    "tz": -7,
+    "sp": 21,
+    "bus": 20,
+    "all": 41
+   },
+   {
+    "tx": 12,
+    "tz": -6,
+    "sp": 15,
+    "bus": 14,
+    "all": 29
+   },
+   {
+    "tx": 12,
+    "tz": -5,
+    "sp": 15,
+    "tr": 3,
+    "bus": 15,
+    "pw": 3,
+    "all": 36
+   },
+   {
+    "tx": 12,
+    "tz": -4,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 12,
+    "tz": -3,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": 12,
+    "tz": -2,
+    "sp": 11,
+    "tr": 2,
+    "bus": 13,
+    "pw": 2,
+    "all": 28
+   },
+   {
+    "tx": 12,
+    "tz": -1,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 12,
+    "tz": 0,
+    "sp": 32,
+    "me": 8,
+    "ms": 1,
+    "pn": 2,
+    "tr": 4,
+    "bus": 30,
+    "pw": 3,
+    "all": 80
+   },
+   {
+    "tx": 12,
+    "tz": 1,
+    "rs": 1,
+    "sp": 22,
+    "tr": 3,
+    "bus": 20,
+    "te": 3,
+    "pw": 5,
+    "all": 54
+   },
+   {
+    "tx": 12,
+    "tz": 2,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 12,
+    "tz": 3,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 12,
+    "tz": 4,
+    "rs": 1,
+    "sp": 29,
+    "me": 5,
+    "ms": 1,
+    "bus": 24,
+    "te": 2,
+    "all": 62
+   },
+   {
+    "tx": 12,
+    "tz": 5,
+    "sp": 20,
+    "me": 4,
+    "ms": 1,
+    "bus": 19,
+    "pw": 2,
+    "all": 46
+   },
+   {
+    "tx": 12,
+    "tz": 6,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": 12,
+    "tz": 8,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 12,
+    "tz": 9,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 12,
+    "tz": 10,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 12,
+    "tz": 11,
+    "sp": 4,
+    "bus": 4,
+    "pw": 2,
+    "all": 10
+   },
+   {
+    "tx": 12,
+    "tz": 12,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 12,
+    "tz": 16,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 13,
+    "tz": -18,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 13,
+    "tz": -9,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 13,
+    "tz": -8,
+    "sp": 6,
+    "bus": 7,
+    "all": 13
+   },
+   {
+    "tx": 13,
+    "tz": -7,
+    "sp": 4,
+    "bus": 6,
+    "all": 10
+   },
+   {
+    "tx": 13,
+    "tz": -6,
+    "sp": 5,
+    "bus": 8,
+    "all": 13
+   },
+   {
+    "tx": 13,
+    "tz": -4,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 13,
+    "tz": -3,
+    "sp": 15,
+    "bus": 15,
+    "all": 30
+   },
+   {
+    "tx": 13,
+    "tz": -2,
+    "sp": 14,
+    "tr": 2,
+    "bus": 15,
+    "pw": 2,
+    "all": 33
+   },
+   {
+    "tx": 13,
+    "tz": -1,
+    "sp": 11,
+    "bus": 13,
+    "all": 24
+   },
+   {
+    "tx": 13,
+    "tz": 0,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 13,
+    "tz": 1,
+    "sp": 12,
+    "bus": 12,
+    "all": 24
+   },
+   {
+    "tx": 13,
+    "tz": 2,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": 13,
+    "tz": 3,
+    "sp": 10,
+    "bus": 10,
+    "all": 20
+   },
+   {
+    "tx": 13,
+    "tz": 4,
+    "sp": 4,
+    "bus": 5,
+    "all": 9
+   },
+   {
+    "tx": 13,
+    "tz": 5,
+    "sp": 7,
+    "bus": 7,
+    "all": 14
+   },
+   {
+    "tx": 13,
+    "tz": 6,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 13,
+    "tz": 7,
+    "sp": 7,
+    "bus": 8,
+    "all": 15
+   },
+   {
+    "tx": 13,
+    "tz": 10,
+    "sp": 8,
+    "bus": 9,
+    "all": 17
+   },
+   {
+    "tx": 13,
+    "tz": 11,
+    "sp": 4,
+    "bus": 4,
+    "pw": 2,
+    "all": 10
+   },
+   {
+    "tx": 13,
+    "tz": 12,
+    "sp": 2,
+    "bus": 8,
+    "all": 10
+   },
+   {
+    "tx": 13,
+    "tz": 13,
+    "sp": 4,
+    "bus": 4,
+    "all": 8
+   },
+   {
+    "tx": 13,
+    "tz": 14,
+    "bus": 2,
+    "all": 2
+   },
+   {
+    "tx": 13,
+    "tz": 15,
+    "rs": 1,
+    "all": 1
+   },
+   {
+    "tx": 13,
+    "tz": 18,
+    "sp": 1,
+    "bus": 1,
+    "all": 2
+   },
+   {
+    "tx": 13,
+    "tz": 20,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 14,
+    "tz": -18,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 14,
+    "tz": -17,
+    "sp": 5,
+    "bus": 5,
+    "all": 10
+   },
+   {
+    "tx": 14,
+    "tz": -16,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 14,
+    "tz": -15,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 14,
+    "tz": -7,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 14,
+    "tz": -6,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 14,
+    "tz": -4,
+    "bus": 3,
+    "all": 3
+   },
+   {
+    "tx": 14,
+    "tz": -3,
+    "sp": 6,
+    "bus": 8,
+    "pw": 1,
+    "all": 15
+   },
+   {
+    "tx": 14,
+    "tz": -2,
+    "sp": 2,
+    "bus": 9,
+    "all": 11
+   },
+   {
+    "tx": 14,
+    "tz": -1,
+    "sp": 8,
+    "bus": 19,
+    "all": 27
+   },
+   {
+    "tx": 14,
+    "tz": 0,
+    "rs": 1,
+    "sp": 15,
+    "bus": 21,
+    "te": 4,
+    "pw": 2,
+    "all": 43
+   },
+   {
+    "tx": 14,
+    "tz": 1,
+    "sp": 16,
+    "me": 2,
+    "bus": 19,
+    "all": 37
+   },
+   {
+    "tx": 14,
+    "tz": 2,
+    "sp": 17,
+    "bus": 16,
+    "all": 33
+   },
+   {
+    "tx": 14,
+    "tz": 3,
+    "sp": 9,
+    "bus": 9,
+    "all": 18
+   },
+   {
+    "tx": 14,
+    "tz": 4,
+    "sp": 11,
+    "bus": 11,
+    "all": 22
+   },
+   {
+    "tx": 14,
+    "tz": 5,
+    "rs": 1,
+    "sp": 25,
+    "me": 5,
+    "ms": 2,
+    "bus": 17,
+    "te": 2,
+    "pw": 3,
+    "all": 55
+   },
+   {
+    "tx": 14,
+    "tz": 6,
+    "sp": 17,
+    "me": 2,
+    "bus": 17,
+    "all": 36
+   },
+   {
+    "tx": 14,
+    "tz": 7,
+    "sp": 21,
+    "me": 11,
+    "ms": 1,
+    "bus": 20,
+    "pw": 1,
+    "all": 54
+   },
+   {
+    "tx": 14,
+    "tz": 8,
+    "sp": 31,
+    "me": 7,
+    "ms": 1,
+    "bus": 30,
+    "pw": 1,
+    "all": 70
+   },
+   {
+    "tx": 14,
+    "tz": 9,
+    "sp": 1,
+    "bus": 11,
+    "bs": 1,
+    "all": 13
+   },
+   {
+    "tx": 14,
+    "tz": 10,
+    "sp": 5,
+    "bus": 9,
+    "all": 14
+   },
+   {
+    "tx": 14,
+    "tz": 11,
+    "rs": 1,
+    "sp": 3,
+    "bus": 7,
+    "pw": 1,
+    "all": 12
+   },
+   {
+    "tx": 14,
+    "tz": 12,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 14,
+    "tz": 13,
+    "sp": 6,
+    "bus": 15,
+    "all": 21
+   },
+   {
+    "tx": 14,
+    "tz": 14,
+    "bus": 6,
+    "all": 6
+   },
+   {
+    "tx": 15,
+    "tz": -18,
+    "sp": 7,
+    "bus": 5,
+    "all": 12
+   },
+   {
+    "tx": 15,
+    "tz": -17,
+    "sp": 5,
+    "bus": 6,
+    "all": 11
+   },
+   {
+    "tx": 15,
+    "tz": -16,
+    "bus": 1,
+    "all": 1
+   },
+   {
+    "tx": 15,
+    "tz": -8,
+    "sp": 5,
+    "bus": 6,
+    "all": 11
+   },
+   {
+    "tx": 15,
+    "tz": -4,
+    "sp": 1,
+    "bus": 3,
+    "all": 4
+   },
+   {
+    "tx": 15,
+    "tz": -3,
+    "rs": 1,
+    "sp": 3,
+    "bus": 2,
+    "pw": 1,
+    "all": 7
+   },
+   {
+    "tx": 15,
+    "tz": -2,
+    "bus": 7,
+    "all": 7
+   },
+   {
+    "tx": 15,
+    "tz": -1,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 15,
+    "tz": 0,
+    "sp": 10,
+    "bus": 13,
+    "w_rail_station": 1,
+    "all": 24
+   },
+   {
+    "tx": 15,
+    "tz": 1,
+    "sp": 29,
+    "me": 3,
+    "ms": 1,
+    "bus": 26,
+    "pw": 1,
+    "all": 60
+   },
+   {
+    "tx": 15,
+    "tz": 2,
+    "sp": 4,
+    "bus": 5,
+    "all": 9
+   },
+   {
+    "tx": 15,
+    "tz": 3,
+    "sp": 3,
+    "bus": 3,
+    "all": 6
+   },
+   {
+    "tx": 15,
+    "tz": 4,
+    "sp": 5,
+    "me": 2,
+    "bus": 5,
+    "all": 12
+   },
+   {
+    "tx": 15,
+    "tz": 5,
+    "sp": 14,
+    "bus": 14,
+    "all": 28
+   },
+   {
+    "tx": 15,
+    "tz": 6,
+    "rs": 1,
+    "sp": 17,
+    "bus": 14,
+    "te": 3,
+    "all": 35
+   },
+   {
+    "tx": 15,
+    "tz": 7,
+    "sp": 6,
+    "bus": 13,
+    "all": 19
+   },
+   {
+    "tx": 15,
+    "tz": 8,
+    "sp": 2,
+    "bus": 9,
+    "all": 11
+   },
+   {
+    "tx": 15,
+    "tz": 9,
+    "sp": 4,
+    "bus": 14,
+    "all": 18
+   },
+   {
+    "tx": 15,
+    "tz": 10,
+    "sp": 2,
+    "bus": 9,
+    "all": 11
+   },
+   {
+    "tx": 15,
+    "tz": 11,
+    "bus": 4,
+    "all": 4
+   },
+   {
+    "tx": 15,
+    "tz": 13,
+    "sp": 7,
+    "bus": 8,
+    "all": 15
+   },
+   {
+    "tx": 15,
+    "tz": 14,
+    "bus": 2,
+    "all": 2
+   },
+   {
+    "tx": 16,
+    "tz": -18,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 16,
+    "tz": -8,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 16,
+    "tz": -4,
+    "sp": 1,
+    "all": 1
+   },
+   {
+    "tx": 16,
+    "tz": 0,
+    "sp": 4,
+    "bus": 3,
+    "all": 7
+   },
+   {
+    "tx": 16,
+    "tz": 1,
+    "sp": 2,
+    "bus": 3,
+    "all": 5
+   },
+   {
+    "tx": 16,
+    "tz": 4,
+    "sp": 11,
+    "me": 1,
+    "ms": 1,
+    "bus": 6,
+    "pw": 1,
+    "all": 20
+   },
+   {
+    "tx": 16,
+    "tz": 5,
+    "sp": 5,
+    "bus": 2,
+    "all": 7
+   },
+   {
+    "tx": 16,
+    "tz": 6,
+    "sp": 2,
+    "bus": 2,
+    "all": 4
+   },
+   {
+    "tx": 16,
+    "tz": 7,
+    "sp": 5,
+    "bus": 1,
+    "all": 6
+   },
+   {
+    "tx": 16,
+    "tz": 9,
+    "bus": 3,
+    "all": 3
+   },
+   {
+    "tx": 16,
+    "tz": 11,
+    "bus": 2,
+    "all": 2
+   }
+  ]
+ },
+ "reconciliation": {
+  "existingSearchMetroItems": 443,
+  "existingSearchMetroNames": 443,
+  "searchMetro": {
+   "items": 443,
+   "itemsWithT": 422,
+   "itemsWithoutT": 21,
+   "uniqueT": 422,
+   "uniqueN": 443,
+   "exactMatchOsmStationNames": 443,
+   "uniqueItemCoordinates": 232,
+   "itemsWithin3kmRedSquare": 74
+  },
+  "osmMetroStationNodes": 267,
+  "osmMetroStationDistinctNames": 232,
+  "buildWorldCompatibleMetroNameSet": 232,
+  "overlapBuildWorldNamesWithSearchNames": 232,
+  "note": "search.json is the v1 build output. Its 443 k=metro items are search entries for 232 distinct OSM station-node names: Latin transliterations/name variants are separate entries (e.g. 'Aeroport' and 'Аэропорт' both exist), 21 entries have no t field. 443 is therefore NOT a station count. This scan does not re-run the v1 builder.",
+  "priorAuditHints": {
+   "searchByKindMetro": 443,
+   "metroStationsWithin3kmRedSquare": 74,
+   "source": "docs/agent-reports/051-bus-stops-and-public-transport-infrastruct.md and 052-moscow-metro-entrances.md (2026-12-22)"
+  }
+ },
+ "candidateIntegration": {
+  "status": "PROPOSAL ONLY. No tile, loader, search index or renderer change was made by this task (Phase 0A; graphics frozen).",
+  "recommendedTileField": "transit",
+  "recordSchema": {
+   "id": "\"osm:n<node-id>\" | \"osm:w<way-id>\"",
+   "k": "metro_entrance | metro_station | bus_stop | tram_stop | stop_position | platform | bus_station | rail_station",
+   "x": "world metres east from crs.lonlat_to_world (round to 0.1 m)",
+   "z": "world metres south",
+   "n": "OSM name (Cyrillic as mapped) or null",
+   "r": "ref or local_ref or null",
+   "m": "mode flags subset of [bus, tram, trolleybus, subway, rail]",
+   "s": "1 when shelter=yes; else 0 (surface stops only)",
+   "w": "1 when wheelchair=yes; else 0"
+  },
+  "tilePlacement": "tx=floor(x/1024), tz=floor(z/1024); append optional transit[] to RawTile v1. Absence must remain valid for old tiles (optional field). Reuse existing getTile/streaming path; no new fetch per frame.",
+  "firstSliceRecommendation": [
+   "P0: metro_entrance nodes (railway=subway_entrance): 1233 nodes; with names and 267 station nodes they replace the averaged same-name station point used by the 443-item search index.",
+   "P1: surface stop clusters after merging stop_position + platform/highway=bus_stop representations; keep the bus_stop/platform node as display anchor, stop_position as boarding point.",
+   "P2: platform ways (centroids for now, polygon geometry later) and route refs from route relations as labels only."
+  ],
+  "dedupeRule": "Do NOT render stop_position and platform/bus_stop representations as two separate stops. Build a cluster key from (normalized name, <=30 m proximity) and emit one record per cluster, with all source ids in an ids[] field. Do not merge same-name stops farther apart: they are usually opposite directions or separate stops.",
+  "routeUse": "Route relations (bus/tram/trolleybus/subway/train) are usable for line refs, names, network and stop membership. OSM has no timetable, frequency or schedule data here - do not claim schedules; do not use route relations as navigation graph without own validation.",
+  "budget": "Cap per tile deterministically (e.g. take N=64 surface stop clusters per tile sorted by numeric OSM id; record the cap and the number omitted in tile metadata). See tileCoverage.byCategory.maxPerTile for observed maxima.",
+  "doNot": [
+   "Do not ship raw route-relation member lists to the client (size).",
+   "Do not treat centroid-of-way platform as a surveyed point; use as display anchor only.",
+   "Do not mix railway=tram (tracks) with tram_stop stops; track counts are context only (tram_track=2824, metro_track=3731).",
+   "Do not overwrite existing search metro entries until replacement is reviewed."
+  ]
+ },
+ "caveats": [
+  "Counts are raw OSM tag carriers in the extract, not ground truth; OSM coverage is uneven. Missing tags do not mean the feature does not exist.",
+  "Per-class counts overlap (a node can be highway=bus_stop + public_transport=platform); primaryKindCounts are disjoint.",
+  "Route stop references are not deduplicated against stop clusters; route member ids may point to nodes not in the anchor set (reported via anchorNodesReferenced*).",
+  "Stop_area relation membership was resolved at member level only; per-stop-area coverage is not claimed.",
+  "Duplicate analysis is a name+proximity heuristic (30 m); equal names farther apart are not treated as duplicates and may be opposite directions.",
+  "Way point positions are centroids, not entrances; way platform coverage is approximate.",
+  "The PBF is a BBBike Moscow extract snapshot (header timestamp recorded); this is not a live OSM snapshot."
+ ],
+ "validation": {
+  "checks": {
+   "primaryKindSumEqualsTotalAnchors": true,
+   "classCountsCoverPrimaryKinds": true,
+   "routeByValueSumEqualsRouteTotal": true,
+   "typeRouteDiffMatchesMissingRouteTag": true,
+   "typeRouteMasterDiffMatchesMissingRouteMasterTag": true,
+   "nodeAnchorsOnGridPlusOutsidePlusInvalidEqualsTotal": true,
+   "tileTableAllSumEqualsNodeOnGridPlusWayCentroids": true,
+   "clusterArithmetic": true,
+   "stopAreaResolvedNotMoreThanDistinctMembers": true,
+   "anchorNodeIdsUnique": true,
+   "metroStationNamesSumEqualsStationNodes": true
+  },
+  "allChecksPass": true
+ }
+}

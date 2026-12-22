@@ -1,0 +1,9075 @@
+{
+ "schema": "bike-moscow.series-alias-map.v1",
+ "parser_version": "1.0.0",
+ "generated_at": "2026-12-22",
+ "source": {
+  "pbf": "data/raw/Moscow.osm.pbf",
+  "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+  "bytes": 85994364,
+  "features_with_design_ref": 23422,
+  "ways_with_design_ref": 22409,
+  "relations_with_design_ref": 1013,
+  "building_series_tag": {
+   "I-515/9Ш": 4
+  }
+ },
+ "method": {
+  "normalisation": "NFKC; dashes/quotes normalised; identity key folds Cyrillic/Latin lookalikes, case and hyphenation (NOT leading zeros: 1-515-04 stays apart from 1-515-4); canonical display = most frequent observed spelling (prefer digit-1 and glued-letter forms).",
+  "family": "base series code; longest observed designator prefix whose trailing token is a project index (contains a digit), then a structural trailing-index strip; otherwise the designator itself. No cross-family merges.",
+  "subtype_rule": "lettered families stay distinct (П44 != П44Т, И-209 != И-209А, 1-447 != 1-447С); subseries/storey suffix kept per component.",
+  "storeys": "leading integer 5..25 after '/' only; otherwise suffix stays a modifier (e.g. М37, Ю37, 37).",
+  "multi_value": "semicolon components parsed separately; bare 'Тип ...' / 'Вариант ...' continues the previous component; mixed-family records get status=multi_family and family=null."
+ },
+ "counts": {
+  "raw_values": 1235,
+  "raw_occurrences": 23422,
+  "components": 26801,
+  "components_resolved": 26782,
+  "components_unresolved": 19,
+  "component_coverage": 0.9993,
+  "raw_values_resolved": 1058,
+  "raw_values_multi_family": 166,
+  "raw_values_unresolved": 11,
+  "occurrences_resolved": 22713,
+  "occurrences_multi_family": 690,
+  "occurrences_unresolved": 19,
+  "occurrence_coverage_single_family": 0.9697,
+  "occurrence_coverage_all_mapped": 0.9992,
+  "designators": 482,
+  "designator_spellings": 550,
+  "families": 240,
+  "named_families": 18,
+  "aliases": 539,
+  "unresolved_values": 11,
+  "unresolved_occurrences": 19,
+  "components_with_storeys": 10164,
+  "unresolved_designators": 10,
+  "confusable_identity_groups": 35,
+  "review_flags": 1
+ },
+ "families": [
+  {
+   "family": "II-18",
+   "kind": "series",
+   "occurrences": 2697,
+   "designators": [
+    "II-18-01",
+    "II-18-31",
+    "II-18-11",
+    "II-18-21",
+    "II-18-02",
+    "II-18",
+    "II-18-32",
+    "II-18-22",
+    "II-18-03"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-515",
+   "kind": "series",
+   "occurrences": 2184,
+   "designators": [
+    "1-515-4",
+    "1-515-04",
+    "1-515-3",
+    "1-515-5",
+    "1-515-06",
+    "1-515",
+    "1-515-178",
+    "1-515-24",
+    "1-515-26",
+    "1-515-142",
+    "1-515-5М"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-511",
+   "kind": "series",
+   "occurrences": 2130,
+   "designators": [
+    "1-511-4",
+    "1-511-3",
+    "1-511-2",
+    "1-511",
+    "1-511-14",
+    "1-511-130"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "П44",
+   "kind": "series",
+   "occurrences": 1603,
+   "designators": [
+    "П44-1",
+    "П44-4",
+    "П44"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-49",
+   "kind": "series",
+   "occurrences": 1445,
+   "designators": [
+    "II-49-04",
+    "II-49-06",
+    "II-49-08",
+    "II-49",
+    "II-49-02"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-68",
+   "kind": "series",
+   "occurrences": 1130,
+   "designators": [
+    "II-68-01",
+    "II-68-03",
+    "II-68-02",
+    "II-68",
+    "II-68-04"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-510",
+   "kind": "series",
+   "occurrences": 1032,
+   "designators": [
+    "1-510-4",
+    "1-510-3",
+    "1-510",
+    "1-510-2"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-29",
+   "kind": "series",
+   "occurrences": 1010,
+   "designators": [
+    "II-29-03",
+    "II-29-04",
+    "II-29",
+    "II-29-41",
+    "II-29-05",
+    "II-29-14",
+    "II-29-15",
+    "II-29-160",
+    "II-29-208",
+    "II-29-3"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "П44Т",
+   "kind": "series",
+   "occurrences": 981,
+   "designators": [
+    "П44Т-1",
+    "П44Т-4",
+    "П44Т"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-410",
+   "kind": "series",
+   "occurrences": 976,
+   "designators": [
+    "1-410",
+    "1-410-9",
+    "1-410-10",
+    "1-410-12",
+    "1-410-13",
+    "1-410-11",
+    "1-410-5",
+    "1-410-8",
+    "1-410-4"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-14",
+   "kind": "series",
+   "occurrences": 895,
+   "designators": [
+    "II-14",
+    "II-14-33",
+    "II-14-31",
+    "II-14-32",
+    "II-14-34",
+    "II-14-35"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "П3",
+   "kind": "series",
+   "occurrences": 757,
+   "designators": [
+    "П3-2",
+    "П3-1",
+    "П3",
+    "П3-3",
+    "П3-4"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "И-209А",
+   "kind": "series",
+   "occurrences": 621,
+   "designators": [
+    "И-209А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П30",
+   "kind": "series",
+   "occurrences": 525,
+   "designators": [
+    "П30-4",
+    "П30-3",
+    "П30-1",
+    "П30",
+    "П30-2",
+    "П30-6",
+    "П30-5"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1605АМ",
+   "kind": "series",
+   "occurrences": 463,
+   "designators": [
+    "1605АМ",
+    "1605АМ-04",
+    "1605АМ-06",
+    "1605АМ-08",
+    "1605АМ-03"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "КОПЭ",
+   "kind": "named",
+   "occurrences": 445,
+   "designators": [
+    "КОПЭ-85",
+    "КОПЭ-2000",
+    "КОПЭ-80",
+    "КОПЭ",
+    "КОПЭ-87"
+   ],
+   "basis": [
+    "observed-prefix"
+   ]
+  },
+  {
+   "family": "П46М",
+   "kind": "series",
+   "occurrences": 433,
+   "designators": [
+    "П46М-2",
+    "П46М-4",
+    "П46М-22пр",
+    "П46М-21",
+    "П46М-22л",
+    "П46М",
+    "П46М-10л",
+    "П46М-23пр",
+    "П46М-23л",
+    "П46М-302",
+    "П46М-322",
+    "П46М-321"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "П46",
+   "kind": "series",
+   "occurrences": 384,
+   "designators": [
+    "П46-2",
+    "П46-3",
+    "П46"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "П55",
+   "kind": "series",
+   "occurrences": 379,
+   "designators": [
+    "П55-4",
+    "П55-26",
+    "П55-25",
+    "П55-21",
+    "П55-23",
+    "П55-24",
+    "П55-2",
+    "П55",
+    "П55-22"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-57",
+   "kind": "series",
+   "occurrences": 354,
+   "designators": [
+    "II-57-03",
+    "II-57-05",
+    "II-57-07",
+    "II-57",
+    "II-57-02"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "П3М",
+   "kind": "series",
+   "occurrences": 321,
+   "designators": [
+    "П3М-1",
+    "П3М-3",
+    "П3М-2",
+    "П3М-4",
+    "П3М-7",
+    "П3М-6",
+    "П3М"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "Башня Вулыха",
+   "kind": "named",
+   "occurrences": 303,
+   "designators": [
+    "Башня Вулыха"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "1-447С",
+   "kind": "series",
+   "occurrences": 282,
+   "designators": [
+    "1-447С-7",
+    "1-447С-5",
+    "1-447С-8",
+    "1-447С-3",
+    "1-447С-2",
+    "1-447С-4",
+    "1-447С-1",
+    "1-447С-6",
+    "1-447С",
+    "1-447С-38",
+    "I-447С-26",
+    "1-447С-37",
+    "1-447С-39",
+    "1-447С-40",
+    "1-447С-10",
+    "1-447С-12",
+    "1-447С-34",
+    "1-447С-46",
+    "1-447С-54",
+    "1-447С-11",
+    "1-447С-11А",
+    "1-447С-12А",
+    "1-447С-13",
+    "1-447С-9",
+    "I-447С-25"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "СМ-6",
+   "kind": "series",
+   "occurrences": 274,
+   "designators": [
+    "СМ-6"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П43",
+   "kind": "series",
+   "occurrences": 235,
+   "designators": [
+    "П43"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-2",
+   "kind": "series",
+   "occurrences": 226,
+   "designators": [
+    "КТЖС-2"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П47",
+   "kind": "series",
+   "occurrences": 222,
+   "designators": [
+    "П47"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-1",
+   "kind": "series",
+   "occurrences": 212,
+   "designators": [
+    "КТЖС-1"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-209",
+   "kind": "series",
+   "occurrences": 204,
+   "designators": [
+    "И-209"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-28",
+   "kind": "series",
+   "occurrences": 199,
+   "designators": [
+    "II-28-3",
+    "II-28-4",
+    "II-28-2",
+    "II-28"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-01",
+   "kind": "series",
+   "occurrences": 188,
+   "designators": [
+    "II-01"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-5",
+   "kind": "series",
+   "occurrences": 188,
+   "designators": [
+    "КТЖС-5"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-155",
+   "kind": "series",
+   "occurrences": 175,
+   "designators": [
+    "И-155-16К1",
+    "И-155",
+    "И-155-16К2",
+    "И-155-16К8",
+    "И-155-16М4",
+    "И-155-22М3",
+    "И-155-16К3",
+    "И-155-22К1",
+    "И-155-9М2",
+    "И-155-9М3",
+    "И-155-9М4",
+    "И-155-22М4",
+    "И-155-16М2",
+    "И-155-16М5",
+    "И-155-22М2",
+    "И-155-16М1",
+    "И-155-16М6",
+    "И-155-22М1",
+    "И-155-9М5",
+    "И-155-16К4",
+    "И-155-16М3",
+    "И-155-16М7",
+    "И-155-22М7",
+    "И-155-9К1",
+    "И-155-9К5",
+    "И-155-9М1",
+    "И-155-16К5",
+    "И-155-16К7",
+    "И-155-22М6",
+    "И-155-9К2",
+    "И-155-9К3",
+    "И-155-22К5",
+    "И-155-22М5"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "ПД-4",
+   "kind": "series",
+   "occurrences": 144,
+   "designators": [
+    "Пд4-1",
+    "Пд4-5",
+    "Пд4-2",
+    "Пд4-4",
+    "ПД-4"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1Мг",
+   "kind": "series",
+   "occurrences": 137,
+   "designators": [
+    "1Мг-601",
+    "1Мг-600"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-67",
+   "kind": "series",
+   "occurrences": 115,
+   "designators": [
+    "II-67",
+    "II-67-386"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "Мг-1",
+   "kind": "series",
+   "occurrences": 97,
+   "designators": [
+    "Мг-1"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "СМ-3",
+   "kind": "series",
+   "occurrences": 94,
+   "designators": [
+    "СМ-3",
+    "СМ-3-3",
+    "СМ-3-5",
+    "СМ-3-2",
+    "СМ-3-4"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "Унифицированный каркас",
+   "kind": "named",
+   "occurrences": 92,
+   "designators": [
+    "Унифицированный каркас"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "КТЖС-9",
+   "kind": "series",
+   "occurrences": 87,
+   "designators": [
+    "КТЖС-9"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-522А",
+   "kind": "series",
+   "occurrences": 86,
+   "designators": [
+    "И-522А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-05",
+   "kind": "series",
+   "occurrences": 81,
+   "designators": [
+    "II-05-02А",
+    "II-05-01"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "65-426",
+   "kind": "series",
+   "occurrences": 80,
+   "designators": [
+    "65-426"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "МЮ",
+   "kind": "named",
+   "occurrences": 71,
+   "designators": [
+    "МЮ"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "VI-44",
+   "kind": "series",
+   "occurrences": 66,
+   "designators": [
+    "VI-44"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "4572А",
+   "kind": "series",
+   "occurrences": 61,
+   "designators": [
+    "4572А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "2МГ",
+   "kind": "series",
+   "occurrences": 60,
+   "designators": [
+    "2МГ-04-3"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "П44К",
+   "kind": "series",
+   "occurrences": 58,
+   "designators": [
+    "П44К-1",
+    "П44К"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "И-III-3",
+   "kind": "series",
+   "occurrences": 57,
+   "designators": [
+    "И-III-3"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ГМС-2001",
+   "kind": "series",
+   "occurrences": 50,
+   "designators": [
+    "ГМС-2001"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1194",
+   "kind": "series",
+   "occurrences": 48,
+   "designators": [
+    "И-1194"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-300",
+   "kind": "series",
+   "occurrences": 45,
+   "designators": [
+    "1-300-3",
+    "1-300",
+    "1-300-4",
+    "1-300-2"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-801",
+   "kind": "series",
+   "occurrences": 45,
+   "designators": [
+    "1-801",
+    "1-801-1",
+    "1-801-3",
+    "1-801-13",
+    "1-801-16",
+    "1-801-4"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-04",
+   "kind": "series",
+   "occurrences": 45,
+   "designators": [
+    "II-04"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "4570",
+   "kind": "series",
+   "occurrences": 43,
+   "designators": [
+    "4570",
+    "4570-63"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "И-1158",
+   "kind": "series",
+   "occurrences": 43,
+   "designators": [
+    "И-1158"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-335",
+   "kind": "series",
+   "occurrences": 42,
+   "designators": [
+    "1-335-1",
+    "1-335-2",
+    "1-335-4"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "111М",
+   "kind": "series",
+   "occurrences": 41,
+   "designators": [
+    "111М"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-34",
+   "kind": "series",
+   "occurrences": 41,
+   "designators": [
+    "II-34"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КОПЭ-М",
+   "kind": "named",
+   "occurrences": 40,
+   "designators": [
+    "КОПЭ-М"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "222",
+   "kind": "series",
+   "occurrences": 39,
+   "designators": [
+    "222-02",
+    "222-15",
+    "222-01",
+    "222-09",
+    "222-11",
+    "222-12",
+    "222-08"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "БС 05",
+   "kind": "series",
+   "occurrences": 39,
+   "designators": [
+    "БС 05-17М",
+    "БС 05-16М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "И-155Б",
+   "kind": "series",
+   "occurrences": 35,
+   "designators": [
+    "И-155Б"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VII-40",
+   "kind": "series",
+   "occurrences": 31,
+   "designators": [
+    "VII-40"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС 1п",
+   "kind": "series",
+   "occurrences": 30,
+   "designators": [
+    "КТЖС 1п-25"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "ПИК",
+   "kind": "named",
+   "occurrences": 29,
+   "designators": [
+    "ПИК-1",
+    "ПИК-2",
+    "ПИК"
+   ],
+   "basis": [
+    "observed-prefix"
+   ]
+  },
+  {
+   "family": "VI-52",
+   "kind": "series",
+   "occurrences": 27,
+   "designators": [
+    "VI-52"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VII-42",
+   "kind": "series",
+   "occurrences": 27,
+   "designators": [
+    "VII-42"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П42",
+   "kind": "series",
+   "occurrences": 27,
+   "designators": [
+    "П42"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П55М",
+   "kind": "series",
+   "occurrences": 27,
+   "designators": [
+    "П55М-4",
+    "П55М-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "СЭМ2",
+   "kind": "series",
+   "occurrences": 27,
+   "designators": [
+    "СЭМ2"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Мм1",
+   "kind": "series",
+   "occurrences": 25,
+   "designators": [
+    "Мм1-3",
+    "Мм1-4",
+    "Мм1-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "П22",
+   "kind": "series",
+   "occurrences": 25,
+   "designators": [
+    "П22",
+    "П22-1",
+    "П22-3",
+    "П22-2"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "II-20",
+   "kind": "series",
+   "occurrences": 24,
+   "designators": [
+    "II-20"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ИП46С",
+   "kind": "series",
+   "occurrences": 24,
+   "designators": [
+    "ИП46С"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1Р-447С",
+   "kind": "series",
+   "occurrences": 23,
+   "designators": [
+    "1Р-447С-25",
+    "1Р-447С-26",
+    "1Р-447С-25М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-07",
+   "kind": "series",
+   "occurrences": 23,
+   "designators": [
+    "II-07-19",
+    "II-07-04",
+    "II-07"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "И-155НБ",
+   "kind": "series",
+   "occurrences": 22,
+   "designators": [
+    "И-155НБ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-491А",
+   "kind": "series",
+   "occurrences": 22,
+   "designators": [
+    "И-491А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-1ук",
+   "kind": "series",
+   "occurrences": 21,
+   "designators": [
+    "КТЖС-1ук"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VI-49",
+   "kind": "series",
+   "occurrences": 19,
+   "designators": [
+    "VI-49"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-155Мк",
+   "kind": "series",
+   "occurrences": 19,
+   "designators": [
+    "И-155Мк"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1782",
+   "kind": "series",
+   "occurrences": 19,
+   "designators": [
+    "И-1782"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "V-76",
+   "kind": "series",
+   "occurrences": 18,
+   "designators": [
+    "V-76"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-155Мм",
+   "kind": "series",
+   "occurrences": 18,
+   "designators": [
+    "И-155Мм"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС 2п",
+   "kind": "series",
+   "occurrences": 18,
+   "designators": [
+    "КТЖС 2п-25"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1Мг-601",
+   "kind": "series",
+   "occurrences": 16,
+   "designators": [
+    "1Мг-601-441"
+   ],
+   "basis": [
+    "observed-prefix"
+   ]
+  },
+  {
+   "family": "БС 08",
+   "kind": "series",
+   "occurrences": 16,
+   "designators": [
+    "БС 08-17К",
+    "БС 08-17М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-66",
+   "kind": "series",
+   "occurrences": 15,
+   "designators": [
+    "II-66"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "XI-36",
+   "kind": "series",
+   "occurrences": 15,
+   "designators": [
+    "XI-36-01",
+    "XI-36-02"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "И-1577А",
+   "kind": "series",
+   "occurrences": 15,
+   "designators": [
+    "И-1577А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П-111М",
+   "kind": "series",
+   "occurrences": 15,
+   "designators": [
+    "П-111М"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П-44м",
+   "kind": "series",
+   "occurrences": 15,
+   "designators": [
+    "П44М-1",
+    "П-44м"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-513",
+   "kind": "series",
+   "occurrences": 14,
+   "designators": [
+    "1-513"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-700",
+   "kind": "series",
+   "occurrences": 14,
+   "designators": [
+    "И-700"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "V-79",
+   "kind": "series",
+   "occurrences": 13,
+   "designators": [
+    "V-79"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VI-23",
+   "kind": "series",
+   "occurrences": 13,
+   "designators": [
+    "VI-23"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Д-4",
+   "kind": "series",
+   "occurrences": 13,
+   "designators": [
+    "Д-4"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VI-12А",
+   "kind": "series",
+   "occurrences": 12,
+   "designators": [
+    "VI-12А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VI-13А",
+   "kind": "series",
+   "occurrences": 12,
+   "designators": [
+    "VI-13А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "К7",
+   "kind": "series",
+   "occurrences": 12,
+   "designators": [
+    "К-7-3",
+    "К-7-2-4"
+   ],
+   "basis": [
+    "review-override"
+   ]
+  },
+  {
+   "family": "П3МК",
+   "kind": "series",
+   "occurrences": 12,
+   "designators": [
+    "П3МК"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Пд3",
+   "kind": "series",
+   "occurrences": 12,
+   "designators": [
+    "Пд3-02",
+    "Пд3-03",
+    "Пд3-01"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1Мг-600",
+   "kind": "series",
+   "occurrences": 11,
+   "designators": [
+    "1Мг-600-1",
+    "1Мг-600-3"
+   ],
+   "basis": [
+    "observed-prefix"
+   ]
+  },
+  {
+   "family": "БС 09",
+   "kind": "series",
+   "occurrences": 11,
+   "designators": [
+    "БС 09-17К",
+    "БС 09-17М",
+    "БС 09-16К"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "И-1491",
+   "kind": "series",
+   "occurrences": 11,
+   "designators": [
+    "И-1491-17"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-204",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "1-204-5",
+    "1-204-112",
+    "1-204-113",
+    "1-204-6"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-447",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "1-447"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "IX-01",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "IX-01-24"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "И-700Н",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "И-700Н"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-782",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "И-782"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Мг-2",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "Мг-2"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П30М",
+   "kind": "series",
+   "occurrences": 10,
+   "designators": [
+    "П30М"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-211",
+   "kind": "series",
+   "occurrences": 9,
+   "designators": [
+    "1-211-3",
+    "1-211-2",
+    "1-211"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "1-260",
+   "kind": "series",
+   "occurrences": 9,
+   "designators": [
+    "1-260-3А",
+    "1-260-1",
+    "1-260-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-08",
+   "kind": "series",
+   "occurrences": 9,
+   "designators": [
+    "II-08"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-14",
+   "kind": "series",
+   "occurrences": 9,
+   "designators": [
+    "КТЖС-14"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "111",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "111"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "2-4-1",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "2-4-1"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VII-79",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "VII-79"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БС 07",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "БС 07-17М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "Град-2М",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "Град-2М"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1820",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "И-1820"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П44ТМ",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "П44ТМ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ТМ-25",
+   "kind": "series",
+   "occurrences": 8,
+   "designators": [
+    "ТМ-25"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КОПЭ-Башня",
+   "kind": "named",
+   "occurrences": 7,
+   "designators": [
+    "КОПЭ-Башня"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "Колос",
+   "kind": "named",
+   "occurrences": 7,
+   "designators": [
+    "Колос"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "П22К",
+   "kind": "series",
+   "occurrences": 7,
+   "designators": [
+    "П22К"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П4",
+   "kind": "series",
+   "occurrences": 7,
+   "designators": [
+    "П4"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Пп83",
+   "kind": "series",
+   "occurrences": 7,
+   "designators": [
+    "Пп83"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "С222",
+   "kind": "series",
+   "occurrences": 7,
+   "designators": [
+    "С222",
+    "С-222-02"
+   ],
+   "basis": [
+    "observed-prefix",
+    "self"
+   ]
+  },
+  {
+   "family": "ЭК-1",
+   "kind": "series",
+   "occurrences": 7,
+   "designators": [
+    "ЭК-1"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-446С",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "1-446С-3",
+    "1-446С-1"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "БАШНЯ М-1",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "БАШНЯ М-1"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БОД-1",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "БОД-1"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-155Б2",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "И-155Б2"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-273",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "И-273"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-286",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "И-286"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-760А",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "И-760А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "К7/16",
+   "kind": "series",
+   "occurrences": 6,
+   "designators": [
+    "К7"
+   ],
+   "basis": [
+    "review-override"
+   ]
+  },
+  {
+   "family": "МПСМ",
+   "kind": "named",
+   "occurrences": 6,
+   "designators": [
+    "МПСМ"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "1-234",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "1-234-1КБ",
+    "1-234-1"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-247С",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "1-247С-1"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-428",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "1-428-3",
+    "1-428-1",
+    "1-428-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "V-18",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "V-18"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VII-70",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "VII-70"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БС 06",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "БС 06-17М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "Бекерон",
+   "kind": "named",
+   "occurrences": 5,
+   "designators": [
+    "Бекерон"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "ДОМНАД",
+   "kind": "named",
+   "occurrences": 5,
+   "designators": [
+    "ДОМНАД"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "И-155Н",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "И-155Н"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-521А",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "И-521А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ПБ-02",
+   "kind": "series",
+   "occurrences": 5,
+   "designators": [
+    "ПБ-02"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-233",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "1-233-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-253А",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "1-253А-7",
+    "1-253А-4"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-439А",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "1-439А-3",
+    "1-439А-4",
+    "1-439А-5",
+    "1-439А-7"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-460",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "1-460-7",
+    "1-460-10",
+    "1-460-9"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1МГ-601-Ж",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "1МГ-601-Ж"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-29-Б",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "II-29-Б"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-57-А",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "II-57-А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "V-92",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "V-92"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VII-71",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "VII-71"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БС 12",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "БС 12-17М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "Д-25",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "Д-25"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "К4",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "К4"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-13",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "КТЖС-13"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ЛСР",
+   "kind": "named",
+   "occurrences": 4,
+   "designators": [
+    "ЛСР"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "М-10",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "М-10"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ПБ-01",
+   "kind": "series",
+   "occurrences": 4,
+   "designators": [
+    "ПБ-01"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-225",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "1-225-109"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-244",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "1-244-1"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-301",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "1-301-1",
+    "1-301-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-440С",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "1-440С-3"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "114",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "114-86"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1МГ-601-Д",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "1МГ-601-Д"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-32",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "II-32-04",
+    "II-32-05",
+    "II-32-130"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-65",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "II-65"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Айсберг",
+   "kind": "named",
+   "occurrences": 3,
+   "designators": [
+    "Айсберг"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "ЕвроПа",
+   "kind": "named",
+   "occurrences": 3,
+   "designators": [
+    "ЕвроПа"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "И-1168",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "И-1168"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1414",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "И-1414"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1822",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "И-1822"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-701",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "И-701"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "К8",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "К8"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС-16",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "КТЖС-16"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "П23",
+   "kind": "series",
+   "occurrences": 3,
+   "designators": [
+    "П23"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "ШКД",
+   "kind": "named",
+   "occurrences": 3,
+   "designators": [
+    "ШКД"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "1-228",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "1-228"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-235",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "1-235-1"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-253",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "1-253-3",
+    "1-253-5"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-275",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "1-275-4"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-466К",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "1-466К-4"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-467А",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "1-467А-20"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "164",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "164-80-3"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "2-5-6",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "2-5-6"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "220-М25-1222-РТ",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "220-М25-1222-РТ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БС 10",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "БС 10-16М",
+    "БС 10-17М"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "И-1900",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "И-1900"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КТЖС 3п",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "КТЖС 3п-25"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "КТЖС-3",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "КТЖС-3"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Пп70",
+   "kind": "series",
+   "occurrences": 2,
+   "designators": [
+    "Пп70-07"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "Призма",
+   "kind": "named",
+   "occurrences": 2,
+   "designators": [
+    "Призма"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "1-102",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-102-12"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-207",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-207-7"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-208",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-208-3"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-251",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-251-15"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-251А",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-251А-17"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-252",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-252-15"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-277",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-277-2"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1-280",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-280"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "1-418",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1-418"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "124",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "124-124-4"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "161",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "161-101-21"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1I-511",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1I-511-3"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1Р-303",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1Р-303-17"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "1С-01",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "1С-01-1"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "2-06",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "2-06-01"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "215",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "215"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "220-М17-1122-РТ",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "220-М17-1122-РТ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "220-М17-1234-РТ",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "220-М17-1234-РТ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "220-М25-1223-УТ",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "220-М25-1223-УТ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "II-35",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "II-35-05"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-38",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "II-38-03"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "II-51",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "II-51"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "V-7",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "V-7"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VI-12",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "VI-12"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "VII-44",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "VII-44"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БАШНЯ М-2",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "БАШНЯ М-2"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "БС 01",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "БС 01-17К"
+   ],
+   "basis": [
+    "structural-strip"
+   ]
+  },
+  {
+   "family": "ДОМРИК",
+   "kind": "named",
+   "occurrences": 1,
+   "designators": [
+    "ДОМРИК"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "И-1477А",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "И-1477А"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1483",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "И-1483"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-155МКБ",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "И-155МКБ"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1630",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "И-1630"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1746",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "И-1746"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "И-1747",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "И-1747"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КПД-4570",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "КПД-4570"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "КПД-4570-I",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "КПД-4570-I"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "Лебедь",
+   "kind": "named",
+   "occurrences": 1,
+   "designators": [
+    "Лебедь"
+   ],
+   "basis": [
+    "named"
+   ]
+  },
+  {
+   "family": "П-49",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "П-49"
+   ],
+   "basis": [
+    "self"
+   ]
+  },
+  {
+   "family": "СУ-155",
+   "kind": "series",
+   "occurrences": 1,
+   "designators": [
+    "СУ-155"
+   ],
+   "basis": [
+    "self"
+   ]
+  }
+ ],
+ "designators": {
+  "II-18-01": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 2051,
+   "spellings": {
+    "II-18-01": 2051
+   },
+   "storeys": [
+    9,
+    12
+   ]
+  },
+  "П44-1": {
+   "family": "П44",
+   "family_basis": "observed-prefix",
+   "occurrences": 923,
+   "spellings": {
+    "П44-1": 923
+   },
+   "storeys": [
+    16,
+    17
+   ]
+  },
+  "1-511-4": {
+   "family": "1-511",
+   "family_basis": "observed-prefix",
+   "occurrences": 897,
+   "spellings": {
+    "1-511-4": 838,
+    "I-511-4": 59
+   },
+   "storeys": []
+  },
+  "II-68-01": {
+   "family": "II-68",
+   "family_basis": "observed-prefix",
+   "occurrences": 797,
+   "spellings": {
+    "II-68-01": 797
+   },
+   "storeys": [
+    12,
+    14,
+    16,
+    22
+   ]
+  },
+  "1-511-3": {
+   "family": "1-511",
+   "family_basis": "observed-prefix",
+   "occurrences": 749,
+   "spellings": {
+    "1-511-3": 719,
+    "I-511-3": 30
+   },
+   "storeys": []
+  },
+  "И-209А": {
+   "family": "И-209А",
+   "family_basis": "self",
+   "occurrences": 621,
+   "spellings": {
+    "И-209А": 619,
+    "И-209A": 2
+   },
+   "storeys": []
+  },
+  "1-515-4": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 588,
+   "spellings": {
+    "1-515-4": 530,
+    "I-515-4": 58
+   },
+   "storeys": []
+  },
+  "1-510-4": {
+   "family": "1-510",
+   "family_basis": "observed-prefix",
+   "occurrences": 577,
+   "spellings": {
+    "1-510-4": 516,
+    "I-510-4": 61
+   },
+   "storeys": []
+  },
+  "П3-2": {
+   "family": "П3",
+   "family_basis": "observed-prefix",
+   "occurrences": 566,
+   "spellings": {
+    "П3-2": 566
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "П44-4": {
+   "family": "П44",
+   "family_basis": "observed-prefix",
+   "occurrences": 548,
+   "spellings": {
+    "П44-4": 548
+   },
+   "storeys": [
+    16,
+    17
+   ]
+  },
+  "П44Т-1": {
+   "family": "П44Т",
+   "family_basis": "observed-prefix",
+   "occurrences": 535,
+   "spellings": {
+    "П44Т-1": 535
+   },
+   "storeys": [
+    14,
+    17,
+    25
+   ]
+  },
+  "II-49-04": {
+   "family": "II-49",
+   "family_basis": "observed-prefix",
+   "occurrences": 522,
+   "spellings": {
+    "II-49-04": 522
+   },
+   "storeys": []
+  },
+  "1-410": {
+   "family": "1-410",
+   "family_basis": "self",
+   "occurrences": 512,
+   "spellings": {
+    "1-410": 413,
+    "I-410": 99
+   },
+   "storeys": []
+  },
+  "II-49-06": {
+   "family": "II-49",
+   "family_basis": "observed-prefix",
+   "occurrences": 414,
+   "spellings": {
+    "II-49-06": 414
+   },
+   "storeys": []
+  },
+  "1-515-04": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 407,
+   "spellings": {
+    "1-515-04": 381,
+    "I-515-04": 26
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "1-515-3": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 400,
+   "spellings": {
+    "1-515-3": 348,
+    "I-515-3": 52
+   },
+   "storeys": []
+  },
+  "П44Т-4": {
+   "family": "П44Т",
+   "family_basis": "observed-prefix",
+   "occurrences": 395,
+   "spellings": {
+    "П44Т-4": 395
+   },
+   "storeys": [
+    14,
+    17
+   ]
+  },
+  "1-510-3": {
+   "family": "1-510",
+   "family_basis": "observed-prefix",
+   "occurrences": 379,
+   "spellings": {
+    "1-510-3": 345,
+    "I-510-3": 34
+   },
+   "storeys": []
+  },
+  "II-14": {
+   "family": "II-14",
+   "family_basis": "self",
+   "occurrences": 345,
+   "spellings": {
+    "II-14": 345
+   },
+   "storeys": []
+  },
+  "1-515-5": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 321,
+   "spellings": {
+    "1-515-5": 276,
+    "I-515-5": 45
+   },
+   "storeys": []
+  },
+  "Башня Вулыха": {
+   "family": "Башня Вулыха",
+   "family_basis": "named",
+   "occurrences": 303,
+   "spellings": {
+    "Башня Вулыха": 303
+   },
+   "storeys": []
+  },
+  "КОПЭ-85": {
+   "family": "КОПЭ",
+   "family_basis": "observed-prefix",
+   "occurrences": 294,
+   "spellings": {
+    "КОПЭ-85": 294
+   },
+   "storeys": []
+  },
+  "СМ-6": {
+   "family": "СМ-6",
+   "family_basis": "self",
+   "occurrences": 274,
+   "spellings": {
+    "СМ-6": 274
+   },
+   "storeys": []
+  },
+  "II-14-33": {
+   "family": "II-14",
+   "family_basis": "observed-prefix",
+   "occurrences": 244,
+   "spellings": {
+    "II-14-33": 244
+   },
+   "storeys": []
+  },
+  "П43": {
+   "family": "П43",
+   "family_basis": "self",
+   "occurrences": 235,
+   "spellings": {
+    "П43": 230,
+    "П-43": 5
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "II-49-08": {
+   "family": "II-49",
+   "family_basis": "observed-prefix",
+   "occurrences": 227,
+   "spellings": {
+    "II-49-08": 227
+   },
+   "storeys": []
+  },
+  "1-515-06": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 226,
+   "spellings": {
+    "1-515-06": 218,
+    "I-515-06": 8
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "КТЖС-2": {
+   "family": "КТЖС-2",
+   "family_basis": "self",
+   "occurrences": 226,
+   "spellings": {
+    "КТЖС-2": 226
+   },
+   "storeys": []
+  },
+  "П47": {
+   "family": "П47",
+   "family_basis": "self",
+   "occurrences": 222,
+   "spellings": {
+    "П47": 222
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1605АМ": {
+   "family": "1605АМ",
+   "family_basis": "self",
+   "occurrences": 221,
+   "spellings": {
+    "1605АМ": 214,
+    "1605-АМ": 7
+   },
+   "storeys": [
+    5,
+    9,
+    12
+   ]
+  },
+  "1-511-2": {
+   "family": "1-511",
+   "family_basis": "observed-prefix",
+   "occurrences": 217,
+   "spellings": {
+    "1-511-2": 207,
+    "I-511-2": 10
+   },
+   "storeys": []
+  },
+  "1-410-9": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 212,
+   "spellings": {
+    "1-410-9": 210,
+    "I-410-9": 2
+   },
+   "storeys": []
+  },
+  "КТЖС-1": {
+   "family": "КТЖС-1",
+   "family_basis": "self",
+   "occurrences": 212,
+   "spellings": {
+    "КТЖС-1": 212
+   },
+   "storeys": []
+  },
+  "1-511": {
+   "family": "1-511",
+   "family_basis": "self",
+   "occurrences": 211,
+   "spellings": {
+    "1-511": 116,
+    "I-511": 95
+   },
+   "storeys": [
+    25
+   ]
+  },
+  "II-29-03": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 210,
+   "spellings": {
+    "II-29-03": 210
+   },
+   "storeys": []
+  },
+  "И-209": {
+   "family": "И-209",
+   "family_basis": "self",
+   "occurrences": 204,
+   "spellings": {
+    "И-209": 204
+   },
+   "storeys": []
+  },
+  "II-18-31": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 194,
+   "spellings": {
+    "II-18-31": 194
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-29-04": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 192,
+   "spellings": {
+    "II-29-04": 192
+   },
+   "storeys": []
+  },
+  "II-14-31": {
+   "family": "II-14",
+   "family_basis": "observed-prefix",
+   "occurrences": 189,
+   "spellings": {
+    "II-14-31": 189
+   },
+   "storeys": []
+  },
+  "II-01": {
+   "family": "II-01",
+   "family_basis": "self",
+   "occurrences": 188,
+   "spellings": {
+    "II-01": 188
+   },
+   "storeys": []
+  },
+  "КТЖС-5": {
+   "family": "КТЖС-5",
+   "family_basis": "self",
+   "occurrences": 188,
+   "spellings": {
+    "КТЖС-5": 188
+   },
+   "storeys": []
+  },
+  "П46-2": {
+   "family": "П46",
+   "family_basis": "observed-prefix",
+   "occurrences": 188,
+   "spellings": {
+    "П46-2": 188
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-29": {
+   "family": "II-29",
+   "family_basis": "self",
+   "occurrences": 186,
+   "spellings": {
+    "II-29": 186
+   },
+   "storeys": []
+  },
+  "II-49": {
+   "family": "II-49",
+   "family_basis": "self",
+   "occurrences": 177,
+   "spellings": {
+    "II-49": 177
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1605АМ-04": {
+   "family": "1605АМ",
+   "family_basis": "observed-prefix",
+   "occurrences": 170,
+   "spellings": {
+    "1605АМ-04": 170
+   },
+   "storeys": [
+    9,
+    12
+   ]
+  },
+  "II-18-11": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 167,
+   "spellings": {
+    "II-18-11": 167
+   },
+   "storeys": []
+  },
+  "II-57-03": {
+   "family": "II-57",
+   "family_basis": "observed-prefix",
+   "occurrences": 154,
+   "spellings": {
+    "II-57-03": 154
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1-515": {
+   "family": "1-515",
+   "family_basis": "self",
+   "occurrences": 152,
+   "spellings": {
+    "1-515": 57,
+    "I-515": 95
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "II-29-41": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 148,
+   "spellings": {
+    "II-29-41": 148
+   },
+   "storeys": []
+  },
+  "II-18-21": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 144,
+   "spellings": {
+    "II-18-21": 144
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-68-03": {
+   "family": "II-68",
+   "family_basis": "observed-prefix",
+   "occurrences": 143,
+   "spellings": {
+    "II-68-03": 143
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-68-02": {
+   "family": "II-68",
+   "family_basis": "observed-prefix",
+   "occurrences": 136,
+   "spellings": {
+    "II-68-02": 136
+   },
+   "storeys": [
+    12,
+    16
+   ]
+  },
+  "П3-1": {
+   "family": "П3",
+   "family_basis": "observed-prefix",
+   "occurrences": 135,
+   "spellings": {
+    "П3-1": 110,
+    "П31": 25
+   },
+   "storeys": [
+    12,
+    16
+   ]
+  },
+  "П30-4": {
+   "family": "П30",
+   "family_basis": "observed-prefix",
+   "occurrences": 135,
+   "spellings": {
+    "П30-4": 135
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "П46М-2": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 133,
+   "spellings": {
+    "П46М-2": 133
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "П44": {
+   "family": "П44",
+   "family_basis": "self",
+   "occurrences": 132,
+   "spellings": {
+    "П-44": 83,
+    "П44": 49
+   },
+   "storeys": []
+  },
+  "П55-4": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 131,
+   "spellings": {
+    "П55-4": 131
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1Мг-601": {
+   "family": "1Мг",
+   "family_basis": "structural-strip",
+   "occurrences": 127,
+   "spellings": {
+    "1Мг-601": 110,
+    "1МГ-601": 17
+   },
+   "storeys": []
+  },
+  "II-29-05": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 123,
+   "spellings": {
+    "II-29-05": 123
+   },
+   "storeys": []
+  },
+  "П3М-1": {
+   "family": "П3М",
+   "family_basis": "observed-prefix",
+   "occurrences": 110,
+   "spellings": {
+    "П3М-1": 110
+   },
+   "storeys": [
+    9,
+    16,
+    17
+   ]
+  },
+  "П46М-4": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 109,
+   "spellings": {
+    "П46М-4": 109
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "II-49-02": {
+   "family": "II-49",
+   "family_basis": "observed-prefix",
+   "occurrences": 105,
+   "spellings": {
+    "II-49-02": 105
+   },
+   "storeys": []
+  },
+  "II-67": {
+   "family": "II-67",
+   "family_basis": "self",
+   "occurrences": 99,
+   "spellings": {
+    "II-67": 99
+   },
+   "storeys": []
+  },
+  "П46-3": {
+   "family": "П46",
+   "family_basis": "observed-prefix",
+   "occurrences": 99,
+   "spellings": {
+    "П46-3": 99
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "П30-3": {
+   "family": "П30",
+   "family_basis": "observed-prefix",
+   "occurrences": 98,
+   "spellings": {
+    "П30-3": 98
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-57-05": {
+   "family": "II-57",
+   "family_basis": "observed-prefix",
+   "occurrences": 97,
+   "spellings": {
+    "II-57-05": 97
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "Мг-1": {
+   "family": "Мг-1",
+   "family_basis": "self",
+   "occurrences": 97,
+   "spellings": {
+    "Мг-1": 89,
+    "МГ-1": 8
+   },
+   "storeys": []
+  },
+  "П46": {
+   "family": "П46",
+   "family_basis": "self",
+   "occurrences": 97,
+   "spellings": {
+    "П46": 87,
+    "П-46": 10
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-18-02": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 93,
+   "spellings": {
+    "II-18-02": 93
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "Унифицированный каркас": {
+   "family": "Унифицированный каркас",
+   "family_basis": "named",
+   "occurrences": 92,
+   "spellings": {
+    "Унифицированный каркас": 92
+   },
+   "storeys": []
+  },
+  "II-14-32": {
+   "family": "II-14",
+   "family_basis": "observed-prefix",
+   "occurrences": 90,
+   "spellings": {
+    "II-14-32": 90
+   },
+   "storeys": []
+  },
+  "II-28-3": {
+   "family": "II-28",
+   "family_basis": "observed-prefix",
+   "occurrences": 88,
+   "spellings": {
+    "II-28-3": 88
+   },
+   "storeys": []
+  },
+  "КТЖС-9": {
+   "family": "КТЖС-9",
+   "family_basis": "self",
+   "occurrences": 87,
+   "spellings": {
+    "КТЖС-9": 87
+   },
+   "storeys": []
+  },
+  "И-522А": {
+   "family": "И-522А",
+   "family_basis": "self",
+   "occurrences": 86,
+   "spellings": {
+    "И-522А": 86
+   },
+   "storeys": []
+  },
+  "П30-1": {
+   "family": "П30",
+   "family_basis": "observed-prefix",
+   "occurrences": 84,
+   "spellings": {
+    "П30-1": 84
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1-410-10": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 83,
+   "spellings": {
+    "1-410-10": 82,
+    "I-410-10": 1
+   },
+   "storeys": []
+  },
+  "65-426": {
+   "family": "65-426",
+   "family_basis": "self",
+   "occurrences": 80,
+   "spellings": {
+    "65-426": 80
+   },
+   "storeys": []
+  },
+  "КОПЭ-2000": {
+   "family": "КОПЭ",
+   "family_basis": "observed-prefix",
+   "occurrences": 76,
+   "spellings": {
+    "КОПЭ-2000": 76
+   },
+   "storeys": []
+  },
+  "II-28-4": {
+   "family": "II-28",
+   "family_basis": "observed-prefix",
+   "occurrences": 75,
+   "spellings": {
+    "II-28-4": 75
+   },
+   "storeys": []
+  },
+  "МЮ": {
+   "family": "МЮ",
+   "family_basis": "named",
+   "occurrences": 71,
+   "spellings": {
+    "МЮ": 71
+   },
+   "storeys": []
+  },
+  "П30": {
+   "family": "П30",
+   "family_basis": "self",
+   "occurrences": 71,
+   "spellings": {
+    "П30": 69,
+    "П-30": 2
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "Пд4-1": {
+   "family": "ПД-4",
+   "family_basis": "observed-prefix",
+   "occurrences": 71,
+   "spellings": {
+    "Пд4-1": 71
+   },
+   "storeys": [
+    10,
+    12,
+    14,
+    16
+   ]
+  },
+  "II-29-14": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 70,
+   "spellings": {
+    "II-29-14": 70
+   },
+   "storeys": []
+  },
+  "1-447С-7": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 68,
+   "spellings": {
+    "1-447С-7": 64,
+    "I-447С-7": 4
+   },
+   "storeys": []
+  },
+  "VI-44": {
+   "family": "VI-44",
+   "family_basis": "self",
+   "occurrences": 66,
+   "spellings": {
+    "VI-44": 66
+   },
+   "storeys": []
+  },
+  "1-447С-5": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 65,
+   "spellings": {
+    "1-447С-5": 64,
+    "I-447С-5": 1
+   },
+   "storeys": []
+  },
+  "П30-2": {
+   "family": "П30",
+   "family_basis": "observed-prefix",
+   "occurrences": 62,
+   "spellings": {
+    "П30-2": 62
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "П3М-3": {
+   "family": "П3М",
+   "family_basis": "observed-prefix",
+   "occurrences": 62,
+   "spellings": {
+    "П3М-3": 62
+   },
+   "storeys": [
+    9,
+    16,
+    17
+   ]
+  },
+  "4572А": {
+   "family": "4572А",
+   "family_basis": "self",
+   "occurrences": 61,
+   "spellings": {
+    "4572А": 61
+   },
+   "storeys": []
+  },
+  "П46М-22пр": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 61,
+   "spellings": {
+    "П46М-22пр": 61
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "1-510": {
+   "family": "1-510",
+   "family_basis": "self",
+   "occurrences": 60,
+   "spellings": {
+    "I-510": 34,
+    "1-510": 26
+   },
+   "storeys": [
+    23
+   ]
+  },
+  "2МГ-04-3": {
+   "family": "2МГ",
+   "family_basis": "structural-strip",
+   "occurrences": 60,
+   "spellings": {
+    "2МГ-04-3": 46,
+    "2Мг-04-3": 14
+   },
+   "storeys": []
+  },
+  "П55-26": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 58,
+   "spellings": {
+    "П55-26": 58
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-57-07": {
+   "family": "II-57",
+   "family_basis": "observed-prefix",
+   "occurrences": 57,
+   "spellings": {
+    "II-57-07": 57
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "И-III-3": {
+   "family": "И-III-3",
+   "family_basis": "self",
+   "occurrences": 57,
+   "spellings": {
+    "И-III-3": 57
+   },
+   "storeys": []
+  },
+  "П3М-2": {
+   "family": "П3М",
+   "family_basis": "observed-prefix",
+   "occurrences": 57,
+   "spellings": {
+    "П3М-2": 57
+   },
+   "storeys": [
+    9,
+    16,
+    17,
+    19
+   ]
+  },
+  "II-29-15": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 53,
+   "spellings": {
+    "II-29-15": 53
+   },
+   "storeys": []
+  },
+  "II-05-02А": {
+   "family": "II-05",
+   "family_basis": "structural-strip",
+   "occurrences": 52,
+   "spellings": {
+    "II-05-02А": 52
+   },
+   "storeys": []
+  },
+  "П3М-4": {
+   "family": "П3М",
+   "family_basis": "observed-prefix",
+   "occurrences": 52,
+   "spellings": {
+    "П3М-4": 52
+   },
+   "storeys": [
+    9,
+    16,
+    17
+   ]
+  },
+  "1-410-12": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 51,
+   "spellings": {
+    "1-410-12": 50,
+    "I-410-12": 1
+   },
+   "storeys": []
+  },
+  "П44Т": {
+   "family": "П44Т",
+   "family_basis": "self",
+   "occurrences": 51,
+   "spellings": {
+    "П44Т": 46,
+    "П-44Т": 4,
+    "П44-Т": 1
+   },
+   "storeys": []
+  },
+  "П55-25": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 51,
+   "spellings": {
+    "П55-25": 51
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "ГМС-2001": {
+   "family": "ГМС-2001",
+   "family_basis": "self",
+   "occurrences": 50,
+   "spellings": {
+    "ГМС-2001": 50
+   },
+   "storeys": []
+  },
+  "И-1194": {
+   "family": "И-1194",
+   "family_basis": "self",
+   "occurrences": 48,
+   "spellings": {
+    "И-1194": 48
+   },
+   "storeys": []
+  },
+  "КОПЭ-80": {
+   "family": "КОПЭ",
+   "family_basis": "observed-prefix",
+   "occurrences": 46,
+   "spellings": {
+    "КОПЭ-80": 46
+   },
+   "storeys": []
+  },
+  "П30-6": {
+   "family": "П30",
+   "family_basis": "observed-prefix",
+   "occurrences": 46,
+   "spellings": {
+    "П30-6": 46
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1605АМ-06": {
+   "family": "1605АМ",
+   "family_basis": "observed-prefix",
+   "occurrences": 45,
+   "spellings": {
+    "1605АМ-06": 45
+   },
+   "storeys": [
+    9,
+    12
+   ]
+  },
+  "II-04": {
+   "family": "II-04",
+   "family_basis": "self",
+   "occurrences": 45,
+   "spellings": {
+    "II-04": 45
+   },
+   "storeys": []
+  },
+  "П44К-1": {
+   "family": "П44К",
+   "family_basis": "observed-prefix",
+   "occurrences": 44,
+   "spellings": {
+    "П44К-1": 44
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "П46М-21": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 44,
+   "spellings": {
+    "П46М-21": 44
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "П55-21": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 44,
+   "spellings": {
+    "П55-21": 44
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "СМ-3": {
+   "family": "СМ-3",
+   "family_basis": "self",
+   "occurrences": 44,
+   "spellings": {
+    "СМ-3": 44
+   },
+   "storeys": []
+  },
+  "II-57": {
+   "family": "II-57",
+   "family_basis": "self",
+   "occurrences": 43,
+   "spellings": {
+    "II-57": 43
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "И-1158": {
+   "family": "И-1158",
+   "family_basis": "self",
+   "occurrences": 43,
+   "spellings": {
+    "И-1158": 43
+   },
+   "storeys": []
+  },
+  "П3": {
+   "family": "П3",
+   "family_basis": "self",
+   "occurrences": 43,
+   "spellings": {
+    "П3": 26,
+    "П-3": 17
+   },
+   "storeys": [
+    16,
+    17
+   ]
+  },
+  "1-515-178": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 42,
+   "spellings": {
+    "1-515-178": 36,
+    "I-515-178": 6
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "111М": {
+   "family": "111М",
+   "family_basis": "self",
+   "occurrences": 41,
+   "spellings": {
+    "111М": 41
+   },
+   "storeys": []
+  },
+  "II-34": {
+   "family": "II-34",
+   "family_basis": "self",
+   "occurrences": 41,
+   "spellings": {
+    "II-34": 41
+   },
+   "storeys": []
+  },
+  "II-68": {
+   "family": "II-68",
+   "family_basis": "self",
+   "occurrences": 41,
+   "spellings": {
+    "II-68": 41
+   },
+   "storeys": []
+  },
+  "КОПЭ-М": {
+   "family": "КОПЭ-М",
+   "family_basis": "named",
+   "occurrences": 40,
+   "spellings": {
+    "КОПЭ-М": 40
+   },
+   "storeys": []
+  },
+  "Пд4-5": {
+   "family": "ПД-4",
+   "family_basis": "observed-prefix",
+   "occurrences": 40,
+   "spellings": {
+    "Пд4-5": 40
+   },
+   "storeys": [
+    10,
+    12,
+    14,
+    16
+   ]
+  },
+  "1-300-3": {
+   "family": "1-300",
+   "family_basis": "observed-prefix",
+   "occurrences": 39,
+   "spellings": {
+    "1-300-3": 38,
+    "I-300-3": 1
+   },
+   "storeys": []
+  },
+  "П55-23": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 38,
+   "spellings": {
+    "П55-23": 38
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1-410-13": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 37,
+   "spellings": {
+    "1-410-13": 37
+   },
+   "storeys": []
+  },
+  "1-410-11": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 36,
+   "spellings": {
+    "1-410-11": 35,
+    "I-410-11": 1
+   },
+   "storeys": []
+  },
+  "БС 05-17М": {
+   "family": "БС 05",
+   "family_basis": "structural-strip",
+   "occurrences": 36,
+   "spellings": {
+    "БС 05-17М": 36
+   },
+   "storeys": []
+  },
+  "И-155Б": {
+   "family": "И-155Б",
+   "family_basis": "self",
+   "occurrences": 35,
+   "spellings": {
+    "И-155Б": 35
+   },
+   "storeys": []
+  },
+  "II-18": {
+   "family": "II-18",
+   "family_basis": "self",
+   "occurrences": 33,
+   "spellings": {
+    "II-18": 33
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "П46М-22л": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 33,
+   "spellings": {
+    "П46М-22л": 33
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "1-447С-8": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 32,
+   "spellings": {
+    "1-447С-8": 30,
+    "I-447С-8": 2
+   },
+   "storeys": []
+  },
+  "1-511-14": {
+   "family": "1-511",
+   "family_basis": "observed-prefix",
+   "occurrences": 32,
+   "spellings": {
+    "1-511-14": 31,
+    "I-511-14": 1
+   },
+   "storeys": []
+  },
+  "4570": {
+   "family": "4570",
+   "family_basis": "self",
+   "occurrences": 32,
+   "spellings": {
+    "4570": 32
+   },
+   "storeys": []
+  },
+  "П46М": {
+   "family": "П46М",
+   "family_basis": "self",
+   "occurrences": 32,
+   "spellings": {
+    "П46М": 29,
+    "П-46М": 3
+   },
+   "storeys": []
+  },
+  "VII-40": {
+   "family": "VII-40",
+   "family_basis": "self",
+   "occurrences": 31,
+   "spellings": {
+    "VII-40": 31
+   },
+   "storeys": []
+  },
+  "КТЖС 1п-25": {
+   "family": "КТЖС 1п",
+   "family_basis": "structural-strip",
+   "occurrences": 30,
+   "spellings": {
+    "КТЖС 1п-25": 30
+   },
+   "storeys": []
+  },
+  "II-05-01": {
+   "family": "II-05",
+   "family_basis": "structural-strip",
+   "occurrences": 29,
+   "spellings": {
+    "II-05-01": 29
+   },
+   "storeys": []
+  },
+  "II-28-2": {
+   "family": "II-28",
+   "family_basis": "observed-prefix",
+   "occurrences": 29,
+   "spellings": {
+    "II-28-2": 29
+   },
+   "storeys": []
+  },
+  "П30-5": {
+   "family": "П30",
+   "family_basis": "observed-prefix",
+   "occurrences": 29,
+   "spellings": {
+    "П30-5": 29
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1-447С-3": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 28,
+   "spellings": {
+    "1-447С-3": 25,
+    "I-447С-3": 3
+   },
+   "storeys": []
+  },
+  "1-410-5": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 27,
+   "spellings": {
+    "1-410-5": 25,
+    "I-410-5": 2
+   },
+   "storeys": []
+  },
+  "VI-52": {
+   "family": "VI-52",
+   "family_basis": "self",
+   "occurrences": 27,
+   "spellings": {
+    "VI-52": 27
+   },
+   "storeys": []
+  },
+  "VII-42": {
+   "family": "VII-42",
+   "family_basis": "self",
+   "occurrences": 27,
+   "spellings": {
+    "VII-42": 27
+   },
+   "storeys": []
+  },
+  "П42": {
+   "family": "П42",
+   "family_basis": "self",
+   "occurrences": 27,
+   "spellings": {
+    "П42": 27
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "СЭМ2": {
+   "family": "СЭМ2",
+   "family_basis": "self",
+   "occurrences": 27,
+   "spellings": {
+    "СЭМ-2": 22,
+    "СЭМ2": 5
+   },
+   "storeys": []
+  },
+  "1-801": {
+   "family": "1-801",
+   "family_basis": "self",
+   "occurrences": 26,
+   "spellings": {
+    "1-801": 26
+   },
+   "storeys": []
+  },
+  "1-515-24": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 25,
+   "spellings": {
+    "1-515-24": 23,
+    "I-515-24": 2
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "1-511-130": {
+   "family": "1-511",
+   "family_basis": "observed-prefix",
+   "occurrences": 24,
+   "spellings": {
+    "1-511-130": 23,
+    "I-511-130": 1
+   },
+   "storeys": []
+  },
+  "II-20": {
+   "family": "II-20",
+   "family_basis": "self",
+   "occurrences": 24,
+   "spellings": {
+    "II-20": 24
+   },
+   "storeys": []
+  },
+  "ИП46С": {
+   "family": "ИП46С",
+   "family_basis": "self",
+   "occurrences": 24,
+   "spellings": {
+    "ИП46С": 24
+   },
+   "storeys": []
+  },
+  "1-335-1": {
+   "family": "1-335",
+   "family_basis": "structural-strip",
+   "occurrences": 23,
+   "spellings": {
+    "1-335-1": 21,
+    "I-335-1": 2
+   },
+   "storeys": []
+  },
+  "1605АМ-08": {
+   "family": "1605АМ",
+   "family_basis": "observed-prefix",
+   "occurrences": 23,
+   "spellings": {
+    "1605АМ-08": 23
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "СМ-3-3": {
+   "family": "СМ-3",
+   "family_basis": "observed-prefix",
+   "occurrences": 23,
+   "spellings": {
+    "СМ-3-3": 23
+   },
+   "storeys": []
+  },
+  "И-155НБ": {
+   "family": "И-155НБ",
+   "family_basis": "self",
+   "occurrences": 22,
+   "spellings": {
+    "И-155НБ": 22
+   },
+   "storeys": []
+  },
+  "И-491А": {
+   "family": "И-491А",
+   "family_basis": "self",
+   "occurrences": 22,
+   "spellings": {
+    "И-491А": 22
+   },
+   "storeys": []
+  },
+  "П55-24": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 22,
+   "spellings": {
+    "П55-24": 22
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "КТЖС-1ук": {
+   "family": "КТЖС-1ук",
+   "family_basis": "self",
+   "occurrences": 21,
+   "spellings": {
+    "КТЖС-1ук": 21
+   },
+   "storeys": []
+  },
+  "И-155-16К1": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 20,
+   "spellings": {
+    "И-155-16К1": 20
+   },
+   "storeys": []
+  },
+  "ПИК-1": {
+   "family": "ПИК",
+   "family_basis": "observed-prefix",
+   "occurrences": 20,
+   "spellings": {
+    "ПИК-1": 20
+   },
+   "storeys": []
+  },
+  "VI-49": {
+   "family": "VI-49",
+   "family_basis": "self",
+   "occurrences": 19,
+   "spellings": {
+    "VI-49": 19
+   },
+   "storeys": []
+  },
+  "И-155Мк": {
+   "family": "И-155Мк",
+   "family_basis": "self",
+   "occurrences": 19,
+   "spellings": {
+    "И-155Мк": 19
+   },
+   "storeys": []
+  },
+  "И-1782": {
+   "family": "И-1782",
+   "family_basis": "self",
+   "occurrences": 19,
+   "spellings": {
+    "И-1782": 19
+   },
+   "storeys": []
+  },
+  "1-447С-2": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 18,
+   "spellings": {
+    "1-447С-2": 18
+   },
+   "storeys": []
+  },
+  "V-76": {
+   "family": "V-76",
+   "family_basis": "self",
+   "occurrences": 18,
+   "spellings": {
+    "V-76": 18
+   },
+   "storeys": []
+  },
+  "И-155Мм": {
+   "family": "И-155Мм",
+   "family_basis": "self",
+   "occurrences": 18,
+   "spellings": {
+    "И-155Мм": 18
+   },
+   "storeys": []
+  },
+  "КТЖС 2п-25": {
+   "family": "КТЖС 2п",
+   "family_basis": "structural-strip",
+   "occurrences": 18,
+   "spellings": {
+    "КТЖС 2п-25": 18
+   },
+   "storeys": []
+  },
+  "1-335-2": {
+   "family": "1-335",
+   "family_basis": "structural-strip",
+   "occurrences": 17,
+   "spellings": {
+    "1-335-2": 17
+   },
+   "storeys": []
+  },
+  "КОПЭ": {
+   "family": "КОПЭ",
+   "family_basis": "named",
+   "occurrences": 17,
+   "spellings": {
+    "КОПЭ": 17
+   },
+   "storeys": []
+  },
+  "П3М-7": {
+   "family": "П3М",
+   "family_basis": "observed-prefix",
+   "occurrences": 17,
+   "spellings": {
+    "П3М-7": 17
+   },
+   "storeys": [
+    23
+   ]
+  },
+  "Пд4-2": {
+   "family": "ПД-4",
+   "family_basis": "observed-prefix",
+   "occurrences": 17,
+   "spellings": {
+    "Пд4-2": 17
+   },
+   "storeys": [
+    12,
+    16
+   ]
+  },
+  "1-410-8": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 16,
+   "spellings": {
+    "1-410-8": 16
+   },
+   "storeys": []
+  },
+  "1-510-2": {
+   "family": "1-510",
+   "family_basis": "observed-prefix",
+   "occurrences": 16,
+   "spellings": {
+    "1-510-2": 14,
+    "I-510-2": 2
+   },
+   "storeys": [
+    23
+   ]
+  },
+  "1Мг-601-441": {
+   "family": "1Мг-601",
+   "family_basis": "observed-prefix",
+   "occurrences": 16,
+   "spellings": {
+    "1Мг-601-441": 14,
+    "1МГ-601-441": 2
+   },
+   "storeys": []
+  },
+  "II-07-19": {
+   "family": "II-07",
+   "family_basis": "observed-prefix",
+   "occurrences": 16,
+   "spellings": {
+    "II-07-19": 16
+   },
+   "storeys": []
+  },
+  "II-67-386": {
+   "family": "II-67",
+   "family_basis": "observed-prefix",
+   "occurrences": 16,
+   "spellings": {
+    "II-67-386": 16
+   },
+   "storeys": []
+  },
+  "И-155": {
+   "family": "И-155",
+   "family_basis": "self",
+   "occurrences": 16,
+   "spellings": {
+    "И-155": 16
+   },
+   "storeys": []
+  },
+  "П55М-4": {
+   "family": "П55М",
+   "family_basis": "structural-strip",
+   "occurrences": 16,
+   "spellings": {
+    "П55М-4": 16
+   },
+   "storeys": [
+    14
+   ]
+  },
+  "1-515-26": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 15,
+   "spellings": {
+    "1-515-26": 15
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "II-66": {
+   "family": "II-66",
+   "family_basis": "self",
+   "occurrences": 15,
+   "spellings": {
+    "II-66": 15
+   },
+   "storeys": []
+  },
+  "И-1577А": {
+   "family": "И-1577А",
+   "family_basis": "self",
+   "occurrences": 15,
+   "spellings": {
+    "И-1577А": 15
+   },
+   "storeys": []
+  },
+  "П-111М": {
+   "family": "П-111М",
+   "family_basis": "self",
+   "occurrences": 15,
+   "spellings": {
+    "П-111М": 15
+   },
+   "storeys": []
+  },
+  "Пд4-4": {
+   "family": "ПД-4",
+   "family_basis": "observed-prefix",
+   "occurrences": 15,
+   "spellings": {
+    "Пд4-4": 15
+   },
+   "storeys": [
+    12,
+    14,
+    16
+   ]
+  },
+  "1-513": {
+   "family": "1-513",
+   "family_basis": "self",
+   "occurrences": 14,
+   "spellings": {
+    "1-513": 14
+   },
+   "storeys": []
+  },
+  "II-14-34": {
+   "family": "II-14",
+   "family_basis": "observed-prefix",
+   "occurrences": 14,
+   "spellings": {
+    "II-14-34": 14
+   },
+   "storeys": []
+  },
+  "II-29-160": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 14,
+   "spellings": {
+    "II-29-160": 14
+   },
+   "storeys": []
+  },
+  "И-700": {
+   "family": "И-700",
+   "family_basis": "self",
+   "occurrences": 14,
+   "spellings": {
+    "И-700": 14
+   },
+   "storeys": []
+  },
+  "П44К": {
+   "family": "П44К",
+   "family_basis": "self",
+   "occurrences": 14,
+   "spellings": {
+    "П44К": 14
+   },
+   "storeys": []
+  },
+  "СМ-3-5": {
+   "family": "СМ-3",
+   "family_basis": "observed-prefix",
+   "occurrences": 14,
+   "spellings": {
+    "СМ-3-5": 14
+   },
+   "storeys": []
+  },
+  "1-447С-4": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 13,
+   "spellings": {
+    "1-447С-4": 13
+   },
+   "storeys": []
+  },
+  "II-14-35": {
+   "family": "II-14",
+   "family_basis": "observed-prefix",
+   "occurrences": 13,
+   "spellings": {
+    "II-14-35": 13
+   },
+   "storeys": []
+  },
+  "II-68-04": {
+   "family": "II-68",
+   "family_basis": "observed-prefix",
+   "occurrences": 13,
+   "spellings": {
+    "II-68-04": 13
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "V-79": {
+   "family": "V-79",
+   "family_basis": "self",
+   "occurrences": 13,
+   "spellings": {
+    "V-79": 13
+   },
+   "storeys": []
+  },
+  "VI-23": {
+   "family": "VI-23",
+   "family_basis": "self",
+   "occurrences": 13,
+   "spellings": {
+    "VI-23": 13
+   },
+   "storeys": []
+  },
+  "Д-4": {
+   "family": "Д-4",
+   "family_basis": "self",
+   "occurrences": 13,
+   "spellings": {
+    "Д-4": 13
+   },
+   "storeys": []
+  },
+  "П55-2": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 13,
+   "spellings": {
+    "П55-2": 13
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1-447С-1": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 12,
+   "spellings": {
+    "1-447С-1": 10,
+    "I-447С-1": 2
+   },
+   "storeys": []
+  },
+  "VI-12А": {
+   "family": "VI-12А",
+   "family_basis": "self",
+   "occurrences": 12,
+   "spellings": {
+    "VI-12А": 12
+   },
+   "storeys": []
+  },
+  "VI-13А": {
+   "family": "VI-13А",
+   "family_basis": "self",
+   "occurrences": 12,
+   "spellings": {
+    "VI-13А": 12
+   },
+   "storeys": []
+  },
+  "КОПЭ-87": {
+   "family": "КОПЭ",
+   "family_basis": "observed-prefix",
+   "occurrences": 12,
+   "spellings": {
+    "КОПЭ-87": 12
+   },
+   "storeys": []
+  },
+  "Мм1-3": {
+   "family": "Мм1",
+   "family_basis": "structural-strip",
+   "occurrences": 12,
+   "spellings": {
+    "Мм1-3": 12
+   },
+   "storeys": []
+  },
+  "П22": {
+   "family": "П22",
+   "family_basis": "self",
+   "occurrences": 12,
+   "spellings": {
+    "П22": 11,
+    "П-22": 1
+   },
+   "storeys": [
+    16,
+    25
+   ]
+  },
+  "П3М-6": {
+   "family": "П3М",
+   "family_basis": "observed-prefix",
+   "occurrences": 12,
+   "spellings": {
+    "П3М-6": 12
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "П3МК": {
+   "family": "П3МК",
+   "family_basis": "self",
+   "occurrences": 12,
+   "spellings": {
+    "П3МК": 12
+   },
+   "storeys": []
+  },
+  "1Р-447С-25": {
+   "family": "1Р-447С",
+   "family_basis": "structural-strip",
+   "occurrences": 11,
+   "spellings": {
+    "1Р-447С-25": 11
+   },
+   "storeys": []
+  },
+  "222-02": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 11,
+   "spellings": {
+    "222-02": 11
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "4570-63": {
+   "family": "4570",
+   "family_basis": "observed-prefix",
+   "occurrences": 11,
+   "spellings": {
+    "4570-63": 11
+   },
+   "storeys": []
+  },
+  "И-1491-17": {
+   "family": "И-1491",
+   "family_basis": "structural-strip",
+   "occurrences": 11,
+   "spellings": {
+    "И-1491-17": 11
+   },
+   "storeys": []
+  },
+  "П3М": {
+   "family": "П3М",
+   "family_basis": "self",
+   "occurrences": 11,
+   "spellings": {
+    "П3М": 5,
+    "П-3М": 3,
+    "П-3м": 3
+   },
+   "storeys": []
+  },
+  "П55": {
+   "family": "П55",
+   "family_basis": "self",
+   "occurrences": 11,
+   "spellings": {
+    "П55": 11
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "П55-22": {
+   "family": "П55",
+   "family_basis": "observed-prefix",
+   "occurrences": 11,
+   "spellings": {
+    "П55-22": 11
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "П55М-2": {
+   "family": "П55М",
+   "family_basis": "structural-strip",
+   "occurrences": 11,
+   "spellings": {
+    "П55М-2": 11
+   },
+   "storeys": [
+    14
+   ]
+  },
+  "1-447": {
+   "family": "1-447",
+   "family_basis": "self",
+   "occurrences": 10,
+   "spellings": {
+    "I-447": 7,
+    "1-447": 3
+   },
+   "storeys": []
+  },
+  "1Мг-600": {
+   "family": "1Мг",
+   "family_basis": "structural-strip",
+   "occurrences": 10,
+   "spellings": {
+    "1Мг-600": 5,
+    "1МГ-600": 5
+   },
+   "storeys": []
+  },
+  "1Мг-600-1": {
+   "family": "1Мг-600",
+   "family_basis": "observed-prefix",
+   "occurrences": 10,
+   "spellings": {
+    "1Мг-600-1": 10
+   },
+   "storeys": []
+  },
+  "1Р-447С-26": {
+   "family": "1Р-447С",
+   "family_basis": "structural-strip",
+   "occurrences": 10,
+   "spellings": {
+    "1Р-447С-26": 10
+   },
+   "storeys": []
+  },
+  "222-15": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 10,
+   "spellings": {
+    "222-15": 10
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "IX-01-24": {
+   "family": "IX-01",
+   "family_basis": "structural-strip",
+   "occurrences": 10,
+   "spellings": {
+    "IX-01-24": 10
+   },
+   "storeys": []
+  },
+  "БС 08-17К": {
+   "family": "БС 08",
+   "family_basis": "structural-strip",
+   "occurrences": 10,
+   "spellings": {
+    "БС 08-17К": 10
+   },
+   "storeys": []
+  },
+  "И-155-16К2": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 10,
+   "spellings": {
+    "И-155-16К2": 10
+   },
+   "storeys": []
+  },
+  "И-700Н": {
+   "family": "И-700Н",
+   "family_basis": "self",
+   "occurrences": 10,
+   "spellings": {
+    "И-700Н": 10
+   },
+   "storeys": []
+  },
+  "И-782": {
+   "family": "И-782",
+   "family_basis": "self",
+   "occurrences": 10,
+   "spellings": {
+    "И-782": 10
+   },
+   "storeys": []
+  },
+  "Мг-2": {
+   "family": "Мг-2",
+   "family_basis": "self",
+   "occurrences": 10,
+   "spellings": {
+    "Мг-2": 10
+   },
+   "storeys": []
+  },
+  "П30М": {
+   "family": "П30М",
+   "family_basis": "self",
+   "occurrences": 10,
+   "spellings": {
+    "П30М": 10
+   },
+   "storeys": []
+  },
+  "II-08": {
+   "family": "II-08",
+   "family_basis": "self",
+   "occurrences": 9,
+   "spellings": {
+    "II-08": 9
+   },
+   "storeys": []
+  },
+  "XI-36-01": {
+   "family": "XI-36",
+   "family_basis": "structural-strip",
+   "occurrences": 9,
+   "spellings": {
+    "XI-36-01": 9
+   },
+   "storeys": []
+  },
+  "КТЖС-14": {
+   "family": "КТЖС-14",
+   "family_basis": "self",
+   "occurrences": 9,
+   "spellings": {
+    "КТЖС-14": 9
+   },
+   "storeys": []
+  },
+  "Мм1-4": {
+   "family": "Мм1",
+   "family_basis": "structural-strip",
+   "occurrences": 9,
+   "spellings": {
+    "Мм1-4": 9
+   },
+   "storeys": []
+  },
+  "П44М-1": {
+   "family": "П-44м",
+   "family_basis": "observed-prefix",
+   "occurrences": 9,
+   "spellings": {
+    "П44М-1": 9
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "111": {
+   "family": "111",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "111": 8
+   },
+   "storeys": []
+  },
+  "2-4-1": {
+   "family": "2-4-1",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "2-4-1": 8
+   },
+   "storeys": []
+  },
+  "II-18-32": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 8,
+   "spellings": {
+    "II-18-32": 8
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-29-208": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 8,
+   "spellings": {
+    "II-29-208": 8
+   },
+   "storeys": []
+  },
+  "VII-79": {
+   "family": "VII-79",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "VII-79": 8
+   },
+   "storeys": []
+  },
+  "БС 07-17М": {
+   "family": "БС 07",
+   "family_basis": "structural-strip",
+   "occurrences": 8,
+   "spellings": {
+    "БС 07-17М": 8
+   },
+   "storeys": []
+  },
+  "Град-2М": {
+   "family": "Град-2М",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "Град-2М": 8
+   },
+   "storeys": []
+  },
+  "И-155-16К8": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 8,
+   "spellings": {
+    "И-155-16К8": 8
+   },
+   "storeys": []
+  },
+  "И-155-16М4": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 8,
+   "spellings": {
+    "И-155-16М4": 8
+   },
+   "storeys": []
+  },
+  "И-155-22М3": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 8,
+   "spellings": {
+    "И-155-22М3": 8
+   },
+   "storeys": []
+  },
+  "И-1820": {
+   "family": "И-1820",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "И-1820": 8
+   },
+   "storeys": []
+  },
+  "К-7-3": {
+   "family": "К7",
+   "family_basis": "review-override",
+   "occurrences": 8,
+   "spellings": {
+    "К-7-3": 8
+   },
+   "storeys": []
+  },
+  "П44ТМ": {
+   "family": "П44ТМ",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "П44ТМ": 8
+   },
+   "storeys": [
+    25
+   ]
+  },
+  "ТМ-25": {
+   "family": "ТМ-25",
+   "family_basis": "self",
+   "occurrences": 8,
+   "spellings": {
+    "ТМ-25": 8
+   },
+   "storeys": []
+  },
+  "1-447С-6": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "1-447С-6": 7
+   },
+   "storeys": []
+  },
+  "1-515-142": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "1-515-142": 7
+   },
+   "storeys": [
+    9
+   ]
+  },
+  "1-801-1": {
+   "family": "1-801",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "1-801-1": 7
+   },
+   "storeys": []
+  },
+  "222-01": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 7,
+   "spellings": {
+    "222-01": 7
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "II-28": {
+   "family": "II-28",
+   "family_basis": "self",
+   "occurrences": 7,
+   "spellings": {
+    "II-28": 7
+   },
+   "storeys": []
+  },
+  "БС 09-17К": {
+   "family": "БС 09",
+   "family_basis": "structural-strip",
+   "occurrences": 7,
+   "spellings": {
+    "БС 09-17К": 7
+   },
+   "storeys": []
+  },
+  "И-155-16К3": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "И-155-16К3": 7
+   },
+   "storeys": []
+  },
+  "И-155-22К1": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "И-155-22К1": 7
+   },
+   "storeys": []
+  },
+  "И-155-9М2": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "И-155-9М2": 7
+   },
+   "storeys": []
+  },
+  "И-155-9М3": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "И-155-9М3": 7
+   },
+   "storeys": []
+  },
+  "И-155-9М4": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "И-155-9М4": 7
+   },
+   "storeys": []
+  },
+  "КОПЭ-Башня": {
+   "family": "КОПЭ-Башня",
+   "family_basis": "named",
+   "occurrences": 7,
+   "spellings": {
+    "КОПЭ-Башня": 7
+   },
+   "storeys": []
+  },
+  "Колос": {
+   "family": "Колос",
+   "family_basis": "named",
+   "occurrences": 7,
+   "spellings": {
+    "Колос": 7
+   },
+   "storeys": []
+  },
+  "П22-1": {
+   "family": "П22",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "П22-1": 7
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "П22К": {
+   "family": "П22К",
+   "family_basis": "self",
+   "occurrences": 7,
+   "spellings": {
+    "П22К": 7
+   },
+   "storeys": []
+  },
+  "П3-3": {
+   "family": "П3",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "П3-3": 7
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "П4": {
+   "family": "П4",
+   "family_basis": "self",
+   "occurrences": 7,
+   "spellings": {
+    "П4": 7
+   },
+   "storeys": [
+    22
+   ]
+  },
+  "ПИК-2": {
+   "family": "ПИК",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "ПИК-2": 7
+   },
+   "storeys": []
+  },
+  "Пп83": {
+   "family": "Пп83",
+   "family_basis": "self",
+   "occurrences": 7,
+   "spellings": {
+    "Пп83": 7
+   },
+   "storeys": []
+  },
+  "СМ-3-2": {
+   "family": "СМ-3",
+   "family_basis": "observed-prefix",
+   "occurrences": 7,
+   "spellings": {
+    "СМ-3-2": 7
+   },
+   "storeys": []
+  },
+  "ЭК-1": {
+   "family": "ЭК-1",
+   "family_basis": "self",
+   "occurrences": 7,
+   "spellings": {
+    "ЭК-1": 7
+   },
+   "storeys": []
+  },
+  "II-07-04": {
+   "family": "II-07",
+   "family_basis": "observed-prefix",
+   "occurrences": 6,
+   "spellings": {
+    "II-07-04": 6
+   },
+   "storeys": []
+  },
+  "II-29-3": {
+   "family": "II-29",
+   "family_basis": "observed-prefix",
+   "occurrences": 6,
+   "spellings": {
+    "II-29-3": 6
+   },
+   "storeys": []
+  },
+  "XI-36-02": {
+   "family": "XI-36",
+   "family_basis": "structural-strip",
+   "occurrences": 6,
+   "spellings": {
+    "XI-36-02": 6
+   },
+   "storeys": []
+  },
+  "БАШНЯ М-1": {
+   "family": "БАШНЯ М-1",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "БАШНЯ М-1": 6
+   },
+   "storeys": []
+  },
+  "БОД-1": {
+   "family": "БОД-1",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "БОД-1": 6
+   },
+   "storeys": []
+  },
+  "БС 08-17М": {
+   "family": "БС 08",
+   "family_basis": "structural-strip",
+   "occurrences": 6,
+   "spellings": {
+    "БС 08-17М": 6
+   },
+   "storeys": []
+  },
+  "И-155-22М4": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 6,
+   "spellings": {
+    "И-155-22М4": 6
+   },
+   "storeys": []
+  },
+  "И-155Б2": {
+   "family": "И-155Б2",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "И-155Б2": 6
+   },
+   "storeys": []
+  },
+  "И-273": {
+   "family": "И-273",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "И-273": 6
+   },
+   "storeys": []
+  },
+  "И-286": {
+   "family": "И-286",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "И-286": 6
+   },
+   "storeys": []
+  },
+  "И-760А": {
+   "family": "И-760А",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "И-760А": 6
+   },
+   "storeys": []
+  },
+  "К7": {
+   "family": "К7/16",
+   "family_basis": "review-override",
+   "occurrences": 6,
+   "spellings": {
+    "К7": 4,
+    "K-7": 2
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "МПСМ": {
+   "family": "МПСМ",
+   "family_basis": "named",
+   "occurrences": 6,
+   "spellings": {
+    "МПСМ": 6
+   },
+   "storeys": []
+  },
+  "П-44м": {
+   "family": "П-44м",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "П-44м": 6
+   },
+   "storeys": []
+  },
+  "П3-4": {
+   "family": "П3",
+   "family_basis": "observed-prefix",
+   "occurrences": 6,
+   "spellings": {
+    "П3-4": 6
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "С222": {
+   "family": "С222",
+   "family_basis": "self",
+   "occurrences": 6,
+   "spellings": {
+    "С222": 5,
+    "С-222": 1
+   },
+   "storeys": []
+  },
+  "СМ-3-4": {
+   "family": "СМ-3",
+   "family_basis": "observed-prefix",
+   "occurrences": 6,
+   "spellings": {
+    "СМ-3-4": 6
+   },
+   "storeys": []
+  },
+  "1-204-5": {
+   "family": "1-204",
+   "family_basis": "structural-strip",
+   "occurrences": 5,
+   "spellings": {
+    "1-204-5": 5
+   },
+   "storeys": []
+  },
+  "1-211-3": {
+   "family": "1-211",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "1-211-3": 5
+   },
+   "storeys": []
+  },
+  "1-247С-1": {
+   "family": "1-247С",
+   "family_basis": "structural-strip",
+   "occurrences": 5,
+   "spellings": {
+    "1-247С-1": 5
+   },
+   "storeys": []
+  },
+  "1-446С-3": {
+   "family": "1-446С",
+   "family_basis": "structural-strip",
+   "occurrences": 5,
+   "spellings": {
+    "1-446С-3": 5
+   },
+   "storeys": []
+  },
+  "1-447С": {
+   "family": "1-447С",
+   "family_basis": "self",
+   "occurrences": 5,
+   "spellings": {
+    "I-447С": 3,
+    "1-447С": 2
+   },
+   "storeys": []
+  },
+  "1-447С-38": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "1-447С-38": 3,
+    "I-447С-38": 2
+   },
+   "storeys": []
+  },
+  "1-801-3": {
+   "family": "1-801",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "1-801-3": 5
+   },
+   "storeys": []
+  },
+  "II-18-22": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "II-18-22": 5
+   },
+   "storeys": []
+  },
+  "V-18": {
+   "family": "V-18",
+   "family_basis": "self",
+   "occurrences": 5,
+   "spellings": {
+    "V-18": 5
+   },
+   "storeys": []
+  },
+  "VII-70": {
+   "family": "VII-70",
+   "family_basis": "self",
+   "occurrences": 5,
+   "spellings": {
+    "VII-70": 5
+   },
+   "storeys": []
+  },
+  "БС 06-17М": {
+   "family": "БС 06",
+   "family_basis": "structural-strip",
+   "occurrences": 5,
+   "spellings": {
+    "БС 06-17М": 5
+   },
+   "storeys": []
+  },
+  "Бекерон": {
+   "family": "Бекерон",
+   "family_basis": "named",
+   "occurrences": 5,
+   "spellings": {
+    "Бекерон": 5
+   },
+   "storeys": []
+  },
+  "ДОМНАД": {
+   "family": "ДОМНАД",
+   "family_basis": "named",
+   "occurrences": 5,
+   "spellings": {
+    "ДОМНАД": 5
+   },
+   "storeys": []
+  },
+  "И-155-16М2": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "И-155-16М2": 5
+   },
+   "storeys": []
+  },
+  "И-155-16М5": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "И-155-16М5": 5
+   },
+   "storeys": []
+  },
+  "И-155-22М2": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "И-155-22М2": 5
+   },
+   "storeys": []
+  },
+  "И-155Н": {
+   "family": "И-155Н",
+   "family_basis": "self",
+   "occurrences": 5,
+   "spellings": {
+    "И-155Н": 5
+   },
+   "storeys": []
+  },
+  "И-521А": {
+   "family": "И-521А",
+   "family_basis": "self",
+   "occurrences": 5,
+   "spellings": {
+    "И-521А": 5
+   },
+   "storeys": []
+  },
+  "П46М-10л": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "П46М-10л": 5
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "П46М-23пр": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 5,
+   "spellings": {
+    "П46М-23пр": 5
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "ПБ-02": {
+   "family": "ПБ-02",
+   "family_basis": "self",
+   "occurrences": 5,
+   "spellings": {
+    "ПБ-02": 5
+   },
+   "storeys": []
+  },
+  "Пд3-02": {
+   "family": "Пд3",
+   "family_basis": "structural-strip",
+   "occurrences": 5,
+   "spellings": {
+    "Пд3-02": 5
+   },
+   "storeys": [
+    22
+   ]
+  },
+  "Пд3-03": {
+   "family": "Пд3",
+   "family_basis": "structural-strip",
+   "occurrences": 5,
+   "spellings": {
+    "Пд3-03": 5
+   },
+   "storeys": [
+    22
+   ]
+  },
+  "1-233-2": {
+   "family": "1-233",
+   "family_basis": "structural-strip",
+   "occurrences": 4,
+   "spellings": {
+    "1-233-2": 4
+   },
+   "storeys": []
+  },
+  "1-260-3А": {
+   "family": "1-260",
+   "family_basis": "structural-strip",
+   "occurrences": 4,
+   "spellings": {
+    "1-260-3А": 4
+   },
+   "storeys": []
+  },
+  "1605АМ-03": {
+   "family": "1605АМ",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "1605АМ-03": 4
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "1МГ-601-Ж": {
+   "family": "1МГ-601-Ж",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "1МГ-601-Ж": 4
+   },
+   "storeys": []
+  },
+  "I-447С-26": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "I-447С-26": 4
+   },
+   "storeys": []
+  },
+  "II-29-Б": {
+   "family": "II-29-Б",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "II-29-Б": 4
+   },
+   "storeys": []
+  },
+  "II-57-А": {
+   "family": "II-57-А",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "II-57-А": 4
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "V-92": {
+   "family": "V-92",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "V-92": 4
+   },
+   "storeys": []
+  },
+  "VII-71": {
+   "family": "VII-71",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "VII-71": 4
+   },
+   "storeys": []
+  },
+  "БС 12-17М": {
+   "family": "БС 12",
+   "family_basis": "structural-strip",
+   "occurrences": 4,
+   "spellings": {
+    "БС 12-17М": 4
+   },
+   "storeys": []
+  },
+  "Д-25": {
+   "family": "Д-25",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "Д-25": 4
+   },
+   "storeys": []
+  },
+  "И-155-16М1": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "И-155-16М1": 4
+   },
+   "storeys": []
+  },
+  "И-155-16М6": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "И-155-16М6": 4
+   },
+   "storeys": []
+  },
+  "И-155-22М1": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "И-155-22М1": 4
+   },
+   "storeys": []
+  },
+  "И-155-9М5": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "И-155-9М5": 4
+   },
+   "storeys": []
+  },
+  "К-7-2-4": {
+   "family": "К7",
+   "family_basis": "review-override",
+   "occurrences": 4,
+   "spellings": {
+    "К-7-2-4": 4
+   },
+   "storeys": []
+  },
+  "К4": {
+   "family": "К4",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "К4": 4
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "КТЖС-13": {
+   "family": "КТЖС-13",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "КТЖС-13": 4
+   },
+   "storeys": []
+  },
+  "ЛСР": {
+   "family": "ЛСР",
+   "family_basis": "named",
+   "occurrences": 4,
+   "spellings": {
+    "ЛСР": 4
+   },
+   "storeys": []
+  },
+  "М-10": {
+   "family": "М-10",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "М-10": 4
+   },
+   "storeys": []
+  },
+  "Мм1-2": {
+   "family": "Мм1",
+   "family_basis": "structural-strip",
+   "occurrences": 4,
+   "spellings": {
+    "Мм1-2": 4
+   },
+   "storeys": []
+  },
+  "П22-3": {
+   "family": "П22",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "П22-3": 4
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "П46М-23л": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 4,
+   "spellings": {
+    "П46М-23л": 4
+   },
+   "storeys": [
+    9,
+    14
+   ]
+  },
+  "ПБ-01": {
+   "family": "ПБ-01",
+   "family_basis": "self",
+   "occurrences": 4,
+   "spellings": {
+    "ПБ-01": 4
+   },
+   "storeys": []
+  },
+  "1-204-112": {
+   "family": "1-204",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-204-112": 3
+   },
+   "storeys": []
+  },
+  "1-211-2": {
+   "family": "1-211",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "1-211-2": 3
+   },
+   "storeys": []
+  },
+  "1-225-109": {
+   "family": "1-225",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-225-109": 3
+   },
+   "storeys": []
+  },
+  "1-234-1КБ": {
+   "family": "1-234",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-234-1КБ": 3
+   },
+   "storeys": []
+  },
+  "1-244-1": {
+   "family": "1-244",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-244-1": 3
+   },
+   "storeys": []
+  },
+  "1-253А-7": {
+   "family": "1-253А",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-253А-7": 3
+   },
+   "storeys": []
+  },
+  "1-260-1": {
+   "family": "1-260",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-260-1": 3
+   },
+   "storeys": []
+  },
+  "1-300": {
+   "family": "1-300",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "1-300": 3
+   },
+   "storeys": []
+  },
+  "1-428-3": {
+   "family": "1-428",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-428-3": 3
+   },
+   "storeys": []
+  },
+  "1-440С-3": {
+   "family": "1-440С",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "1-440С-3": 3
+   },
+   "storeys": []
+  },
+  "1-447С-37": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "1-447С-37": 3
+   },
+   "storeys": []
+  },
+  "1-447С-39": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "1-447С-39": 3
+   },
+   "storeys": []
+  },
+  "1-447С-40": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "1-447С-40": 3
+   },
+   "storeys": []
+  },
+  "1-801-13": {
+   "family": "1-801",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "1-801-13": 3
+   },
+   "storeys": []
+  },
+  "114-86": {
+   "family": "114",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "114-86": 3
+   },
+   "storeys": []
+  },
+  "1МГ-601-Д": {
+   "family": "1МГ-601-Д",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "1МГ-601-Д": 3
+   },
+   "storeys": []
+  },
+  "222-09": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "222-09": 3
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "222-11": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "222-11": 3
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "222-12": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "222-12": 3
+   },
+   "storeys": [
+    25
+   ]
+  },
+  "II-57-02": {
+   "family": "II-57",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "II-57-02": 3
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "II-65": {
+   "family": "II-65",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "II-65": 3
+   },
+   "storeys": []
+  },
+  "Айсберг": {
+   "family": "Айсберг",
+   "family_basis": "named",
+   "occurrences": 3,
+   "spellings": {
+    "Айсберг": 3
+   },
+   "storeys": []
+  },
+  "БС 05-16М": {
+   "family": "БС 05",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "БС 05-16М": 3
+   },
+   "storeys": []
+  },
+  "БС 09-17М": {
+   "family": "БС 09",
+   "family_basis": "structural-strip",
+   "occurrences": 3,
+   "spellings": {
+    "БС 09-17М": 3
+   },
+   "storeys": []
+  },
+  "ЕвроПа": {
+   "family": "ЕвроПа",
+   "family_basis": "named",
+   "occurrences": 3,
+   "spellings": {
+    "ЕвроПа": 3
+   },
+   "storeys": []
+  },
+  "И-1168": {
+   "family": "И-1168",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "И-1168": 3
+   },
+   "storeys": []
+  },
+  "И-1414": {
+   "family": "И-1414",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "И-1414": 3
+   },
+   "storeys": []
+  },
+  "И-155-16К4": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-16К4": 3
+   },
+   "storeys": []
+  },
+  "И-155-16М3": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-16М3": 3
+   },
+   "storeys": []
+  },
+  "И-155-16М7": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-16М7": 3
+   },
+   "storeys": []
+  },
+  "И-155-22М7": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-22М7": 3
+   },
+   "storeys": []
+  },
+  "И-155-9К1": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-9К1": 3
+   },
+   "storeys": []
+  },
+  "И-155-9К5": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-9К5": 3
+   },
+   "storeys": []
+  },
+  "И-155-9М1": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "И-155-9М1": 3
+   },
+   "storeys": []
+  },
+  "И-1822": {
+   "family": "И-1822",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "И-1822": 3
+   },
+   "storeys": []
+  },
+  "И-701": {
+   "family": "И-701",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "И-701": 3
+   },
+   "storeys": []
+  },
+  "К8": {
+   "family": "К8",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "К8": 3
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "КТЖС-16": {
+   "family": "КТЖС-16",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "КТЖС-16": 3
+   },
+   "storeys": []
+  },
+  "П23": {
+   "family": "П23",
+   "family_basis": "self",
+   "occurrences": 3,
+   "spellings": {
+    "П23": 3
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "П46М-302": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "П46М-302": 3
+   },
+   "storeys": [
+    14
+   ]
+  },
+  "П46М-322": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 3,
+   "spellings": {
+    "П46М-322": 3
+   },
+   "storeys": [
+    14
+   ]
+  },
+  "ШКД": {
+   "family": "ШКД",
+   "family_basis": "named",
+   "occurrences": 3,
+   "spellings": {
+    "ШКД": 3
+   },
+   "storeys": []
+  },
+  "1-228": {
+   "family": "1-228",
+   "family_basis": "self",
+   "occurrences": 2,
+   "spellings": {
+    "1-228": 2
+   },
+   "storeys": []
+  },
+  "1-234-1": {
+   "family": "1-234",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-234-1": 2
+   },
+   "storeys": []
+  },
+  "1-235-1": {
+   "family": "1-235",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-235-1": 2
+   },
+   "storeys": []
+  },
+  "1-260-2": {
+   "family": "1-260",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-260-2": 2
+   },
+   "storeys": []
+  },
+  "1-275-4": {
+   "family": "1-275",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-275-4": 2
+   },
+   "storeys": []
+  },
+  "1-300-4": {
+   "family": "1-300",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-300-4": 2
+   },
+   "storeys": []
+  },
+  "1-301-1": {
+   "family": "1-301",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-301-1": 2
+   },
+   "storeys": []
+  },
+  "1-335-4": {
+   "family": "1-335",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "I-335-4": 1,
+    "1-335-4": 1
+   },
+   "storeys": []
+  },
+  "1-410-4": {
+   "family": "1-410",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-410-4": 2
+   },
+   "storeys": []
+  },
+  "1-447С-10": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-447С-10": 2
+   },
+   "storeys": []
+  },
+  "1-447С-12": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-447С-12": 2
+   },
+   "storeys": []
+  },
+  "1-447С-34": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-447С-34": 2
+   },
+   "storeys": []
+  },
+  "1-447С-46": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-447С-46": 2
+   },
+   "storeys": []
+  },
+  "1-447С-54": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-447С-54": 2
+   },
+   "storeys": []
+  },
+  "1-460-7": {
+   "family": "1-460",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-460-7": 2
+   },
+   "storeys": []
+  },
+  "1-466К-4": {
+   "family": "1-466К",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-466К-4": 2
+   },
+   "storeys": []
+  },
+  "1-467А-20": {
+   "family": "1-467А",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1-467А-20": 2
+   },
+   "storeys": []
+  },
+  "1-801-16": {
+   "family": "1-801",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-801-16": 2
+   },
+   "storeys": []
+  },
+  "1-801-4": {
+   "family": "1-801",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "1-801-4": 2
+   },
+   "storeys": []
+  },
+  "164-80-3": {
+   "family": "164",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "164-80-3": 2
+   },
+   "storeys": []
+  },
+  "1Р-447С-25М": {
+   "family": "1Р-447С",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "1Р-447С-25М": 2
+   },
+   "storeys": []
+  },
+  "2-5-6": {
+   "family": "2-5-6",
+   "family_basis": "self",
+   "occurrences": 2,
+   "spellings": {
+    "2-5-6": 2
+   },
+   "storeys": []
+  },
+  "220-М25-1222-РТ": {
+   "family": "220-М25-1222-РТ",
+   "family_basis": "self",
+   "occurrences": 2,
+   "spellings": {
+    "220-М25-1222-РТ": 2
+   },
+   "storeys": []
+  },
+  "222-08": {
+   "family": "222",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "222-08": 2
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "II-18-03": {
+   "family": "II-18",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "II-18-03": 2
+   },
+   "storeys": [
+    12
+   ]
+  },
+  "И-155-16К5": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "И-155-16К5": 2
+   },
+   "storeys": []
+  },
+  "И-155-16К7": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "И-155-16К7": 2
+   },
+   "storeys": []
+  },
+  "И-155-22М6": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "И-155-22М6": 2
+   },
+   "storeys": []
+  },
+  "И-155-9К2": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "И-155-9К2": 2
+   },
+   "storeys": []
+  },
+  "И-155-9К3": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "И-155-9К3": 2
+   },
+   "storeys": []
+  },
+  "И-1900": {
+   "family": "И-1900",
+   "family_basis": "self",
+   "occurrences": 2,
+   "spellings": {
+    "И-1900": 2
+   },
+   "storeys": []
+  },
+  "КТЖС 3п-25": {
+   "family": "КТЖС 3п",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "КТЖС 3п-25": 2
+   },
+   "storeys": []
+  },
+  "КТЖС-3": {
+   "family": "КТЖС-3",
+   "family_basis": "self",
+   "occurrences": 2,
+   "spellings": {
+    "КТЖС-3": 2
+   },
+   "storeys": []
+  },
+  "П22-2": {
+   "family": "П22",
+   "family_basis": "observed-prefix",
+   "occurrences": 2,
+   "spellings": {
+    "П22-2": 2
+   },
+   "storeys": [
+    16
+   ]
+  },
+  "ПИК": {
+   "family": "ПИК",
+   "family_basis": "named",
+   "occurrences": 2,
+   "spellings": {
+    "ПИК": 2
+   },
+   "storeys": []
+  },
+  "Пд3-01": {
+   "family": "Пд3",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "Пд3-01": 2
+   },
+   "storeys": [
+    22
+   ]
+  },
+  "Пп70-07": {
+   "family": "Пп70",
+   "family_basis": "structural-strip",
+   "occurrences": 2,
+   "spellings": {
+    "Пп70-07": 2
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "Призма": {
+   "family": "Призма",
+   "family_basis": "named",
+   "occurrences": 2,
+   "spellings": {
+    "Призма": 2
+   },
+   "storeys": []
+  },
+  "1-102-12": {
+   "family": "1-102",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-102-12": 1
+   },
+   "storeys": []
+  },
+  "1-204-113": {
+   "family": "1-204",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-204-113": 1
+   },
+   "storeys": []
+  },
+  "1-204-6": {
+   "family": "1-204",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-204-6": 1
+   },
+   "storeys": []
+  },
+  "1-207-7": {
+   "family": "1-207",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-207-7": 1
+   },
+   "storeys": []
+  },
+  "1-208-3": {
+   "family": "1-208",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-208-3": 1
+   },
+   "storeys": []
+  },
+  "1-211": {
+   "family": "1-211",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "1-211": 1
+   },
+   "storeys": []
+  },
+  "1-251-15": {
+   "family": "1-251",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-251-15": 1
+   },
+   "storeys": []
+  },
+  "1-251А-17": {
+   "family": "1-251А",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-251А-17": 1
+   },
+   "storeys": []
+  },
+  "1-252-15": {
+   "family": "1-252",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-252-15": 1
+   },
+   "storeys": []
+  },
+  "1-253-3": {
+   "family": "1-253",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-253-3": 1
+   },
+   "storeys": []
+  },
+  "1-253-5": {
+   "family": "1-253",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-253-5": 1
+   },
+   "storeys": []
+  },
+  "1-253А-4": {
+   "family": "1-253А",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-253А-4": 1
+   },
+   "storeys": []
+  },
+  "1-277-2": {
+   "family": "1-277",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-277-2": 1
+   },
+   "storeys": []
+  },
+  "1-280": {
+   "family": "1-280",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "1-280": 1
+   },
+   "storeys": []
+  },
+  "1-300-2": {
+   "family": "1-300",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-300-2": 1
+   },
+   "storeys": []
+  },
+  "1-301-2": {
+   "family": "1-301",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-301-2": 1
+   },
+   "storeys": []
+  },
+  "1-418": {
+   "family": "1-418",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "1-418": 1
+   },
+   "storeys": []
+  },
+  "1-428-1": {
+   "family": "1-428",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-428-1": 1
+   },
+   "storeys": []
+  },
+  "1-428-2": {
+   "family": "1-428",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-428-2": 1
+   },
+   "storeys": []
+  },
+  "1-439А-3": {
+   "family": "1-439А",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-439А-3": 1
+   },
+   "storeys": []
+  },
+  "1-439А-4": {
+   "family": "1-439А",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-439А-4": 1
+   },
+   "storeys": []
+  },
+  "1-439А-5": {
+   "family": "1-439А",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-439А-5": 1
+   },
+   "storeys": []
+  },
+  "1-439А-7": {
+   "family": "1-439А",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-439А-7": 1
+   },
+   "storeys": []
+  },
+  "1-446С-1": {
+   "family": "1-446С",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-446С-1": 1
+   },
+   "storeys": []
+  },
+  "1-447С-11": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-447С-11": 1
+   },
+   "storeys": []
+  },
+  "1-447С-11А": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-447С-11А": 1
+   },
+   "storeys": []
+  },
+  "1-447С-12А": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-447С-12А": 1
+   },
+   "storeys": []
+  },
+  "1-447С-13": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-447С-13": 1
+   },
+   "storeys": []
+  },
+  "1-447С-9": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-447С-9": 1
+   },
+   "storeys": []
+  },
+  "1-460-10": {
+   "family": "1-460",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-460-10": 1
+   },
+   "storeys": []
+  },
+  "1-460-9": {
+   "family": "1-460",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1-460-9": 1
+   },
+   "storeys": []
+  },
+  "1-515-5М": {
+   "family": "1-515",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1-515-5М": 1
+   },
+   "storeys": []
+  },
+  "124-124-4": {
+   "family": "124",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "124-124-4": 1
+   },
+   "storeys": []
+  },
+  "161-101-21": {
+   "family": "161",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "161-101-21": 1
+   },
+   "storeys": []
+  },
+  "1I-511-3": {
+   "family": "1I-511",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1I-511-3": 1
+   },
+   "storeys": []
+  },
+  "1Мг-600-3": {
+   "family": "1Мг-600",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "1Мг-600-3": 1
+   },
+   "storeys": []
+  },
+  "1Р-303-17": {
+   "family": "1Р-303",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1Р-303-17": 1
+   },
+   "storeys": []
+  },
+  "1С-01-1": {
+   "family": "1С-01",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "1С-01-1": 1
+   },
+   "storeys": []
+  },
+  "2-06-01": {
+   "family": "2-06",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "2-06-01": 1
+   },
+   "storeys": []
+  },
+  "215": {
+   "family": "215",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "215": 1
+   },
+   "storeys": []
+  },
+  "220-М17-1122-РТ": {
+   "family": "220-М17-1122-РТ",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "220-М17-1122-РТ": 1
+   },
+   "storeys": []
+  },
+  "220-М17-1234-РТ": {
+   "family": "220-М17-1234-РТ",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "220-М17-1234-РТ": 1
+   },
+   "storeys": []
+  },
+  "220-М25-1223-УТ": {
+   "family": "220-М25-1223-УТ",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "220-М25-1223-УТ": 1
+   },
+   "storeys": []
+  },
+  "I-447С-25": {
+   "family": "1-447С",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "I-447С-25": 1
+   },
+   "storeys": []
+  },
+  "II-07": {
+   "family": "II-07",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "II-07": 1
+   },
+   "storeys": []
+  },
+  "II-32-04": {
+   "family": "II-32",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "II-32-04": 1
+   },
+   "storeys": []
+  },
+  "II-32-05": {
+   "family": "II-32",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "II-32-05": 1
+   },
+   "storeys": []
+  },
+  "II-32-130": {
+   "family": "II-32",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "II-32-130": 1
+   },
+   "storeys": []
+  },
+  "II-35-05": {
+   "family": "II-35",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "II-35-05": 1
+   },
+   "storeys": []
+  },
+  "II-38-03": {
+   "family": "II-38",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "II-38-03": 1
+   },
+   "storeys": []
+  },
+  "II-51": {
+   "family": "II-51",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "II-51": 1
+   },
+   "storeys": []
+  },
+  "V-7": {
+   "family": "V-7",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "V-7": 1
+   },
+   "storeys": []
+  },
+  "VI-12": {
+   "family": "VI-12",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "VI-12": 1
+   },
+   "storeys": []
+  },
+  "VII-44": {
+   "family": "VII-44",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "VII-44": 1
+   },
+   "storeys": []
+  },
+  "БАШНЯ М-2": {
+   "family": "БАШНЯ М-2",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "БАШНЯ М-2": 1
+   },
+   "storeys": []
+  },
+  "БС 01-17К": {
+   "family": "БС 01",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "БС 01-17К": 1
+   },
+   "storeys": []
+  },
+  "БС 09-16К": {
+   "family": "БС 09",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "БС 09-16К": 1
+   },
+   "storeys": []
+  },
+  "БС 10-16М": {
+   "family": "БС 10",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "БС 10-16М": 1
+   },
+   "storeys": []
+  },
+  "БС 10-17М": {
+   "family": "БС 10",
+   "family_basis": "structural-strip",
+   "occurrences": 1,
+   "spellings": {
+    "БС 10-17М": 1
+   },
+   "storeys": []
+  },
+  "ДОМРИК": {
+   "family": "ДОМРИК",
+   "family_basis": "named",
+   "occurrences": 1,
+   "spellings": {
+    "ДОМРИК": 1
+   },
+   "storeys": []
+  },
+  "И-1477А": {
+   "family": "И-1477А",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "И-1477А": 1
+   },
+   "storeys": []
+  },
+  "И-1483": {
+   "family": "И-1483",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "И-1483": 1
+   },
+   "storeys": []
+  },
+  "И-155-22К5": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "И-155-22К5": 1
+   },
+   "storeys": []
+  },
+  "И-155-22М5": {
+   "family": "И-155",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "И-155-22М5": 1
+   },
+   "storeys": []
+  },
+  "И-155МКБ": {
+   "family": "И-155МКБ",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "И-155МКБ": 1
+   },
+   "storeys": []
+  },
+  "И-1630": {
+   "family": "И-1630",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "И-1630": 1
+   },
+   "storeys": []
+  },
+  "И-1746": {
+   "family": "И-1746",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "И-1746": 1
+   },
+   "storeys": []
+  },
+  "И-1747": {
+   "family": "И-1747",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "И-1747": 1
+   },
+   "storeys": []
+  },
+  "КПД-4570": {
+   "family": "КПД-4570",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "КПД-4570": 1
+   },
+   "storeys": []
+  },
+  "КПД-4570-I": {
+   "family": "КПД-4570-I",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "КПД-4570-I": 1
+   },
+   "storeys": []
+  },
+  "Лебедь": {
+   "family": "Лебедь",
+   "family_basis": "named",
+   "occurrences": 1,
+   "spellings": {
+    "Лебедь": 1
+   },
+   "storeys": []
+  },
+  "П-49": {
+   "family": "П-49",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "П-49": 1
+   },
+   "storeys": []
+  },
+  "П46М-321": {
+   "family": "П46М",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "П46М-321": 1
+   },
+   "storeys": [
+    14
+   ]
+  },
+  "ПД-4": {
+   "family": "ПД-4",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "ПД-4": 1
+   },
+   "storeys": []
+  },
+  "С-222-02": {
+   "family": "С222",
+   "family_basis": "observed-prefix",
+   "occurrences": 1,
+   "spellings": {
+    "С-222-02": 1
+   },
+   "storeys": [
+    17
+   ]
+  },
+  "СУ-155": {
+   "family": "СУ-155",
+   "family_basis": "self",
+   "occurrences": 1,
+   "spellings": {
+    "СУ-155": 1
+   },
+   "storeys": []
+  }
+ },
+ "aliases": {
+  "II-18-01": "II-18-01",
+  "И-209А": "И-209А",
+  "И-209A": "И-209А",
+  "1-511-4": "1-511-4",
+  "I-511-4": "1-511-4",
+  "П3-2": "П3-2",
+  "II-68-01": "II-68-01",
+  "1-511-3": "1-511-3",
+  "I-511-3": "1-511-3",
+  "II-14": "II-14",
+  "П44-1": "П44-1",
+  "1-515-4": "1-515-4",
+  "I-515-4": "1-515-4",
+  "Башня Вулыха": "Башня Вулыха",
+  "II-49-04": "II-49-04",
+  "СМ-6": "СМ-6",
+  "1-410": "1-410",
+  "I-410": "1-410",
+  "II-14-33": "II-14-33",
+  "П43": "П43",
+  "П-43": "П43",
+  "1-515-04": "1-515-04",
+  "I-515-04": "1-515-04",
+  "1-510-4": "1-510-4",
+  "I-510-4": "1-510-4",
+  "1-410-9": "1-410-9",
+  "I-410-9": "1-410-9",
+  "И-209": "И-209",
+  "II-49-06": "II-49-06",
+  "П44Т-1": "П44Т-1",
+  "II-01": "II-01",
+  "II-14-31": "II-14-31",
+  "П47": "П47",
+  "1-515-3": "1-515-3",
+  "I-515-3": "1-515-3",
+  "II-18-11": "II-18-11",
+  "1605АМ": "1605АМ",
+  "1605-АМ": "1605АМ",
+  "1-515-5": "1-515-5",
+  "I-515-5": "1-515-5",
+  "II-29-41": "II-29-41",
+  "II-18-21": "II-18-21",
+  "II-49-08": "II-49-08",
+  "1-510-3": "1-510-3",
+  "I-510-3": "1-510-3",
+  "II-68-03": "II-68-03",
+  "1605АМ-04": "1605АМ-04",
+  "П46-2": "П46-2",
+  "1-515-06": "1-515-06",
+  "I-515-06": "1-515-06",
+  "II-57-03": "II-57-03",
+  "II-29": "II-29",
+  "П3-1": "П3-1",
+  "П31": "П3-1",
+  "П44-4": "П44-4",
+  "П44Т-4": "П44Т-4",
+  "II-18-31": "II-18-31",
+  "1-511": "1-511",
+  "I-511": "1-511",
+  "II-18-02": "II-18-02",
+  "Унифицированный каркас": "Унифицированный каркас",
+  "II-14-32": "II-14-32",
+  "Мг-1": "Мг-1",
+  "МГ-1": "Мг-1",
+  "II-28-3": "II-28-3",
+  "И-522А": "И-522А",
+  "П-44": "П44",
+  "П44": "П44",
+  "1-410-10": "1-410-10",
+  "I-410-10": "1-410-10",
+  "1-511-2": "1-511-2",
+  "I-511-2": "1-511-2",
+  "II-68-02": "II-68-02",
+  "65-426": "65-426",
+  "II-28-4": "II-28-4",
+  "МЮ": "МЮ",
+  "VI-44": "VI-44",
+  "П46": "П46",
+  "П-46": "П46",
+  "1-447С-7": "1-447С-7",
+  "I-447С-7": "1-447С-7",
+  "1-447С-5": "1-447С-5",
+  "I-447С-5": "1-447С-5",
+  "II-29-03": "II-29-03",
+  "П30-4": "П30-4",
+  "4572А": "4572А",
+  "КОПЭ-85": "КОПЭ-85",
+  "КТЖС-2": "КТЖС-2",
+  "КТЖС-5": "КТЖС-5",
+  "II-49": "II-49",
+  "II-29-04": "II-29-04",
+  "И-III-3": "И-III-3",
+  "II-05-02А": "II-05-02А",
+  "II-67": "II-67",
+  "1-410-12": "1-410-12",
+  "I-410-12": "1-410-12",
+  "КТЖС-1": "КТЖС-1",
+  "И-1194": "И-1194",
+  "II-49-02": "II-49-02",
+  "П30-3": "П30-3",
+  "2МГ-04-3": "2МГ-04-3",
+  "2Мг-04-3": "2МГ-04-3",
+  "II-04": "II-04",
+  "П44Т": "П44Т",
+  "П-44Т": "П44Т",
+  "П44-Т": "П44Т",
+  "СМ-3": "СМ-3",
+  "И-1158": "И-1158",
+  "1Мг-601": "1Мг-601",
+  "1МГ-601": "1Мг-601",
+  "II-68": "II-68",
+  "111М": "111М",
+  "II-34": "II-34",
+  "II-29-05": "II-29-05",
+  "1-300-3": "1-300-3",
+  "I-300-3": "1-300-3",
+  "1-410-13": "1-410-13",
+  "II-29-14": "II-29-14",
+  "1-515-178": "1-515-178",
+  "I-515-178": "1-515-178",
+  "П30": "П30",
+  "П-30": "П30",
+  "II-57": "II-57",
+  "1-410-11": "1-410-11",
+  "I-410-11": "1-410-11",
+  "И-155Б": "И-155Б",
+  "1-515": "1-515",
+  "I-515": "1-515",
+  "П46-3": "П46-3",
+  "4570": "4570",
+  "VII-40": "VII-40",
+  "II-57-05": "II-57-05",
+  "II-29-15": "II-29-15",
+  "П46М-2": "П46М-2",
+  "1-511-14": "1-511-14",
+  "I-511-14": "1-511-14",
+  "II-05-01": "II-05-01",
+  "1-447С-8": "1-447С-8",
+  "I-447С-8": "1-447С-8",
+  "П44К-1": "П44К-1",
+  "II-28-2": "II-28-2",
+  "П42": "П42",
+  "VII-42": "VII-42",
+  "КОПЭ-2000": "КОПЭ-2000",
+  "1-801": "1-801",
+  "1-447С-3": "1-447С-3",
+  "I-447С-3": "1-447С-3",
+  "II-57-07": "II-57-07",
+  "1-410-5": "1-410-5",
+  "I-410-5": "1-410-5",
+  "ИП46С": "ИП46С",
+  "П55-4": "П55-4",
+  "II-20": "II-20",
+  "1-511-130": "1-511-130",
+  "I-511-130": "1-511-130",
+  "П46М-4": "П46М-4",
+  "СМ-3-3": "СМ-3-3",
+  "И-491А": "И-491А",
+  "П30-1": "П30-1",
+  "И-155НБ": "И-155НБ",
+  "СЭМ-2": "СЭМ2",
+  "СЭМ2": "СЭМ2",
+  "П3": "П3",
+  "П-3": "П3",
+  "1-335-1": "1-335-1",
+  "I-335-1": "1-335-1",
+  "1-515-24": "1-515-24",
+  "I-515-24": "1-515-24",
+  "П55-21": "П55-21",
+  "ПИК-1": "ПИК-1",
+  "1605АМ-06": "1605АМ-06",
+  "П3М-1": "П3М-1",
+  "VI-49": "VI-49",
+  "И-155Мк": "И-155Мк",
+  "П30-2": "П30-2",
+  "1-447С-2": "1-447С-2",
+  "И-155Мм": "И-155Мм",
+  "V-76": "V-76",
+  "П30-6": "П30-6",
+  "1-335-2": "1-335-2",
+  "И-1782": "И-1782",
+  "П3М-7": "П3М-7",
+  "II-07-19": "II-07-19",
+  "КТЖС-9": "КТЖС-9",
+  "1-410-8": "1-410-8",
+  "I-510": "1-510",
+  "1-510": "1-510",
+  "II-67-386": "II-67-386",
+  "П3М-3": "П3М-3",
+  "П3М-2": "П3М-2",
+  "П46М": "П46М",
+  "П-46М": "П46М",
+  "И-1577А": "И-1577А",
+  "И-155": "И-155",
+  "II-29-160": "II-29-160",
+  "1605АМ-08": "1605АМ-08",
+  "II-14-34": "II-14-34",
+  "1-513": "1-513",
+  "1Мг-601-441": "1Мг-601-441",
+  "1МГ-601-441": "1Мг-601-441",
+  "П-111М": "П-111М",
+  "И-700": "И-700",
+  "СМ-3-5": "СМ-3-5",
+  "II-14-35": "II-14-35",
+  "П3М-4": "П3М-4",
+  "V-79": "V-79",
+  "Пд4-1": "Пд4-1",
+  "Пд4-5": "Пд4-5",
+  "VI-23": "VI-23",
+  "Д-4": "Д-4",
+  "II-18": "II-18",
+  "1-515-26": "1-515-26",
+  "VI-13А": "VI-13А",
+  "П55-23": "П55-23",
+  "П55-26": "П55-26",
+  "Мм1-3": "Мм1-3",
+  "П55-25": "П55-25",
+  "1-447С-4": "1-447С-4",
+  "КОПЭ-87": "КОПЭ-87",
+  "VI-12А": "VI-12А",
+  "VI-52": "VI-52",
+  "П44К": "П44К",
+  "П3МК": "П3МК",
+  "П30-5": "П30-5",
+  "4570-63": "4570-63",
+  "И-1491-17": "И-1491-17",
+  "КОПЭ-М": "КОПЭ-М",
+  "КТЖС 1п-25": "КТЖС 1п-25",
+  "1Р-447С-25": "1Р-447С-25",
+  "IX-01-24": "IX-01-24",
+  "Мг-2": "Мг-2",
+  "1-447С-1": "1-447С-1",
+  "I-447С-1": "1-447С-1",
+  "КОПЭ-80": "КОПЭ-80",
+  "П46М-22пр": "П46М-22пр",
+  "И-700Н": "И-700Н",
+  "И-782": "И-782",
+  "1Мг-600-1": "1Мг-600-1",
+  "1Р-447С-26": "1Р-447С-26",
+  "КТЖС 2п-25": "КТЖС 2п-25",
+  "КОПЭ": "КОПЭ",
+  "Мм1-4": "Мм1-4",
+  "II-66": "II-66",
+  "П55М-2": "П55М-2",
+  "П55М-4": "П55М-4",
+  "ГМС-2001": "ГМС-2001",
+  "БС 05-17М": "БС 05-17М",
+  "XI-36-01": "XI-36-01",
+  "II-08": "II-08",
+  "П22": "П22",
+  "П-22": "П22",
+  "VII-79": "VII-79",
+  "111": "111",
+  "И-1820": "И-1820",
+  "П55": "П55",
+  "II-29-208": "II-29-208",
+  "И-155-16К1": "И-155-16К1",
+  "К-7-3": "К-7-3",
+  "КТЖС-1ук": "КТЖС-1ук",
+  "2-4-1": "2-4-1",
+  "II-18-32": "II-18-32",
+  "Град-2М": "Град-2М",
+  "СМ-3-2": "СМ-3-2",
+  "1-801-1": "1-801-1",
+  "Колос": "Колос",
+  "ЭК-1": "ЭК-1",
+  "1-515-142": "1-515-142",
+  "II-68-04": "II-68-04",
+  "П55-24": "П55-24",
+  "1-447С-6": "1-447С-6",
+  "II-28": "II-28",
+  "КОПЭ-Башня": "КОПЭ-Башня",
+  "Пд4-4": "Пд4-4",
+  "ПИК-2": "ПИК-2",
+  "И-273": "И-273",
+  "XI-36-02": "XI-36-02",
+  "И-286": "И-286",
+  "П3-3": "П3-3",
+  "МПСМ": "МПСМ",
+  "П30М": "П30М",
+  "СМ-3-4": "СМ-3-4",
+  "П4": "П4",
+  "П55-22": "П55-22",
+  "II-07-04": "II-07-04",
+  "П46М-21": "П46М-21",
+  "П-44м": "П-44м",
+  "И-155Б2": "И-155Б2",
+  "И-155-22К1": "И-155-22К1",
+  "БАШНЯ М-1": "БАШНЯ М-1",
+  "БОД-1": "БОД-1",
+  "БС 08-17К": "БС 08-17К",
+  "П22К": "П22К",
+  "VII-70": "VII-70",
+  "1-446С-3": "1-446С-3",
+  "С222": "С222",
+  "С-222": "С222",
+  "И-521А": "И-521А",
+  "П3-4": "П3-4",
+  "Бекерон": "Бекерон",
+  "222-15": "222-15",
+  "И-155Н": "И-155Н",
+  "ПБ-02": "ПБ-02",
+  "И-760А": "И-760А",
+  "Пд3-02": "Пд3-02",
+  "Пд3-03": "Пд3-03",
+  "1-510-2": "1-510-2",
+  "I-510-2": "1-510-2",
+  "П3М": "П3М",
+  "П-3М": "П3М",
+  "П-3м": "П3М",
+  "1-204-5": "1-204-5",
+  "1-801-3": "1-801-3",
+  "1Мг-600": "1Мг-600",
+  "1МГ-600": "1Мг-600",
+  "222-02": "222-02",
+  "1-247С-1": "1-247С-1",
+  "V-18": "V-18",
+  "1-211-3": "1-211-3",
+  "ТМ-25": "ТМ-25",
+  "II-18-22": "II-18-22",
+  "ДОМНАД": "ДОМНАД",
+  "II-29-3": "II-29-3",
+  "П22-1": "П22-1",
+  "I-447": "1-447",
+  "1-447": "1-447",
+  "II-57-А": "II-57-А",
+  "V-92": "V-92",
+  "К4": "К4",
+  "1-260-3А": "1-260-3А",
+  "1605АМ-03": "1605АМ-03",
+  "Мм1-2": "Мм1-2",
+  "М-10": "М-10",
+  "И-155-9М2": "И-155-9М2",
+  "И-155-9М3": "И-155-9М3",
+  "И-155-9М4": "И-155-9М4",
+  "К7": "К7",
+  "K-7": "К7",
+  "II-29-Б": "II-29-Б",
+  "П44ТМ": "П44ТМ",
+  "222-01": "222-01",
+  "1МГ-601-Ж": "1МГ-601-Ж",
+  "I-447С-26": "I-447С-26",
+  "КТЖС-14": "КТЖС-14",
+  "ПБ-01": "ПБ-01",
+  "П55-2": "П55-2",
+  "П3М-6": "П3М-6",
+  "1-233-2": "1-233-2",
+  "VII-71": "VII-71",
+  "К-7-2-4": "К-7-2-4",
+  "БС 09-17К": "БС 09-17К",
+  "Д-25": "Д-25",
+  "БС 12-17М": "БС 12-17М",
+  "ЛСР": "ЛСР",
+  "П44М-1": "П44М-1",
+  "1-428-3": "1-428-3",
+  "Пд4-2": "Пд4-2",
+  "Айсберг": "Айсберг",
+  "222-11": "222-11",
+  "222-12": "222-12",
+  "1-225-109": "1-225-109",
+  "1-300": "1-300",
+  "1-801-13": "1-801-13",
+  "II-65": "II-65",
+  "КТЖС-13": "КТЖС-13",
+  "И-701": "И-701",
+  "1-211-2": "1-211-2",
+  "114-86": "114-86",
+  "1-234-1КБ": "1-234-1КБ",
+  "И-1822": "И-1822",
+  "И-1414": "И-1414",
+  "И-155-16К8": "И-155-16К8",
+  "И-1168": "И-1168",
+  "П46М-22л": "П46М-22л",
+  "1-440С-3": "1-440С-3",
+  "I-447С": "1-447С",
+  "1-447С": "1-447С",
+  "Пп83": "Пп83",
+  "1МГ-601-Д": "1МГ-601-Д",
+  "1-447С-38": "1-447С-38",
+  "I-447С-38": "1-447С-38",
+  "1-447С-39": "1-447С-39",
+  "1-253А-7": "1-253А-7",
+  "1-260-1": "1-260-1",
+  "ШКД": "ШКД",
+  "1-447С-37": "1-447С-37",
+  "И-155-16М4": "И-155-16М4",
+  "И-155-16М5": "И-155-16М5",
+  "1-447С-40": "1-447С-40",
+  "1-244-1": "1-244-1",
+  "1-204-112": "1-204-112",
+  "К8": "К8",
+  "П46М-10л": "П46М-10л",
+  "ЕвроПа": "ЕвроПа",
+  "БС 07-17М": "БС 07-17М",
+  "БС 08-17М": "БС 08-17М",
+  "1-447С-10": "1-447С-10",
+  "1-801-16": "1-801-16",
+  "И-1900": "И-1900",
+  "1-447С-12": "1-447С-12",
+  "1-447С-46": "1-447С-46",
+  "1-466К-4": "1-466К-4",
+  "Пп70-07": "Пп70-07",
+  "1-301-1": "1-301-1",
+  "П23": "П23",
+  "И-155-16К2": "И-155-16К2",
+  "И-155-16К3": "И-155-16К3",
+  "И-155-9К2": "И-155-9К2",
+  "И-155-9К3": "И-155-9К3",
+  "И-155-9К1": "И-155-9К1",
+  "И-155-9К5": "И-155-9К5",
+  "Пд3-01": "Пд3-01",
+  "1-447С-54": "1-447С-54",
+  "1-260-2": "1-260-2",
+  "II-57-02": "II-57-02",
+  "И-155-16М2": "И-155-16М2",
+  "1-801-4": "1-801-4",
+  "1-410-4": "1-410-4",
+  "1-228": "1-228",
+  "1-275-4": "1-275-4",
+  "1-447С-34": "1-447С-34",
+  "164-80-3": "164-80-3",
+  "1-467А-20": "1-467А-20",
+  "БС 06-17М": "БС 06-17М",
+  "1-234-1": "1-234-1",
+  "1-300-4": "1-300-4",
+  "КТЖС-16": "КТЖС-16",
+  "1-235-1": "1-235-1",
+  "2-5-6": "2-5-6",
+  "П22-2": "П22-2",
+  "П22-3": "П22-3",
+  "1-460-7": "1-460-7",
+  "1Р-447С-25М": "1Р-447С-25М",
+  "ПИК": "ПИК",
+  "1-447С-11": "1-447С-11",
+  "II-18-03": "II-18-03",
+  "II-32-05": "II-32-05",
+  "П-49": "П-49",
+  "СУ-155": "СУ-155",
+  "И-155-16К7": "И-155-16К7",
+  "И-155-16М6": "И-155-16М6",
+  "КТЖС-3": "КТЖС-3",
+  "1-515-5М": "1-515-5М",
+  "1-253А-4": "1-253А-4",
+  "И-155-22М4": "И-155-22М4",
+  "И-155-22М7": "И-155-22М7",
+  "VII-44": "VII-44",
+  "1-251-15": "1-251-15",
+  "С-222-02": "С-222-02",
+  "222-08": "222-08",
+  "222-09": "222-09",
+  "П46М-23л": "П46М-23л",
+  "П46М-23пр": "П46М-23пр",
+  "П46М-302": "П46М-302",
+  "П46М-322": "П46М-322",
+  "И-1630": "И-1630",
+  "1-428-2": "1-428-2",
+  "1-301-2": "1-301-2",
+  "И-155-16М1": "И-155-16М1",
+  "II-32-130": "II-32-130",
+  "1I-511-3": "1I-511-3",
+  "I-335-4": "1-335-4",
+  "1-335-4": "1-335-4",
+  "1-447С-11А": "1-447С-11А",
+  "II-07": "II-07",
+  "1Мг-600-3": "1Мг-600-3",
+  "И-155-16М7": "И-155-16М7",
+  "1-300-2": "1-300-2",
+  "1-253-5": "1-253-5",
+  "1-447С-12А": "1-447С-12А",
+  "1-447С-13": "1-447С-13",
+  "И-155-16М3": "И-155-16М3",
+  "1-280": "1-280",
+  "И-1746": "И-1746",
+  "И-1747": "И-1747",
+  "И-155-16К5": "И-155-16К5",
+  "1-439А-3": "1-439А-3",
+  "КПД-4570-I": "КПД-4570-I",
+  "И-155-22М2": "И-155-22М2",
+  "И-155-22М3": "И-155-22М3",
+  "И-155-22М5": "И-155-22М5",
+  "1-460-9": "1-460-9",
+  "1-460-10": "1-460-10",
+  "1-253-3": "1-253-3",
+  "1-446С-1": "1-446С-1",
+  "БС 09-17М": "БС 09-17М",
+  "И-155-22М6": "И-155-22М6",
+  "1-418": "1-418",
+  "И-155-9М5": "И-155-9М5",
+  "1-439А-4": "1-439А-4",
+  "I-447С-25": "I-447С-25",
+  "1-204-6": "1-204-6",
+  "И-155-22М1": "И-155-22М1",
+  "ПД-4": "ПД-4",
+  "И-155-9М1": "И-155-9М1",
+  "И-155-16К4": "И-155-16К4",
+  "Призма": "Призма",
+  "II-32-04": "II-32-04",
+  "220-М17-1122-РТ": "220-М17-1122-РТ",
+  "220-М17-1234-РТ": "220-М17-1234-РТ",
+  "1-207-7": "1-207-7",
+  "124-124-4": "124-124-4",
+  "1-428-1": "1-428-1",
+  "П46М-321": "П46М-321",
+  "КПД-4570": "КПД-4570",
+  "215": "215",
+  "БС 01-17К": "БС 01-17К",
+  "КТЖС 3п-25": "КТЖС 3п-25",
+  "БС 05-16М": "БС 05-16М",
+  "II-51": "II-51",
+  "И-1483": "И-1483",
+  "1-277-2": "1-277-2",
+  "1-102-12": "1-102-12",
+  "1-252-15": "1-252-15",
+  "1С-01-1": "1С-01-1",
+  "1-439А-7": "1-439А-7",
+  "1-439А-5": "1-439А-5",
+  "V-7": "V-7",
+  "161-101-21": "161-101-21",
+  "VI-12": "VI-12",
+  "И-155-22К5": "И-155-22К5",
+  "1-447С-9": "1-447С-9",
+  "1-208-3": "1-208-3",
+  "1-204-113": "1-204-113",
+  "220-М25-1222-РТ": "220-М25-1222-РТ",
+  "220-М25-1223-УТ": "220-М25-1223-УТ",
+  "Лебедь": "Лебедь",
+  "БС 09-16К": "БС 09-16К",
+  "БС 10-17М": "БС 10-17М",
+  "II-38-03": "II-38-03",
+  "БС 10-16М": "БС 10-16М",
+  "II-35-05": "II-35-05",
+  "И-1477А": "И-1477А",
+  "1-251А-17": "1-251А-17",
+  "БАШНЯ М-2": "БАШНЯ М-2",
+  "ДОМРИК": "ДОМРИК",
+  "И-155МКБ": "И-155МКБ",
+  "1-211": "1-211",
+  "1Р-303-17": "1Р-303-17",
+  "2-06-01": "2-06-01"
+ },
+ "identity": {
+  "II1801": "II-18-01",
+  "И209A": "И-209А",
+  "15114": "1-511-4",
+  "P32": "П3-2",
+  "II6801": "II-68-01",
+  "15113": "1-511-3",
+  "II14": "II-14",
+  "P441": "П44-1",
+  "15154": "1-515-4",
+  "БAШHЯBYЛЫXA": "Башня Вулыха",
+  "II4904": "II-49-04",
+  "CM6": "СМ-6",
+  "1410": "1-410",
+  "II1433": "II-14-33",
+  "P43": "П43",
+  "151504": "1-515-04",
+  "15104": "1-510-4",
+  "14109": "1-410-9",
+  "И209": "И-209",
+  "II4906": "II-49-06",
+  "P44T1": "П44Т-1",
+  "II1": "II-01",
+  "II1431": "II-14-31",
+  "P47": "П47",
+  "15153": "1-515-3",
+  "II1811": "II-18-11",
+  "1605AM": "1605АМ",
+  "15155": "1-515-5",
+  "II2941": "II-29-41",
+  "II1821": "II-18-21",
+  "II4908": "II-49-08",
+  "15103": "1-510-3",
+  "II6803": "II-68-03",
+  "1605AM4": "1605АМ-04",
+  "P462": "П46-2",
+  "151506": "1-515-06",
+  "II5703": "II-57-03",
+  "II29": "II-29",
+  "P31": "П3-1",
+  "P444": "П44-4",
+  "P44T4": "П44Т-4",
+  "II1831": "II-18-31",
+  "1511": "1-511",
+  "II1802": "II-18-02",
+  "YHИФИЦИPOBAHHЫЙKAPKAC": "Унифицированный каркас",
+  "II1432": "II-14-32",
+  "MГ1": "Мг-1",
+  "II283": "II-28-3",
+  "И522A": "И-522А",
+  "P44": "П44",
+  "141010": "1-410-10",
+  "15112": "1-511-2",
+  "II6802": "II-68-02",
+  "65426": "65-426",
+  "II284": "II-28-4",
+  "MЮ": "МЮ",
+  "VI44": "VI-44",
+  "P46": "П46",
+  "1447C7": "1-447С-7",
+  "1447C5": "1-447С-5",
+  "II2903": "II-29-03",
+  "P304": "П30-4",
+  "4572A": "4572А",
+  "KOPЭ85": "КОПЭ-85",
+  "KTЖC2": "КТЖС-2",
+  "KTЖC5": "КТЖС-5",
+  "II49": "II-49",
+  "II2904": "II-29-04",
+  "ИIII3": "И-III-3",
+  "II502A": "II-05-02А",
+  "II67": "II-67",
+  "141012": "1-410-12",
+  "KTЖC1": "КТЖС-1",
+  "И1194": "И-1194",
+  "II4902": "II-49-02",
+  "P303": "П30-3",
+  "2MГ43": "2МГ-04-3",
+  "II4": "II-04",
+  "P44T": "П44Т",
+  "CM3": "СМ-3",
+  "И1158": "И-1158",
+  "1MГ601": "1Мг-601",
+  "II68": "II-68",
+  "111M": "111М",
+  "II34": "II-34",
+  "II2905": "II-29-05",
+  "13003": "1-300-3",
+  "141013": "1-410-13",
+  "II2914": "II-29-14",
+  "1515178": "1-515-178",
+  "P30": "П30",
+  "II57": "II-57",
+  "141011": "1-410-11",
+  "И155Б": "И-155Б",
+  "1515": "1-515",
+  "P463": "П46-3",
+  "4570": "4570",
+  "VII40": "VII-40",
+  "II5705": "II-57-05",
+  "II2915": "II-29-15",
+  "P46M2": "П46М-2",
+  "151114": "1-511-14",
+  "II501": "II-05-01",
+  "1447C8": "1-447С-8",
+  "P44K1": "П44К-1",
+  "II282": "II-28-2",
+  "P42": "П42",
+  "VII42": "VII-42",
+  "KOPЭ2000": "КОПЭ-2000",
+  "1801": "1-801",
+  "1447C3": "1-447С-3",
+  "II5707": "II-57-07",
+  "14105": "1-410-5",
+  "ИP46C": "ИП46С",
+  "P554": "П55-4",
+  "II20": "II-20",
+  "1511130": "1-511-130",
+  "P46M4": "П46М-4",
+  "CM33": "СМ-3-3",
+  "И491A": "И-491А",
+  "P301": "П30-1",
+  "И155HБ": "И-155НБ",
+  "CЭM2": "СЭМ2",
+  "P3": "П3",
+  "13351": "1-335-1",
+  "151524": "1-515-24",
+  "P5521": "П55-21",
+  "PИK1": "ПИК-1",
+  "1605AM6": "1605АМ-06",
+  "P3M1": "П3М-1",
+  "VI49": "VI-49",
+  "И155MK": "И-155Мк",
+  "P302": "П30-2",
+  "1447C2": "1-447С-2",
+  "И155MM": "И-155Мм",
+  "V76": "V-76",
+  "P306": "П30-6",
+  "13352": "1-335-2",
+  "И1782": "И-1782",
+  "P3M7": "П3М-7",
+  "II719": "II-07-19",
+  "KTЖC9": "КТЖС-9",
+  "14108": "1-410-8",
+  "1510": "1-510",
+  "II67386": "II-67-386",
+  "P3M3": "П3М-3",
+  "P3M2": "П3М-2",
+  "P46M": "П46М",
+  "И1577A": "И-1577А",
+  "И155": "И-155",
+  "II29160": "II-29-160",
+  "1605AM8": "1605АМ-08",
+  "II1434": "II-14-34",
+  "1513": "1-513",
+  "1MГ601441": "1Мг-601-441",
+  "P111M": "П-111М",
+  "И700": "И-700",
+  "CM35": "СМ-3-5",
+  "II1435": "II-14-35",
+  "P3M4": "П3М-4",
+  "V79": "V-79",
+  "PД41": "Пд4-1",
+  "PД45": "Пд4-5",
+  "VI23": "VI-23",
+  "Д4": "Д-4",
+  "II18": "II-18",
+  "151526": "1-515-26",
+  "VI13A": "VI-13А",
+  "P5523": "П55-23",
+  "P5526": "П55-26",
+  "MM13": "Мм1-3",
+  "P5525": "П55-25",
+  "1447C4": "1-447С-4",
+  "KOPЭ87": "КОПЭ-87",
+  "VI12A": "VI-12А",
+  "VI52": "VI-52",
+  "P44K": "П44К",
+  "P3MK": "П3МК",
+  "P305": "П30-5",
+  "457063": "4570-63",
+  "И149117": "И-1491-17",
+  "KOPЭM": "КОПЭ-М",
+  "KTЖC1P25": "КТЖС 1п-25",
+  "1P447C25": "1Р-447С-25",
+  "IX124": "IX-01-24",
+  "MГ2": "Мг-2",
+  "1447C1": "1-447С-1",
+  "KOPЭ80": "КОПЭ-80",
+  "P46M22PP": "П46М-22пр",
+  "И700H": "И-700Н",
+  "И782": "И-782",
+  "1MГ6001": "1Мг-600-1",
+  "1P447C26": "1Р-447С-26",
+  "KTЖC2P25": "КТЖС 2п-25",
+  "KOPЭ": "КОПЭ",
+  "MM14": "Мм1-4",
+  "II66": "II-66",
+  "P55M2": "П55М-2",
+  "P55M4": "П55М-4",
+  "ГMC2001": "ГМС-2001",
+  "БC517M": "БС 05-17М",
+  "XI3601": "XI-36-01",
+  "II8": "II-08",
+  "P22": "П22",
+  "VII79": "VII-79",
+  "111": "111",
+  "И1820": "И-1820",
+  "P55": "П55",
+  "II29208": "II-29-208",
+  "И15516K1": "И-155-16К1",
+  "K73": "К-7-3",
+  "KTЖC1YK": "КТЖС-1ук",
+  "241": "2-4-1",
+  "II1832": "II-18-32",
+  "ГPAД2M": "Град-2М",
+  "CM32": "СМ-3-2",
+  "18011": "1-801-1",
+  "KOЛOC": "Колос",
+  "ЭK1": "ЭК-1",
+  "1515142": "1-515-142",
+  "II6804": "II-68-04",
+  "P5524": "П55-24",
+  "1447C6": "1-447С-6",
+  "II28": "II-28",
+  "KOPЭБAШHЯ": "КОПЭ-Башня",
+  "PД44": "Пд4-4",
+  "PИK2": "ПИК-2",
+  "И273": "И-273",
+  "XI3602": "XI-36-02",
+  "И286": "И-286",
+  "P33": "П3-3",
+  "MPCM": "МПСМ",
+  "P30M": "П30М",
+  "CM34": "СМ-3-4",
+  "P4": "П4",
+  "P5522": "П55-22",
+  "II704": "II-07-04",
+  "P46M21": "П46М-21",
+  "P44M": "П-44м",
+  "И155Б2": "И-155Б2",
+  "И15522K1": "И-155-22К1",
+  "БAШHЯM1": "БАШНЯ М-1",
+  "БOД1": "БОД-1",
+  "БC817K": "БС 08-17К",
+  "P22K": "П22К",
+  "VII70": "VII-70",
+  "1446C3": "1-446С-3",
+  "C222": "С222",
+  "И521A": "И-521А",
+  "P34": "П3-4",
+  "БEKEPOH": "Бекерон",
+  "22215": "222-15",
+  "И155H": "И-155Н",
+  "PБ2": "ПБ-02",
+  "И760A": "И-760А",
+  "PД302": "Пд3-02",
+  "PД303": "Пд3-03",
+  "15102": "1-510-2",
+  "P3M": "П3М",
+  "12045": "1-204-5",
+  "18013": "1-801-3",
+  "1MГ600": "1Мг-600",
+  "22202": "222-02",
+  "1247C1": "1-247С-1",
+  "V18": "V-18",
+  "12113": "1-211-3",
+  "TM25": "ТМ-25",
+  "II1822": "II-18-22",
+  "ДOMHAД": "ДОМНАД",
+  "II293": "II-29-3",
+  "P221": "П22-1",
+  "1447": "1-447",
+  "II57A": "II-57-А",
+  "V92": "V-92",
+  "K4": "К4",
+  "12603A": "1-260-3А",
+  "1605AM3": "1605АМ-03",
+  "MM12": "Мм1-2",
+  "M10": "М-10",
+  "И1559M2": "И-155-9М2",
+  "И1559M3": "И-155-9М3",
+  "И1559M4": "И-155-9М4",
+  "K7": "К7",
+  "II29Б": "II-29-Б",
+  "P44TM": "П44ТМ",
+  "22201": "222-01",
+  "1MГ601Ж": "1МГ-601-Ж",
+  "1447C26": "I-447С-26",
+  "KTЖC14": "КТЖС-14",
+  "PБ1": "ПБ-01",
+  "P552": "П55-2",
+  "P3M6": "П3М-6",
+  "12332": "1-233-2",
+  "VII71": "VII-71",
+  "K724": "К-7-2-4",
+  "БC917K": "БС 09-17К",
+  "Д25": "Д-25",
+  "БC1217M": "БС 12-17М",
+  "ЛCP": "ЛСР",
+  "P44M1": "П44М-1",
+  "14283": "1-428-3",
+  "PД42": "Пд4-2",
+  "AЙCБEPГ": "Айсберг",
+  "22211": "222-11",
+  "22212": "222-12",
+  "1225109": "1-225-109",
+  "1300": "1-300",
+  "180113": "1-801-13",
+  "II65": "II-65",
+  "KTЖC13": "КТЖС-13",
+  "И701": "И-701",
+  "12112": "1-211-2",
+  "11486": "114-86",
+  "12341KБ": "1-234-1КБ",
+  "И1822": "И-1822",
+  "И1414": "И-1414",
+  "И15516K8": "И-155-16К8",
+  "И1168": "И-1168",
+  "P46M22Л": "П46М-22л",
+  "1440C3": "1-440С-3",
+  "1447C": "1-447С",
+  "PP83": "Пп83",
+  "1MГ601Д": "1МГ-601-Д",
+  "1447C38": "1-447С-38",
+  "1447C39": "1-447С-39",
+  "1253A7": "1-253А-7",
+  "12601": "1-260-1",
+  "ШKД": "ШКД",
+  "1447C37": "1-447С-37",
+  "И15516M4": "И-155-16М4",
+  "И15516M5": "И-155-16М5",
+  "1447C40": "1-447С-40",
+  "12441": "1-244-1",
+  "1204112": "1-204-112",
+  "K8": "К8",
+  "P46M10Л": "П46М-10л",
+  "EBPOPA": "ЕвроПа",
+  "БC717M": "БС 07-17М",
+  "БC817M": "БС 08-17М",
+  "1447C10": "1-447С-10",
+  "180116": "1-801-16",
+  "И1900": "И-1900",
+  "1447C12": "1-447С-12",
+  "1447C46": "1-447С-46",
+  "1466K4": "1-466К-4",
+  "PP7007": "Пп70-07",
+  "13011": "1-301-1",
+  "P23": "П23",
+  "И15516K2": "И-155-16К2",
+  "И15516K3": "И-155-16К3",
+  "И1559K2": "И-155-9К2",
+  "И1559K3": "И-155-9К3",
+  "И1559K1": "И-155-9К1",
+  "И1559K5": "И-155-9К5",
+  "PД301": "Пд3-01",
+  "1447C54": "1-447С-54",
+  "12602": "1-260-2",
+  "II5702": "II-57-02",
+  "И15516M2": "И-155-16М2",
+  "18014": "1-801-4",
+  "14104": "1-410-4",
+  "1228": "1-228",
+  "12754": "1-275-4",
+  "1447C34": "1-447С-34",
+  "164803": "164-80-3",
+  "1467A20": "1-467А-20",
+  "БC617M": "БС 06-17М",
+  "12341": "1-234-1",
+  "13004": "1-300-4",
+  "KTЖC16": "КТЖС-16",
+  "12351": "1-235-1",
+  "256": "2-5-6",
+  "P222": "П22-2",
+  "P223": "П22-3",
+  "14607": "1-460-7",
+  "1P447C25M": "1Р-447С-25М",
+  "PИK": "ПИК",
+  "1447C11": "1-447С-11",
+  "II1803": "II-18-03",
+  "II3205": "II-32-05",
+  "P49": "П-49",
+  "CY155": "СУ-155",
+  "И15516K7": "И-155-16К7",
+  "И15516M6": "И-155-16М6",
+  "KTЖC3": "КТЖС-3",
+  "15155M": "1-515-5М",
+  "1253A4": "1-253А-4",
+  "И15522M4": "И-155-22М4",
+  "И15522M7": "И-155-22М7",
+  "VII44": "VII-44",
+  "125115": "1-251-15",
+  "C22202": "С-222-02",
+  "22208": "222-08",
+  "22209": "222-09",
+  "P46M23Л": "П46М-23л",
+  "P46M23PP": "П46М-23пр",
+  "P46M302": "П46М-302",
+  "P46M322": "П46М-322",
+  "И1630": "И-1630",
+  "14282": "1-428-2",
+  "13012": "1-301-2",
+  "И15516M1": "И-155-16М1",
+  "II32130": "II-32-130",
+  "1I5113": "1I-511-3",
+  "13354": "1-335-4",
+  "1447C11A": "1-447С-11А",
+  "II7": "II-07",
+  "1MГ6003": "1Мг-600-3",
+  "И15516M7": "И-155-16М7",
+  "13002": "1-300-2",
+  "12535": "1-253-5",
+  "1447C12A": "1-447С-12А",
+  "1447C13": "1-447С-13",
+  "И15516M3": "И-155-16М3",
+  "1280": "1-280",
+  "И1746": "И-1746",
+  "И1747": "И-1747",
+  "И15516K5": "И-155-16К5",
+  "1439A3": "1-439А-3",
+  "KPД4570I": "КПД-4570-I",
+  "И15522M2": "И-155-22М2",
+  "И15522M3": "И-155-22М3",
+  "И15522M5": "И-155-22М5",
+  "14609": "1-460-9",
+  "146010": "1-460-10",
+  "12533": "1-253-3",
+  "1446C1": "1-446С-1",
+  "БC917M": "БС 09-17М",
+  "И15522M6": "И-155-22М6",
+  "1418": "1-418",
+  "И1559M5": "И-155-9М5",
+  "1439A4": "1-439А-4",
+  "1447C25": "I-447С-25",
+  "12046": "1-204-6",
+  "И15522M1": "И-155-22М1",
+  "PД4": "ПД-4",
+  "И1559M1": "И-155-9М1",
+  "И15516K4": "И-155-16К4",
+  "PPИЗMA": "Призма",
+  "II3204": "II-32-04",
+  "220M171122PT": "220-М17-1122-РТ",
+  "220M171234PT": "220-М17-1234-РТ",
+  "12077": "1-207-7",
+  "1241244": "124-124-4",
+  "14281": "1-428-1",
+  "P46M321": "П46М-321",
+  "KPД4570": "КПД-4570",
+  "215": "215",
+  "БC117K": "БС 01-17К",
+  "KTЖC3P25": "КТЖС 3п-25",
+  "БC516M": "БС 05-16М",
+  "II51": "II-51",
+  "И1483": "И-1483",
+  "12772": "1-277-2",
+  "110212": "1-102-12",
+  "125215": "1-252-15",
+  "1C11": "1С-01-1",
+  "1439A7": "1-439А-7",
+  "1439A5": "1-439А-5",
+  "V7": "V-7",
+  "16110121": "161-101-21",
+  "VI12": "VI-12",
+  "И15522K5": "И-155-22К5",
+  "1447C9": "1-447С-9",
+  "12083": "1-208-3",
+  "1204113": "1-204-113",
+  "220M251222PT": "220-М25-1222-РТ",
+  "220M251223YT": "220-М25-1223-УТ",
+  "ЛEБEДЬ": "Лебедь",
+  "БC916K": "БС 09-16К",
+  "БC1017M": "БС 10-17М",
+  "II3803": "II-38-03",
+  "БC1016M": "БС 10-16М",
+  "II3505": "II-35-05",
+  "И1477A": "И-1477А",
+  "1251A17": "1-251А-17",
+  "БAШHЯM2": "БАШНЯ М-2",
+  "ДOMPИK": "ДОМРИК",
+  "И155MKБ": "И-155МКБ",
+  "1211": "1-211",
+  "1P30317": "1Р-303-17",
+  "20601": "2-06-01"
+ },
+ "confusables": [
+  {
+   "identity": "15114",
+   "canonical_designator": "1-511-4",
+   "decision": "merged",
+   "spellings": {
+    "1-511-4": 838,
+    "I-511-4": 59
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15113",
+   "canonical_designator": "1-511-3",
+   "decision": "merged",
+   "spellings": {
+    "1-511-3": 719,
+    "I-511-3": 30
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15154",
+   "canonical_designator": "1-515-4",
+   "decision": "merged",
+   "spellings": {
+    "1-515-4": 530,
+    "I-515-4": 58
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15104",
+   "canonical_designator": "1-510-4",
+   "decision": "merged",
+   "spellings": {
+    "1-510-4": 516,
+    "I-510-4": 61
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1410",
+   "canonical_designator": "1-410",
+   "decision": "merged",
+   "spellings": {
+    "1-410": 413,
+    "I-410": 99
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "151504",
+   "canonical_designator": "1-515-04",
+   "decision": "merged",
+   "spellings": {
+    "1-515-04": 381,
+    "I-515-04": 26
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15153",
+   "canonical_designator": "1-515-3",
+   "decision": "merged",
+   "spellings": {
+    "1-515-3": 348,
+    "I-515-3": 52
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15103",
+   "canonical_designator": "1-510-3",
+   "decision": "merged",
+   "spellings": {
+    "1-510-3": 345,
+    "I-510-3": 34
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15155",
+   "canonical_designator": "1-515-5",
+   "decision": "merged",
+   "spellings": {
+    "1-515-5": 276,
+    "I-515-5": 45
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "151506",
+   "canonical_designator": "1-515-06",
+   "decision": "merged",
+   "spellings": {
+    "1-515-06": 218,
+    "I-515-06": 8
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15112",
+   "canonical_designator": "1-511-2",
+   "decision": "merged",
+   "spellings": {
+    "1-511-2": 207,
+    "I-511-2": 10
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "14109",
+   "canonical_designator": "1-410-9",
+   "decision": "merged",
+   "spellings": {
+    "1-410-9": 210,
+    "I-410-9": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1511",
+   "canonical_designator": "1-511",
+   "decision": "merged",
+   "spellings": {
+    "1-511": 116,
+    "I-511": 95
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1515",
+   "canonical_designator": "1-515",
+   "decision": "merged",
+   "spellings": {
+    "1-515": 57,
+    "I-515": 95
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "141010",
+   "canonical_designator": "1-410-10",
+   "decision": "merged",
+   "spellings": {
+    "1-410-10": 82,
+    "I-410-10": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C7",
+   "canonical_designator": "1-447С-7",
+   "decision": "merged",
+   "spellings": {
+    "1-447С-7": 64,
+    "I-447С-7": 4
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C5",
+   "canonical_designator": "1-447С-5",
+   "decision": "merged",
+   "spellings": {
+    "1-447С-5": 64,
+    "I-447С-5": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1510",
+   "canonical_designator": "1-510",
+   "decision": "merged",
+   "spellings": {
+    "I-510": 34,
+    "1-510": 26
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "141012",
+   "canonical_designator": "1-410-12",
+   "decision": "merged",
+   "spellings": {
+    "1-410-12": 50,
+    "I-410-12": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1515178",
+   "canonical_designator": "1-515-178",
+   "decision": "merged",
+   "spellings": {
+    "1-515-178": 36,
+    "I-515-178": 6
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "13003",
+   "canonical_designator": "1-300-3",
+   "decision": "merged",
+   "spellings": {
+    "1-300-3": 38,
+    "I-300-3": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "141011",
+   "canonical_designator": "1-410-11",
+   "decision": "merged",
+   "spellings": {
+    "1-410-11": 35,
+    "I-410-11": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "151114",
+   "canonical_designator": "1-511-14",
+   "decision": "merged",
+   "spellings": {
+    "1-511-14": 31,
+    "I-511-14": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C8",
+   "canonical_designator": "1-447С-8",
+   "decision": "merged",
+   "spellings": {
+    "1-447С-8": 30,
+    "I-447С-8": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C3",
+   "canonical_designator": "1-447С-3",
+   "decision": "merged",
+   "spellings": {
+    "1-447С-3": 25,
+    "I-447С-3": 3
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "14105",
+   "canonical_designator": "1-410-5",
+   "decision": "merged",
+   "spellings": {
+    "1-410-5": 25,
+    "I-410-5": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "151524",
+   "canonical_designator": "1-515-24",
+   "decision": "merged",
+   "spellings": {
+    "1-515-24": 23,
+    "I-515-24": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1511130",
+   "canonical_designator": "1-511-130",
+   "decision": "merged",
+   "spellings": {
+    "1-511-130": 23,
+    "I-511-130": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "13351",
+   "canonical_designator": "1-335-1",
+   "decision": "merged",
+   "spellings": {
+    "1-335-1": 21,
+    "I-335-1": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "15102",
+   "canonical_designator": "1-510-2",
+   "decision": "merged",
+   "spellings": {
+    "1-510-2": 14,
+    "I-510-2": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C1",
+   "canonical_designator": "1-447С-1",
+   "decision": "merged",
+   "spellings": {
+    "1-447С-1": 10,
+    "I-447С-1": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447",
+   "canonical_designator": "1-447",
+   "decision": "merged",
+   "spellings": {
+    "I-447": 7,
+    "1-447": 3
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C",
+   "canonical_designator": "1-447С",
+   "decision": "merged",
+   "spellings": {
+    "I-447С": 3,
+    "1-447С": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "1447C38",
+   "canonical_designator": "1-447С-38",
+   "decision": "merged",
+   "spellings": {
+    "1-447С-38": 3,
+    "I-447С-38": 2
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  },
+  {
+   "identity": "13354",
+   "canonical_designator": "1-335-4",
+   "decision": "merged",
+   "spellings": {
+    "I-335-4": 1,
+    "1-335-4": 1
+   },
+   "why": "Latin/Cyrillic I before digits is a common typo for digit 1; both forms occur for the same building code (cf. Wikipedia 1-515/5, I-515). Flagged for review; disable by removing the ^I->1 rule in identity_key()."
+  }
+ ],
+ "review_flags": [
+  {
+   "code": "k7_identity_collision",
+   "families": [
+    "К7",
+    "К7/16"
+   ],
+   "evidence": "D10 series catalogue + ru.wikipedia К-7 (серия домов): classic K-7 is 5-storey (12 OSM records: К-7-3 x8, К-7-2-4 x4); К7/16 is an unrelated 16-storey tower series (4 records, 1974-77); K-7 and K-7(индивидуальный проект) are 2 modern outliers at ул. Обручева (2020-21).",
+   "action": "Classic К-7-3 / К-7-2-4 -> family К7 (12). Designator К7 (spellings К7/16, K-7, K-7(индивидуальный проект)) -> family К7/16 (6: 4 towers + 2 modern outliers). Do not use К7/16 for the classic K-7 profile.",
+   "source": "D10 series_catalogue.json d11_family_key_contract.k7_warning; https://ru.wikipedia.org/wiki/К-7_(серия_домов)"
+  }
+ ],
+ "unresolved": [
+  {
+   "value": "индивидуальный проект",
+   "occurrences": 7,
+   "reason": "no_series_code"
+  },
+  {
+   "value": "Проект архитектора Л.А. Степановой 1951 г.",
+   "occurrences": 3,
+   "reason": "prose_or_long_name"
+  },
+  {
+   "value": "Проект архитектора Л.А. Степановой 1951 г",
+   "occurrences": 1,
+   "reason": "prose_or_long_name"
+  },
+  {
+   "value": "ЦИТП No 51",
+   "occurrences": 1,
+   "reason": "prose_or_long_name"
+  },
+  {
+   "value": "Ired-410 (тип I, IV)",
+   "occurrences": 1,
+   "reason": "damaged_spelling_of_1-410"
+  },
+  {
+   "value": "Школа проекта Л. А. Степановой (1949)",
+   "occurrences": 1,
+   "reason": "prose_or_long_name"
+  },
+  {
+   "value": "система КУБ",
+   "occurrences": 1,
+   "reason": "no_series_code"
+  },
+  {
+   "value": "проект архитектора Л.А. Степановой",
+   "occurrences": 1,
+   "reason": "prose_or_long_name"
+  },
+  {
+   "value": "ПЗ",
+   "occurrences": 1,
+   "reason": "no_series_code"
+  },
+  {
+   "value": "17 (Союзтранспроект)",
+   "occurrences": 1,
+   "reason": "too_short"
+  },
+  {
+   "value": "11 (Союзтранспроект)",
+   "occurrences": 1,
+   "reason": "too_short"
+  }
+ ]
+}

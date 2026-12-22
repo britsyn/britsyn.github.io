@@ -1,0 +1,1744 @@
+{
+ "schema": "bike-moscow-address-matching-sample/1",
+ "task": "D06 address matching feasibility - BIKE MOSCOW 2.0 Phase 0A",
+ "generated": "2026-12-22T14:06:39Z",
+ "runtimeSeconds": 113.0,
+ "normVersion": "d06-norm-v1",
+ "inputs": {
+  "pbf": "data/raw/Moscow.osm.pbf",
+  "pbfBytes": 85994364,
+  "pbfSha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+  "extractBbox": {
+   "minLon": 37.322,
+   "minLat": 55.566,
+   "maxLon": 37.881,
+   "maxLat": 55.916
+  },
+  "tileSchemaNote": "public/world/tiles/*.json v1 buildings store only p,h,s[,n]; no address, no source id. D03 proposes stable id osm:<way|relation>/<id>#<outerRingIndex> for the join."
+ },
+ "definitions": {
+  "buildingFeature": "osmium area object with building tag and building != no; way or multipolygon relation. building:part is NOT a candidate.",
+  "candidate": "one OSM building feature (way or relation); an ambiguous key lists distinct features.",
+  "record": "one exported outer-ring record; a feature with N outer rings yields N record ids osm:<type>/<id>#0..N-1 per D03's stable-id proposal. All rings of one feature share its address and are not an ambiguity.",
+  "normalizedKey": "s:<street_norm>|<house_norm> for addr:street keys, p:<place_norm>|<house_norm> for addr:place-only keys.",
+  "houseNorm": "base number + letter (lowercased, Latin lookalikes -> Cyrillic) + ordered suffix components k/c/лит/соор, e.g. '15 к1 с2', 'вл3 с2', '10/12', '165б'.",
+  "universe": "all OSM building features in the current PBF, before build_world.py's 12 m2 filter and clipping; see limitations."
+ },
+ "normalization": {
+  "version": "d06-norm-v1",
+  "houseRules": [
+   "Unicode NFC; lower-case; ё -> е; typographic dashes -> '-'",
+   "Latin lookalike letters in housenumbers map to Cyrillic (e.g. '16 c1' -> '16 с1', '1A' -> '1а')",
+   "Suffix words: корпус/корп/кор -> к; строение/стр -> с; литера/лит -> лит; сооружение/соор -> соор; bare к/с/л accepted only with a valid value",
+   "владение/влд/вл -> prefix 'вл'; leading 'д'/'дом' dropped; slash and hyphen compounds preserved (10/12)",
+   "semicolon or comma lists of distinct houses -> status multi (never one key); suffix-separating comma ('10, стр. 1') parses as one house",
+   "anything outside this grammar -> nonstandard (not forced into a key)"
+  ],
+  "streetRules": [
+   "NFC, lower-case, ё -> е, punctuation/quotes/№ removed, whitespace collapsed",
+   "common abbreviations expanded: ул -> улица, пр-т/пр-кт -> проспект, пер -> переулок, наб -> набережная, б-р/бул -> бульвар, пл -> площадь, туп -> тупик, мкр -> микрорайон, кв-л -> квартал",
+   "word order and street type are preserved; 'улица Мира' and 'проспект Мира' stay distinct",
+   "place names and city names use the same punctuation/case cleanup without abbreviation expansion"
+  ],
+  "differencesFromD05": "This is a self-contained prototype for the D06 feasibility measurement (d06-norm-v1); D05's address_norm.py is the canonical shared implementation for integration. The design intent is the same: conservative, no conflation, match_key only when fully parsed. Swap in D05 before exporting production keys and re-run this probe."
+ },
+ "counts": {
+  "buildingFeatures": 199889,
+  "buildingOuterRings": 201048,
+  "buildingFeaturesWithAnyCoreAddressField": 124197,
+  "buildingFeaturesWithHousenumber": 123279,
+  "buildingFeaturesWithoutHousenumber": 76610,
+  "noHousenumber_hasStreetOnly": 661,
+  "noHousenumber_hasPlaceOnly": 256,
+  "noHousenumber_hasBothStreetAndPlace": 1,
+  "noHousenumber_hasNeither": 75692,
+  "housenumberParse_ok": 122769,
+  "housenumberParse_nonstandard": 504,
+  "housenumberParse_multiValue": 6,
+  "houseNumberOk_withStreet": 113390,
+  "houseNumberOk_placeOnly": 8741,
+  "houseNumberOk_neitherStreetNorPlace": 638,
+  "houseNumberOk_bothStreetAndPlace": 22,
+  "bothStreetAndPlace_sameAfterNormalization": 3,
+  "bothStreetAndPlace_differAfterNormalization": 19,
+  "buildingPartTaggedAreas": 30427,
+  "buildingPartsWithHousenumber": 505,
+  "buildingPartsWithAnyCoreAddress": 523,
+  "buildingPartsExcludedFromCandidates": true,
+  "buildingNoSkipped": 5,
+  "buildingsWithAddrHousenumber2": 576,
+  "buildingsWithAddrStreet2": 513,
+  "buildingsWithEitherSecondaryAddressField": 656
+ },
+ "keyStats": {
+  "addressKeys": 117470,
+  "streetKeys": 108962,
+  "placeKeys": 8508,
+  "uniqueKeys": 113994,
+  "ambiguousKeys": 3476,
+  "ambiguousCandidateFeatures": 8137,
+  "candidateCountDistribution": {
+   "1": 113994,
+   "2": 2778,
+   "3": 445,
+   "4": 135,
+   "5": 57,
+   "6": 32,
+   "7": 13,
+   "8": 9,
+   "9": 4,
+   "10": 3
+  },
+  "maxCandidatesPerKey": 10,
+  "streetVariantKeys": 13,
+  "houseVariantKeys": 56
+ },
+ "coverage": {
+  "housenumberShareOfBuildingFeaturesPct": 61.67,
+  "usableKeyShareOfBuildingFeaturesPct": 61.1,
+  "uniqueMatchShareOfBuildingFeaturesPct": 57.03,
+  "ambiguousFeatureShareOfBuildingFeaturesPct": 4.07,
+  "usableKeyShareOfHousenumberFeaturesPct": 99.07,
+  "uniqueMatchShareOfHousenumberFeaturesPct": 92.47,
+  "ambiguousFeatureShareOfHousenumberFeaturesPct": 6.6,
+  "housenumberFeaturesWithUsableKey": 122131,
+  "sharedAddressFeatures": 8137
+ },
+ "confidence": {
+  "policy": "A link requires equality of the normalized key. Geometry is diagnostic only and never creates or completes a join between different keys. Unresolved/ambiguous/conflict rows stay unresolved.",
+  "tiers": [
+   {
+    "tier": "high",
+    "confidence": 0.95,
+    "autoJoin": true,
+    "condition": "exactly one OSM building feature for the normalized street+house key; house parsed; street and place agree (or place absent); not multi-value",
+    "buildingFeatures": 105678
+   },
+   {
+    "tier": "medium",
+    "confidence": 0.75,
+    "autoJoin": true,
+    "condition": "exactly one OSM building feature for the normalized place+house key (addr:place, no street); place is a weaker scope than a street",
+    "buildingFeatures": 8297
+   },
+   {
+    "tier": "review_ambiguous",
+    "confidence": null,
+    "autoJoin": false,
+    "condition": "normalized key maps to 2+ distinct building features; emit candidate set for review, never pick one by distance",
+    "buildingFeatures": 8137
+   },
+   {
+    "tier": "review_conflict",
+    "confidence": null,
+    "autoJoin": false,
+    "condition": "normalized addr:street and addr:place disagree, or addr:housenumber lists multiple distinct houses",
+    "buildingFeatures": 25
+   },
+   {
+    "tier": "unmatched_missing_street",
+    "confidence": null,
+    "autoJoin": false,
+    "condition": "usable housenumber but no addr:street or addr:place",
+    "buildingFeatures": 638
+   },
+   {
+    "tier": "unmatched_nonstandard_house",
+    "confidence": null,
+    "autoJoin": false,
+    "condition": "housenumber outside the conservative grammar",
+    "buildingFeatures": 504
+   },
+   {
+    "tier": "no_housenumber",
+    "confidence": null,
+    "autoJoin": false,
+    "condition": "no addr:housenumber (street/place alone, or no address at all)",
+    "buildingFeatures": 76610
+   }
+  ],
+  "tierCounts": {
+   "high_unique_street": 105678,
+   "medium_unique_place": 8297,
+   "review_ambiguous": 8137,
+   "review_conflict_or_multivalue": 25,
+   "unmatched_missing_street_or_place": 638,
+   "unmatched_nonstandard_housenumber": 504,
+   "no_housenumber": 76610
+  },
+  "noProximityOnlyJoins": true
+ },
+ "ambiguity": {
+  "definition": "An address key is ambiguous when two or more distinct OSM building features (way or multipolygon relation) normalize to the same (street|place, house) key. Building:parts are not candidates. Outer rings of one feature are record ids of that same candidate, not separate candidates.",
+  "ambiguousKeyCount": 3476,
+  "candidateFeaturesInAmbiguousKeys": 8137,
+  "minPairDistanceBuckets": {
+   ">=200m": 1800,
+   "15-50m": 775,
+   "50-200m": 741,
+   "5-15m": 130,
+   "<5m": 30
+  },
+  "cityClass": {
+   "city_missing_or_partial": 2832,
+   "same_city": 369,
+   "different_cities": 275
+  },
+  "cityScopingWouldResolveGroups": 129,
+  "examples": [
+   {
+    "key": "s:лесная улица|3",
+    "candidates": 10,
+    "minPairDistanceM": 3187.1,
+    "maxPairDistanceM": 40119.8,
+    "cityClass": "different_cities",
+    "cities": [
+     "дзержинский",
+     "реутов",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:улица героев панфиловцев|31",
+    "candidates": 10,
+    "minPairDistanceM": 22.4,
+    "maxPairDistanceM": 144.5,
+    "cityClass": "city_missing_or_partial",
+    "cities": [],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:центральная улица|3",
+    "candidates": 10,
+    "minPairDistanceM": 19.3,
+    "maxPairDistanceM": 37451.7,
+    "cityClass": "different_cities",
+    "cities": [
+     "красногорск",
+     "мамоново",
+     "красногорск",
+     "красногорск",
+     "картмазово",
+     "говорово"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|15",
+    "candidates": 9,
+    "minPairDistanceM": 2144.2,
+    "maxPairDistanceM": 40794.0,
+    "cityClass": "different_cities",
+    "cities": [
+     "сосенки",
+     "зименки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|5",
+    "candidates": 9,
+    "minPairDistanceM": 19.1,
+    "maxPairDistanceM": 40144.2,
+    "cityClass": "different_cities",
+    "cities": [
+     "дзержинский",
+     "реутов",
+     "реутов",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|6",
+    "candidates": 9,
+    "minPairDistanceM": 2936.1,
+    "maxPairDistanceM": 44728.3,
+    "cityClass": "different_cities",
+    "cities": [
+     "москва",
+     "реутов",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|7",
+    "candidates": 9,
+    "minPairDistanceM": 23.8,
+    "maxPairDistanceM": 40150.8,
+    "cityClass": "different_cities",
+    "cities": [
+     "реутов",
+     "реутов",
+     "москва",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|1",
+    "candidates": 8,
+    "minPairDistanceM": 3309.6,
+    "maxPairDistanceM": 40187.0,
+    "cityClass": "different_cities",
+    "cities": [
+     "дзержинский",
+     "немчиново",
+     "говорово"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|2",
+    "candidates": 8,
+    "minPairDistanceM": 3192.2,
+    "maxPairDistanceM": 35176.9,
+    "cityClass": "different_cities",
+    "cities": [
+     "реутов",
+     "немчиново",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:лесная улица|8",
+    "candidates": 8,
+    "minPairDistanceM": 2820.3,
+    "maxPairDistanceM": 39859.7,
+    "cityClass": "different_cities",
+    "cities": [
+     "реутов",
+     "картмазово",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:мкад 41-й километр|4",
+    "candidates": 8,
+    "minPairDistanceM": 22.3,
+    "maxPairDistanceM": 380.3,
+    "cityClass": "city_missing_or_partial",
+    "cities": [],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:мкад 41-й километр|4 с14",
+    "candidates": 8,
+    "minPairDistanceM": 17.3,
+    "maxPairDistanceM": 167.5,
+    "cityClass": "city_missing_or_partial",
+    "cities": [],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:новая улица|9",
+    "candidates": 8,
+    "minPairDistanceM": 15.4,
+    "maxPairDistanceM": 35504.3,
+    "cityClass": "different_cities",
+    "cities": [
+     "москва",
+     "москва",
+     "реутов",
+     "люберцы"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:центральная улица|19",
+    "candidates": 8,
+    "minPairDistanceM": 2085.3,
+    "maxPairDistanceM": 38817.5,
+    "cityClass": "different_cities",
+    "cities": [
+     "красногорск",
+     "румянцево",
+     "говорово",
+     "картмазово",
+     "москва"
+    ],
+    "cityScopingWouldResolve": false
+   },
+   {
+    "key": "s:центральная улица|25",
+    "candidates": 8,
+    "minPairDistanceM": 2116.9,
+    "maxPairDistanceM": 39732.7,
+    "cityClass": "different_cities",
+    "cities": [
+     "красногорск",
+     "румянцево"
+    ],
+    "cityScopingWouldResolve": false
+   }
+  ],
+  "interpretation": "Small-distance groups are likely duplicate/split footprints; far groups likely same street name in different settlements or shared addresses. Never auto-join without review."
+ },
+ "conflicts": {
+  "streetPlaceConflicts": 19,
+  "multipleHousenumberValueFeatures": 6,
+  "streetPlaceConflictExamples": [
+   {
+    "osm": "way/1281162212",
+    "raw": {
+     "addr:housenumber": "6",
+     "addr:street": "12-й просек",
+     "addr:place": "Немчиновка"
+    },
+    "streetNorm": "12-й просек",
+    "placeNorm": "немчиновка",
+    "centroid": {
+     "lat": 55.7226718,
+     "lon": 37.3624078
+    }
+   },
+   {
+    "osm": "way/1281162214",
+    "raw": {
+     "addr:housenumber": "8",
+     "addr:street": "12-й просек",
+     "addr:place": "Немчиновка"
+    },
+    "streetNorm": "12-й просек",
+    "placeNorm": "немчиновка",
+    "centroid": {
+     "lat": 55.7230161,
+     "lon": 37.3623434
+    }
+   },
+   {
+    "osm": "way/1281162215",
+    "raw": {
+     "addr:housenumber": "10/2",
+     "addr:street": "12-й просек",
+     "addr:place": "Немчиновка"
+    },
+    "streetNorm": "12-й просек",
+    "placeNorm": "немчиновка",
+    "centroid": {
+     "lat": 55.7232154,
+     "lon": 37.3626403
+    }
+   },
+   {
+    "osm": "way/1281162216",
+    "raw": {
+     "addr:housenumber": "6/1",
+     "addr:street": "12-й просек",
+     "addr:place": "Немчиновка"
+    },
+    "streetNorm": "12-й просек",
+    "placeNorm": "немчиновка",
+    "centroid": {
+     "lat": 55.7228224,
+     "lon": 37.3626438
+    }
+   },
+   {
+    "osm": "way/386798957",
+    "raw": {
+     "addr:housenumber": "7 с1",
+     "addr:street": "3-й проезд Марьиной Рощи",
+     "addr:place": "посёлок Дома отдыха \"Озёра\""
+    },
+    "streetNorm": "3-й проезд марьиной рощи",
+    "placeNorm": "поселок дома отдыха озера",
+    "centroid": {
+     "lat": 55.7941469,
+     "lon": 37.620888
+    }
+   },
+   {
+    "osm": "way/1468721973",
+    "raw": {
+     "addr:housenumber": "11 с6",
+     "addr:street": "Большой Трёхгорный переулок",
+     "addr:place": "Землино"
+    },
+    "streetNorm": "большой трехгорный переулок",
+    "placeNorm": "землино",
+    "centroid": {
+     "lat": 55.7611121,
+     "lon": 37.5636731
+    }
+   },
+   {
+    "osm": "way/1565519782",
+    "raw": {
+     "addr:housenumber": "189",
+     "addr:street": "Нагорный проезд",
+     "addr:place": "СТ «Фронтовики»"
+    },
+    "streetNorm": "нагорный проезд",
+    "placeNorm": "ст фронтовики",
+    "centroid": {
+     "lat": 55.5964588,
+     "lon": 37.8316156
+    }
+   },
+   {
+    "osm": "way/1203538187",
+    "raw": {
+     "addr:housenumber": "50 с38",
+     "addr:street": "Поморская улица",
+     "addr:place": "СНТ «Ручеёк»"
+    },
+    "streetNorm": "поморская улица",
+    "placeNorm": "снт ручеек",
+    "centroid": {
+     "lat": 55.874238,
+     "lon": 37.5713333
+    }
+   },
+   {
+    "osm": "way/111461779",
+    "raw": {
+     "addr:housenumber": "2",
+     "addr:street": "микрорайон Эдальго",
+     "addr:place": "ЖК «Эдальго»"
+    },
+    "streetNorm": "микрорайон эдальго",
+    "placeNorm": "жк эдальго",
+    "centroid": {
+     "lat": 55.5734365,
+     "lon": 37.4864384
+    }
+   },
+   {
+    "osm": "way/111461793",
+    "raw": {
+     "addr:housenumber": "1",
+     "addr:street": "микрорайон Эдальго",
+     "addr:place": "ЖК «Эдальго»"
+    },
+    "streetNorm": "микрорайон эдальго",
+    "placeNorm": "жк эдальго",
+    "centroid": {
+     "lat": 55.572687,
+     "lon": 37.4858428
+    }
+   },
+   {
+    "osm": "way/111461795",
+    "raw": {
+     "addr:housenumber": "3",
+     "addr:street": "микрорайон Эдальго",
+     "addr:place": "ЖК «Эдальго»"
+    },
+    "streetNorm": "микрорайон эдальго",
+    "placeNorm": "жк эдальго",
+    "centroid": {
+     "lat": 55.5730461,
+     "lon": 37.4876568
+    }
+   },
+   {
+    "osm": "way/111461812",
+    "raw": {
+     "addr:housenumber": "4",
+     "addr:street": "микрорайон Эдальго",
+     "addr:place": "ЖК «Эдальго»"
+    },
+    "streetNorm": "микрорайон эдальго",
+    "placeNorm": "жк эдальго",
+    "centroid": {
+     "lat": 55.5724884,
+     "lon": 37.48731
+    }
+   }
+  ],
+  "multipleHousenumberExamples": [
+   {
+    "osm": "relation/17568703",
+    "raw": "32;3",
+    "parsedParts": [
+     "32",
+     "3"
+    ],
+    "street": "Жулебинский бульвар;улица Авиаконструктора Миля",
+    "place": null
+   },
+   {
+    "osm": "relation/17568701",
+    "raw": "24;4",
+    "parsedParts": [
+     "24",
+     "4"
+    ],
+    "street": "Жулебинский бульвар;Саранская улица",
+    "place": null
+   },
+   {
+    "osm": "way/223398847",
+    "raw": "2А; 2В; 2Д",
+    "parsedParts": [
+     "2а",
+     "2в",
+     "2д"
+    ],
+    "street": "Шоссейная улица",
+    "place": null
+   },
+   {
+    "osm": "way/331223040",
+    "raw": "вл20 к1,2,3",
+    "parsedParts": [
+     "вл20 к1",
+     "2",
+     "3"
+    ],
+    "street": "Рязанский проспект",
+    "place": null
+   },
+   {
+    "osm": "way/340953015",
+    "raw": "7А с3,4",
+    "parsedParts": [
+     "7а с3",
+     "4"
+    ],
+    "street": "Новоспасский переулок",
+    "place": null
+   },
+   {
+    "osm": "way/537991189",
+    "raw": "85А, 85Б",
+    "parsedParts": [
+     "85а",
+     "85б"
+    ],
+    "street": null,
+    "place": "Щитниково"
+   }
+  ],
+  "normalizationMergeKeys": {
+   "streetVariants": 13,
+   "houseVariants": 56
+  }
+ },
+ "multiAddress": {
+  "featuresWithHousenumber2": 576,
+  "featuresWithStreet2": 513,
+  "parsedSecondaryLinks": 647,
+  "equalToPrimaryKey": 4,
+  "distinctSecondaryLinks": 643,
+  "housenumber2Parse": {
+   "housenumber2_ok": 567,
+   "housenumber2_nonstandard": 9
+  },
+  "distinctSecondaryKeys": 609,
+  "distinctSecondaryKeysUnique": 598,
+  "secondaryKeysCollidingWithPrimary": 11,
+  "augmentedUniqueKeys": 114570,
+  "augmentationNewUniqueKeys": 587,
+  "augmentationLostUniqueKeys": 11,
+  "augmentationNetUniqueKeys": 576,
+  "note": "Secondary addresses are treated as extra candidate keys for the same feature ('medium' confidence), not as primary keys. Not included in the main coverage figures."
+ },
+ "findings": [
+  "199889 OSM building features (ways + multipolygon relations, building:part excluded), 201048 outer rings.",
+  "123279 features (61.67%) carry addr:housenumber; 122131 of them (99.07%) normalize to a usable street/place+house key.",
+  "117470 address keys: 113994 unique (one feature) and 3476 ambiguous (2+ features, 8137 features); max group size 10.",
+  "High-confidence auto-join covers 105678 building features (52.87% of all); place-only medium covers 8297.",
+  "25 buildings have a conflict or multi-value address; 638 have a usable house number but no street/place; 504 have a nonstandard house number.",
+  "275 ambiguous groups (of 3476) have >=2 different addr:city values; 129 groups have addr:city on every candidate and would split into singletons by city.",
+  "Secondary fields (addr:housenumber2 / addr:street2) add 643 distinct links; after adding them the index has 114570 unique keys (net +576)."
+ ],
+ "samples": [
+  {
+   "category": "unique_street_normalized",
+   "note": "One feature for an exact normalized street+house key; raw house used a Latin lookalike or non-canonical suffix spelling.",
+   "key": "s:олимпийский проспект|16 с1",
+   "normalized": {
+    "namespace": "street",
+    "name": "олимпийский проспект",
+    "house": "16 с1"
+   },
+   "candidates": [
+    {
+     "osm": "way/23170575",
+     "stableRecordIds": [
+      "osm:way/23170575#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 32034.6,
+     "centroid": {
+      "lat": 55.7810343,
+      "lon": 37.6264136
+     },
+     "addr": {
+      "addr:housenumber": "16 c1",
+      "addr:street": "Олимпийский проспект"
+     },
+     "building": "construction"
+    }
+   ]
+  },
+  {
+   "category": "unique_street",
+   "note": "Single OSM building feature for an exact normalized key.",
+   "key": "s:дмитровское шоссе|165б",
+   "normalized": {
+    "namespace": "street",
+    "name": "дмитровское шоссе",
+    "house": "165б"
+   },
+   "candidates": [
+    {
+     "osm": "way/22882470",
+     "stableRecordIds": [
+      "osm:way/22882470#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 13381.3,
+     "centroid": {
+      "lat": 55.9160187,
+      "lon": 37.5399843
+     },
+     "addr": {
+      "addr:housenumber": "165Б",
+      "addr:street": "Дмитровское шоссе",
+      "addr:city": "Москва"
+     },
+     "building": "retail"
+    }
+   ]
+  },
+  {
+   "category": "unique_street_relation_multiouter",
+   "note": "One relation feature owns the address; all outer-ring records share it (stable ids differ by #index).",
+   "key": "s:2-я улица бебеля|26",
+   "normalized": {
+    "namespace": "street",
+    "name": "2-я улица бебеля",
+    "house": "26"
+   },
+   "candidates": [
+    {
+     "osm": "relation/7574874",
+     "stableRecordIds": [
+      "osm:relation/7574874#0",
+      "osm:relation/7574874#1"
+     ],
+     "nOuterRings": 2,
+     "areaM2": 2015.9,
+     "centroid": {
+      "lat": 55.7954472,
+      "lon": 37.5708053
+     },
+     "addr": {
+      "addr:housenumber": "26",
+      "addr:street": "2-я улица Бебеля",
+      "addr:city": "Москва"
+     },
+     "building": "apartments"
+    }
+   ]
+  },
+  {
+   "category": "unique_street_vladenie",
+   "note": "Владение is preserved as its own house component; it is not conflated with a plain house number.",
+   "key": "s:ленинградское шоссе|вл5",
+   "normalized": {
+    "namespace": "street",
+    "name": "ленинградское шоссе",
+    "house": "вл5"
+   },
+   "candidates": [
+    {
+     "osm": "way/22942529",
+     "stableRecordIds": [
+      "osm:way/22942529#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 12153.8,
+     "centroid": {
+      "lat": 55.8887711,
+      "lon": 37.4335703
+     },
+     "addr": {
+      "addr:housenumber": "вл5",
+      "addr:street": "Ленинградское шоссе",
+      "addr:city": "Химки"
+     },
+     "building": "retail"
+    }
+   ]
+  },
+  {
+   "category": "unique_place",
+   "note": "Place-scoped key (addr:place, no addr:street). Medium confidence: place names are weaker identifiers than streets.",
+   "key": "p:микрорайон 1 мая|31",
+   "normalized": {
+    "namespace": "place",
+    "name": "микрорайон 1 мая",
+    "house": "31"
+   },
+   "candidates": [
+    {
+     "osm": "way/26804104",
+     "stableRecordIds": [
+      "osm:way/26804104#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 2938.7,
+     "centroid": {
+      "lat": 55.8049305,
+      "lon": 37.8469496
+     },
+     "addr": {
+      "addr:housenumber": "31",
+      "addr:place": "микрорайон 1 Мая"
+     },
+     "building": "apartments"
+    }
+   ]
+  },
+  {
+   "category": "ambiguous_colocated",
+   "note": "Same normalized key on multiple features whose centroids are close: probable duplicate / split footprints; review, do not auto-assign.",
+   "key": "s:амурская улица|9/6 с16а",
+   "normalized": {
+    "namespace": "street",
+    "name": "амурская улица",
+    "house": "9/6 с16а"
+   },
+   "candidates": [
+    {
+     "osm": "way/1191430563",
+     "stableRecordIds": [
+      "osm:way/1191430563#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 673.6,
+     "centroid": {
+      "lat": 55.813396,
+      "lon": 37.7696848
+     },
+     "addr": {
+      "addr:housenumber": "9/6 с16А",
+      "addr:street": "Амурская улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/1193090986",
+     "stableRecordIds": [
+      "osm:way/1193090986#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 673.6,
+     "centroid": {
+      "lat": 55.813396,
+      "lon": 37.7696848
+     },
+     "addr": {
+      "addr:housenumber": "9/6 с16А",
+      "addr:street": "Амурская улица"
+     },
+     "building": "industrial"
+    }
+   ],
+   "diagnostics": {
+    "key": "s:амурская улица|9/6 с16а",
+    "candidates": 2,
+    "minPairDistanceM": 0.0,
+    "maxPairDistanceM": 0.0,
+    "cityClass": "city_missing_or_partial",
+    "cities": [],
+    "cityScopingWouldResolve": false
+   }
+  },
+  {
+   "category": "ambiguous_different_cities",
+   "note": "Same street+house key occurs in several settlements (addr:city differs): a bare street|house key is unsafe across the extract.",
+   "key": "s:центральная улица|60",
+   "normalized": {
+    "namespace": "street",
+    "name": "центральная улица",
+    "house": "60"
+   },
+   "candidates": [
+    {
+     "osm": "way/95744892",
+     "stableRecordIds": [
+      "osm:way/95744892#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 71.5,
+     "centroid": {
+      "lat": 55.8110722,
+      "lon": 37.3556263
+     },
+     "addr": {
+      "addr:housenumber": "60",
+      "addr:street": "Центральная улица",
+      "addr:city": "Красногорск"
+     },
+     "building": "house"
+    },
+    {
+     "osm": "way/182904037",
+     "stableRecordIds": [
+      "osm:way/182904037#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 470.1,
+     "centroid": {
+      "lat": 55.7247054,
+      "lon": 37.3321041
+     },
+     "addr": {
+      "addr:housenumber": "60",
+      "addr:street": "Центральная улица"
+     },
+     "building": "industrial"
+    },
+    {
+     "osm": "way/413958452",
+     "stableRecordIds": [
+      "osm:way/413958452#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 268.2,
+     "centroid": {
+      "lat": 55.6323794,
+      "lon": 37.4214912
+     },
+     "addr": {
+      "addr:housenumber": "60",
+      "addr:street": "Центральная улица",
+      "addr:city": "Румянцево"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/480631897",
+     "stableRecordIds": [
+      "osm:way/480631897#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 153.5,
+     "centroid": {
+      "lat": 55.8619226,
+      "lon": 37.3220014
+     },
+     "addr": {
+      "addr:housenumber": "60",
+      "addr:street": "Центральная улица"
+     },
+     "building": "house"
+    },
+    {
+     "osm": "way/925886017",
+     "stableRecordIds": [
+      "osm:way/925886017#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 145.2,
+     "centroid": {
+      "lat": 55.9013523,
+      "lon": 37.6951132
+     },
+     "addr": {
+      "addr:housenumber": "60",
+      "addr:street": "Центральная улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/1297735035",
+     "stableRecordIds": [
+      "osm:way/1297735035#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 242.2,
+     "centroid": {
+      "lat": 55.5736804,
+      "lon": 37.8278533
+     },
+     "addr": {
+      "addr:housenumber": "60",
+      "addr:street": "Центральная улица"
+     },
+     "building": "yes"
+    }
+   ],
+   "diagnostics": {
+    "key": "s:центральная улица|60",
+    "candidates": 6,
+    "minPairDistanceM": 6033.1,
+    "maxPairDistanceM": 45045.8,
+    "cityClass": "different_cities",
+    "cities": [
+     "красногорск",
+     "румянцево"
+    ],
+    "cityScopingWouldResolve": false
+   }
+  },
+  {
+   "category": "ambiguous_largest_group",
+   "note": "Largest normalized-key group in the extract: many OSM features claim the same address -> manual review only.",
+   "key": "s:лесная улица|3",
+   "normalized": {
+    "namespace": "street",
+    "name": "лесная улица",
+    "house": "3"
+   },
+   "candidates": [
+    {
+     "osm": "way/40773148",
+     "stableRecordIds": [
+      "osm:way/40773148#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1203.6,
+     "centroid": {
+      "lat": 55.8313855,
+      "lon": 37.3262261
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица"
+     },
+     "building": "apartments"
+    },
+    {
+     "osm": "way/57998633",
+     "stableRecordIds": [
+      "osm:way/57998633#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 4249.2,
+     "centroid": {
+      "lat": 55.6316455,
+      "lon": 37.8528876
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица",
+      "addr:city": "Дзержинский"
+     },
+     "building": "school"
+    },
+    {
+     "osm": "way/126136073",
+     "stableRecordIds": [
+      "osm:way/126136073#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 116.0,
+     "centroid": {
+      "lat": 55.7003686,
+      "lon": 37.325885
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/133196492",
+     "stableRecordIds": [
+      "osm:way/133196492#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 736.6,
+     "centroid": {
+      "lat": 55.7592361,
+      "lon": 37.8534212
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица",
+      "addr:city": "Реутов"
+     },
+     "building": "dormitory"
+    },
+    {
+     "osm": "way/151042580",
+     "stableRecordIds": [
+      "osm:way/151042580#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 172.7,
+     "centroid": {
+      "lat": 55.9054565,
+      "lon": 37.6701468
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/394116591",
+     "stableRecordIds": [
+      "osm:way/394116591#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 394.9,
+     "centroid": {
+      "lat": 55.6773088,
+      "lon": 37.3762282
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица"
+     },
+     "building": "house"
+    },
+    {
+     "osm": "relation/1394961",
+     "stableRecordIds": [
+      "osm:relation/1394961#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1742.4,
+     "centroid": {
+      "lat": 55.7772819,
+      "lon": 37.5860871
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица"
+     },
+     "building": "commercial"
+    },
+    {
+     "osm": "way/768267022",
+     "stableRecordIds": [
+      "osm:way/768267022#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 160.5,
+     "centroid": {
+      "lat": 55.6128525,
+      "lon": 37.4010475
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица"
+     },
+     "building": "house"
+    },
+    {
+     "osm": "way/800803548",
+     "stableRecordIds": [
+      "osm:way/800803548#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 302.5,
+     "centroid": {
+      "lat": 55.5795531,
+      "lon": 37.3950279
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица",
+      "addr:city": "Зимёнки"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/802988532",
+     "stableRecordIds": [
+      "osm:way/802988532#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 237.4,
+     "centroid": {
+      "lat": 55.5748941,
+      "lon": 37.4452848
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Лесная улица",
+      "addr:city": "Сосенки"
+     },
+     "building": "detached"
+    }
+   ],
+   "diagnostics": {
+    "key": "s:лесная улица|3",
+    "candidates": 10,
+    "minPairDistanceM": 3187.1,
+    "maxPairDistanceM": 40119.8,
+    "cityClass": "different_cities",
+    "cities": [
+     "дзержинский",
+     "реутов",
+     "зименки",
+     "сосенки"
+    ],
+    "cityScopingWouldResolve": false
+   }
+  },
+  {
+   "category": "ambiguous_same_city",
+   "note": "All candidates report the same addr:city: city scoping does not resolve this group.",
+   "key": "s:родниковая улица|5 с2",
+   "normalized": {
+    "namespace": "street",
+    "name": "родниковая улица",
+    "house": "5 с2"
+   },
+   "candidates": [
+    {
+     "osm": "way/129537882",
+     "stableRecordIds": [
+      "osm:way/129537882#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 13683.4,
+     "centroid": {
+      "lat": 55.6372349,
+      "lon": 37.4084693
+     },
+     "addr": {
+      "addr:housenumber": "5 с2",
+      "addr:street": "Родниковая улица",
+      "addr:city": "Москва"
+     },
+     "building": "industrial"
+    },
+    {
+     "osm": "relation/18271757",
+     "stableRecordIds": [
+      "osm:relation/18271757#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 13683.4,
+     "centroid": {
+      "lat": 55.6372349,
+      "lon": 37.4084693
+     },
+     "addr": {
+      "addr:housenumber": "5 с2",
+      "addr:street": "Родниковая улица",
+      "addr:city": "Москва"
+     },
+     "building": "industrial"
+    }
+   ],
+   "diagnostics": {
+    "key": "s:родниковая улица|5 с2",
+    "candidates": 2,
+    "minPairDistanceM": 0.0,
+    "maxPairDistanceM": 0.0,
+    "cityClass": "same_city",
+    "cities": [
+     "москва",
+     "москва"
+    ],
+    "cityScopingWouldResolve": false
+   }
+  },
+  {
+   "category": "ambiguous_with_relation",
+   "note": "Ambiguity can mix way and relation features; relations may contribute several outer-ring records via the same stable-id prefix.",
+   "key": "s:центральная улица|3",
+   "normalized": {
+    "namespace": "street",
+    "name": "центральная улица",
+    "house": "3"
+   },
+   "candidates": [
+    {
+     "osm": "way/95028858",
+     "stableRecordIds": [
+      "osm:way/95028858#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 723.9,
+     "centroid": {
+      "lat": 55.8132854,
+      "lon": 37.3554148
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица",
+      "addr:city": "Красногорск"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/169265826",
+     "stableRecordIds": [
+      "osm:way/169265826#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 117.8,
+     "centroid": {
+      "lat": 55.5984848,
+      "lon": 37.8063982
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица",
+      "addr:city": "Мамоново"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/206661007",
+     "stableRecordIds": [
+      "osm:way/206661007#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 211.2,
+     "centroid": {
+      "lat": 55.8143135,
+      "lon": 37.3561971
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица",
+      "addr:city": "Красногорск"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/371092754",
+     "stableRecordIds": [
+      "osm:way/371092754#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 265.5,
+     "centroid": {
+      "lat": 55.5872662,
+      "lon": 37.7677522
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/460922282",
+     "stableRecordIds": [
+      "osm:way/460922282#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 243.6,
+     "centroid": {
+      "lat": 55.9031101,
+      "lon": 37.6285524
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "relation/7364988",
+     "stableRecordIds": [
+      "osm:relation/7364988#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 674.1,
+     "centroid": {
+      "lat": 55.8141401,
+      "lon": 37.3561865
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица",
+      "addr:city": "Красногорск"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/768267136",
+     "stableRecordIds": [
+      "osm:way/768267136#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 125.7,
+     "centroid": {
+      "lat": 55.6135193,
+      "lon": 37.3962416
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица",
+      "addr:city": "Картмазово"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/809066997",
+     "stableRecordIds": [
+      "osm:way/809066997#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 152.3,
+     "centroid": {
+      "lat": 55.7337076,
+      "lon": 37.3346782
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/1251062165",
+     "stableRecordIds": [
+      "osm:way/1251062165#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 198.1,
+     "centroid": {
+      "lat": 55.6537939,
+      "lon": 37.4301778
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица",
+      "addr:city": "Говорово"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "way/1360332507",
+     "stableRecordIds": [
+      "osm:way/1360332507#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 189.5,
+     "centroid": {
+      "lat": 55.6010889,
+      "lon": 37.8195231
+     },
+     "addr": {
+      "addr:housenumber": "3",
+      "addr:street": "Центральная улица"
+     },
+     "building": "yes"
+    }
+   ],
+   "diagnostics": {
+    "key": "s:центральная улица|3",
+    "candidates": 10,
+    "minPairDistanceM": 19.3,
+    "maxPairDistanceM": 37451.7,
+    "cityClass": "different_cities",
+    "cities": [
+     "красногорск",
+     "мамоново",
+     "красногорск",
+     "красногорск",
+     "картмазово",
+     "говорово"
+    ],
+    "cityScopingWouldResolve": false
+   }
+  },
+  {
+   "category": "conflict_street_place",
+   "note": "addr:street and addr:place disagree after normalization -> conflict, excluded from automatic matching.",
+   "key": "s:микрорайон эдальго|2",
+   "normalized": {
+    "namespace": "street",
+    "name": "микрорайон эдальго",
+    "house": "2"
+   },
+   "candidates": [
+    {
+     "osm": "way/111461779",
+     "stableRecordIds": [
+      "osm:way/111461779#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1490.5,
+     "centroid": {
+      "lat": 55.5734365,
+      "lon": 37.4864384
+     },
+     "addr": {
+      "addr:housenumber": "2",
+      "addr:street": "микрорайон Эдальго",
+      "addr:place": "ЖК «Эдальго»"
+     },
+     "building": "apartments"
+    }
+   ],
+   "raw": {
+    "addr:housenumber": "2",
+    "addr:street": "микрорайон Эдальго",
+    "addr:place": "ЖК «Эдальго»"
+   }
+  },
+  {
+   "category": "missing_street",
+   "note": "addr:housenumber exists but neither addr:street nor addr:place does: a house number alone is not matchable.",
+   "candidates": [
+    {
+     "osm": "way/31519796",
+     "stableRecordIds": [
+      "osm:way/31519796#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 696.9,
+     "centroid": {
+      "lat": 55.9147636,
+      "lon": 37.8691146
+     },
+     "addr": {
+      "addr:housenumber": "1",
+      "addr:city": "Королев"
+     },
+     "building": "apartments"
+    }
+   ],
+   "raw": {
+    "addr:housenumber": "1",
+    "addr:city": "Королев"
+   }
+  },
+  {
+   "category": "nonstandard_housenumber",
+   "note": "Housenumber outside the conservative grammar (e.g. quarter-based or suffix without a base number) -> unmatched, review only.",
+   "candidates": [
+    {
+     "osm": "way/37375045",
+     "stableRecordIds": [
+      "osm:way/37375045#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1223.9,
+     "centroid": {
+      "lat": 55.6876202,
+      "lon": 37.8673588
+     },
+     "addr": {
+      "addr:housenumber": "116-й квартал, к12",
+      "addr:street": "улица Кирова",
+      "addr:city": "Люберцы"
+     },
+     "building": "apartments"
+    }
+   ],
+   "raw": {
+    "addr:housenumber": "116-й квартал, к12",
+    "addr:street": "улица Кирова",
+    "addr:city": "Люберцы"
+   }
+  },
+  {
+   "category": "multiple_housenumbers",
+   "note": "One housenumber field holds a list of distinct houses -> multi-value; never collapse to one auto-match key.",
+   "candidates": [
+    {
+     "osm": "relation/17568703",
+     "stableRecordIds": [
+      "osm:relation/17568703#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1374.6,
+     "centroid": {
+      "lat": 55.687682,
+      "lon": 37.8527924
+     },
+     "addr": {
+      "addr:housenumber": "32;3",
+      "addr:street": "Жулебинский бульвар;улица Авиаконструктора Миля"
+     },
+     "building": "apartments"
+    }
+   ],
+   "raw": {
+    "addr:housenumber": "32;3",
+    "addr:street": "Жулебинский бульвар;улица Авиаконструктора Миля"
+   },
+   "parsedParts": [
+    "32",
+    "3"
+   ]
+  },
+  {
+   "category": "secondary_address_unique",
+   "note": "addr:housenumber2 / addr:street2 supplies a second address for one feature; after adding it to the index the key is unique (medium confidence).",
+   "key": "s:1-й амбулаторный проезд|2/6",
+   "normalized": {
+    "namespace": "street",
+    "name": "1-й амбулаторный проезд",
+    "house": "2/6"
+   },
+   "candidates": [
+    {
+     "osm": "way/61157806",
+     "stableRecordIds": [
+      "osm:way/61157806#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1447.6,
+     "centroid": {
+      "lat": 55.8116457,
+      "lon": 37.5357453
+     },
+     "addr": {
+      "addr:housenumber": "2",
+      "addr:street": "1-й Амбулаторный проезд",
+      "addr:city": "Москва",
+      "addr:housenumber2": "2/6"
+     },
+     "building": "apartments"
+    }
+   ],
+   "primaryKey": "s:1-й амбулаторный проезд|2"
+  },
+  {
+   "category": "normalization_merge",
+   "note": "Several raw spellings collapse to one canonical key (spacing, case, Latin/Cyrillic lookalike, 'стр.'/'корпус' abbreviations).",
+   "key": "s:большая академическая улица|81 с2",
+   "normalized": {
+    "namespace": "street",
+    "name": "большая академическая улица",
+    "house": "81 с2"
+   },
+   "candidates": [
+    {
+     "osm": "way/201896880",
+     "stableRecordIds": [
+      "osm:way/201896880#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 256.1,
+     "centroid": {
+      "lat": 55.8446027,
+      "lon": 37.5579931
+     },
+     "addr": {
+      "addr:housenumber": "81 c2",
+      "addr:street": "Большая Академическая улица"
+     },
+     "building": "warehouse"
+    },
+    {
+     "osm": "way/201896886",
+     "stableRecordIds": [
+      "osm:way/201896886#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 235.6,
+     "centroid": {
+      "lat": 55.844752,
+      "lon": 37.5584846
+     },
+     "addr": {
+      "addr:housenumber": "81 с2",
+      "addr:street": "Большая Академическая улица"
+     },
+     "building": "retail"
+    },
+    {
+     "osm": "way/514461182",
+     "stableRecordIds": [
+      "osm:way/514461182#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 176.7,
+     "centroid": {
+      "lat": 55.8450618,
+      "lon": 37.5593028
+     },
+     "addr": {
+      "addr:housenumber": "81 с2",
+      "addr:street": "Большая Академическая улица"
+     },
+     "building": "service"
+    }
+   ],
+   "rawVariants": {
+    "housenumber": [
+     "81 c2",
+     "81 с2"
+    ],
+    "nameField": [
+     "Большая Академическая улица"
+    ]
+   }
+  },
+  {
+   "category": "normalization_merge_street",
+   "note": "Raw street spellings differ but normalize to one street name.",
+   "key": "s:большая черемушкинская улица|25",
+   "normalized": {
+    "namespace": "street",
+    "name": "большая черемушкинская улица",
+    "house": "25"
+   },
+   "candidates": [
+    {
+     "osm": "way/50120292",
+     "stableRecordIds": [
+      "osm:way/50120292#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 1266.2,
+     "centroid": {
+      "lat": 55.6754356,
+      "lon": 37.5889824
+     },
+     "addr": {
+      "addr:housenumber": "25",
+      "addr:street": "Большая черемушкинская улица",
+      "addr:city": "Москва"
+     },
+     "building": "yes"
+    },
+    {
+     "osm": "relation/19322170",
+     "stableRecordIds": [
+      "osm:relation/19322170#0"
+     ],
+     "nOuterRings": 1,
+     "areaM2": 702.7,
+     "centroid": {
+      "lat": 55.6776757,
+      "lon": 37.5869115
+     },
+     "addr": {
+      "addr:housenumber": "25",
+      "addr:street": "Большая Черёмушкинская улица",
+      "addr:city": "Москва"
+     },
+     "building": "university"
+    }
+   ],
+   "rawVariants": {
+    "nameField": [
+     "Большая Черёмушкинская улица",
+     "Большая черемушкинская улица"
+    ]
+   }
+  }
+ ],
+ "limitations": [
+  "Counts are raw PBF building features; exported tiles additionally drop footprints <12 m2 and split/clip by tile, so tile-record totals differ (198951 records in the current baseline). Re-run against the stable-id join (D03) when available.",
+  "Area in samples is the shoelace area of outer rings only (holes ignored), used for diagnostics, not an export field.",
+  "City scoping is diagnostic: addr:city is absent for most features (28963 'Москва' plus suburbs), so city cannot be a required key component.",
+  "Standalone address nodes / address-tagged POIs without a building tag are not part of the target set; they would need a separate evidence-based design, not proximity joins.",
+  "The normalizer is an independent prototype; any divergence from D05's canonical implementation must be reconciled before production export.",
+  "No external dataset (Moscow Open Data addresses etc.) is used here; this is local-PBF only."
+ ],
+ "reproduce": ".venv/bin/python tools/geo/enrich/address_match_probe.py --pbf data/raw/Moscow.osm.pbf --out data/enrichment/address_matching_sample.json"
+}

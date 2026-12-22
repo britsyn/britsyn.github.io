@@ -1,0 +1,2580 @@
+{
+ "schema": "bike-moscow/mos-open-audit/v1",
+ "task": "D07 — Moscow Open Data datasets audit",
+ "agent": "d07-mos-open-audit",
+ "team_task_id": "task-7",
+ "generated_at_utc": "2026-12-22T14:05:58Z",
+ "generated_at_msk": "2026-12-22T17:05:58+03:00",
+ "verification_date_msk": "2026-12-22",
+ "verification_window_utc": "2026-12-22T13:53:58Z .. 2026-12-22T14:08Z",
+ "status": "complete-with-caveats",
+ "scope": "Desk + live HTTP audit of the 10 prioritized data.mos.ru datasets: identity, URL/API, coordinates schema, update dates, licence/terms, access status, duplicates and coordinate order/consistency. No renderer or visual code was touched.",
+ "authority": [
+  "MASTER_GOAL_V2.md §6.B.2, §6.D",
+  "docs/data/MOSCOW_OPEN_DATA.md (v1 desk review, 2026-12-22 15:02 MSK)"
+ ],
+ "verdict": {
+  "headline": "10/10 datasets reachable via the portal front-end JSON metadata API (HTTP 200) and public finished JSON exports (HTTP 200, no API key). The official documented apidata.mos.ru v1 API is key-gated: HTTP 401 without a key, HTTP 403 with an invalid key; no rows were obtained through the official API.",
+  "enrichment_go": "GO (bounded, attributed, version-pinned) for 62059 traffic lights, 752 bus stops, 897 cycle paths, 916 bike parking, 64061 covered bike parking, 62603 one-way streets, 745 pedestrian tunnels, 1344 tunnel exits; 62662 reserved lanes GO WITH CAUTION (use geoData only; LengthKM inconsistent); 60562 addresses BOUNDED USE ONLY (44,500 building polygons, not the claimed 562,650 address register rows).",
+  "blockers": [
+   "No API key: official apidata.mos.ru v1 rows/features endpoints were not accessed (recorded HTTP 401/403).",
+   "data.mos.ru /api/v2 endpoints are the portal front-end internal API, not a published contract; reproducible only while the portal keeps this flow."
+  ],
+  "release_gate_note": "This audit supplies source evidence for D09/D18/D20; it does not itself close the Phase 0A gate and did not perform OSM spatial matching (that is D09)."
+ },
+ "access": {
+  "official_api_v1": {
+   "base_url": "https://apidata.mos.ru/v1",
+   "published_by": "https://data.mos.ru/developers/documentation",
+   "requires_api_key": true,
+   "no_key_http": 401,
+   "invalid_key_http": 403,
+   "rows_accessed_via_official_api": false,
+   "probes": [
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets",
+     "api_key": "none",
+     "http": 401,
+     "bytes": 173
+    },
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets/62059",
+     "api_key": "none",
+     "http": 401,
+     "bytes": 173
+    },
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets/62059/rows?$top=1",
+     "api_key": "none",
+     "http": 401,
+     "bytes": 173
+    },
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets/62059/count",
+     "api_key": "none",
+     "http": 401,
+     "bytes": 173
+    },
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets/62059/features?$top=1",
+     "api_key": "none",
+     "http": 401,
+     "bytes": 173
+    },
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets/62059?api_key=invalid-probe-key",
+     "api_key": "invalid probe (deliberately fake)",
+     "http": 403,
+     "bytes": 195
+    },
+    {
+     "method": "GET",
+     "url": "https://apidata.mos.ru/v1/datasets/62059/rows?api_key=invalid-probe-key&$top=1",
+     "api_key": "invalid probe (deliberately fake)",
+     "http": 403,
+     "bytes": 195
+    }
+   ],
+   "response_excerpt_401": "{\"code\":401,\"messageType\":\"Unauthorized\",\"message\":\"Доступ запрещён. Необходимо указать api_key для доступа к API портала.\"}",
+   "response_excerpt_403": "{\"code\":403,\"messageType\":\"Forbidden\",\"message\":\"Доступ запрещён. Указанный api_key заблокирован или не зарегистрирован...\"}"
+  },
+  "portal_metadata_api": {
+   "endpoint_template": "https://data.mos.ru/api/v2/odata/datasets/{id}",
+   "method": "GET",
+   "datasets_200": 10,
+   "note": "Undocumented portal front-end API; no auth key; HTTP 200 for all 10 detail requests. Used for identity/version/release/schema counts."
+  },
+  "portal_public_exports": {
+   "status_endpoint": "POST https://data.mos.ru/api/v2/odataExports/status  body {datasetId}",
+   "export_endpoint": "POST https://data.mos.ru/api/v2/odataExports/export  body {datasetId, format:[\"JSON\"]}",
+   "download_endpoint": "GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+   "datasets_with_finished_exports": 10,
+   "json_zips_downloaded": 10,
+   "http_200": true,
+   "json_export_rows_total": 67260,
+   "all_via_portal_public_flow": true,
+   "authentication_used": "none beyond anonymous portal session cookies set by the endpoints",
+   "note": "Public export modal flow observed in the portal JS bundle; no login, no API key, no scraping of restricted content. Format selection JSON; content served as zip with one data-<id>-<date>.json file."
+  },
+  "portal_html": {
+   "urls_checked": [
+    "https://data.mos.ru/opendata/62059",
+    "https://data.mos.ru/opendata/62059/passport",
+    "https://data.mos.ru/developers/documentation",
+    "https://data.mos.ru/terms"
+   ],
+   "http": 200,
+   "bytes_each": 91233,
+   "note": "All return the same SPA HTML shell; content is loaded by JS. Useful for browser users, not for naive HTML scraping."
+  },
+  "other_checked": [
+   {
+    "url": "https://data.mos.ru/api/v2/odata/datasets/60562/releases?limit=10&offset=0",
+    "http": 200,
+    "x_total_count": 3340,
+    "note": "release history cntObjects 562,526..562,650 over the last 10 releases"
+   },
+   {
+    "url": "https://data.mos.ru/assets/locale/ru-RU.json",
+    "http": 200,
+    "bytes": 48081,
+    "note": "FOOTER.LICENCE + FOOTER.LICENCE_LAST licence wording"
+   },
+   {
+    "url": "https://data.mos.ru/sitemap.xml",
+    "http": 200,
+    "bytes": 1659
+   }
+  ]
+ },
+ "licence": {
+  "name": "Creative Commons Attribution 4.0 (CC BY 4.0)",
+  "portal_wide": true,
+  "per_dataset_licence_field_present": false,
+  "basis": "Portal footer wording loaded from https://data.mos.ru/assets/locale/ru-RU.json (FOOTER.LICENCE / FOOTER.LICENCE_LAST): «Все материалы сайта доступны по лицензии Creative Commons Attribution 4.0. при условии ссылки на первоисточник»; footer links CC BY 4.0 deed and the Moscow information-systems user agreement.",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/deed.ru",
+  "terms_url": "https://data.mos.ru/terms",
+  "user_agreement_url": "https://www.mos.ru/legal/rules/",
+  "permits": "reuse, including commercial, with attribution, licence link and indication of changes; no endorsement claim",
+  "required_attribution": "Данные: Портал открытых данных Правительства Москвы, data.mos.ru, набор «<название>», https://data.mos.ru/opendata/<id>, CC BY 4.0 — при условии ссылки на первоисточник; изменения: <описание>.",
+  "obligations": [
+   "attribute source + dataset link",
+   "link CC BY 4.0",
+   "state modifications (e.g. coordinate fallback, dedupe, clustering)",
+   "do not imply government endorsement"
+  ],
+  "note": "Licence is not a blocker for attributed reuse. This audit does not itself license any third-party imagery; it covers the tabular/geodata datasets above only."
+ },
+ "crs_and_coordinate_order": {
+  "crs": "WGS 84 / EPSG:4326 decimal degrees",
+  "geojson_order": "[longitude, latitude] for every dataset (verified by Moscow-range checks on x=lon 36.8..38.0, y=lat 55.1..56.1).",
+  "explicit_columns": {
+   "Longitude_WGS84_then_Latitude_WGS84": [
+    62059,
+    752,
+    916,
+    1344
+   ],
+   "Longitude_WGS84_Latitude_WGS84_attributes_but_absent_from_export": [
+    64061
+   ],
+   "no_explicit_lonlat_columns_use_geoData": [
+    60562,
+    897,
+    62662,
+    62603,
+    745
+   ]
+  },
+  "text_columns_reversed_lat_lon": {
+   "62662_LaneCoordinates": "lat,lon; \"#\"-separated line groups; 207/305 non-empty; disagrees with geoData (only 6/207 <=1m, 60 <=10m, max 337m) — do not use for geometry",
+   "62603_AreaCoordinates": "lat,lon; \"#\"-separated line groups; 1078/1078 non-empty and matches geoData exactly (all <=1m) — safe after order swap"
+  },
+  "warnings": [
+   "1344 Longitude_WGS84/Latitude_WGS84: 2 invalid rows + 393 rows >1m from geoData -> use geoData/geodata_center only.",
+   "752: 1 row (global_id 889088483) WGS84 columns ~54.6m from geoData.",
+   "62662: do not use LaneCoordinates for geometry.",
+   "64061: WGS84 columns absent from export although declared.",
+   "60562: no WGS84 columns; polygons + geodata_center only."
+  ]
+ },
+ "totals": {
+  "datasets_reviewed": 10,
+  "metadata_http_200": 10,
+  "public_json_export_http_200": 10,
+  "official_api_rows_accessed": 0,
+  "portal_cnt_objects_sum": 585410,
+  "public_json_export_rows_sum": 67260,
+  "difference_due_to_60562": 518150,
+  "datasets_where_cnt_equals_export_rows": 9,
+  "datasets_where_cnt_mismatches_export_rows": [
+   60562
+  ],
+  "point_features": 20401,
+  "line_features": 1798,
+  "polygon_features": 45061,
+  "record_categories": {
+   "points": [
+    62059,
+    752,
+    916,
+    64061,
+    1344
+   ],
+   "lines": [
+    897,
+    62662,
+    62603
+   ],
+   "polygons": [
+    60562,
+    745
+   ]
+  }
+ },
+ "dataset_order": [
+  60562,
+  62059,
+  752,
+  897,
+  916,
+  64061,
+  62662,
+  62603,
+  745,
+  1344
+ ],
+ "datasets": [
+  {
+   "id": 60562,
+   "key": "address_register",
+   "name_ru": "Адресный реестр объектов недвижимости города Москвы",
+   "name_en": "Address register of Moscow real estate objects ",
+   "url": "https://data.mos.ru/opendata/60562",
+   "passport_url": "https://data.mos.ru/opendata/60562/passport",
+   "publisher": "Департамент городского имущества города Москвы",
+   "theme": "Земля и имущество",
+   "metadata": {
+    "identity_number": "7705031674",
+    "period_update": "Еженедельно",
+    "first_publication_date": "21.03.2018",
+    "version_num": 4,
+    "release_num": 254,
+    "release_open_date": "22.12.2026 12:00:40",
+    "release_create_date": "22.12.2026 12:00:50",
+    "version_open_date": "12.08.2026 22:42:02",
+    "valid_date": "29.12.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 562650,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/60562",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 14284645,
+    "json_unzipped_bytes": 88299735,
+    "zip_sha256": "6091257e4f5b1205d4615e57539856a5f2b18a0b56d65a332ba28e9a2199527e",
+    "json_sha256": "1fb4916121d430e5e49c916ad71447bacafd99d59f786605856d5f97a3df8f6e",
+    "rows": 44500,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "MultiPolygon": 44500
+    },
+    "features": 44500,
+    "polygons_total": 45436,
+    "rings_total": 45803,
+    "rings_unclosed": 0,
+    "min_ring_vertices": 4,
+    "total_vertices": 770717,
+    "bbox_lon_lat": [
+     37.139871,
+     55.461939,
+     37.960749,
+     56.017495
+    ]
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326) implied by values; no CRS field returned",
+    "geometry": "GeoJSON MultiPolygon; coordinate arrays are [longitude, latitude]",
+    "centroid": "geodata_center: Point [longitude, latitude] for all 44,500 rows",
+    "explicit_lonlat_columns": false,
+    "order_evidence": "Coordinates in geoData/geodata_center are in Moscow range only as [lon,lat]; [lat,lon] would be out of range. No explicit Longitude_WGS84/Latitude_WGS84 attributes on this dataset."
+   },
+   "quality": {
+    "metadata_cnt_objects": 562650,
+    "export_rows": 44500,
+    "rows_pct_of_cnt": 7.9,
+    "cnt_matches_export": false,
+    "all_obj_type_public": "здание",
+    "obj_type_public_counts": {
+     "здание": 44500
+    },
+    "obj_type_field_in_export": false,
+    "unom_blank": 0,
+    "address_blank": 0,
+    "centroids_in_bounds": 44500,
+    "all_rings_closed": true,
+    "export_has_all_metadata_attrs": false,
+    "omitted_from_json_export": [
+     "system_object_id",
+     "signature_date",
+     "AID",
+     "OBJ_TYPE",
+     "UNAD",
+     "UNOM_OKS",
+     "P0",
+     "P1",
+     "P3",
+     "P5",
+     "L4_TYPE",
+     "L4_VALUE",
+     "L5_TYPE",
+     "L5_VALUE"
+    ]
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (44,500 distinct)",
+    "unom": "0 duplicate groups (44,500 distinct)",
+    "full_row": "0 duplicate rows",
+    "geometry": "0 duplicate MultiPolygon geometries (sha1 of geoData)",
+    "centroid": "0 duplicate centroids at 6 dp",
+    "address": "23 ADDRESS groups / 50 rows; SIMPLE_ADDRESS same; max 3 rows per string — likely multiple buildings sharing an address string; do not dedupe on address alone"
+   },
+   "notes": [
+    "Public JSON and CSV exports contain 44,500 rows, not the 562,650 reported by release.cntObjects: the export is building-only (all OBJ_TYPE_PUBLIC = здание). Treat 60562 as a building-polygon subset, not a complete address register. Same count in JSON (44,500) and CSV (44,500 data rows; 44,502 lines incl. 2 header rows).",
+    "Portal release history shows cntObjects 562,526–562,650 across releases 245–254; the 44,500 export count is not a one-off parsing error.",
+    "UNOM and global_id are unique in the 44,500-row export; ADDRESS is not unique (23 repeated strings).",
+    "44,500 MultiPolygons cover 45,436 polygons and 45,803 rings; all rings closed; min 4 vertices; no duplicate geometry; all geodata_center points in Moscow range."
+   ],
+   "recommendation": "BOUNDED USE ONLY as building-footprint / address corroboration (44,500 building polygons). Do not claim completeness: portal count 562,650 vs 44,500 export (7.9%, buildings only).",
+   "schema_fields": [
+    {
+     "tech": "system_object_id",
+     "name_ru": "system_object_id",
+     "name_en": "system_object_id",
+     "type": "string",
+     "exported_in_json": false
+    },
+    {
+     "tech": "signature_date",
+     "name_ru": "Дата подписания",
+     "name_en": "signature_date",
+     "type": "date",
+     "exported_in_json": false
+    },
+    {
+     "tech": "AID",
+     "name_ru": "Идентификатор адреса",
+     "name_en": "AID",
+     "type": "integer",
+     "exported_in_json": false
+    },
+    {
+     "tech": "UNOM",
+     "name_ru": "Учётный номер объекта адресации в БД БТИ (кроме помещения и комнаты)",
+     "name_en": "UNOM",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "OBJ_TYPE",
+     "name_ru": "Тип объекта адресации",
+     "name_en": "OBJ_TYPE",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "OBJ_TYPE_PUBLIC",
+     "name_ru": "Тип объекта адресации",
+     "name_en": "Object type",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ADDRESS",
+     "name_ru": "Полное юридическое написание адреса или описание местоположения",
+     "name_en": "ADDRESS",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "SIMPLE_ADDRESS",
+     "name_ru": "Упрощённое написание адреса или описание местоположения",
+     "name_en": "Simplified spelling of address or location description",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "UNAD",
+     "name_ru": "Уникальный номер адреса в рамках учётного объекта адресации в БД БТИ (UNOM)",
+     "name_en": "UNAD",
+     "type": "integer",
+     "exported_in_json": false
+    },
+    {
+     "tech": "UNOM_OKS",
+     "name_ru": "Учётный номер объекта адресации в БД БТИ объекта капитального строительства, в котором располагается помещение или комната",
+     "name_en": "UNOM_OKS",
+     "type": "integer",
+     "exported_in_json": false
+    },
+    {
+     "tech": "P0",
+     "name_ru": "Страна",
+     "name_en": "Country",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "P1",
+     "name_ru": "Субъект РФ",
+     "name_en": "P1",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "P4",
+     "name_ru": "Город",
+     "name_en": "P4",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "P2",
+     "name_ru": "Внутригородская территория",
+     "name_en": "intracity area",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "P3",
+     "name_ru": "Поселение",
+     "name_en": "P3",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "P5",
+     "name_ru": "Муниципальный округ",
+     "name_en": "P5",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "DISTRICT",
+     "name_ru": "Муниципальное образование",
+     "name_en": "DISTRICT",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "P6",
+     "name_ru": "Населённый пункт",
+     "name_en": "P6",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "P7",
+     "name_ru": "Наименование элемента планировочной структуры или улично-дорожной сети",
+     "name_en": "P7",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L1_TYPE",
+     "name_ru": "Тип номера дома, владения, участка",
+     "name_en": "L1_TYPE",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L1_VALUE",
+     "name_ru": "Номер дома, владения, участка",
+     "name_en": "L1_VALUE",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L2_TYPE",
+     "name_ru": "Тип номера корпуса",
+     "name_en": "L2_TYPE",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L2_VALUE",
+     "name_ru": "Номер корпуса",
+     "name_en": "L2_ VALUE",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L3_TYPE",
+     "name_ru": "Тип номера строения, сооружения",
+     "name_en": "L3_TYPE",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L3_VALUE",
+     "name_ru": "Номер строения, сооружения",
+     "name_en": "L3_ VALUE",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "L4_TYPE",
+     "name_ru": "Тип номера помещения",
+     "name_en": "L4_TYPE",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "L4_VALUE",
+     "name_ru": "Номер помещения",
+     "name_en": "L4_ VALUE",
+     "type": "string",
+     "exported_in_json": false
+    },
+    {
+     "tech": "L5_TYPE",
+     "name_ru": "Тип номера комнаты",
+     "name_en": "L5_TYPE",
+     "type": "dict",
+     "exported_in_json": false
+    },
+    {
+     "tech": "L5_VALUE",
+     "name_ru": "Номер комнаты",
+     "name_en": "L5_ VALUE",
+     "type": "string",
+     "exported_in_json": false
+    },
+    {
+     "tech": "OnTerritoryOfMoscow",
+     "name_ru": "На территории Москвы",
+     "name_en": "On territory of Moscow",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ADM_AREA",
+     "name_ru": "Административный округ",
+     "name_en": "ADM_AREA",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "N_FIAS",
+     "name_ru": "Уникальный номер адреса в государственном адресном реестре",
+     "name_en": "N_FIAS",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "D_FIAS",
+     "name_ru": "Дата регистрации адреса в государственном адресном реестре",
+     "name_en": "D_FIAS",
+     "type": "date",
+     "exported_in_json": true
+    },
+    {
+     "tech": "KAD_N",
+     "name_ru": "Кадастровый номер объекта недвижимости (кроме земельного участка)",
+     "name_en": "KAD_N",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "KAD_ZU",
+     "name_ru": "Кадастровый номер земельного участка (для ОКС)",
+     "name_en": "KAD_ZU",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "NREG",
+     "name_ru": "Уникальный номер адреса в Адресном реестре",
+     "name_en": "NREG",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "TDOC",
+     "name_ru": "Документ-основание регистрационных действий",
+     "name_en": "TDOC",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "NDOC",
+     "name_ru": "Номер документа о регистрации адреса",
+     "name_en": "NDOC",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DDOC",
+     "name_ru": "Дата документа о регистрации адреса",
+     "name_en": "DDOC",
+     "type": "date",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ADR_TYPE",
+     "name_ru": "Тип адреса",
+     "name_en": "ADR_TYPE",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "VID",
+     "name_ru": "Вид адреса",
+     "name_en": "VID",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "SOSTAD",
+     "name_ru": "Состояние адреса",
+     "name_en": "SOSTAD",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "STATUS",
+     "name_ru": "Статус адреса",
+     "name_en": "STATUS",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DREG",
+     "name_ru": "Дата регистрации адреса в Адресном реестре",
+     "name_en": "DREG",
+     "type": "date",
+     "exported_in_json": true
+    },
+    {
+     "tech": "KLADR",
+     "name_ru": "Код КЛАДР для адресообразующего элемента нижнего уровня",
+     "name_en": "KLADR",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "P90",
+     "name_ru": "Дополнительный адресообразующий элемент",
+     "name_en": "P90",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "P91",
+     "name_ru": "Уточнение дополнительного адресообразующего элемента",
+     "name_en": "P91",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 62059,
+   "key": "traffic_lights",
+   "name_ru": "Светофорные объекты на улично-дорожной сети",
+   "name_en": "Traffic light objects on the road network",
+   "url": "https://data.mos.ru/opendata/62059",
+   "passport_url": "https://data.mos.ru/opendata/62059/passport",
+   "publisher": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "theme": "Улично-дорожная сеть",
+   "metadata": {
+    "identity_number": "7704786030",
+    "period_update": "Еженедельно",
+    "first_publication_date": "20.03.2020",
+    "version_num": 2,
+    "release_num": 280,
+    "release_open_date": "21.12.2026 15:00:28",
+    "release_create_date": "21.12.2026 15:00:29",
+    "version_open_date": "30.05.2025 16:34:17",
+    "valid_date": "28.12.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 4351,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/62059",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 273920,
+    "json_unzipped_bytes": 2853636,
+    "zip_sha256": "51b44a2da0d3b5e3a83a7d08e10e05efd2a7e19a3420a992060bd0ea173ef6fa",
+    "json_sha256": "cba50020613dd704f19b7966837e1e6753dfbcfa672db24518bdc3656066cc64",
+    "rows": 4351,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "Point": 4351
+    },
+    "bbox_lon_lat": [
+     36.841781,
+     55.219743,
+     37.95296,
+     56.008585
+    ]
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON Point [longitude, latitude]",
+    "explicit_lonlat_columns": true,
+    "columns": "Longitude_WGS84 then Latitude_WGS84 (strings, 6 dp); equal to geoData and geodata_center for all 4,351 rows (delta < 1e-6 deg)",
+    "order_evidence": "Longitude values 36.84–37.95, latitude 55.22–56.01; geoData [lon,lat] identical to [Longitude_WGS84, Latitude_WGS84]."
+   },
+   "quality": {
+    "metadata_cnt_objects": 4351,
+    "export_rows": 4351,
+    "cnt_matches_export": true,
+    "empty_coords": 0,
+    "out_of_bounds": 0,
+    "swapped_suspects": 0,
+    "wgs84_vs_geodata_mismatch": 0,
+    "status_counts": {
+     "Эксплуатация": 3186,
+     "Реконструкция": 799,
+     "Строительство": 366
+    },
+    "traffic_light_qty_sum": 59591,
+    "traffic_light_qty_max": 104,
+    "traffic_light_qty_min": 1
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (4,351 distinct)",
+    "full_row": "0 duplicate rows",
+    "coords_6dp": "0 duplicate coordinate pairs (4,351 distinct)",
+    "note": "No coordinate duplicates; every traffic-light object has a unique point."
+   },
+   "notes": [
+    "Metadata lists 17 attributes incl. ID, but JSON export has 16 keys (ID omitted); use global_id.",
+    "TrafficLightQty is signal-head count within an object (sum 59,591; max 104), not a row count.",
+    "All 4,351 points valid; no duplicates."
+   ],
+   "recommendation": "GO — highest-value point layer (signal objects). Use geoData/geodata_center; join key global_id; filter Status if only operational objects are wanted (3,186 Эксплуатация).",
+   "schema_fields": [
+    {
+     "tech": "ID",
+     "name_ru": "Код",
+     "name_en": "ID",
+     "type": "integer",
+     "exported_in_json": false
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Administrative area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Status",
+     "name_ru": "Статус",
+     "name_en": "Status",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "HaveSignalBlind",
+     "name_ru": "Наличие сигнала для слепых",
+     "name_en": "Signal for blind existing",
+     "type": "boolean",
+     "exported_in_json": true
+    },
+    {
+     "tech": "TrafficLightQty",
+     "name_ru": "Количество светофоров",
+     "name_en": "Traffic lights quantity",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Address",
+     "name_ru": "Адресный ориентир",
+     "name_en": "Address",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "UNOM",
+     "name_ru": "Код адреса по АР",
+     "name_en": "UNOM",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "TLCommentary",
+     "name_ru": "Комментарий ",
+     "name_en": "Comment",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "PlaceDescription",
+     "name_ru": "Описание места установки объекта",
+     "name_en": "Place description",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Longitude_WGS84",
+     "name_ru": "Долгота в WGS-84",
+     "name_en": "Longitude in WGS-84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Latitude_WGS84",
+     "name_ru": "Широта в WGS-84",
+     "name_en": "Latitude in WGS-84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "WorkInProgress",
+     "name_ru": "Ведутся работы",
+     "name_en": "Work in progress",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Works",
+     "name_ru": "Работы",
+     "name_en": "Works",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 752,
+   "key": "bus_stops",
+   "name_ru": "Остановочные пункты",
+   "name_en": "Stopping points",
+   "url": "https://data.mos.ru/opendata/752",
+   "passport_url": "https://data.mos.ru/opendata/752/passport",
+   "publisher": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "theme": "Улично-дорожная сеть",
+   "metadata": {
+    "identity_number": "7704786030",
+    "period_update": "Ежемесячно",
+    "first_publication_date": "24.04.2014",
+    "version_num": 8,
+    "release_num": 101,
+    "release_open_date": "02.12.2026 21:01:07",
+    "release_create_date": "02.12.2026 21:01:08",
+    "version_open_date": "14.11.2022 13:26:24",
+    "valid_date": "02.01.2027",
+    "has_geo": true,
+    "cnt_objects_portal": 12580,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/752",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 895510,
+    "json_unzipped_bytes": 9695563,
+    "zip_sha256": "b4f963d288509df91c7d493d9a564b8ef0ba87a99b8ddb6e6fc53420581f512e",
+    "json_sha256": "48182dd669812f41955815e2512dfc9f4d587c2b86d0301ae5001d46231a441d",
+    "rows": 12580,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "Point": 12580
+    },
+    "bbox_lon_lat": [
+     36.839165,
+     55.17905,
+     37.951267,
+     56.017737
+    ]
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON Point [longitude, latitude]",
+    "explicit_lonlat_columns": true,
+    "columns": "Longitude_WGS84, Latitude_WGS84 (strings) equal geoData for 12,579/12,580 rows",
+    "order_evidence": "Values in Moscow lon/lat range; geoData [lon,lat] equals the columns except one row."
+   },
+   "quality": {
+    "metadata_cnt_objects": 12580,
+    "export_rows": 12580,
+    "cnt_matches_export": true,
+    "empty_coords": 0,
+    "out_of_bounds": 0,
+    "swapped_suspects": 0,
+    "wgs84_vs_geodata_mismatch": 1,
+    "mismatch_row": {
+     "global_id": 889088483,
+     "station": "Южный речной вкз.",
+     "wgs84": [
+      37.66573773,
+      55.6919533
+     ],
+     "geodata": [
+      37.66566103,
+      55.69146449
+     ],
+     "distance_m": 54.6
+    },
+    "entry_state_counts": {
+     "активна": 12580
+    },
+    "distinct_station_names": 5010,
+    "blank_route_numbers": 0
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups",
+    "ID": "0 duplicate groups",
+    "full_row": "0 duplicate rows",
+    "coords_6dp": "0 duplicate coordinate pairs (12,580 distinct)",
+    "note": "No duplicate stops or coordinates."
+   },
+   "notes": [
+    "One row (global_id 889088483) has WGS84 columns ~54.6 m from its geoData point; prefer geoData/geodata_center.",
+    "All EntryState = активна; 5,010 distinct StationName values; no blank RouteNumbers.",
+    "JSON export includes all 17 metadata attributes (IDs unique)."
+   ],
+   "recommendation": "GO — bus/mobility stop layer; use geoData, prefer global_id (ID also unique here); 1 WGS84-vs-geometry conflict needs the geometry fallback.",
+   "schema_fields": [
+    {
+     "tech": "ID",
+     "name_ru": "Локальный идентификатор",
+     "name_en": "ID",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Name",
+     "name_ru": "Наименование",
+     "name_en": "Name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Longitude_WGS84",
+     "name_ru": "Долгота в WGS-84",
+     "name_en": "Longitude in WGS-84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Latitude_WGS84",
+     "name_ru": "Широта в WGS-84",
+     "name_en": "Latitude in WGS-84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Administrative area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "RouteNumbers",
+     "name_ru": "Маршруты",
+     "name_en": "Route numbers",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "StationName",
+     "name_ru": "Название остановки",
+     "name_en": "StationName",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Direction",
+     "name_ru": "Направление",
+     "name_en": "Direction",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Pavilion",
+     "name_ru": "Наличие павильона",
+     "name_en": "Pavilion",
+     "type": "boolean",
+     "exported_in_json": true
+    },
+    {
+     "tech": "OperatingOrgName",
+     "name_ru": "Балансодержатель павильона ожидания (пилона, табло, АПБ)",
+     "name_en": "Operating organization name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "EntryState",
+     "name_ru": "Состояние записи",
+     "name_en": "Entry state",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "PlaceDescription",
+     "name_ru": "Описание места расположения объекта",
+     "name_en": "Place description",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Works",
+     "name_ru": "Работы",
+     "name_en": "Works",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 897,
+   "key": "cycle_paths",
+   "name_ru": "Дорожки велосипедные",
+   "name_en": "Moscow bike lanes",
+   "url": "https://data.mos.ru/opendata/897",
+   "passport_url": "https://data.mos.ru/opendata/897/passport",
+   "publisher": "Департамент информационных технологий города Москвы",
+   "theme": "Дороги и транспорт",
+   "metadata": {
+    "identity_number": "7710878000",
+    "period_update": "Ежеквартально",
+    "first_publication_date": "27.01.2014",
+    "version_num": 6,
+    "release_num": 194,
+    "release_open_date": "09.09.2026 21:00:18",
+    "release_create_date": "09.09.2026 21:00:18",
+    "version_open_date": "05.08.2024 14:37:56",
+    "valid_date": "09.12.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 415,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/897",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 161138,
+    "json_unzipped_bytes": 660428,
+    "zip_sha256": "144d5e523284f72f6e9b6401d9dd1cd85a4eaf45fc99a027c93d913717e0b362",
+    "json_sha256": "cdd21ef1a769d9634a762364918f4182260509904f67652269c0a208892ffb42",
+    "rows": 415,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "MultiLineString": 415
+    },
+    "features": 415,
+    "parts": 816,
+    "vertices": 12635,
+    "total_length_km_haversine": 621.62,
+    "bbox_lon_lat": [
+     36.931132,
+     55.409248,
+     37.951473,
+     55.94173
+    ],
+    "oob_vertices": 0
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON MultiLineString; coordinate arrays [longitude, latitude]",
+    "explicit_lonlat_columns": false,
+    "order_evidence": "All vertices in Moscow lon/lat range; lines are GeoJSON [lon,lat]. No separate coordinate text column."
+   },
+   "quality": {
+    "metadata_cnt_objects": 415,
+    "export_rows": 415,
+    "cnt_matches_export": true,
+    "null_geometry": 0,
+    "width_present": 415,
+    "width_min": 0.7,
+    "width_max": 7.5,
+    "width_units": "metres (schema name «Ширина», no unit field; values 0.7–7.5)",
+    "type_is_list": true,
+    "type_top": {
+     "Велопешеходная дорожка с совмещенным движением": 125,
+     "Велосипедная дорожка двухстороннего движения": 92,
+     "Велосипедная полоса попутного движения": 67,
+     "Велопешеходная дорожка с раздельным движением": 59,
+     "Велопешеходная зона": 41,
+     "Двустороняя велополоса": 33,
+     "Велосипедная дорожка одностороннего движения": 30
+    }
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (415 distinct)",
+    "ID": "51 duplicate groups / 224 rows; 242 distinct IDs; max 8 rows per ID — ID is NOT unique",
+    "full_row": "0 duplicate rows",
+    "geometry": "0 duplicate MultiLineString geometries"
+   },
+   "notes": [
+    "ID is reused (242 distinct ID values for 415 rows; 51 duplicate groups, max 8) — use global_id as the join key.",
+    "Total geometry length (haversine) 621.62 km over 816 parts; no source length field.",
+    "Type is a multi-valued list (counts exceed row count); Width numeric 0.7–7.5 (no nulls).",
+    "All vertices in Moscow bounds; all 415 geometries present."
+   ],
+   "recommendation": "GO — cycle-path line layer. Must join on global_id (ID collides). Use geoData geometry; Type list needs multi-value handling.",
+   "schema_fields": [
+    {
+     "tech": "ID",
+     "name_ru": "Локальный идентификатор",
+     "name_en": "Code",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Name",
+     "name_ru": "Наименование велосипедной дорожки",
+     "name_en": "Bike lane name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "PortionName",
+     "name_ru": "Наименование участка велосипедной дорожки",
+     "name_en": "Sector name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Type",
+     "name_ru": "Тип велосипедной дорожки",
+     "name_en": "Bike lane type",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Width",
+     "name_ru": "Ширина полосы (м)",
+     "name_en": "Width",
+     "type": "float",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Location",
+     "name_ru": "Месторасположение объекта",
+     "name_en": "Location",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "OperOrgName",
+     "name_ru": "Наименование эксплуатирующей организации",
+     "name_en": "Management organization",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DepartmentalAffiliation",
+     "name_ru": "Ведомственная принадлежность",
+     "name_en": "Departmental affiliation",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ObjectOperOrgPhone",
+     "name_ru": "Телефон эксплуатирующей организации",
+     "name_en": "Management organization phone",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 916,
+   "key": "bike_parking",
+   "name_ru": "Велосипедные парковки, подведомственные Департаменту транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "name_en": "Bicycle parking facilities under the jurisdiction of the Moscow Department of Transport and Road Infrastructure Development",
+   "url": "https://data.mos.ru/opendata/916",
+   "passport_url": "https://data.mos.ru/opendata/916/passport",
+   "publisher": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "theme": "Дороги и транспорт",
+   "metadata": {
+    "identity_number": "7704786030",
+    "period_update": "Ежеквартально",
+    "first_publication_date": "29.05.2014",
+    "version_num": 8,
+    "release_num": 1,
+    "release_open_date": "14.10.2026 15:11:06",
+    "release_create_date": "05.10.2026 18:00:41",
+    "version_open_date": "14.10.2026 15:11:06",
+    "valid_date": "14.01.2027",
+    "has_geo": true,
+    "cnt_objects_portal": 1697,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/916",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 138960,
+    "json_unzipped_bytes": 1714441,
+    "zip_sha256": "c6d4d64ad295bc60b720047c620c384297891c53f6c024bfb80ae03dfc114ea2",
+    "json_sha256": "53759dc52e5ca88012589980972bd6e91a2517f064209f147252ac94dc0aef71",
+    "rows": 1697,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "Point": 1697
+    },
+    "bbox_lon_lat": [
+     36.940473,
+     55.214907,
+     37.930309,
+     55.998453
+    ]
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON Point [longitude, latitude]",
+    "explicit_lonlat_columns": true,
+    "columns": "Longitude_WGS84, Latitude_WGS84 (strings) equal geoData for all 1,697 rows",
+    "order_evidence": "Values valid Moscow lon/lat; geoData [lon,lat] equals columns."
+   },
+   "quality": {
+    "metadata_cnt_objects": 1697,
+    "export_rows": 1697,
+    "cnt_matches_export": true,
+    "empty_coords": 0,
+    "out_of_bounds": 0,
+    "swapped_suspects": 0,
+    "wgs84_vs_geodata_mismatch": 0,
+    "capacity_total": 9744,
+    "capacity_max": 24,
+    "capacity_null": 0,
+    "capacity_zero": 0,
+    "capacity_distinct_values": 13,
+    "omitted_from_json_export": [
+     "system_object_id",
+     "signature_date"
+    ]
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (1,697 distinct)",
+    "ID": "0 duplicate groups (1,697 distinct)",
+    "full_row": "0 duplicate rows",
+    "coords_6dp": "147 duplicate coordinate groups covering 440 rows; 1,404 distinct coordinates; max cluster 12 rows at 37.515397,55.537939 (Южное Бутово)",
+    "coords_5dp_1m": "149 groups / 450 rows",
+    "examples": [
+     {
+      "coord": [
+       37.515397,
+       55.537939
+      ],
+      "n": 12,
+      "district": "район Южное Бутово"
+     },
+     {
+      "coord": [
+       37.561495,
+       55.72177
+      ],
+      "n": 6,
+      "district": "район Хамовники"
+     },
+     {
+      "coord": [
+       37.520769,
+       55.840856
+      ],
+      "n": 5,
+      "district": "район Коптево"
+     },
+     {
+      "coord": [
+       37.572747,
+       55.740162
+      ],
+      "n": 5,
+      "district": "район Хамовники"
+     }
+    ]
+   },
+   "notes": [
+    "Many distinct parking records share the same point: 147 coordinate groups cover 440 of 1,697 rows (max 12 at one point). These are separate global_id parking records with separate Capacity; do NOT drop them by coordinate. Cluster/normalise for rendering and aggregate Capacity (total 9,744).",
+    "All coordinates valid; global_id and ID unique; capacity no null/zero."
+   ],
+   "recommendation": "GO — bike parking point layer. Use global_id; coordinate clustering is intentional (multiple racks at the same address), not a dedupe defect. Keep per-record Capacity.",
+   "schema_fields": [
+    {
+     "tech": "system_object_id",
+     "name_ru": "system_object_id",
+     "name_en": "system_object_id",
+     "type": "string",
+     "exported_in_json": false
+    },
+    {
+     "tech": "signature_date",
+     "name_ru": "Дата подписания",
+     "name_en": "signature_date",
+     "type": "date",
+     "exported_in_json": false
+    },
+    {
+     "tech": "ID",
+     "name_ru": "Локальный идентификатор",
+     "name_en": "Code",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Name",
+     "name_ru": "Наименование велосипедной парковки",
+     "name_en": "Name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Address",
+     "name_ru": "Адресный ориентир",
+     "name_en": "Address",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Photo",
+     "name_ru": "Фотография",
+     "name_en": "Photo",
+     "type": "file",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Capacity",
+     "name_ru": "Количество мест",
+     "name_en": "Capacity",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DepartmentalAffiliation",
+     "name_ru": "Ведомственная принадлежность",
+     "name_en": "Departmental affiliation",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ObjectOperOrgName",
+     "name_ru": "Наименование эксплуатирующей организации",
+     "name_en": "Name of the operating organization",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ObjectOperOrgPhone",
+     "name_ru": "Телефон эксплуатирующей организации",
+     "name_en": "Phone of operating organization",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Longitude_WGS84",
+     "name_ru": "Долгота в WGS-84",
+     "name_en": "Longitude in WGS-84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Latitude_WGS84",
+     "name_ru": "Широта в WGS-84",
+     "name_en": "Latitude in WGS-84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "integer",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 64061,
+   "key": "covered_bike_parking",
+   "name_ru": "Крытые велосипедные парковки",
+   "name_en": "Indoor bicycle parking",
+   "url": "https://data.mos.ru/opendata/64061",
+   "passport_url": "https://data.mos.ru/opendata/64061/passport",
+   "publisher": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "theme": "Дороги и транспорт",
+   "metadata": {
+    "identity_number": "7704786030",
+    "period_update": "Ежеквартально",
+    "first_publication_date": "25.10.2024",
+    "version_num": 1,
+    "release_num": 10,
+    "release_open_date": "22.09.2026 18:00:11",
+    "release_create_date": "22.09.2026 18:00:11",
+    "version_open_date": "25.10.2024 16:47:20",
+    "valid_date": "22.12.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 14,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/64061",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 1817,
+    "json_unzipped_bytes": 13024,
+    "zip_sha256": "804fdc1b51320b4f884c6a58fff28b82321c7fee05458d2a3ad8495371aca960",
+    "json_sha256": "2e12ce3f848a09f912c9d29821bd91cb0c839778f52953895543421f139518e6",
+    "rows": 14,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "Point": 14
+    },
+    "bbox_lon_lat": [
+     37.361889,
+     55.601507,
+     37.928845,
+     55.884319
+    ]
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON Point [longitude, latitude] = geodata_center for all 14 rows",
+    "explicit_lonlat_columns": "attributes exist in metadata but are ABSENT from the JSON export; use geoData/geodata_center",
+    "explicit_lonlat_available_in_export": false,
+    "order_evidence": "geoData/geodata_center [lon,lat] values valid Moscow range."
+   },
+   "quality": {
+    "metadata_cnt_objects": 14,
+    "export_rows": 14,
+    "cnt_matches_export": true,
+    "empty_coords": 0,
+    "out_of_bounds": 0,
+    "wgs84_vs_geodata_mismatch": 0,
+    "capacity_total": 600,
+    "capacity_max": 64,
+    "geodata_center_equals_geodata": true,
+    "omitted_from_json_export": [
+     "Longitude_WGS84",
+     "Latitude_WGS84"
+    ]
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups",
+    "ID": "0 duplicate groups",
+    "full_row": "0 duplicate rows",
+    "coords_6dp": "0 duplicate coordinate pairs"
+   },
+   "notes": [
+    "Small layer (14 covered parking sites; total capacity 600; max 64).",
+    "Metadata advertises Longitude_WGS84/Latitude_WGS84 but neither column appears in the JSON export — use geoData/geodata_center.",
+    "No duplicates; all coords valid."
+   ],
+   "recommendation": "GO — small supplementary covered-parking layer; merge with 916 only with source flags and coordinate-cluster logic (7 covered sites may coincide with open racks).",
+   "schema_fields": [
+    {
+     "tech": "Longitude_WGS84",
+     "name_ru": "Долгота в WGS-84",
+     "name_en": "Longitude in WGS-84",
+     "type": "string",
+     "exported_in_json": false
+    },
+    {
+     "tech": "Latitude_WGS84",
+     "name_ru": "Широта в WGS-84",
+     "name_en": "Latitude in WGS-84",
+     "type": "string",
+     "exported_in_json": false
+    },
+    {
+     "tech": "ID",
+     "name_ru": "Локальный идентификатор",
+     "name_en": "ID",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Name",
+     "name_ru": "Наименование велосипедной парковки",
+     "name_en": "Name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Administrative area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Location",
+     "name_ru": "Адресный ориентир",
+     "name_en": "Location",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Photo",
+     "name_ru": "Фотография",
+     "name_en": "Photo of object",
+     "type": "file",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Capacity",
+     "name_ru": "Количество мест",
+     "name_en": "Capacity",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DepartamentalAffiliation",
+     "name_ru": "Ведомственная принадлежность",
+     "name_en": "Departamental affiliation",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ObjectOperOrgName",
+     "name_ru": "Наименование эксплуатирующей организации",
+     "name_en": "Name of the operating organization",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ObjectOperOrgPhone",
+     "name_ru": "Телефон эксплуатирующей организации",
+     "name_en": "Phone of operating organization",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 62662,
+   "key": "reserved_lanes",
+   "name_ru": "Выделенные полосы на улично-дорожной сети",
+   "name_en": "Dedicated lanes on the road network",
+   "url": "https://data.mos.ru/opendata/62662",
+   "passport_url": "https://data.mos.ru/opendata/62662/passport",
+   "publisher": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "theme": "Улично-дорожная сеть",
+   "metadata": {
+    "identity_number": "7704786030",
+    "period_update": "Ежемесячно",
+    "first_publication_date": "02.09.2021",
+    "version_num": 1,
+    "release_num": 78,
+    "release_open_date": "16.10.2026 18:00:42",
+    "release_create_date": "16.10.2026 18:00:42",
+    "version_open_date": "02.09.2021 20:03:29",
+    "valid_date": "16.11.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 305,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/62662",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 305869,
+    "json_unzipped_bytes": 913836,
+    "zip_sha256": "7802b9c35d20dacf3cb3754f44fd512664fc48d569d560015284285cc959b78f",
+    "json_sha256": "df66fc3dc16a87072f67e253ee0d563a64786c0c50e273ee55af257549ac87b3",
+    "rows": 305,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "MultiLineString": 305
+    },
+    "features": 305,
+    "parts": 542,
+    "vertices": 14046,
+    "total_length_km_haversine": 802.53,
+    "reported_length_km_sum": 811.5,
+    "bbox_lon_lat": [
+     37.144569,
+     55.411232,
+     37.896805,
+     55.997479
+    ],
+    "oob_vertices": 0
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON MultiLineString [longitude, latitude]",
+    "explicit_lonlat_columns": true,
+    "text_column": "LaneCoordinates: groups separated by \"#\", points \"lat,lon\" separated by \";\". Populated in 207/305 rows.",
+    "order_evidence": "LaneCoordinates parsed as (lat,lon) for all 207 non-empty rows (never lon,lat); its points disagree with geoData: only 6 rows nearest-match <=1 m, 60 <=10 m, max nearest distance 337 m. Use geoData only; treat LaneCoordinates as stale/secondary."
+   },
+   "quality": {
+    "metadata_cnt_objects": 305,
+    "export_rows": 305,
+    "cnt_matches_export": true,
+    "empty_geometry": 0,
+    "out_of_bounds": 0,
+    "geodata_center_null": 279,
+    "lane_coordinates_nonempty": 207,
+    "lane_coordinates_parse_ok": 207,
+    "lane_coordinates_within_1m_of_geo": 6,
+    "lane_coordinates_within_10m_of_geo": 60,
+    "lane_coordinates_max_nearest_m": 337.0,
+    "length_within_5pct": 146,
+    "length_within_5pct_pct": 47.9,
+    "length_rel_diff_median": 0.053,
+    "length_rel_diff_p90": 0.443,
+    "length_rel_diff_max": 2.486,
+    "taxi_counts": {
+     "Запрещено": 221,
+     "Разрешено": 78,
+     "null": 6
+    }
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (305 distinct)",
+    "ID": "0 duplicate groups (305 distinct)",
+    "full_row": "0 duplicate rows",
+    "geometry": "0 duplicate MultiLineString geometries"
+   },
+   "notes": [
+    "LaneCoordinates text is lat,lon (opposite order to GeoJSON) and only 60/207 non-empty rows agree with geoData within 10 m (max 337 m): it is not a reliable coordinate source. Use geoData.",
+    "LengthKM sum 811.5 km vs geometry-measured 802.53 km (aggregate -1.1%), but per-row disagreement is common: only 146/305 (47.9%) within 5%, median 5.3%, max 249% — do not silently substitute one for the other; store both and flag.",
+    "geodata_center is null for 279/305 rows — derive centers from geoData.",
+    "Taxi field: 221 Запрещено / 78 Разрешено / 6 null; these are bus-priority lanes, not cycle lanes.",
+    "No duplicate geometry or IDs."
+   ],
+   "recommendation": "GO WITH CAUTION — bus-priority lane line layer (not cycle infrastructure). Use geoData; ignore LaneCoordinates for geometry; carry LengthKM as source-reported with discrepancy flag; derive centers.",
+   "schema_fields": [
+    {
+     "tech": "Location",
+     "name_ru": "Местоположение",
+     "name_en": "Location",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "ID",
+     "name_ru": "Код",
+     "name_en": "Code",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Taxi",
+     "name_ru": "Проезд такси",
+     "name_en": "Taxi",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "LengthKM",
+     "name_ru": "Протяженность (км)",
+     "name_en": "Length in kilometers",
+     "type": "float",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DateOfEntry",
+     "name_ru": "Дата ввода",
+     "name_en": "Date of entry",
+     "type": "date",
+     "exported_in_json": true
+    },
+    {
+     "tech": "OrderNumber",
+     "name_ru": "Номер приказа",
+     "name_en": "Order number",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DateOfOrder",
+     "name_ru": "Дата приказа",
+     "name_en": "Date of order",
+     "type": "date",
+     "exported_in_json": true
+    },
+    {
+     "tech": "LaneCoordinates",
+     "name_ru": "Координаты выделенной полосы",
+     "name_en": "Lane coordinates",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "LanePhoto",
+     "name_ru": "Фотографии выделенной полосы",
+     "name_en": "Lane photo",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 62603,
+   "key": "one_way_streets",
+   "name_ru": "Карта улиц с односторонним движением в городе Москве",
+   "name_en": "One-way street map in Moscow city",
+   "url": "https://data.mos.ru/opendata/62603",
+   "passport_url": "https://data.mos.ru/opendata/62603/passport",
+   "publisher": "Департамент транспорта и развития дорожно-транспортной инфраструктуры города Москвы",
+   "theme": "Улично-дорожная сеть",
+   "metadata": {
+    "identity_number": "7704786030",
+    "period_update": "Ежеквартально",
+    "first_publication_date": "22.07.2021",
+    "version_num": 1,
+    "release_num": 24,
+    "release_open_date": "16.10.2026 18:00:20",
+    "release_create_date": "16.10.2026 18:00:20",
+    "version_open_date": "22.07.2021 09:12:06",
+    "valid_date": "16.01.2027",
+    "has_geo": true,
+    "cnt_objects_portal": 1078,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/62603",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 121230,
+    "json_unzipped_bytes": 786076,
+    "zip_sha256": "ef45bd6dfdd9123b433f7a26ce2b1403d59b176befd622292a61451f0c8f3cae",
+    "json_sha256": "0fbe8c8e81619aa575862d3c0c4ac2140e2439b4d0067c3de6689a90b90df67f",
+    "rows": 1078,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "MultiLineString": 1078
+    },
+    "features": 1078,
+    "parts": 1150,
+    "vertices": 6740,
+    "total_length_km_haversine": 666.68,
+    "bbox_lon_lat": [
+     37.149078,
+     55.429999,
+     37.927988,
+     56.014209
+    ],
+    "oob_vertices": 0
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON MultiLineString [longitude, latitude]",
+    "explicit_lonlat_columns": true,
+    "text_column": "AreaCoordinates: line groups separated by \"#\", points \"lat,lon\" separated by \";\". Populated 1078/1078.",
+    "order_evidence": "AreaCoordinates parsed as lat,lon and matches geoData (lon,lat) within 1 m for all 1,078 rows, with equal group count (max delta 0 m). Text order is lat,lon; GeoJSON is [lon,lat]."
+   },
+   "quality": {
+    "metadata_cnt_objects": 1078,
+    "export_rows": 1078,
+    "cnt_matches_export": true,
+    "empty_geometry": 0,
+    "out_of_bounds": 0,
+    "direction_counts": {
+     "A-Б": 958,
+     "Б-A": 120
+    },
+    "opposite_lane_counts": {
+     "нет": 1055,
+     "да": 23
+    },
+    "two_carriageways_counts": {
+     "нет": 855,
+     "да": 223
+    },
+    "area_coordinates_nonempty": 1078,
+    "area_coordinates_parse_ok": 1078,
+    "area_coordinates_match_geo_within_1m": 1078
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (1,078 distinct)",
+    "ID": "0 duplicate groups (1,078 distinct)",
+    "full_row": "0 duplicate rows",
+    "geometry": "5 duplicate-geometry groups covering 10 rows: IDs 57/187 (2-я Брестская ул.), 685/688 (Преображенская пл. vs наб. Ганнушкина — different names, same geometry), 870/872 (Мытная ул.), 1009/1010 (ул. Героев Панфиловцев), 1012/1027 (1-й Новомихалковский пр.)"
+   },
+   "notes": [
+    "All 1,078 AreaCoordinates strings parse and match geoData exactly (lat,lon text -> [lon,lat] geometry).",
+    "5 duplicate-geometry groups (10 rows); one pair carries different street names (IDs 685, 688) — potential mis-attribution or shared segment; flag before dedupe.",
+    "DirectionOfMovement has only A-Б/Б-A values (958/120); 23 rows have OppositeLane=да; 223 TwoCarriageways=да."
+   ],
+   "recommendation": "GO WITH CAUTION — one-way street geometry (not a road graph replacement). Use geoData; text coordinates are safe but reversed order; review 5 duplicate-geometry pairs (esp. IDs 685/688).",
+   "schema_fields": [
+    {
+     "tech": "ID",
+     "name_ru": "Код",
+     "name_en": "Code",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Street",
+     "name_ru": "Наименование улицы",
+     "name_en": "Street",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "DirectionOfMovement",
+     "name_ru": "Направление движения",
+     "name_en": "Direction of movement",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "OppositeLane",
+     "name_ru": "Наличие встречной полосы НГПТ",
+     "name_en": "Opposite lane",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "TwoCarriageways",
+     "name_ru": "Две проезжие части",
+     "name_en": "Two carriageways",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "CommissioningDate",
+     "name_ru": "Дата ввода",
+     "name_en": "Commissioning date",
+     "type": "date",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AreaCoordinates",
+     "name_ru": "Координаты участка",
+     "name_en": "Area coordinates",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 745,
+   "key": "pedestrian_tunnels",
+   "name_ru": "Пешеходные тоннели",
+   "name_en": "Pedestrian tunnels",
+   "url": "https://data.mos.ru/opendata/745",
+   "passport_url": "https://data.mos.ru/opendata/745/passport",
+   "publisher": "Департамент жилищно-коммунального хозяйства города Москвы",
+   "theme": "Пешеходная инфраструктура",
+   "metadata": {
+    "identity_number": "7701236617",
+    "period_update": "Ежеквартально",
+    "first_publication_date": "26.02.2014",
+    "version_num": 3,
+    "release_num": 83,
+    "release_open_date": "09.09.2026 18:00:23",
+    "release_create_date": "09.09.2026 18:00:23",
+    "version_open_date": "09.04.2021 16:44:49",
+    "valid_date": "09.12.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 561,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/745",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 107469,
+    "json_unzipped_bytes": 560967,
+    "zip_sha256": "375c791a8f419fd07a3badcfeee0278697e74dfa38ce601f81e82f61ab991e7b",
+    "json_sha256": "0b2d00fdc2b0ec1903ff63bd6b7ad16722b27f2361aa6fb4bff24b974d87c232",
+    "rows": 561,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "Polygon": 349,
+     "MultiPolygon": 212
+    },
+    "features": 561,
+    "polygons_total": 561,
+    "rings_total": 562,
+    "rings_unclosed": 0,
+    "total_vertices": 7721,
+    "bbox_lon_lat": [
+     37.157618,
+     55.486806,
+     37.957088,
+     56.01488
+    ],
+    "oob_vertices": 0
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON Polygon/MultiPolygon [longitude, latitude]",
+    "explicit_lonlat_columns": false,
+    "order_evidence": "All vertices in Moscow lon/lat range; GeoJSON [lon,lat].",
+    "center": "geodata_center is null for 349/561 rows — derive centroid from polygon."
+   },
+   "quality": {
+    "metadata_cnt_objects": 561,
+    "export_rows": 561,
+    "cnt_matches_export": true,
+    "empty_geometry": 0,
+    "out_of_bounds": 0,
+    "geodata_center_null": 349,
+    "all_rings_closed": true,
+    "district_is_list": true,
+    "multi_district_rows": 111
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (561 distinct)",
+    "ID": "0 duplicate groups (561 distinct)",
+    "full_row": "0 duplicate rows",
+    "geometry": "0 duplicate geometries"
+   },
+   "notes": [
+    "561 polygons (349 Polygon + 212 MultiPolygon), 562 rings, 7,721 vertices; all rings closed; no OOB vertices; no duplicate geometry or IDs.",
+    "geodata_center is null for 349/561 rows — derive centers.",
+    "District is an array, not a string (111 rows span >1 district).",
+    "Linkage: all 1,759 exits in 1344 resolve by Tunnel.global_id to 561 tunnels; 506 distinct tunnels referenced, 55 tunnels have 0 exits, max 13 exits per tunnel."
+   ],
+   "recommendation": "GO — pedestrian tunnel polygon layer; derive centroids; join exits from 1344 by Tunnel.global_id (100% resolvable).",
+   "schema_fields": [
+    {
+     "tech": "ID",
+     "name_ru": "Код объекта",
+     "name_en": "ID",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Name",
+     "name_ru": "Наименование",
+     "name_en": "Name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Administrative area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Location",
+     "name_ru": "Адресный ориентир",
+     "name_en": "Pedestrian tunnel location",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  },
+  {
+   "id": 1344,
+   "key": "pedestrian_tunnel_exits",
+   "name_ru": "Выходы из пешеходных тоннелей",
+   "name_en": "Pedestrian tunnel exits",
+   "url": "https://data.mos.ru/opendata/1344",
+   "passport_url": "https://data.mos.ru/opendata/1344/passport",
+   "publisher": "Департамент жилищно-коммунального хозяйства города Москвы",
+   "theme": "Пешеходная инфраструктура",
+   "metadata": {
+    "identity_number": "7701236617",
+    "period_update": "Ежеквартально",
+    "first_publication_date": "07.07.2014",
+    "version_num": 3,
+    "release_num": 63,
+    "release_open_date": "13.08.2026 18:00:23",
+    "release_create_date": "13.08.2026 18:00:23",
+    "version_open_date": "25.08.2020 17:06:32",
+    "valid_date": "13.11.2026",
+    "has_geo": true,
+    "cnt_objects_portal": 1759,
+    "publication_status": "actual",
+    "metadata_endpoint": "https://data.mos.ru/api/v2/odata/datasets/1344",
+    "http_status": 200
+   },
+   "export": {
+    "format": "JSON (inside zip)",
+    "portal_flow": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId} -> fileId for finished JSON -> GET https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+    "json_zip_bytes": 104918,
+    "json_unzipped_bytes": 1079335,
+    "zip_sha256": "58e12187d375fe50f8bf4dba4a8c1116817ed172ec066e0495b3b9d34ef498d8",
+    "json_sha256": "f6c6444a6dc92bc742ebc1d8c2ed9101ae4c407adb9f96735a3920525f09455d",
+    "rows": 1759,
+    "downloaded": true,
+    "http_status": 200
+   },
+   "geometry_summary": {
+    "types": {
+     "Point": 1759
+    },
+    "bbox_lon_lat": [
+     37.157611,
+     55.487192,
+     37.95631,
+     56.014746
+    ]
+   },
+   "coordinate_schema": {
+    "crs": "WGS 84 (EPSG:4326)",
+    "geometry": "GeoJSON Point [longitude, latitude] — valid for all 1,759 rows",
+    "explicit_lonlat_columns": true,
+    "columns": "Longitude_WGS84, Latitude_WGS84 (strings) — UNRELIABLE: 2 invalid rows and 393 rows >1 m from geoData point. Use geoData/geodata_center as the point coordinate.",
+    "order_evidence": "geoData/geodata_center [lon,lat] all in Moscow range. WGS84 columns appear intended as [lon,lat] but contain 1 swapped pair and 1 duplicate-longitude row."
+   },
+   "quality": {
+    "metadata_cnt_objects": 1759,
+    "export_rows": 1759,
+    "cnt_matches_export": true,
+    "geometry_points_valid": 1759,
+    "wgs84_invalid": 2,
+    "wgs84_swapped": 1,
+    "wgs84_duplicate_longitude": 1,
+    "wgs84_vs_geodata_gt_1m": 393,
+    "wgs84_vs_geodata_gt_2m": 308,
+    "wgs84_vs_geodata_gt_10m": 115,
+    "wgs84_vs_geodata_gt_100m": 15,
+    "wgs84_vs_geodata_within_1m": 1366,
+    "wgs84_vs_geodata_max_m": 2439014.2,
+    "wgs84_invalid_rows": [
+     {
+      "global_id": 642001695,
+      "wgs84": {
+       "Longitude_WGS84": "55.781642",
+       "Latitude_WGS84": "37.573585"
+      },
+      "geodata_center": [
+       37.573606137,
+       55.781627422
+      ],
+      "issue": "longitude and latitude swapped"
+     },
+     {
+      "global_id": 1010964296,
+      "wgs84": {
+       "Longitude_WGS84": "37.721261",
+       "Latitude_WGS84": "37.721261"
+      },
+      "geodata_center": [
+       37.721281241,
+       55.731032954
+      ],
+      "issue": "latitude duplicated longitude value"
+     }
+    ],
+    "wgs84_large_outlier": {
+     "global_id": 20762083,
+     "wgs84": [
+      37.84115,
+      55.85039
+     ],
+     "geodata_center": [
+      37.458644577,
+      55.778485957
+     ],
+     "distance_m": 25200.0
+    },
+    "tunnel_refs_all_resolved": true,
+    "distinct_tunnels_referenced": 506,
+    "tunnels_with_zero_exits": 55,
+    "max_exits_per_tunnel": 13
+   },
+   "duplicates": {
+    "global_id": "0 duplicate groups (1,759 distinct)",
+    "ID": "0 duplicate groups (1,759 distinct)",
+    "full_row": "0 duplicate rows",
+    "geometry": "1 duplicate-geometry group of 2 rows: global_id 171516601, 171520762 at 37.471287,55.690392 (different exits of Lobachevskogo 116)",
+    "wgs84_based_dupes": "6 groups / 16 rows at 6 dp — an artefact of bad WGS84 columns; do not use WGS columns for dedupe"
+   },
+   "notes": [
+    "Do not use Longitude_WGS84/Latitude_WGS84 for geometry: 2 rows invalid (1 swapped lon/lat; 1 lon=lat), 393/1,759 rows >1 m from their geoData point (308 >2 m, 115 >10 m, 15 >100 m; one 25.2 km outlier, global_id 20762083). geoData/geodata_center are valid for all 1,759 rows.",
+    "Based on geoData there is one exact duplicate-coordinate pair (2 exits of the same tunnel, Lobachevskogo 116).",
+    "All 1,759 exits resolve by Tunnel.global_id to the 561 tunnels in 745 (506 distinct tunnels; 55 tunnels have no exits; max 13 exits).",
+    "Per-row join: use Tunnel.global_id, not the name string."
+   ],
+   "recommendation": "GO WITH CAUTION — tunnel exits point layer. Use geoData/geodata_center ONLY; quarantine WGS84 columns; join by Tunnel.global_id.",
+   "schema_fields": [
+    {
+     "tech": "ID",
+     "name_ru": "Код",
+     "name_en": "Code",
+     "type": "integer",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Name",
+     "name_ru": "Наименование",
+     "name_en": "Name",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "global_id",
+     "name_ru": "global_id",
+     "name_en": "global_id",
+     "type": "INTEGER",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Tunnel",
+     "name_ru": "Тоннель",
+     "name_en": "Tunnel",
+     "type": "link",
+     "exported_in_json": true
+    },
+    {
+     "tech": "AdmArea",
+     "name_ru": "Административный округ",
+     "name_en": "Administrative area",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "District",
+     "name_ru": "Район",
+     "name_en": "District",
+     "type": "dict",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Longitude_WGS84",
+     "name_ru": "Долгота в WGS-84",
+     "name_en": "Longitude WGS84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "Latitude_WGS84",
+     "name_ru": "Широта в WGS-84",
+     "name_en": "Latitude WGS84",
+     "type": "string",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geoData",
+     "name_ru": "Геоданные",
+     "name_en": "Geodata",
+     "type": "table",
+     "exported_in_json": true
+    },
+    {
+     "tech": "geodata_center",
+     "name_ru": "Центроид",
+     "name_en": "Centroid",
+     "type": "array",
+     "exported_in_json": true
+    }
+   ]
+  }
+ ],
+ "cross_dataset": {
+  "tunnel_exit_link": {
+   "tunnels_745": 561,
+   "exits_1344": 1759,
+   "exit_refs_resolved_to_745_global_id": 1759,
+   "unmatched_exit_refs": 0,
+   "distinct_tunnels_referenced": 506,
+   "tunnels_with_zero_exits": 55,
+   "max_exits_per_tunnel": 13,
+   "join_field": "1344.Tunnel.global_id == 745.global_id"
+  },
+  "duplicate_geometry_summary": {
+   "62059": 0,
+   "752": 0,
+   "916": 0,
+   "64061": 0,
+   "897": 0,
+   "62662": 0,
+   "62603": 5,
+   "745": 0,
+   "1344": 1,
+   "60562": 0
+  },
+  "coordinate_clusters_916": {
+   "groups_6dp": 147,
+   "rows_covered": 440,
+   "max_cluster": 12
+  },
+  "id_uniqueness": {
+   "897_ID_not_unique": {
+    "distinct": 242,
+    "groups": 51,
+    "rows": 224,
+    "max_group": 8,
+    "use": "global_id"
+   },
+   "others": "global_id unique for all 10 datasets; ID unique where present in export except 897"
+  }
+ },
+ "evidence_log": [
+  {
+   "id": "E01",
+   "utc": "2026-12-22T13:53:58Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/api/v2/odata/datasets/62059",
+   "http": 200,
+   "bytes": 19828,
+   "note": "portal metadata; then all 10 dataset detail calls 200"
+  },
+  {
+   "id": "E02",
+   "utc": "2026-12-22T13:54Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/api/v2/odata/datasets/{60562,62059,752,897,916,64061,62662,62603,745,1344}",
+   "http": 200,
+   "note": "10/10; sizes 10855–28676 bytes; schema/counts/dates source"
+  },
+  {
+   "id": "E03",
+   "utc": "2026-12-22T13:54Z",
+   "method": "GET",
+   "url": "https://apidata.mos.ru/v1/datasets (+ /62059, /62059/rows, /62059/count, /62059/features) without api_key",
+   "http": 401,
+   "note": "5 probes; API key mandatory; 0 rows obtained via official API"
+  },
+  {
+   "id": "E04",
+   "utc": "2026-12-22T13:54Z",
+   "method": "GET",
+   "url": "https://apidata.mos.ru/v1/datasets/62059?api_key=invalid-probe-key",
+   "http": 403,
+   "note": "deliberately invalid probe key only; no real key requested or used"
+  },
+  {
+   "id": "E05",
+   "utc": "2026-12-22T13:55Z",
+   "method": "POST",
+   "url": "https://data.mos.ru/api/v2/odataExports/status",
+   "http": 200,
+   "note": "{datasetId} for all 10 returned finished JSON/XLSX/XML/CSV exports; JSON fileIds captured"
+  },
+  {
+   "id": "E06",
+   "utc": "2026-12-22T13:55Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<fileId>",
+   "http": 200,
+   "note": "10/10 JSON zip downloads (zip sha256 recorded per dataset)"
+  },
+  {
+   "id": "E07",
+   "utc": "2026-12-22T13:57Z",
+   "method": "POST",
+   "url": "https://data.mos.ru/api/v2/odataExports/export",
+   "http": 200,
+   "note": "{datasetId:60562,format:[\"JSON\"]} accepted (\"Экспорт успешно запущен\"); no new row count, status returned same 44,500-row export"
+  },
+  {
+   "id": "E08",
+   "utc": "2026-12-22T13:57Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/api/v2/odata/datasets/60562/releases?limit=10&offset=0",
+   "http": 200,
+   "x_total_count": 3340,
+   "note": "cntObjects 562,650 (r254) .. 562,526 (r245); metadata count is not a one-off"
+  },
+  {
+   "id": "E09",
+   "utc": "2026-12-22T13:56Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=<60562 CSV fileId>",
+   "http": 200,
+   "bytes": 13916184,
+   "note": "CSV zip -> 74,258,298-byte CSV, 44,502 lines incl. 2 header rows => 44,500 data rows; same as JSON count"
+  },
+  {
+   "id": "E10",
+   "utc": "2026-12-22T13:54Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/opendata/62059, /passport, /developers/documentation, /terms",
+   "http": 200,
+   "bytes": 91233,
+   "note": "same SPA shell for all four; HTML is not the dataset payload"
+  },
+  {
+   "id": "E11",
+   "utc": "2026-12-22T14:00Z",
+   "method": "GET",
+   "url": "https://data.mos.ru/assets/locale/ru-RU.json",
+   "http": 200,
+   "bytes": 48081,
+   "note": "FOOTER.LICENCE wording «Все материалы сайта доступны по лицензии Creative Commons Attribution 4.0. при условии ссылки на первоисточник»"
+  }
+ ],
+ "caveats": [
+  "All row-level findings come from the portal public export snapshot of 2026-12-22 (release/version pinned per dataset), not from an independent field survey.",
+  "The official documented API (apidata.mos.ru/v1) was not accessed: HTTP 401 without api_key, HTTP 403 with a fake probe key. Do not describe these layers as obtained via the official API.",
+  "The portal /api/v2 metadata/export endpoints are an internal front-end API (observed in the portal JS bundle), not a documented contract; re-verify after portal changes.",
+  "60562 is a building-only export (44,500 rows) of a portal-reported 562,650-object address register; it must not be described as a complete address register.",
+  "1344 WGS84 columns conflict with geoData for 393/1,759 rows; only geoData/geodata_center are safe. 62662 LaneCoordinates is stale relative to geoData.",
+  "No OSM spatial matching or road-side/grade-separation checks were performed in D07; that belongs to D09. No geometry was written into tiles or released by this audit.",
+  "Polygon validity checks were limited to ring closure, min vertex count, bounds, and duplicate hashes; no full self-intersection/area validation was run.",
+  "Counts are snapshot metadata/row counts; coordinate clusters (916) and shared geometry (62603) merit review before any dedupe or aggregation."
+ ],
+ "not_claimed": [
+  "Did not use or possess an official apidata.mos.ru API key.",
+  "Did not access restricted data or bypass authentication.",
+  "Did not integrate any dataset into tiles, renderer, or game runtime.",
+  "Did not verify that reported coordinates were field-surveyed.",
+  "Did not independently validate data.mos.ru counts other than counting the downloaded export rows."
+ ]
+}

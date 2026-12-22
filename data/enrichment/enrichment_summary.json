@@ -1,0 +1,291 @@
+{
+ "schema": "bike-moscow.enrichment-summary/2.0",
+ "dataVersion": "2026-12-22.1",
+ "generatedAt": "2026-12-22T15:05:07Z",
+ "before_after": {
+  "before_buildings": 198951,
+  "after_buildings": 198951,
+  "before_enriched_items": 0,
+  "after_enriched_items": 198951
+ },
+ "byField": {
+  "addr": {
+   "count": 125167,
+   "pct": 62.91
+  },
+  "archetype": {
+   "count": 198951,
+   "pct": 100.0
+  },
+  "colour": {
+   "count": 27895,
+   "pct": 14.02
+  },
+  "family": {
+   "count": 19753,
+   "pct": 9.93
+  },
+  "floors": {
+   "count": 103474,
+   "pct": 52.01
+  },
+  "height": {
+   "count": 104268,
+   "pct": 52.41
+  },
+  "material": {
+   "count": 22720,
+   "pct": 11.42
+  },
+  "minHeight": {
+   "count": 34,
+   "pct": 0.02
+  },
+  "name": {
+   "count": 8977,
+   "pct": 4.51
+  },
+  "roofColour": {
+   "count": 23551,
+   "pct": 11.84
+  },
+  "roofHeight": {
+   "count": 358,
+   "pct": 0.18
+  },
+  "roofLevels": {
+   "count": 2362,
+   "pct": 1.19
+  },
+  "roofMaterial": {
+   "count": 23355,
+   "pct": 11.74
+  },
+  "roofShape": {
+   "count": 37966,
+   "pct": 19.08
+  },
+  "series": {
+   "count": 19293,
+   "pct": 9.7
+  },
+  "use": {
+   "count": 198951,
+   "pct": 100.0
+  },
+  "year": {
+   "count": 31364,
+   "pct": 15.76
+  }
+ },
+ "byGroup": {
+  "address": {
+   "count": 125167,
+   "pct": 62.91
+  },
+  "architecture": {
+   "count": 198951,
+   "pct": 100.0
+  },
+  "facade_colour": {
+   "count": 27895,
+   "pct": 14.02
+  },
+  "family": {
+   "count": 19753,
+   "pct": 9.93
+  },
+  "floors": {
+   "count": 103474,
+   "pct": 52.01
+  },
+  "height": {
+   "count": 104268,
+   "pct": 52.41
+  },
+  "material": {
+   "count": 22720,
+   "pct": 11.42
+  },
+  "name": {
+   "count": 8977,
+   "pct": 4.51
+  },
+  "roof_colour": {
+   "count": 23551,
+   "pct": 11.84
+  },
+  "roof_material": {
+   "count": 23355,
+   "pct": 11.74
+  },
+  "roof_shape": {
+   "count": 37966,
+   "pct": 19.08
+  },
+  "series": {
+   "count": 19293,
+   "pct": 9.7
+  },
+  "use": {
+   "count": 198951,
+   "pct": 100.0
+  },
+  "year": {
+   "count": 31364,
+   "pct": 15.76
+  }
+ },
+ "byGeography": {
+  "by_band": {
+   "periphery": 104373,
+   "outer": 45433,
+   "inner": 29448,
+   "centre": 19697
+  },
+  "by_quadrant": {
+   "NW": 54630,
+   "SW": 55067,
+   "NE": 38785,
+   "SE": 50469
+  }
+ },
+ "byDistrict": {
+  "note": "radial band aggregation used for gate; administrative district layer separately in data/enrichment/districts.json"
+ },
+ "uniqueMatches": {
+  "unique_address_keys": 117444,
+  "unique_with_address_or_series": 123203,
+  "note": "computed below"
+ },
+ "unmatched": {
+  "buildings_without_source_match": 0,
+  "no_address": 73784
+ },
+ "duplicates": {
+  "duplicate_stable_ids": 0,
+  "duplicate_geometry_hash_groups": 60,
+  "duplicate_geometry_extra_records": 60
+ },
+ "conflicts": {
+  "multi_series_unresolved": 2460
+ },
+ "exclusions": {
+  "baseline_buildings_not_exported": 0,
+  "raw_too_small_or_building_no": 2102
+ },
+ "inferred": {
+  "proposal_items": 198951,
+  "archetype_derived": 198951
+ },
+ "perSource": {
+  "openstreetmap": {
+   "contribution": "all factual fields & stable ids & geometry join",
+   "prov_fields": 948439,
+   "prov_evidence": {
+    "source-reported": 645220,
+    "derived": 300134,
+    "measured": 3085
+   }
+  },
+  "moscow_open_data": {
+   "status": "evaluated_not_integrated_into_profiles",
+   "dataset_rows": 69017,
+   "note": "public CC BY 4.0 infrastructure sample downloaded (D08/D09); not wired into building profiles in this export"
+  }
+ },
+ "per_source": {
+  "openstreetmap": {
+   "prov_fields": 948439,
+   "profiles": 198951
+  }
+ },
+ "sizeImpact": {
+  "baseline_world_tile_bytes": 94823667,
+  "export_tile_bytes": 302803819,
+  "export_manifest_bytes": null,
+  "delta_tile_bytes": 207980152,
+  "note": "sidecar export duplicates no geometry; added fields live in items only"
+ },
+ "matching": {
+  "method": "exact canonical rounded-ring-hash multiset join against baseline tile rings (D03 method)",
+  "matched": 198951,
+  "unmatched": 0,
+  "unique_matches": 198951,
+  "duplicates": 0,
+  "conflicts": 0
+ },
+ "join": {
+  "area_callbacks": 404520,
+  "matched": 198951,
+  "too_small": 2097,
+  "building_no_skipped": 5
+ },
+ "fieldNames": [
+  "addr",
+  "year",
+  "series",
+  "family",
+  "archetype",
+  "floors",
+  "height",
+  "minHeight",
+  "roofHeight",
+  "roofLevels",
+  "material",
+  "colour",
+  "roofShape",
+  "roofMaterial",
+  "roofColour",
+  "name",
+  "use"
+ ],
+ "unique_matches": {
+  "unique_address_keys": 117444,
+  "unique_with_address_or_series": 123203,
+  "note": "computed below"
+ },
+ "unmatched_count": {
+  "buildings_without_source_match": 0,
+  "no_address": 73784
+ },
+ "duplicates_count": {
+  "duplicate_stable_ids": 0,
+  "duplicate_geometry_hash_groups": 60,
+  "duplicate_geometry_extra_records": 60
+ },
+ "conflicts_count": {
+  "multi_series_unresolved": 2460
+ },
+ "exclusions_count": {
+  "baseline_buildings_not_exported": 0,
+  "raw_too_small_or_building_no": 2102
+ },
+ "inferred_count": {
+  "proposal_items": 198951,
+  "archetype_derived": 198951
+ },
+ "per_source_contributions": {
+  "openstreetmap": {
+   "contribution": "all factual fields & stable ids & geometry join",
+   "prov_fields": 948439,
+   "prov_evidence": {
+    "source-reported": 645220,
+    "derived": 300134,
+    "measured": 3085
+   }
+  },
+  "moscow_open_data": {
+   "status": "evaluated_not_integrated_into_profiles",
+   "dataset_rows": 69017,
+   "note": "public CC BY 4.0 infrastructure sample downloaded (D08/D09); not wired into building profiles in this export"
+  }
+ },
+ "size_impact": {
+  "baseline_world_tile_bytes": 94823667,
+  "export_tile_bytes": 302803819,
+  "export_manifest_bytes": null,
+  "delta_tile_bytes": 207980152,
+  "note": "sidecar export duplicates no geometry; added fields live in items only"
+ }
+}

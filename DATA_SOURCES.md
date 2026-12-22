@@ -1,23 +1,35 @@
 # DATA SOURCES & PROVENANCE
 
-All integrated data are open-licensed. Inferred geometry is clearly marked.
+Updated 2026-12-22 for BIKE MOSCOW 2.0 Phase 0A. Machine-readable register and per-source evidence: [docs/data/SOURCE_REGISTER_V2.md](docs/data/SOURCE_REGISTER_V2.md) + [data/enrichment/source_register.json](data/enrichment/source_register.json) (snapshot 2026-12-22).
 
-| Dataset | Source / access | Retrieved | Licence | Use | Integration |
+## Integrated and staged for v2
+
+| Dataset | Source / access | Snapshot | Licence | Licence / attribution requirement | Status and use |
 |---|---|---|---|---|---|
-| OpenStreetMap (Moscow extract) | BBBike city extract https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf | 2026-12-22; extract timestamp 2026-12-19 | ODbL 1.0 — © OpenStreetMap contributors | Buildings, roads, footpaths, water polygons, parks, trees seeds, metro/POI names | **Integrated** via `tools/geo/build_world.py` |
-| SRTM 1 arc-second elevation | AWS elevation tiles `https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz` | 2026-12-22 | Public domain (NASA SRTM); tile packaging by Mapzen/Tilezen | Terrain height field | **Integrated** via `tools/geo/build_world.py` |
-| Overture Maps | https://overturemaps.org / AWS open data | not ingested | CDLA-Permissive-2.0 per dataset | Possible future building height enrichment | Evaluated only: see docs/data/OVERTURE.md |
-| Moscow Open Data | https://data.mos.ru | not ingested | varies per dataset | Possible building/POI enrichment | Evaluated only: see docs/data/MOSCOW_OPEN_DATA.md |
-| Wikidata | https://www.wikidata.org | not ingested | CC0 | Landmark coordinate cross-check | Coordinates used for orientation only, hand-curated |
-| Wikimedia Commons | https://commons.wikimedia.org | not ingested | varies | Reference only | No images or models copied |
+| OpenStreetMap — BBBike Moscow extract | https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf | retrieved 2026-12-22; OSM header timestamp 2026-12-19T00:00:00Z; sha256 518ee6f0…d293c9 | **ODbL 1.0** — © OpenStreetMap contributors, https://www.openstreetmap.org/copyright | attribution, licence notice and share-alike for a Derivative Database; https://osmfoundation.org/wiki/Licence/Attribution_Guidelines | **integrated** — baseline world tiles and 2.0 enrichment sidecar (all 198,951 profiles) |
+| NASA SRTM 1″ N55E037 via AWS elevation-tiles-prod / Tilezen | https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz; tile attribution https://github.com/tilezen/joerd/blob/master/docs/attribution.md | 2026-12-22; sha256 63c60939…88aba | public domain (NASA SRTM) | Elevation: NASA SRTM 1-arcsecond N55E037, public domain; **SRTM data courtesy of the U.S. Geological Survey**; tile source AWS Open Data Terrain Tiles / Tilezen — https://github.com/tilezen/joerd/blob/master/docs/attribution.md | **integrated** terrain height field |
+| Overture Maps — buildings theme, release 2026-12-16.0 | https://docs.overturemaps.org/ ; https://stac.overturemaps.org/2026-12-16.0/buildings/building/collection.json | release 2026-12-16.0, schema 2.1.0, OSM cut-off 2026-12-04 | **ODbL 1.0** (buildings theme; *not* CDLA-Permissive) | © OpenStreetMap contributors, Overture Maps Foundation + source credits (docs/data/OVERTURE.md §2) | **evaluated, not ingested** — 732 OSM vs 850 Overture objects, 0 new field values (D18) |
+| Moscow Open Data portal (data.mos.ru) | https://data.mos.ru ; portal terms https://data.mos.ru/terms ; CC BY 4.0 https://creativecommons.org/licenses/by/4.0/deed.ru | portal footer / locale fetched 2026-12-22; datasets have weekly/monthly update dates | **CC BY 4.0** portal-wide (attribution + licence link + indication of changes) | «Данные: Портал открытых данных Правительства Москвы, data.mos.ru, набор … (ссылка), CC BY 4.0» | **downloaded, staged, not in profiles** — 11 public CSV datasets / 69,017 rows (D08); 14,890 world-metre records previewed (D09); not yet wired |
+| Wikidata | https://www.wikidata.org ; https://www.wikidata.org/wiki/Wikidata:Copyright | live pages 2026-12-22 | CC0 1.0 for structured data (main/Property/Lexeme/EntitySchema namespaces); other namespaces CC BY-SA 3.0 | reference only; no dataset dump stored | **reference-only** (D13: 45 QIDs) |
+| Wikimedia Commons | https://commons.wikimedia.org ; https://commons.wikimedia.org/wiki/Commons:Licensing | live pages 2026-12-22 | per-file free licence (e.g. CC BY / CC BY-SA / CC0) | verify each file page; attribution + share-alike per licence | **reference-only** — no images downloaded/copied (D13: 163 sampled file records) |
+| Mapillary | https://www.mapillary.com ; https://www.mapillary.com/terms | Terms of Use effective 2024-02-15; accessed 2026-12-22 | User Content CC BY-SA 4.0 by default (unless indicated otherwise) | per-image creator/date/licence; no scraping | **reference-only**; API OAuth token unavailable, no images copied |
+| KartaView | https://kartaview.org ; https://kartaview.org/terms | terms last modified 2025-06-17; accessed 2026-12-22 | CC BY-SA 4.0 (street images/spatial data); code MIT | credit © Grab and KartaView Contributors | **reference-only** (D14: 54 photos metadata, 0 copied) |
+| PastVu | https://pastvu.com ; rules https://docs.pastvu.com/rules | rules edition 17.11.2025; accessed 2026-12-22 | No open licence for user images — personal non-commercial use; commercial needs rightsholder permission | per-image author/rightsholder; no reuse as textures | **reference-only** (D14: 14 metadata records, 0 copied) |
+| Copernicus DEM GLO-30 (COP-DEM-GLO-30-F) | https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM | licence issue 2025-02-21; checked 2026-12-22 | Copernicus DEM GLO-30 free licence (not public domain) | attribution notices required | **evaluated, not ingested** (D16) |
 
-## Landmark models
-All landmark 3D models are original procedural geometry created in this repository. Positions come from OpenStreetMap footprints/Nominatim geocoding and public geographic knowledge. Shapes are simplified, inferred representations — not surveyed models.
+**Derived database terms.** The OpenStreetMap-derived world tiles, terrain, search and v2 enrichment sidecar form a Derivative Database offered under **ODbL 1.0**; attribution and share-alike apply. The licence verdicts and evidence snapshot date (2026-12-22) are in the source register above. No proprietary tiles, imagery or paid APIs are used. Moscow Open Data, if later integrated into runtime layers, must carry the portal-wide CC BY 4.0 attribution and dataset-specific version/date. No Overture, Moscow Open Data or Copernicus DEM data is claimed as integrated in profiles yet.
+
+## Where the v2 data came from
+
+- `data/enrichment/export/v2/` — building enrichment sidecar (all factual fields from OSM; see [docs/data/DATA_ENRICHMENT.md](docs/data/DATA_ENRICHMENT.md)).
+- `data/raw/mos_open/` — public data.mos.ru CSV samples (D08, CC BY 4.0) plus manifest/README; `data/enrichment/mos_open_layer_preview.json` (D09). Staged only.
+- `data/enrichment/series_catalogue.json`, `series_alias_map.json`, `architecture_features.json` — D10/D11/D15 derived series/reference catalogues; their 22+ public sources are recorded in those files and in SOURCE_REGISTER_V2.md. No external photos or assets are copied.
+- D18 `OVERTURE_V2_COMPARISON.md`, D04 `HOUSING_REGISTRIES_V2.md`, D16 `ELEVATION_IMAGERY_V2.md`, D17 `VEGETATION_SOURCES.md`, D14 `STREET_IMAGERY_SOURCES.md` hold the evaluated/rejected evidence.
+
+## Landmark models and honesty rules
+
+All landmark 3D models, facade textures, UI graphics and procedural decorations are original code — not copied assets and not survey reconstructions. Positions come from OSM/public coordinates and are approximate. The v2 profiles separate measured, source-reported, derived and inferred (proposal) values; missing facts stay absent. `height_source` in stats distinguishes measured OSM heights / levels estimates / deterministic fallback; the v2 `height` field excludes fallback. Ground-level details (trees, furniture, procedural facades) are inferred decoration.
 
 ## Licence text
-Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) https://www.openstreetmap.org/copyright. SRTM elevation: NASA/USGS, public domain. The application code is original and dedicated to the project.
 
-## Honest provenance rules
-- `height_source` in preprocessed stats distinguishes measured OSM heights/levels from inferred defaults.
-- Ground-level details (trees, furniture, roofs, facade patterns) are procedural and seeded by position, not claimed as measured.
-- No proprietary tiles, imagery or paid APIs are used.
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright. SRTM elevation is public domain (NASA/USGS); SRTM data courtesy of the U.S. Geological Survey; tile packaging via AWS Open Data Terrain Tiles / Tilezen (https://github.com/tilezen/joerd/blob/master/docs/attribution.md). ODbL-derived world tiles are offered under ODbL 1.0. Application code is original. [data/enrichment/source_register.json](data/enrichment/source_register.json) is the machine-readable register of all evaluated sources.

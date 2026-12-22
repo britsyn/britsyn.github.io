@@ -1,0 +1,863 @@
+{
+  "schema": "bike-moscow-input-integrity-v1",
+  "v": 1,
+  "generated_at": "2026-12-22T13:58:35Z",
+  "timezone": "UTC",
+  "agent": "data-raw-integrity",
+  "task_id": "task-27",
+  "phase": "0A",
+  "scope": "Read-only verification of existing raw inputs and manifest inputs; source URL and licence reference inventory as of snapshot. No source, renderer, tile or build changes.",
+  "verdict": {
+    "raw_inputs_vs_manifest": "PASS",
+    "manifest_release_hash": "FAIL",
+    "summary": "Both raw inputs match public/world/manifest.json inputs byte-for-byte (sizes and SHA-256). One manifest mismatch remains: manifest.releaseHash/hash is stale after the post-build search.json patch (KNOWN_ISSUES.md K-014); it does not affect raw-input provenance. No blockers for raw-input integrity; a release-hash gate would fail until fixed.",
+    "blockers": [],
+    "flags": [
+      "manifest.releaseHash mismatch (declared sha256:31e64f5e… vs recomputed sha256:a5fb48e1…)",
+      "data/processed/stats.json and validation.json are stale after the search patch"
+    ]
+  },
+  "raw_inputs": {
+    "pbf": {
+      "id": "osm_pbf",
+      "role": "OpenStreetMap source extract (BBBike Moscow city extract)",
+      "path": "data/raw/Moscow.osm.pbf",
+      "manifest_expected": {
+        "name": "Moscow.osm.pbf",
+        "bytes": 85994364,
+        "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9"
+      },
+      "actual": {
+        "bytes": 85994364,
+        "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+        "mtime_utc": "2026-12-22T11:25:48.682Z",
+        "birthtime_utc": "2026-12-22T11:24:57.819Z",
+        "git_tracked": false
+      },
+      "comparison": {
+        "name": true,
+        "bytes": true,
+        "sha256": true,
+        "all_match": true
+      },
+      "header": {
+        "reader": "pyosmium osmium.io.Reader('data/raw/Moscow.osm.pbf').header()",
+        "format": "OSM PBF (OSMHeader block)",
+        "timestamp_utc": "2026-12-19T00:00:00Z",
+        "osmosis_replication_timestamp_utc": "2026-12-19T00:00:00Z",
+        "generator": "https://download.BBBike.org",
+        "bounds": {
+          "minLon": 37.322,
+          "minLat": 55.566,
+          "maxLon": 37.881,
+          "maxLat": 55.916
+        },
+        "has_multiple_object_versions": false,
+        "version_string": "",
+        "writingprogram": "",
+        "osmosis_replication_sequence_number": "",
+        "osmosis_replication_url": ""
+      },
+      "version": "BBBike Moscow extract; OSM header timestamp 2026-12-19T00:00:00Z; no explicit dataset version string in the header",
+      "provenance": {
+        "source_url": "https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf",
+        "source_page": "https://download.bbbike.org/osm/bbbike/Moscow/",
+        "licence": "ODbL 1.0 — © OpenStreetMap contributors",
+        "licence_url": "https://www.openstreetmap.org/copyright",
+        "retrieved_per_docs": "2026-12-22 (DATA_SOURCES.md:7)",
+        "declared_extract_date": "2026-12-19 (DATA_SOURCES.md:7; public/world/attribution.txt:7; PBF header timestamp)",
+        "documents": [
+          "DATA_SOURCES.md:7,18",
+          "public/world/attribution.txt:4-8",
+          "public/world/manifest.json inputs.pbf + license",
+          "tools/geo/build_world.py:974-978",
+          "ASSET_LICENSES.md:6",
+          "DECISIONS.md:8"
+        ]
+      },
+      "notes": "data/raw/ is gitignored (.gitignore), so the file has no git blob hash; the manifest SHA-256 is the in-repo trust anchor. mtime/birthtime are local filesystem evidence of acquisition (retrieved 2026-12-22 per DATA_SOURCES.md)."
+    },
+    "dem": {
+      "id": "srtm_hgt",
+      "role": "NASA SRTM 1-arc-second elevation tile N55E037",
+      "path": "data/raw/N55E037.hgt.gz",
+      "manifest_expected": {
+        "name": "N55E037.hgt.gz",
+        "bytes": 4975519,
+        "sha256": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba"
+      },
+      "actual": {
+        "bytes": 4975519,
+        "sha256": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba",
+        "mtime_utc": "2026-12-22T11:27:43.289Z",
+        "birthtime_utc": "2026-12-22T11:27:34.341Z",
+        "git_tracked": false
+      },
+      "comparison": {
+        "name": true,
+        "bytes": true,
+        "sha256": true,
+        "all_match": true
+      },
+      "gzip": {
+        "filename": "N55E037.hgt",
+        "header_mtime_unix": 1461717714,
+        "header_mtime_utc": "2016-04-27T00:41:54Z",
+        "crc_test": "gzip -t exit 0"
+      },
+      "decompressed": {
+        "bytes": 25934402,
+        "sha256": "6e4e81a3758c2901ec9fe9d67acda634503d3c923e4eeef2178be653303c56d8",
+        "hgt_side": 3601,
+        "samples": 12967201,
+        "dtype": "int16 big-endian (HGT)",
+        "min_m": 100,
+        "max_m": 264,
+        "mean_m": 175.02,
+        "nodata_value": -32768,
+        "nodata_samples": 0,
+        "coverage": {
+          "north": 56,
+          "south": 55,
+          "west": 37,
+          "east": 38
+        }
+      },
+      "cross_checks": {
+        "terrain_json": "public/world/terrain.json",
+        "terrain_hgtSize": 3601,
+        "terrain_width": 257,
+        "terrain_height": 257,
+        "terrain_bytes": 396744,
+        "terrain_minHeight": 108.4,
+        "terrain_maxHeight": 260.5,
+        "terrain_meanHeight": 161.95,
+        "terrain_source": "NASA SRTM 1-arcsecond N55E037 (public domain), area-averaged around 257x257 nodes; raw sea-level metres; row-major north-to-south",
+        "stats_voidSamplesInHgt": 0,
+        "stats_voidNodesFilled": 0,
+        "all_consistent": true
+      },
+      "version": "SRTM 1-arcsecond N55E037 (3601x3601 int16 HGT); gzip header mtime 2016-04-27T00:41:54Z; retrieved 2026-12-22 per DATA_SOURCES.md",
+      "provenance": {
+        "source_url": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz",
+        "licence": "Public domain (NASA SRTM); tile packaging by AWS elevation-tiles-prod / Mapzen-Tilezen",
+        "retrieved_per_docs": "2026-12-22 (DATA_SOURCES.md:8)",
+        "documents": [
+          "DATA_SOURCES.md:8,18",
+          "public/world/attribution.txt:10-11",
+          "public/world/manifest.json inputs.dem + license",
+          "tools/geo/build_world.py:974-978",
+          "ASSET_LICENSES.md:7",
+          "public/world/terrain.json source"
+        ]
+      },
+      "notes": "Decompressed size = 3601*3601*2 bytes exactly; 0 no-data cells. terrain.json is a 257x257 area-averaged resampling, so its min/max/mean differ from raw cell extrema by design."
+    }
+  },
+  "manifest": {
+    "path": "public/world/manifest.json",
+    "bytes": 170196,
+    "sha256": "471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3",
+    "generated": "2026-12-22T11:59:41Z",
+    "file_mtime_utc": "2026-12-22T12:01:21.904Z",
+    "v": 1,
+    "tileSize": 1024,
+    "tiles_declared": 1404,
+    "tile_files_on_disk": 1404,
+    "hash": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+    "releaseHash": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+    "inputs": {
+      "pbf": {
+        "name": "Moscow.osm.pbf",
+        "bytes": 85994364,
+        "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9"
+      },
+      "dem": {
+        "name": "N55E037.hgt.gz",
+        "bytes": 4975519,
+        "sha256": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba"
+      }
+    },
+    "inputs_match_raw": true,
+    "coverage": {
+      "minLat": 55.566,
+      "maxLat": 55.916,
+      "minLon": 37.322,
+      "maxLon": 37.881
+    },
+    "license": "ODbL-1.0 for OpenStreetMap-derived data; SRTM elevation is public domain (NASA/USGS)",
+    "attribution": "© OpenStreetMap contributors · ODbL · SRTM/NASA",
+    "working_tree_equals_HEAD": true,
+    "dist_manifest_identical": true,
+    "dist_world_recomputed_release_hash": "sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c"
+  },
+  "release_hash_verification": {
+    "algorithm_source": "tools/geo/validate_world.py:60-74 compute_release_hash",
+    "algorithm": "sha256('BIKE MOSCOW world release v1' + NUL + for each manifest-ordered tile: filename + NUL + tile bytes + for terrain.json, search.json, overview.png, attribution.txt: NUL + name + NUL + bytes)",
+    "declared": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+    "recomputed_public": "sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c",
+    "recomputed_dist": "sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c",
+    "match": false,
+    "payload_changed_after_manifest": {
+      "file": "public/world/search.json",
+      "sha256": "28902b8b5d3695ea8c18ebdf6f7802746cbc90387053c64961f3ac5d1d00583a",
+      "bytes": 489821,
+      "mtime_utc": "2026-12-22T13:26:56.502Z",
+      "commit": "0481b43 (2026-12-22 16:34:31 +0300) 'data: geography 14/14, coverage audit, deterministic fingerprint check, streaming soak'",
+      "note": "commit 0481b43 changed public/world/search.json and added tools/geo/patch_search_extent.py, but did not change public/world/manifest.json or data/processed/validation.json"
+    },
+    "known_issue": "KNOWN_ISSUES.md:39 K-014 — 'Manifest releaseHash is from the geodata pipeline before manual search UI filter.'",
+    "impact": "Raw input values and manifest.inputs remain valid. Any gate that requires manifest.releaseHash to equal the current payload hash will FAIL. Do not use releaseHash as the current-release fingerprint until manifest/validation are regenerated (or the exception is explicitly accepted)."
+  },
+  "checks": [
+    {
+      "id": "raw.pbf.exists",
+      "expected": "data/raw/Moscow.osm.pbf exists",
+      "actual": "exists, 85,994,364 B",
+      "result": "PASS"
+    },
+    {
+      "id": "raw.pbf.bytes",
+      "expected": 85994364,
+      "actual": 85994364,
+      "result": "PASS"
+    },
+    {
+      "id": "raw.pbf.sha256",
+      "expected": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+      "actual": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+      "result": "PASS"
+    },
+    {
+      "id": "raw.dem.exists",
+      "expected": "data/raw/N55E037.hgt.gz exists",
+      "actual": "exists, 4,975,519 B",
+      "result": "PASS"
+    },
+    {
+      "id": "raw.dem.bytes",
+      "expected": 4975519,
+      "actual": 4975519,
+      "result": "PASS"
+    },
+    {
+      "id": "raw.dem.sha256",
+      "expected": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba",
+      "actual": "63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.inputs.pbf.name",
+      "expected": "Moscow.osm.pbf",
+      "actual": "Moscow.osm.pbf",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.inputs.dem.name",
+      "expected": "N55E037.hgt.gz",
+      "actual": "N55E037.hgt.gz",
+      "result": "PASS"
+    },
+    {
+      "id": "pbf.header.timestamp",
+      "expected": "2026-12-19T00:00:00Z (matches DATA_SOURCES.md / attribution)",
+      "actual": "2026-12-19T00:00:00Z",
+      "result": "PASS"
+    },
+    {
+      "id": "pbf.header.bbox",
+      "expected": "manifest.coverage 37.322..37.881 lon, 55.566..55.916 lat",
+      "actual": "box 37.3220000/55.5660000 37.8810000/55.9160000",
+      "result": "PASS"
+    },
+    {
+      "id": "pbf.header.generator",
+      "expected": "BBBike generator",
+      "actual": "https://download.BBBike.org",
+      "result": "PASS"
+    },
+    {
+      "id": "dem.gzip.crc",
+      "expected": "gzip -t exit 0",
+      "actual": "gzip -t exit 0",
+      "result": "PASS"
+    },
+    {
+      "id": "dem.decompressed_bytes",
+      "expected": 25934402,
+      "actual": 25934402,
+      "result": "PASS"
+    },
+    {
+      "id": "dem.hgt.dimensions",
+      "expected": "3601x3601 == terrain.json hgtSize",
+      "actual": "3601x3601; terrain.hgtSize=3601",
+      "result": "PASS"
+    },
+    {
+      "id": "dem.hgt.nodata",
+      "expected": "0 void samples == stats.terrain.voidSamplesInHgt",
+      "actual": 0,
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.tile_count",
+      "expected": "manifest.tiles.length == tile files on disk",
+      "actual": "1404 == 1404",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.generated_after_raw_acquisition",
+      "expected": "manifest.generated 11:59:41Z > raw mtimes 11:25:48Z / 11:27:43Z",
+      "actual": "2026-12-22T11:59:41Z",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.hash_equals_releaseHash",
+      "expected": "hash == releaseHash",
+      "actual": "both = sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.inputs_match_raw",
+      "expected": "6/6 input fields (name, bytes, sha256 for pbf and dem)",
+      "actual": "6/6",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.bytes_matches_stats_manifestBytes",
+      "expected": 170196,
+      "actual": 170196,
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.working_tree_equals_HEAD",
+      "expected": "sha256 equals git HEAD:public/world/manifest.json",
+      "actual": "471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.dist_equals_public",
+      "expected": "dist/world identical (manifest + payload hashes; same recomputed release hash)",
+      "actual": "manifest identical sha; terrain/search/overview/attribution identical; recomputed hash equal",
+      "result": "PASS"
+    },
+    {
+      "id": "manifest.releaseHash.recomputes",
+      "expected": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+      "actual": "sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c",
+      "result": "FAIL"
+    },
+    {
+      "id": "derived.stats.searchBytes_current",
+      "expected": 489821,
+      "actual": 489812,
+      "result": "STALE"
+    },
+    {
+      "id": "derived.validation.hash_fresh",
+      "expected": "computed release hash equals current payload",
+      "actual": "claims match=true with old computed sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+      "result": "STALE"
+    }
+  ],
+  "check_summary": {
+    "total": 25,
+    "pass": 22,
+    "fail": 1,
+    "stale": 2
+  },
+  "mismatches_vs_manifest": [
+    {
+      "id": "manifest.releaseHash",
+      "severity": "medium",
+      "manifest_field": "releaseHash (and hash)",
+      "declared": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+      "actual": "sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c",
+      "match": false,
+      "affects_raw_inputs": false,
+      "cause": "public/world/search.json was patched after the manifest was generated (search.json mtime 2026-12-22T13:26:56Z; commit 0481b43), and manifest.releaseHash / hash and data/processed/validation.json were not regenerated.",
+      "evidence": [
+        "manifest.generated = 2026-12-22T11:59:41Z; manifest file mtime = 2026-12-22T12:01:21Z",
+        "public/world/search.json mtime = 2026-12-22T13:26:56Z; sha256 28902b8b5d3695ea8c18ebdf6f7802746cbc90387053c64961f3ac5d1d00583a",
+        "git show --stat 0481b43: public/world/search.json changed, manifest.json and data/processed/validation.json not changed",
+        "KNOWN_ISSUES.md:39 K-014 documents the same condition",
+        "data/processed/validation.json hash block still records computed == declared == sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589 with match=true"
+      ],
+      "recommendation": "Regenerate manifest.releaseHash (and validation.json hash block / stats sizes) after the search patch, or carry an explicit D20 exemption referencing K-014. No change made in this read-only task."
+    }
+  ],
+  "stale_derived_reports": [
+    {
+      "path": "data/processed/validation.json",
+      "generated": "2026-12-22T12:01:42Z",
+      "status": "STALE",
+      "claim": "hash.match = true; computed = declared = sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589; ok = true, 0 errors, 0 warnings",
+      "observed": "recomputed release hash is sha256:a5fb48e111aa19a9d8a1e06bee1593209ad9f349d73860a96a2593f47191504c",
+      "reason": "generated 12:01:42Z, before search.json patch at 13:26:56Z"
+    },
+    {
+      "path": "data/processed/stats.json",
+      "generated": "2026-12-22T11:59:41Z",
+      "status": "STALE",
+      "claim": "sizes.searchBytes = 489812; sizes.totalBytes = 100257357",
+      "observed": "current search.json = 489821 bytes; same total formula would be 100257366 (+9 bytes)",
+      "reason": "stats snapshot predates the search.json patch"
+    }
+  ],
+  "source_reference_inventory": {
+    "scan_method": "Python regex over text files (.md, .json, .txt, .py, .mjs, .ts, .html, .yml, .yaml, .log) excluding node_modules, .venv, .git, .cache, .npm-cache, dist, research, playwright-report, test-results and public/world/tiles. Source-related = data/source/licence domains; tooling/deployment/test URLs excluded.",
+    "snapshot_utc": "2026-12-22T13:58:35Z",
+    "files_scanned": 191,
+    "unique_http_urls_total": 235,
+    "source_related_unique_urls": 89,
+    "excluded_url_count": 146,
+    "excluded_domains_top": {
+      "registry.npmjs.org": 101,
+      "127.0.0.1:4173": 64,
+      "britsyn.github.io": 24,
+      "opencollective.com": 13,
+      "developers.cloudflare.com": 3,
+      "docs.github.com": 3,
+      "vercel.com": 3,
+      "localhost:4173": 2,
+      "api.github.com": 2,
+      "www.netlify.com": 2,
+      "localhost:5173": 1,
+      "tidelift.com": 1,
+      "app.netlify.com": 1,
+      "api.netlify.com": 1,
+      "trycloudflare.com": 1,
+      "docs.netlify.com": 1
+    },
+    "status_legend": {
+      "integrated": "appears in the active v1 pipeline / release data",
+      "evaluated-not-ingested": "documented evaluation only; not used by the pipeline",
+      "investigation-target-only": "mentioned in MASTER_GOAL_V2.md as a source to investigate; no local evaluation or data in repo",
+      "reference-study": "non-data product reference; no assets copied"
+    },
+    "sources": [
+      {
+        "id": "openstreetmap",
+        "name": "OpenStreetMap — BBBike Moscow city extract",
+        "status": "integrated",
+        "licence": "ODbL 1.0 — © OpenStreetMap contributors",
+        "licence_refs": [
+          "ODbL 1.0 / Open Database License",
+          "https://www.openstreetmap.org/copyright"
+        ],
+        "urls": [
+          "https://download.bbbike.org/osm/bbbike/Moscow/",
+          "https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf",
+          "https://wiki.openstreetmap.org/wiki/RU:Key:design:ref",
+          "https://www.openstreetmap.org/copyright"
+        ],
+        "documents": [
+          "DATA_SOURCES.md",
+          "public/world/attribution.txt",
+          "public/world/manifest.json",
+          "tools/geo/build_world.py",
+          "ASSET_LICENSES.md",
+          "README.md",
+          "DECISIONS.md",
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "buildings, roads, footpaths, water polygons, parks, tree seeds, metro/POI names",
+        "notes": "Integrated via tools/geo/build_world.py. OSM wiki design:ref page is guidance for series/design:ref work, not a data source."
+      },
+      {
+        "id": "srtm",
+        "name": "NASA SRTM 1-arc-second elevation — N55E037",
+        "status": "integrated",
+        "licence": "Public domain (NASA SRTM / NASA-USGS); gzip tile packaging by AWS elevation-tiles-prod / Mapzen-Tilezen",
+        "licence_refs": [
+          "public domain (NASA/USGS)",
+          "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz"
+        ],
+        "urls": [
+          "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz"
+        ],
+        "documents": [
+          "DATA_SOURCES.md",
+          "public/world/attribution.txt",
+          "public/world/manifest.json",
+          "public/world/terrain.json",
+          "data/processed/stats.json",
+          "tools/geo/build_world.py",
+          "tools/geo/terrain.py",
+          "README.md",
+          "ASSET_LICENSES.md"
+        ],
+        "used_for": "terrain height field (257x257 resampled grid)",
+        "notes": "Public domain per DATA_SOURCES.md and attribution.txt; no licence URL is recorded for SRTM in repo."
+      },
+      {
+        "id": "overture",
+        "name": "Overture Maps — buildings theme, release 2026-12-16.0",
+        "status": "evaluated-not-ingested",
+        "licence": "Buildings theme: ODbL-1.0 (per docs/data/OVERTURE.md); places theme: CDLA-Permissive-2.0/Apache-2.0. Attribution: © OpenStreetMap contributors, Overture Maps Foundation + source credits (Esri CC BY 4.0, Microsoft ODbL, Google Open Buildings CC BY 4.0, Zenodo CC BY 4.0, IGN España CC BY 4.0, USGS 3DEP, City of Vancouver OGL).",
+        "licence_refs": [
+          "ODbL-1.0 (buildings theme)",
+          "CDLA-Permissive-2.0 (mentioned; not the buildings theme)",
+          "CC BY 4.0 source credits",
+          "OGL source credit"
+        ],
+        "urls": [
+          "https://docs.overturemaps.org/",
+          "https://docs.overturemaps.org/attribution/",
+          "https://docs.overturemaps.org/blog/2026/12/16/release-notes/",
+          "https://docs.overturemaps.org/getting-data/",
+          "https://docs.overturemaps.org/getting-data/cloud-sources/",
+          "https://docs.overturemaps.org/getting-data/duckdb/",
+          "https://docs.overturemaps.org/getting-data/overturemaps-py/",
+          "https://docs.overturemaps.org/guides/buildings/",
+          "https://docs.overturemaps.org/release-calendar/",
+          "https://docs.overturemaps.org/schema/reference/buildings/building/",
+          "https://docs.overturemaps.org/schema/reference/buildings/building_part/",
+          "https://github.com/OvertureMaps/schema/releases/download/overture-schema-v2.1.0/overture-schema.json",
+          "https://opendatacommons.org/licenses/odbl/",
+          "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=buildings/type=building/",
+          "https://overturemaps-us-west-2.s3.us-west-2.amazonaws.com/release/2026-12-16.0/theme=buildings/type=building/part-00438-f319fed5-a88b-5ced-8ccc-8f96fd9ce1b5-c000.zstd.parquet",
+          "https://overturemaps.org",
+          "https://overturemapswestus2.blob.core.windows.net/release/2026-12-16.0/theme=buildings/type=building/",
+          "https://stac.overturemaps.org/2026-12-16.0/buildings/building/00438/00438.json",
+          "https://stac.overturemaps.org/2026-12-16.0/buildings/building/collection.json",
+          "https://stac.overturemaps.org/2026-12-16.0/buildings/building_part/collection.json",
+          "https://stac.overturemaps.org/2026-12-16.0/buildings/catalog.json",
+          "https://stac.overturemaps.org/2026-12-16.0/catalog.json",
+          "https://stac.overturemaps.org/2026-12-16.0/collections.parquet",
+          "https://stac.overturemaps.org/catalog.json"
+        ],
+        "identifiers": [
+          "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/*.parquet"
+        ],
+        "documents": [
+          "docs/data/OVERTURE.md",
+          "DATA_SOURCES.md",
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "evaluation only; no Overture data ingested (DECISIONS.md D-010)",
+        "notes": "DATA_SOURCES.md:9 currently says 'CDLA-Permissive-2.0 per dataset'; docs/data/OVERTURE.md:16-18 says that is incorrect for the buildings theme and must be ODbL-1.0 before integration."
+      },
+      {
+        "id": "moscow_open_data",
+        "name": "Moscow Open Data portal (data.mos.ru) — evaluated datasets + API/catalogue",
+        "status": "evaluated-not-ingested",
+        "licence": "CC BY 4.0 portal-wide (per docs/data/MOSCOW_OPEN_DATA.md:13-15); attribution required; no per-dataset licence field found",
+        "licence_refs": [
+          "CC BY 4.0",
+          "https://creativecommons.org/licenses/by/4.0/deed.ru"
+        ],
+        "urls": [
+          "https://apidata.mos.ru/v1",
+          "https://apidata.mos.ru/v1/datasets",
+          "https://creativecommons.org/licenses/by/4.0/deed.ru",
+          "https://data.gov.ru/normative_base",
+          "https://data.mos.ru",
+          "https://data.mos.ru/api/v2/odata/datasets/1465",
+          "https://data.mos.ru/api/v2/odata/datasets/2941",
+          "https://data.mos.ru/api/v2/odata/datasets/530",
+          "https://data.mos.ru/api/v2/odata/datasets/60562",
+          "https://data.mos.ru/api/v2/odata/datasets/search",
+          "https://data.mos.ru/api/v2/odata/datasets/{id}",
+          "https://data.mos.ru/assets/locale/ru-RU.json",
+          "https://data.mos.ru/developers",
+          "https://data.mos.ru/developers/documentation",
+          "https://data.mos.ru/opendata",
+          "https://data.mos.ru/opendata/1344",
+          "https://data.mos.ru/opendata/1465",
+          "https://data.mos.ru/opendata/2044",
+          "https://data.mos.ru/opendata/2045",
+          "https://data.mos.ru/opendata/2069",
+          "https://data.mos.ru/opendata/2265",
+          "https://data.mos.ru/opendata/2624",
+          "https://data.mos.ru/opendata/2941",
+          "https://data.mos.ru/opendata/530",
+          "https://data.mos.ru/opendata/60562",
+          "https://data.mos.ru/opendata/60869",
+          "https://data.mos.ru/opendata/61223",
+          "https://data.mos.ru/opendata/613",
+          "https://data.mos.ru/opendata/614",
+          "https://data.mos.ru/opendata/62059",
+          "https://data.mos.ru/opendata/624",
+          "https://data.mos.ru/opendata/62601",
+          "https://data.mos.ru/opendata/62603",
+          "https://data.mos.ru/opendata/62662",
+          "https://data.mos.ru/opendata/64026",
+          "https://data.mos.ru/opendata/64061",
+          "https://data.mos.ru/opendata/745",
+          "https://data.mos.ru/opendata/752",
+          "https://data.mos.ru/opendata/897",
+          "https://data.mos.ru/opendata/916",
+          "https://data.mos.ru/opendata/981",
+          "https://data.mos.ru/opendata/{id}",
+          "https://data.mos.ru/opendata/{id}/passport",
+          "https://data.mos.ru/terms",
+          "https://github.com/MaxOvcharov/DataMosAPI",
+          "https://poapi.ru/goverment-of-moscow/api-portala-otkrytyh-dannyh",
+          "https://www.mos.ru/legal/rules/"
+        ],
+        "documents": [
+          "docs/data/MOSCOW_OPEN_DATA.md",
+          "DATA_SOURCES.md",
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "evaluation only; no rows/API data ingested in v1 (DECISIONS.md D-010)",
+        "notes": "DATA_SOURCES.md:10 currently says 'varies per dataset'; docs/data/MOSCOW_OPEN_DATA.md:13-14 concludes portal-wide CC BY 4.0. API host apidata.mos.ru returned 401 without a key; internal /api/v2 endpoints were used for metadata reconnaissance only. No API key requested."
+      },
+      {
+        "id": "wikidata",
+        "name": "Wikidata",
+        "status": "reference-only",
+        "licence": "CC0",
+        "licence_refs": [
+          "CC0"
+        ],
+        "urls": [
+          "https://www.wikidata.org",
+          "https://www.wikidata.org/"
+        ],
+        "documents": [
+          "DATA_SOURCES.md",
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "landmark coordinate cross-check; hand-curated orientation use only (DATA_SOURCES.md:11)",
+        "notes": "DATA_SOURCES.md label: 'not ingested'; no Wikidata dump/query output is preserved in the repo."
+      },
+      {
+        "id": "wikimedia_commons",
+        "name": "Wikimedia Commons (incl. Category:P-44 in Moscow)",
+        "status": "reference-only",
+        "licence": "varies per file; no images or models copied",
+        "licence_refs": [
+          "varies"
+        ],
+        "urls": [
+          "https://commons.wikimedia.org",
+          "https://commons.wikimedia.org/wiki/Category:P-44_in_Moscow"
+        ],
+        "documents": [
+          "DATA_SOURCES.md",
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "permitted architectural reference candidate list (MASTER_GOAL_V2.md:999-1007)",
+        "notes": "No images downloaded or redistributed; licence is per file and must be checked before any use."
+      },
+      {
+        "id": "street_imagery",
+        "name": "Mapillary / Kartaview / PastVu",
+        "status": "investigation-target-only",
+        "licence": "not recorded in repo; varies by service/contributor",
+        "licence_refs": [],
+        "urls": [
+          "https://kartaview.org/",
+          "https://pastvu.com/",
+          "https://www.mapillary.com/"
+        ],
+        "documents": [
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "named in MASTER_GOAL_V2.md §6B.4 as street/historical imagery references to investigate",
+        "notes": "Only MASTER_GOAL_V2.md mentions these; no evaluation doc, licence verification or data exists in repo. MASTER explicitly forbids harvesting Yandex Panoramas / Google Street View."
+      },
+      {
+        "id": "landscape",
+        "name": "Copernicus DEM / NASA Earthdata / USGS EarthExplorer",
+        "status": "investigation-target-only",
+        "licence": "not recorded in repo",
+        "licence_refs": [],
+        "urls": [
+          "https://dataspace.copernicus.eu/",
+          "https://earthexplorer.usgs.gov/",
+          "https://www.earthdata.nasa.gov/"
+        ],
+        "documents": [
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "named in MASTER_GOAL_V2.md §6B.5 as elevation/landscape sources to investigate against existing SRTM",
+        "notes": "Only MASTER_GOAL_V2.md mentions these; no evaluation doc or data in repo."
+      },
+      {
+        "id": "housing_registries",
+        "name": "dom.gosuslugi.ru / dom.mingkh.ru",
+        "status": "investigation-target-only",
+        "licence": "not recorded in repo",
+        "licence_refs": [],
+        "urls": [
+          "https://dom.gosuslugi.ru/",
+          "https://dom.mingkh.ru/moskva/"
+        ],
+        "documents": [
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "named in MASTER_GOAL_V2.md §6B.1 as housing-registry sources to investigate",
+        "notes": "Only MASTER_GOAL_V2.md mentions these; no evaluation doc or data in repo."
+      },
+      {
+        "id": "reference_study",
+        "name": "bikenyc.netlify.app — interaction reference",
+        "status": "reference-study",
+        "licence": "no source code, models or assets copied (ASSET_LICENSES.md:11)",
+        "licence_refs": [
+          "no assets copied"
+        ],
+        "urls": [
+          "https://bikenyc.netlify.app/"
+        ],
+        "documents": [
+          "ASSET_LICENSES.md",
+          "MASTER_GOAL_V2.md"
+        ],
+        "used_for": "interaction ambition study only",
+        "notes": "Not a data source; no code/assets copied."
+      }
+    ],
+    "licence_references": [
+      {
+        "term": "ODbL 1.0 / Open Database License",
+        "regex_hits": 38,
+        "files": 11,
+        "where": [
+          "DATA_SOURCES.md:7,18",
+          "ASSET_LICENSES.md:6",
+          "public/world/attribution.txt:4-5",
+          "public/world/manifest.json license",
+          "README.md:72",
+          "DECISIONS.md",
+          "docs/data/OVERTURE.md",
+          "tools/geo/build_world.py",
+          "tools/geo/validate_world.py",
+          "src/config.ts",
+          "src/ui/ui.ts"
+        ],
+        "note": "Integrated OSM licence; also Overture buildings (not ingested)."
+      },
+      {
+        "term": "CDLA-Permissive-2.0",
+        "regex_hits": 3,
+        "files": 2,
+        "where": [
+          "DATA_SOURCES.md:9",
+          "docs/data/OVERTURE.md:18"
+        ],
+        "note": "DATA_SOURCES row for Overture is flagged incorrect by OVERTURE.md for the buildings theme."
+      },
+      {
+        "term": "CC BY 4.0 / Creative Commons Attribution 4.0",
+        "regex_hits": 12,
+        "files": 2,
+        "where": [
+          "docs/data/MOSCOW_OPEN_DATA.md:13-15",
+          "docs/data/OVERTURE.md:17"
+        ],
+        "note": "Moscow Open Data portal-wide; Overture source credits."
+      },
+      {
+        "term": "CC0",
+        "regex_hits": 1,
+        "files": 1,
+        "where": [
+          "DATA_SOURCES.md:11"
+        ],
+        "note": "Wikidata row."
+      },
+      {
+        "term": "public domain (NASA SRTM)",
+        "regex_hits": 12,
+        "files": 9,
+        "where": [
+          "DATA_SOURCES.md:8,18",
+          "ASSET_LICENSES.md:7",
+          "public/world/attribution.txt:10-11",
+          "public/world/manifest.json license",
+          "public/world/terrain.json source",
+          "data/processed/stats.json terrain.source",
+          "README.md:43,72",
+          "tools/geo/build_world.py",
+          "tools/geo/terrain.py"
+        ],
+        "note": "Consistent across manifest, docs, attribution and terrain metadata."
+      },
+      {
+        "term": "MIT",
+        "regex_hits": 3,
+        "files": 2,
+        "where": [
+          "ASSET_LICENSES.md:8",
+          "README.md:72"
+        ],
+        "note": "Dependency (three.js, Vite) licence; not a data source."
+      },
+      {
+        "term": "Apache-2.0",
+        "regex_hits": 3,
+        "files": 2,
+        "where": [
+          "ASSET_LICENSES.md:8",
+          "docs/data/OVERTURE.md:18"
+        ],
+        "note": "Dependency (TypeScript, Playwright-core) and Overture places-theme mention."
+      },
+      {
+        "term": "OGL",
+        "regex_hits": 1,
+        "files": 1,
+        "where": [
+          "docs/data/OVERTURE.md:17"
+        ],
+        "note": "City of Vancouver source credit in Overture attribution."
+      }
+    ],
+    "licence_inconsistencies": [
+      {
+        "id": "overture-licence-row",
+        "severity": "medium",
+        "claim_a": "DATA_SOURCES.md:9 — Overture Maps licence: 'CDLA-Permissive-2.0 per dataset'",
+        "claim_b": "docs/data/OVERTURE.md:16-18 — buildings theme is ODbL-1.0; the DATA_SOURCES.md row is 'not correct for the buildings theme' and must be corrected if ingested",
+        "status": "open (documentation); no integrated data affected (Overture not ingested)",
+        "recommended_owner": "D19 / source register"
+      },
+      {
+        "id": "moscow-open-data-licence-row",
+        "severity": "medium",
+        "claim_a": "DATA_SOURCES.md:10 — Moscow Open Data licence: 'varies per dataset'",
+        "claim_b": "docs/data/MOSCOW_OPEN_DATA.md:13-15 — portal-wide CC BY 4.0; no per-dataset licence field exists in the detail JSON",
+        "status": "open (documentation); no integrated data affected (Moscow Open Data not ingested)",
+        "recommended_owner": "D19 / source register"
+      }
+    ]
+  },
+  "evidence_files": [
+    "public/world/manifest.json",
+    "data/processed/stats.json",
+    "data/processed/validation.json",
+    "public/world/terrain.json",
+    "public/world/attribution.txt",
+    "data/raw/Moscow.osm.pbf",
+    "data/raw/N55E037.hgt.gz",
+    "DATA_SOURCES.md",
+    "ASSET_LICENSES.md",
+    "README.md",
+    "DECISIONS.md",
+    "KNOWN_ISSUES.md",
+    "docs/data/OVERTURE.md",
+    "docs/data/MOSCOW_OPEN_DATA.md",
+    "tools/geo/build_world.py",
+    "tools/geo/validate_world.py"
+  ],
+  "limitations": [
+    "No network requests were made and the raw files were not re-downloaded: this proves local bytes match the committed manifest, not that the upstream origin currently serves identical bytes.",
+    "data/raw/ is gitignored (.gitignore) and git ls-files data/raw is empty; filesystem mtime/birthtime are local acquisition evidence, while manifest.inputs SHA-256 is the in-repo trust anchor.",
+    "Release-hash recomputation uses the exact algorithm from tools/geo/validate_world.py:60-74; the mismatch is not an artifact of a different hash procedure.",
+    "URL/licence inventory is a timestamped snapshot of text files (excluding node_modules, .venv, .git, .cache, .npm-cache, dist, research and public/world/tiles); concurrent Phase 0A agents may add source references after this snapshot.",
+    "No files were modified except this task's two assigned outputs."
+  ],
+  "reproduce": [
+    "shasum -a 256 data/raw/Moscow.osm.pbf data/raw/N55E037.hgt.gz public/world/manifest.json public/world/search.json",
+    "stat -f '%N %z %Sm %SB' -t '%Y-%m-%dT%H:%M:%SZ' data/raw/Moscow.osm.pbf data/raw/N55E037.hgt.gz public/world/manifest.json public/world/search.json",
+    ".venv/bin/python -c \"import osmium; h=osmium.io.Reader('data/raw/Moscow.osm.pbf').header(); print(h.get('timestamp'), h.get('generator'), h.box())\"",
+    "gzip -t data/raw/N55E037.hgt.gz && .venv/bin/python -c \"import gzip,numpy as np; a=np.frombuffer(gzip.open('data/raw/N55E037.hgt.gz','rb').read(),dtype='>i2').reshape(3601,3601); print(a.shape,a.min(),a.max(),float(a.mean()))\"",
+    ".venv/bin/python -c \"import json,sys; sys.path.insert(0,'tools/geo'); from validate_world import compute_release_hash as f; m=json.load(open('public/world/manifest.json')); print(f('public/world',m['tiles']), m['releaseHash'])\"",
+    "node -e \"const m=require('./public/world/manifest.json'); console.log(JSON.stringify(m.inputs,null,2))\""
+  ]
+}

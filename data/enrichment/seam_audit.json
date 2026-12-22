@@ -1,0 +1,1927 @@
+{
+ "audit": "seam-audit-v2 — BIKE MOSCOW 2.0 Phase 0A",
+ "task": "task-26",
+ "generatedUTC": "2026-12-22T14:08:28Z",
+ "phase": "0A",
+ "readOnlySource": true,
+ "scope": "Cross-tile road endpoint seam mismatch recount, cause classification, worst cases, deterministic fix specification. No source, renderer, or tile files modified.",
+ "provenance": {
+  "tilesDir": "public/world/tiles",
+  "tileCount": 1404,
+  "tileSchema": 1,
+  "tileSetSha256": "bd81eb87bc11a50da1d59bc073528e364fd6a37039a1562f73af711075279f79",
+  "distTilesEqualPublic": true,
+  "manifestGenerated": "2026-12-22T11:59:41Z",
+  "pbf": "data/raw/Moscow.osm.pbf (86.0 MB, BBBike Moscow extract)",
+  "pbfWayScan": "431,945 eligible highway ways (tunnel excluded, class map as tools/geo/roads.py); candidate way = geometry within 0.75 m of boundary point",
+  "otherEvidence": [
+   "docs/agent-reports/076-streaming-audit.md",
+   "docs/agent-reports/045-road-geometry-and-asphalt.md",
+   "src/world/tileGeometry.ts:106-138 (addRoadRibbon)",
+   "tools/geo/tiles.py:151-166 (local_line, decimetre rounding)",
+   "tools/geo/build_world.py:346-376 (clip_by_rect per tile)"
+  ]
+ },
+ "definitions": {
+  "endpoint": "first or last vertex p[0]/p[-1] of each road record in a tile",
+  "boundaryEndpoint": "endpoint with local x or z in {0,1024} (1e-6 tolerance); 95,512 of 958,922 endpoints",
+  "pairing": "two boundary endpoints in 4-adjacent tiles (|dtx|+|dtz|=1) whose global coords round to the same 0.01 m key (round(tx*1024+x,2), round(tz*1024+z,2)); 47,766 pairs. Not one-to-one at multi-way points; this is the QA-076 rule that reproduces 47,766.",
+  "inwardTangent": "unit vector endpoint -> adjacent inside-tile vertex (p[1] for k=0, p[-2] for k=1); same convention as addRoadRibbon end segment",
+  "dot": "dot(tA, tB); continuous straight road => ~ -1. mismatch if dot > -0.97 (QA-076 threshold)",
+  "angleDeg": "acos(clamp(-dot)) = 180deg - angle between inward tangents; 0 = straight continuation",
+  "stubM": "min(|a endpoint - adjacent vertex|, |b endpoint - adjacent vertex|); 'clipped terminal segment length'",
+  "osmWayClass": "(a) same_way: exactly one eligible OSM way within 0.75 m and >=1 inward tangent aligns with its local direction (|dot|>0.9); (b) multi_with_same_way: >=2 ways, but at least one aligns with BOTH tangents (|dot|>0.9); (c) junction: no way aligns with both tangents. Derived from raw PBF; approximate because tile records carry no OSM way id.",
+  "edgeGapSumM": "see mismatchProfile.edgeGap.sumOfBothEdges definition"
+ },
+ "reconciliation": {
+  "qa076Reported": {
+   "pairs": 47766,
+   "mismatchDotGtMinus097": 451,
+   "ew": 241,
+   "sn": 210,
+   "shortStubLt1m": 359,
+   "sameNameClass": 36
+  },
+  "reproduced": {
+   "pairs": 47766,
+   "mismatch": 451,
+   "ew": 241,
+   "sn": 210,
+   "shortStubLt1m": 359,
+   "sameNameClass": 36,
+   "dotPositive": 12,
+   "unequalWidth": 20,
+   "sameClass": 433
+  },
+  "qa045EdgeGapReported": {
+   "gt1m": 333,
+   "gt3m": 90,
+   "meanM": 2.13,
+   "maxM": 18.5
+  },
+  "reproducedEdgeGap": {
+   "gt1m": 333,
+   "gt3m": 90,
+   "meanM": 2.1317,
+   "maxM": 18.498,
+   "medianM": 1.484,
+   "p90M": 4.014
+  },
+  "verdict": "All QA-076 and QA-045 aggregates reproduce exactly on the current 1,404-tile set (sha256 above; dist/world/tiles identical)."
+ },
+ "counts": {
+  "tiles": 1404,
+  "roads": 479461,
+  "endpoints": 958922,
+  "boundaryEndpoints": 95512,
+  "boundaryGroups": 47754,
+  "size1Groups": 87,
+  "size2Groups": 47598,
+  "multiGroups": 69,
+  "pairs": 47766,
+  "mismatch": 451,
+  "mismatchShare": 0.00944,
+  "coordinateGapAllPairsMaxM": 0.0,
+  "coordinateGapMismatchMaxM": 0.0
+ },
+ "mismatchProfile": {
+  "byBoundary": {
+   "eastWest": 241,
+   "northSouth": 210
+  },
+  "dot": {
+   "min": -0.9698,
+   "p10": -0.9627,
+   "median": -0.8961,
+   "p90": -0.2541,
+   "max": 0.7482,
+   "positive": 12
+  },
+  "angleDeg": {
+   "min": 14.1,
+   "median": 26.354,
+   "p90": 75.2786,
+   "max": 138.4,
+   "gt30": 186,
+   "gt45": 86,
+   "gt60": 65
+  },
+  "attributes": {
+   "sameNameAndClass": 36,
+   "sameClass": 433,
+   "sameWidth": 431,
+   "unequalWidth": 20,
+   "dotPositive": 12
+  },
+  "stub": {
+   "lt1m": 359,
+   "lt02m": 262,
+   "ge1m": 92,
+   "mismatchRateByMinStub": [
+    {
+     "bucket": "lt0.2",
+     "pairs": 528,
+     "mismatch": 262,
+     "rate": 0.4962
+    },
+    {
+     "bucket": "0.2to0.5",
+     "pairs": 1357,
+     "mismatch": 91,
+     "rate": 0.0671
+    },
+    {
+     "bucket": "0.5to1",
+     "pairs": 2214,
+     "mismatch": 6,
+     "rate": 0.0027
+    },
+    {
+     "bucket": "1to2",
+     "pairs": 3986,
+     "mismatch": 9,
+     "rate": 0.0023
+    },
+    {
+     "bucket": "2to5",
+     "pairs": 9209,
+     "mismatch": 22,
+     "rate": 0.0024
+    },
+    {
+     "bucket": "5to10",
+     "pairs": 9658,
+     "mismatch": 30,
+     "rate": 0.0031
+    },
+    {
+     "bucket": "10to20",
+     "pairs": 9804,
+     "mismatch": 18,
+     "rate": 0.0018
+    },
+    {
+     "bucket": "ge20",
+     "pairs": 11010,
+     "mismatch": 13,
+     "rate": 0.0012
+    }
+   ],
+   "note": "Mismatch is strongly concentrated in decimetre-quantised clip stubs: rate 49.6% for min stub <0.2 m vs 0.21% for >=1 m (235x). 262/451 (58.1%) have a <0.2 m stub; 359/451 (79.6%) have a <1 m stub."
+  },
+  "edgeGap": {
+   "definition": "sum of the two edge-join lengths for the better of the two global edge pairings, each tile using its own one-sided endpoint normal n=(tz,-tx) and half-width w/2: gapSum = min(|aL-bL|+|aR-bR|, |aL-bR|+|aR-bL|). Matches QA-045 333 / >1 m, 90 / >3 m, mean 2.13, max 18.5.",
+   "sumOfBothEdges": {
+    "mean": 2.132,
+    "median": 1.4843,
+    "p90": 4.0141,
+    "max": 18.498,
+    "gt05": 448,
+    "gt1": 333,
+    "gt2": 163,
+    "gt3": 90,
+    "gt5": 32,
+    "gt10": 4
+   },
+   "maxOfBothEdges": {
+    "mean": 1.066,
+    "median": 0.7421,
+    "p90": 2.0071,
+    "max": 9.249,
+    "gt05": 333,
+    "gt1": 163,
+    "gt2": 46,
+    "gt3": 18,
+    "gt5": 4,
+    "gt10": 0
+   },
+   "note": "QA-045 figure = sumOfBothEdges. maxOfBothEdges is a stricter per-side reading."
+  }
+ },
+ "causeEvidence": {
+  "osmWayAttribution": {
+   "same_way": {
+    "n": 189,
+    "dotPositive": 2,
+    "stubLt02": 114,
+    "stubLt1": 158,
+    "longGe1": 31,
+    "gapSumGt1": 124,
+    "gapSumGt3": 22,
+    "gapSumMeanM": 1.681,
+    "angleMedianDeg": 23.1986
+   },
+   "multi_with_same_way": {
+    "n": 118,
+    "dotPositive": 0,
+    "stubLt02": 66,
+    "stubLt1": 114,
+    "longGe1": 4,
+    "gapSumGt1": 66,
+    "gapSumGt3": 5,
+    "gapSumMeanM": 1.317,
+    "angleMedianDeg": 17.7004
+   },
+   "junction": {
+    "n": 144,
+    "dotPositive": 10,
+    "stubLt02": 82,
+    "stubLt1": 87,
+    "longGe1": 57,
+    "gapSumGt1": 143,
+    "gapSumGt3": 63,
+    "gapSumMeanM": 3.391,
+    "angleMedianDeg": 43.727
+   },
+   "pointsWithOneWayWithin075m": 189,
+   "pointsWithMultiWaysWithin075m": 262,
+   "pointsWithNoWayWithin075m": 0
+  },
+  "findings": [
+   "313/451 mismatches: same-way continuation evidence (189 uncontested one-way + 118 where a way aligns with both tangents at a point also touched by another way).",
+   "144/451: boundary junction coincidence — no OSM way aligns with both tangents; 10 of 12 dot>0 cases and 57 of 92 long-long cases are here; e.g. Большой/Малый Харитоньевский (1,-1)/(1,-2) are two different residential streets.",
+   "Clipping-rounding: a <0.2 m stub is 49.6% likely to mismatch vs 0.21% for >=1 m; 262/451 mismatches have such a stub. Root cause: one-sided end normal is taken from the last (possibly 0.1 m, quantised) segment (tileGeometry.ts:113-119); local_line rounds to 0.1 m decimetres (tiles.py:159-162), and clip_by_rect cuts long segments at the tile edge leaving tiny residual segments.",
+   "Order: 12 pairs have dot>0 (inward tangents in same half-plane; angle 41.5-102.8 deg). 10/12 are multi-way junction points, 2 are single-way V-returns. They cannot be miter-joined; no evidence of a simple point-order reversal reversable by flipping a record.",
+   "Gaps: matched boundary endpoints are coordinate-exact (max dcoord=0.0 m); no evidence of a missing neighbour coordinate plane gap. But 35 internal-boundary endpoints have no exact-key partner: 16 are within 0.5 m (decimetre clip rounding near-miss), 7 in 0.5-1 m, 5 in 1-5 m, 7 >5 m; 52 further unpaired endpoints lie on the outer extent edge (expected road ends)."
+  ]
+ },
+ "worstCases": {
+  "byEdgeGapTop15": [
+   {
+    "rank": 1,
+    "gapSumM": 18.5,
+    "gapMaxM": 9.25,
+    "dot": -0.075,
+    "angleDeg": 85.7,
+    "ewBoundary": true,
+    "tileA": [
+     14,
+     -3
+    ],
+    "tileB": [
+     13,
+     -3
+    ],
+    "localA": [
+     0.0,
+     19.0
+    ],
+    "localB": [
+     1024.0,
+     19.0
+    ],
+    "kA": 0,
+    "kB": 0,
+    "worldXZ": [
+     14336.0,
+     -3053.0
+    ],
+    "latlon": [
+     55.783256,
+     37.846413
+    ],
+    "widthA": 13.6,
+    "widthB": 13.6,
+    "classA": 5,
+    "classB": 5,
+    "nameA": "улица Реутовская",
+    "nameB": "улица Реутовская",
+    "stubA_m": 18.0,
+    "stubB_m": 19.96,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 785927379,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.004
+     },
+     {
+      "id": 822091481,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.042
+     },
+     {
+      "id": 1212598344,
+      "name": "улица Дорофеева",
+      "highway": "residential",
+      "distM": 0.042
+     }
+    ]
+   },
+   {
+    "rank": 2,
+    "gapSumM": 16.84,
+    "gapMaxM": 8.42,
+    "dot": -0.2334,
+    "angleDeg": 76.5,
+    "ewBoundary": true,
+    "tileA": [
+     14,
+     -3
+    ],
+    "tileB": [
+     13,
+     -3
+    ],
+    "localA": [
+     0.0,
+     19.0
+    ],
+    "localB": [
+     1024.0,
+     19.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     14336.0,
+     -3053.0
+    ],
+    "latlon": [
+     55.783256,
+     37.846413
+    ],
+    "widthA": 13.6,
+    "widthB": 13.6,
+    "classA": 5,
+    "classB": 5,
+    "nameA": "улица Реутовская",
+    "nameB": "улица Дорофеева",
+    "stubA_m": 18.0,
+    "stubB_m": 0.1,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 785927379,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.004
+     },
+     {
+      "id": 822091481,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.042
+     },
+     {
+      "id": 1212598344,
+      "name": "улица Дорофеева",
+      "highway": "residential",
+      "distM": 0.042
+     }
+    ]
+   },
+   {
+    "rank": 3,
+    "gapSumM": 10.8,
+    "gapMaxM": 5.4,
+    "dot": -0.7981,
+    "angleDeg": 37.1,
+    "ewBoundary": true,
+    "tileA": [
+     -13,
+     6
+    ],
+    "tileB": [
+     -14,
+     6
+    ],
+    "localA": [
+     0.0,
+     286.4
+    ],
+    "localB": [
+     1024.0,
+     286.4
+    ],
+    "kA": 1,
+    "kB": 0,
+    "worldXZ": [
+     -13312.0,
+     6430.4
+    ],
+    "latlon": [
+     55.69797,
+     37.404553
+    ],
+    "widthA": 17.0,
+    "widthB": 17.0,
+    "classA": 1,
+    "classB": 1,
+    "nameA": "МКАД, 52-й километр",
+    "nameB": "МКАД, 52-й километр",
+    "stubA_m": 81.82,
+    "stubB_m": 0.1,
+    "osmWayCount": 2,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 23587423,
+      "name": "Троекуровский проезд",
+      "highway": "tertiary",
+      "distM": 0.059
+     },
+     {
+      "id": 30131622,
+      "name": "МКАД, 52-й километр",
+      "highway": "trunk",
+      "distM": 0.017
+     }
+    ]
+   },
+   {
+    "rank": 4,
+    "gapSumM": 10.52,
+    "gapMaxM": 5.26,
+    "dot": -0.3162,
+    "angleDeg": 71.6,
+    "ewBoundary": false,
+    "tileA": [
+     -16,
+     -5
+    ],
+    "tileB": [
+     -16,
+     -4
+    ],
+    "localA": [
+     144.1,
+     1024.0
+    ],
+    "localB": [
+     144.1,
+     0.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     -16239.9,
+     -4096.0
+    ],
+    "latlon": [
+     55.792636,
+     37.35776
+    ],
+    "widthA": 9.0,
+    "widthB": 9.0,
+    "classA": 4,
+    "classB": 4,
+    "nameA": null,
+    "nameB": "улица Василия Ботылёва",
+    "stubA_m": 0.1,
+    "stubB_m": 30.04,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 23941536,
+      "name": null,
+      "highway": "tertiary_link",
+      "distM": 0.045
+     },
+     {
+      "id": 24460528,
+      "name": "Рублёвское шоссе",
+      "highway": "tertiary",
+      "distM": 0.045
+     },
+     {
+      "id": 1409162679,
+      "name": "улица Василия Ботылёва",
+      "highway": "tertiary",
+      "distM": 0.012
+     }
+    ]
+   },
+   {
+    "rank": 5,
+    "gapSumM": 9.64,
+    "gapMaxM": 4.82,
+    "dot": -0.8393,
+    "angleDeg": 32.9,
+    "ewBoundary": false,
+    "tileA": [
+     -18,
+     4
+    ],
+    "tileB": [
+     -18,
+     3
+    ],
+    "localA": [
+     29.6,
+     0.0
+    ],
+    "localB": [
+     29.6,
+     1024.0
+    ],
+    "kA": 1,
+    "kB": 0,
+    "worldXZ": [
+     -18402.4,
+     4096.0
+    ],
+    "latlon": [
+     55.718964,
+     37.3232
+    ],
+    "widthA": 17.0,
+    "widthB": 17.0,
+    "classA": 1,
+    "classB": 1,
+    "nameA": "Северный обход Одинцова",
+    "nameB": "Северный обход Одинцова",
+    "stubA_m": 54.45,
+    "stubB_m": 0.1,
+    "osmWayCount": 1,
+    "wayClass": "same_way",
+    "osmWays": [
+     {
+      "id": 1306659369,
+      "name": "Северный обход Одинцова",
+      "highway": "trunk",
+      "distM": 0.014
+     }
+    ]
+   },
+   {
+    "rank": 6,
+    "gapSumM": 9.19,
+    "gapMaxM": 4.59,
+    "dot": -0.001,
+    "angleDeg": 89.9,
+    "ewBoundary": false,
+    "tileA": [
+     9,
+     17
+    ],
+    "tileB": [
+     9,
+     18
+    ],
+    "localA": [
+     355.9,
+     1024.0
+    ],
+    "localB": [
+     355.9,
+     0.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     9571.9,
+     18432.0
+    ],
+    "latlon": [
+     55.590037,
+     37.770275
+    ],
+    "widthA": 6.5,
+    "widthB": 6.5,
+    "classA": 5,
+    "classB": 5,
+    "nameA": null,
+    "nameB": "Сиреневая улица",
+    "stubA_m": 38.53,
+    "stubB_m": 351.66,
+    "osmWayCount": 2,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 1437116637,
+      "name": null,
+      "highway": "residential",
+      "distM": 0.04
+     },
+     {
+      "id": 1437116638,
+      "name": "Сиреневая улица",
+      "highway": "residential",
+      "distM": 0.026
+     }
+    ]
+   },
+   {
+    "rank": 7,
+    "gapSumM": 8.81,
+    "gapMaxM": 4.4,
+    "dot": -0.7904,
+    "angleDeg": 37.8,
+    "ewBoundary": true,
+    "tileA": [
+     5,
+     1
+    ],
+    "tileB": [
+     6,
+     1
+    ],
+    "localA": [
+     1024.0,
+     896.5
+    ],
+    "localB": [
+     0.0,
+     896.5
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     6144.0,
+     1920.5
+    ],
+    "latlon": [
+     55.738529,
+     37.715491
+    ],
+    "widthA": 13.6,
+    "widthB": 13.6,
+    "classA": 5,
+    "classB": 5,
+    "nameA": "5-я Кабельная улица",
+    "nameB": "5-я Кабельная улица",
+    "stubA_m": 0.14,
+    "stubB_m": 14.31,
+    "osmWayCount": 2,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 1153484186,
+      "name": "5-я Кабельная улица",
+      "highway": "unclassified",
+      "distM": 0.046
+     },
+     {
+      "id": 1452464222,
+      "name": null,
+      "highway": "footway",
+      "distM": 0.125
+     }
+    ]
+   },
+   {
+    "rank": 8,
+    "gapSumM": 8.55,
+    "gapMaxM": 4.27,
+    "dot": -0.5492,
+    "angleDeg": 56.7,
+    "ewBoundary": true,
+    "tileA": [
+     -12,
+     -10
+    ],
+    "tileB": [
+     -13,
+     -10
+    ],
+    "localA": [
+     0.0,
+     370.3
+    ],
+    "localB": [
+     1024.0,
+     370.3
+    ],
+    "kA": 1,
+    "kB": 0,
+    "worldXZ": [
+     -12288.0,
+     -9869.7
+    ],
+    "latlon": [
+     55.84456,
+     37.420918
+    ],
+    "widthA": 9.0,
+    "widthB": 9.0,
+    "classA": 4,
+    "classB": 4,
+    "nameA": null,
+    "nameB": null,
+    "stubA_m": 0.1,
+    "stubB_m": 8.38,
+    "osmWayCount": 1,
+    "wayClass": "same_way",
+    "osmWays": [
+     {
+      "id": 1381308976,
+      "name": null,
+      "highway": "tertiary_link",
+      "distM": 0.038
+     }
+    ]
+   },
+   {
+    "rank": 9,
+    "gapSumM": 8.14,
+    "gapMaxM": 4.07,
+    "dot": -0.8854,
+    "angleDeg": 27.7,
+    "ewBoundary": true,
+    "tileA": [
+     4,
+     19
+    ],
+    "tileB": [
+     3,
+     19
+    ],
+    "localA": [
+     0.0,
+     767.6
+    ],
+    "localB": [
+     1024.0,
+     767.6
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     4096.0,
+     20223.6
+    ],
+    "latlon": [
+     55.573925,
+     37.682761
+    ],
+    "widthA": 17.0,
+    "widthB": 17.0,
+    "classA": 1,
+    "classB": 1,
+    "nameA": "МКАД, 28-й километр",
+    "nameB": "МКАД, 28-й километр",
+    "stubA_m": 0.1,
+    "stubB_m": 40.66,
+    "osmWayCount": 2,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 64080997,
+      "name": "МКАД, 28-й километр",
+      "highway": "trunk",
+      "distM": 0.078
+     },
+     {
+      "id": 1292170836,
+      "name": "МКАД, 28-й километр",
+      "highway": "trunk",
+      "distM": 0.041
+     }
+    ]
+   },
+   {
+    "rank": 10,
+    "gapSumM": 7.48,
+    "gapMaxM": 3.74,
+    "dot": -0.0399,
+    "angleDeg": 87.7,
+    "ewBoundary": false,
+    "tileA": [
+     1,
+     -1
+    ],
+    "tileB": [
+     1,
+     -2
+    ],
+    "localA": [
+     769.7,
+     0.0
+    ],
+    "localB": [
+     769.7,
+     1024.0
+    ],
+    "kA": 1,
+    "kB": 1,
+    "worldXZ": [
+     1793.7,
+     -1024.0
+    ],
+    "latlon": [
+     55.765009,
+     37.645966
+    ],
+    "widthA": 6.8,
+    "widthB": 3.4,
+    "classA": 5,
+    "classB": 5,
+    "nameA": "Большой Харитоньевский переулок",
+    "nameB": "Малый Харитоньевский переулок",
+    "stubA_m": 8.2,
+    "stubB_m": 6.66,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 22576215,
+      "name": "Малый Харитоньевский переулок",
+      "highway": "residential",
+      "distM": 0.036
+     },
+     {
+      "id": 139421679,
+      "name": "Большой Харитоньевский переулок",
+      "highway": "residential",
+      "distM": 0.036
+     },
+     {
+      "id": 1529704372,
+      "name": "Большой Харитоньевский переулок",
+      "highway": "residential",
+      "distM": 0.014
+     }
+    ]
+   },
+   {
+    "rank": 11,
+    "gapSumM": 7.24,
+    "gapMaxM": 3.62,
+    "dot": -0.1166,
+    "angleDeg": 83.3,
+    "ewBoundary": false,
+    "tileA": [
+     -11,
+     -7
+    ],
+    "tileB": [
+     -11,
+     -8
+    ],
+    "localA": [
+     732.2,
+     0.0
+    ],
+    "localB": [
+     732.2,
+     1024.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     -10531.8,
+     -7168.0
+    ],
+    "latlon": [
+     55.820263,
+     37.448985
+    ],
+    "widthA": 3.4,
+    "widthB": 6.8,
+    "classA": 2,
+    "classB": 3,
+    "nameA": "Волоколамское шоссе",
+    "nameB": "улица Свободы",
+    "stubA_m": 9.79,
+    "stubB_m": 62.96,
+    "osmWayCount": 2,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 246687422,
+      "name": "Волоколамское шоссе",
+      "highway": "primary_link",
+      "distM": 0.005
+     },
+     {
+      "id": 855165878,
+      "name": "улица Свободы",
+      "highway": "secondary",
+      "distM": 0.036
+     }
+    ]
+   },
+   {
+    "rank": 12,
+    "gapSumM": 7.23,
+    "gapMaxM": 3.62,
+    "dot": -0.1191,
+    "angleDeg": 83.2,
+    "ewBoundary": false,
+    "tileA": [
+     -11,
+     -7
+    ],
+    "tileB": [
+     -11,
+     -8
+    ],
+    "localA": [
+     732.2,
+     0.0
+    ],
+    "localB": [
+     732.2,
+     1024.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     -10531.8,
+     -7168.0
+    ],
+    "latlon": [
+     55.820263,
+     37.448985
+    ],
+    "widthA": 6.8,
+    "widthB": 3.4,
+    "classA": 3,
+    "classB": 2,
+    "nameA": "улица Свободы",
+    "nameB": "Волоколамское шоссе",
+    "stubA_m": 28.65,
+    "stubB_m": 44.98,
+    "osmWayCount": 2,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 246687422,
+      "name": "Волоколамское шоссе",
+      "highway": "primary_link",
+      "distM": 0.005
+     },
+     {
+      "id": 855165878,
+      "name": "улица Свободы",
+      "highway": "secondary",
+      "distM": 0.036
+     }
+    ]
+   },
+   {
+    "rank": 13,
+    "gapSumM": 6.36,
+    "gapMaxM": 3.18,
+    "dot": 0.0009,
+    "angleDeg": 90.1,
+    "ewBoundary": false,
+    "tileA": [
+     -8,
+     -7
+    ],
+    "tileB": [
+     -8,
+     -6
+    ],
+    "localA": [
+     563.4,
+     1024.0
+    ],
+    "localB": [
+     563.4,
+     0.0
+    ],
+    "kA": 1,
+    "kB": 0,
+    "worldXZ": [
+     -7628.6,
+     -6144.0
+    ],
+    "latlon": [
+     55.811054,
+     37.495383
+    ],
+    "widthA": 4.5,
+    "widthB": 4.5,
+    "classA": 6,
+    "classB": 6,
+    "nameA": null,
+    "nameB": null,
+    "stubA_m": 33.62,
+    "stubB_m": 11.07,
+    "osmWayCount": 1,
+    "wayClass": "same_way",
+    "osmWays": [
+     {
+      "id": 316308419,
+      "name": null,
+      "highway": "service",
+      "distM": 0.019
+     }
+    ]
+   },
+   {
+    "rank": 14,
+    "gapSumM": 6.36,
+    "gapMaxM": 3.18,
+    "dot": 0.0012,
+    "angleDeg": 90.1,
+    "ewBoundary": true,
+    "tileA": [
+     3,
+     -12
+    ],
+    "tileB": [
+     2,
+     -12
+    ],
+    "localA": [
+     0.0,
+     206.5
+    ],
+    "localB": [
+     1024.0,
+     206.5
+    ],
+    "kA": 1,
+    "kB": 0,
+    "worldXZ": [
+     3072.0,
+     -12081.5
+    ],
+    "latlon": [
+     55.864451,
+     37.666396
+    ],
+    "widthA": 4.5,
+    "widthB": 4.5,
+    "classA": 6,
+    "classB": 6,
+    "nameA": null,
+    "nameB": null,
+    "stubA_m": 7.38,
+    "stubB_m": 33.34,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 53538451,
+      "name": null,
+      "highway": "service",
+      "distM": 0.02
+     },
+     {
+      "id": 53538452,
+      "name": null,
+      "highway": "service",
+      "distM": 0.016
+     },
+     {
+      "id": 53538454,
+      "name": null,
+      "highway": "service",
+      "distM": 0.025
+     }
+    ]
+   },
+   {
+    "rank": 15,
+    "gapSumM": 6.34,
+    "gapMaxM": 3.17,
+    "dot": 0.0082,
+    "angleDeg": 90.5,
+    "ewBoundary": false,
+    "tileA": [
+     0,
+     -4
+    ],
+    "tileB": [
+     0,
+     -3
+    ],
+    "localA": [
+     785.8,
+     1024.0
+    ],
+    "localB": [
+     785.8,
+     0.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     785.8,
+     -3072.0
+    ],
+    "latlon": [
+     55.783427,
+     37.629858
+    ],
+    "widthA": 4.5,
+    "widthB": 4.5,
+    "classA": 6,
+    "classB": 6,
+    "nameA": null,
+    "nameB": null,
+    "stubA_m": 11.12,
+    "stubB_m": 3.95,
+    "osmWayCount": 1,
+    "wayClass": "same_way",
+    "osmWays": [
+     {
+      "id": 1217594097,
+      "name": null,
+      "highway": "service",
+      "distM": 0.011
+     }
+    ]
+   }
+  ],
+  "reutovskaya": [
+   {
+    "rank": null,
+    "gapSumM": 18.5,
+    "gapMaxM": 9.25,
+    "dot": -0.075,
+    "angleDeg": 85.7,
+    "ewBoundary": true,
+    "tileA": [
+     14,
+     -3
+    ],
+    "tileB": [
+     13,
+     -3
+    ],
+    "localA": [
+     0.0,
+     19.0
+    ],
+    "localB": [
+     1024.0,
+     19.0
+    ],
+    "kA": 0,
+    "kB": 0,
+    "worldXZ": [
+     14336.0,
+     -3053.0
+    ],
+    "latlon": [
+     55.783256,
+     37.846413
+    ],
+    "widthA": 13.6,
+    "widthB": 13.6,
+    "classA": 5,
+    "classB": 5,
+    "nameA": "улица Реутовская",
+    "nameB": "улица Реутовская",
+    "stubA_m": 18.0,
+    "stubB_m": 19.96,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 785927379,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.004
+     },
+     {
+      "id": 822091481,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.042
+     },
+     {
+      "id": 1212598344,
+      "name": "улица Дорофеева",
+      "highway": "residential",
+      "distM": 0.042
+     }
+    ]
+   },
+   {
+    "rank": null,
+    "gapSumM": 16.84,
+    "gapMaxM": 8.42,
+    "dot": -0.2334,
+    "angleDeg": 76.5,
+    "ewBoundary": true,
+    "tileA": [
+     14,
+     -3
+    ],
+    "tileB": [
+     13,
+     -3
+    ],
+    "localA": [
+     0.0,
+     19.0
+    ],
+    "localB": [
+     1024.0,
+     19.0
+    ],
+    "kA": 0,
+    "kB": 1,
+    "worldXZ": [
+     14336.0,
+     -3053.0
+    ],
+    "latlon": [
+     55.783256,
+     37.846413
+    ],
+    "widthA": 13.6,
+    "widthB": 13.6,
+    "classA": 5,
+    "classB": 5,
+    "nameA": "улица Реутовская",
+    "nameB": "улица Дорофеева",
+    "stubA_m": 18.0,
+    "stubB_m": 0.1,
+    "osmWayCount": 3,
+    "wayClass": "junction",
+    "osmWays": [
+     {
+      "id": 785927379,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.004
+     },
+     {
+      "id": 822091481,
+      "name": "улица Реутовская",
+      "highway": "residential",
+      "distM": 0.042
+     },
+     {
+      "id": 1212598344,
+      "name": "улица Дорофеева",
+      "highway": "residential",
+      "distM": 0.042
+     }
+    ]
+   }
+  ],
+  "readme": "Worst edge gap is NOT a same-way seam: ул. Реутовская pair (13,-3)/(14,-3) is a 3-way junction of two Реутовская ways + ул. Дорофеева at the seam; 3 OSM ways within 0.75 m. A shared miter must not be applied blindly to such points."
+ },
+ "unpaired": {
+  "singleBoundaryEndpoints": 87,
+  "onOuterExtent": 52,
+  "internalSeam": 35,
+  "internalNearestAdjacentGapBuckets": {
+   "le0.5": 21,
+   "1-5": 1,
+   "gt5": 13
+  },
+  "internalNearestTop20": [
+   {
+    "gapM": 0.1,
+    "tile": [
+     -10,
+     -6
+    ],
+    "local": [
+     809.3,
+     0.0
+    ],
+    "worldXZ": [
+     -9430.7,
+     -6144.0
+    ],
+    "latlon": [
+     55.811054,
+     37.466582
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -10,
+     -7
+    ],
+    "otherWorldXZ": [
+     -9430.8,
+     -6144.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -11,
+     -17
+    ],
+    "local": [
+     34.1,
+     0.0
+    ],
+    "worldXZ": [
+     -11229.9,
+     -17408.0
+    ],
+    "latlon": [
+     55.912354,
+     37.437828
+    ],
+    "classId": 6,
+    "name": null,
+    "otherTile": [
+     -11,
+     -18
+    ],
+    "otherWorldXZ": [
+     -11230.0,
+     -17408.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -14,
+     6
+    ],
+    "local": [
+     1024.0,
+     286.3
+    ],
+    "worldXZ": [
+     -13312.0,
+     6430.3
+    ],
+    "latlon": [
+     55.697971,
+     37.404553
+    ],
+    "classId": 4,
+    "name": "Троекуровский проезд",
+    "otherTile": [
+     -13,
+     6
+    ],
+    "otherWorldXZ": [
+     -13312.0,
+     6430.4
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -2,
+     4
+    ],
+    "local": [
+     368.2,
+     0.0
+    ],
+    "worldXZ": [
+     -1679.8,
+     4096.0
+    ],
+    "latlon": [
+     55.718964,
+     37.590454
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -2,
+     3
+    ],
+    "otherWorldXZ": [
+     -1679.9,
+     4096.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -3,
+     -2
+    ],
+    "local": [
+     703.7,
+     0.0
+    ],
+    "worldXZ": [
+     -2368.3,
+     -2048.0
+    ],
+    "latlon": [
+     55.774218,
+     37.579451
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -3,
+     -3
+    ],
+    "otherWorldXZ": [
+     -2368.4,
+     -2048.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -6,
+     9
+    ],
+    "local": [
+     750.3,
+     0.0
+    ],
+    "worldXZ": [
+     -5393.7,
+     9216.0
+    ],
+    "latlon": [
+     55.672919,
+     37.5311
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -6,
+     8
+    ],
+    "otherWorldXZ": [
+     -5393.6,
+     9216.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -7,
+     1
+    ],
+    "local": [
+     746.9,
+     0.0
+    ],
+    "worldXZ": [
+     -6421.1,
+     1024.0
+    ],
+    "latlon": [
+     55.746591,
+     37.51468
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -7,
+     0
+    ],
+    "otherWorldXZ": [
+     -6421.2,
+     1024.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     -9,
+     -3
+    ],
+    "local": [
+     0.0,
+     259.6
+    ],
+    "worldXZ": [
+     -9216.0,
+     -2812.4
+    ],
+    "latlon": [
+     55.781092,
+     37.470013
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -10,
+     -3
+    ],
+    "otherWorldXZ": [
+     -9216.0,
+     -2812.3
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     0,
+     3
+    ],
+    "local": [
+     0.0,
+     672.1
+    ],
+    "worldXZ": [
+     0.0,
+     3744.1
+    ],
+    "latlon": [
+     55.722129,
+     37.6173
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -1,
+     3
+    ],
+    "otherWorldXZ": [
+     0.0,
+     3744.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     0,
+     4
+    ],
+    "local": [
+     1024.0,
+     731.5
+    ],
+    "worldXZ": [
+     1024.0,
+     4827.5
+    ],
+    "latlon": [
+     55.712385,
+     37.633665
+    ],
+    "classId": 6,
+    "name": null,
+    "otherTile": [
+     1,
+     4
+    ],
+    "otherWorldXZ": [
+     1024.0,
+     4827.4
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     1,
+     -6
+    ],
+    "local": [
+     1024.0,
+     9.3
+    ],
+    "worldXZ": [
+     2048.0,
+     -6134.7
+    ],
+    "latlon": [
+     55.810971,
+     37.65003
+    ],
+    "classId": 6,
+    "name": null,
+    "otherTile": [
+     2,
+     -6
+    ],
+    "otherWorldXZ": [
+     2048.0,
+     -6134.6
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     3,
+     1
+    ],
+    "local": [
+     445.2,
+     0.0
+    ],
+    "worldXZ": [
+     3517.2,
+     1024.0
+    ],
+    "latlon": [
+     55.746591,
+     37.673511
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     3,
+     0
+    ],
+    "otherWorldXZ": [
+     3517.1,
+     1024.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     4,
+     -1
+    ],
+    "local": [
+     0.0,
+     219.8
+    ],
+    "worldXZ": [
+     4096.0,
+     -804.2
+    ],
+    "latlon": [
+     55.763032,
+     37.682761
+    ],
+    "classId": 6,
+    "name": null,
+    "otherTile": [
+     3,
+     -1
+    ],
+    "otherWorldXZ": [
+     4096.0,
+     -804.1
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     6,
+     1
+    ],
+    "local": [
+     180.0,
+     0.0
+    ],
+    "worldXZ": [
+     6324.0,
+     1024.0
+    ],
+    "latlon": [
+     55.746591,
+     37.718368
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     6,
+     0
+    ],
+    "otherWorldXZ": [
+     6323.9,
+     1024.0
+    ]
+   },
+   {
+    "gapM": 0.1,
+    "tile": [
+     7,
+     -7
+    ],
+    "local": [
+     542.1,
+     1024.0
+    ],
+    "worldXZ": [
+     7710.1,
+     -6144.0
+    ],
+    "latlon": [
+     55.811054,
+     37.74052
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     7,
+     -6
+    ],
+    "otherWorldXZ": [
+     7710.2,
+     -6144.0
+    ]
+   },
+   {
+    "gapM": 0.2,
+    "tile": [
+     -14,
+     -17
+    ],
+    "local": [
+     890.6,
+     0.0
+    ],
+    "worldXZ": [
+     -13445.4,
+     -17408.0
+    ],
+    "latlon": [
+     55.912354,
+     37.402421
+    ],
+    "classId": 5,
+    "name": null,
+    "otherTile": [
+     -14,
+     -18
+    ],
+    "otherWorldXZ": [
+     -13445.6,
+     -17408.0
+    ]
+   },
+   {
+    "gapM": 0.2,
+    "tile": [
+     -9,
+     -2
+    ],
+    "local": [
+     1024.0,
+     528.7
+    ],
+    "worldXZ": [
+     -8192.0,
+     -1519.3
+    ],
+    "latlon": [
+     55.769463,
+     37.486378
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     -8,
+     -2
+    ],
+    "otherWorldXZ": [
+     -8192.0,
+     -1519.1
+    ]
+   },
+   {
+    "gapM": 0.2,
+    "tile": [
+     1,
+     0
+    ],
+    "local": [
+     1024.0,
+     561.5
+    ],
+    "worldXZ": [
+     2048.0,
+     561.5
+    ],
+    "latlon": [
+     55.75075,
+     37.65003
+    ],
+    "classId": 6,
+    "name": null,
+    "otherTile": [
+     2,
+     0
+    ],
+    "otherWorldXZ": [
+     2048.0,
+     561.7
+    ]
+   },
+   {
+    "gapM": 0.2,
+    "tile": [
+     5,
+     -4
+    ],
+    "local": [
+     790.6,
+     0.0
+    ],
+    "worldXZ": [
+     5910.6,
+     -4096.0
+    ],
+    "latlon": [
+     55.792636,
+     37.711761
+    ],
+    "classId": 6,
+    "name": null,
+    "otherTile": [
+     5,
+     -5
+    ],
+    "otherWorldXZ": [
+     5910.4,
+     -4096.0
+    ]
+   },
+   {
+    "gapM": 0.3,
+    "tile": [
+     9,
+     0
+    ],
+    "local": [
+     816.2,
+     1024.0
+    ],
+    "worldXZ": [
+     10032.2,
+     1024.0
+    ],
+    "latlon": [
+     55.746591,
+     37.777631
+    ],
+    "classId": 9,
+    "name": null,
+    "otherTile": [
+     9,
+     1
+    ],
+    "otherWorldXZ": [
+     10031.9,
+     1024.0
+    ]
+   }
+  ],
+  "note": "52 outer-extent singles are expected road ends at the map edge. Internal singles are candidate gaps; 15-16 are <=0.5 m (rounding near-miss), the rest need source-way follow-up. Not part of the 451 count."
+ },
+ "fixSpec": {
+  "status": "PROPOSED — not implemented (read-only audit, graphics frozen)",
+  "principle": "Close only true same-way joins, at the boundary cross-section, using a single shared join normal computed from both fragments; leave every other vertex, width, class, colour, lift, centreline and all 47,315 non-flagged pairs untouched. No visual redesign.",
+  "step0_dataPhase0A": {
+   "schema": "additive field road.wid = OSM way id (int) in tile schema v1.1 (or parallel array)",
+   "why": "tile records currently lack way identity; deterministic same-way attribution needs it. OSM way scan shows 262/451 mismatch points are touched by >=2 ways within 0.75 m, so coordinate equality alone is not a safe join key.",
+   "cost": "<8% tile JSON size? measure after adding; renderer ignores unknown field (backward compatible)",
+   "determinism": "same input PBF + same code -> identical wid per record"
+  },
+  "step1_generateSeamJoins": {
+   "inputs": [
+    "all 1,404 tiles (with wid)",
+    "optional OSM way scan only for QA"
+   ],
+   "algorithm": [
+    "Collect boundary endpoints; pair by exact global coordinate within 4-adjacent tiles (same rule as this audit, all 47,766 pairs).",
+    "Keep pairs where road.wid is equal AND the two fragments are consecutive pieces of that way at this boundary (wid match; endpoint-to-endpoint). Ignore all other pairs (junctions) — no join record.",
+    "Joined traversal: q_b (neighbour's adjacent interior vertex) -> e (boundary point) -> q_a (own adjacent interior vertex). Evaluate the EXISTING interior-vertex formula from addRoadRibbon (src/world/tileGeometry.ts:113-119) on that triple; it yields a single unit join normal n_join for e. (Using the existing formula means the boundary vertex looks like any interior vertex; both tiles compute the same vector.)",
+    "Write a seam-join entry per endpoint: { gx,gz, tx,tz, ri,k, nx,nz, scale=1, wid }. Both endpoints of a pair get the same nx,nz.",
+    "Guard/fallback: no join when |q-e|<0.05 m, or if the formula's miter factor is capped (dot<0.35) -> fall back to one-sided normal (current output)."
+   ],
+   "output": "data/enrichment/seam_joins.json (new, Phase 0A/next phase) keyed by tx_tz/ri/k; deterministic; sha256 recorded"
+  },
+  "step2_rendererChange_LATER_after_graphicsUnfrozen": {
+   "file": "src/world/tileGeometry.ts addRoadRibbon (108-124)",
+   "change": "for i==0 or i==pts.length-1, if a seam-join normal exists for (tile,roadIndex,i) use it instead of the one-sided segment normal; otherwise keep current code. Interior-vertex formula unchanged; no other changes.",
+   "expected": "cross-sections of the two same-way fragments coincide exactly => edge gap 0 for joined pairs; no change to unjoined junctions, to all non-flagged pairs, or to any interior vertex."
+  },
+  "simulation": {
+   "method": "for each same-way-evidence pair: compute n_join from joined triple q_b,e,q_a with the code's interior formula; offset both endpoints' L/R by ±n_join*(w/2); measure the edge gap as above",
+   "results": {
+    "same_way": {
+     "n": 189,
+     "widthEqual": 189,
+     "gapBeforeMean": 1.681,
+     "gapBeforeMax": 9.637,
+     "gapAfterMax": 0.0,
+     "gapAfterMean": 0.0
+    },
+    "multi_with_same_way": {
+     "n": 118,
+     "widthEqual": 117,
+     "gapBeforeMean": 1.317,
+     "gapBeforeMax": 5.692,
+     "gapAfterMax": 2.1273,
+     "gapAfterMean": 0.018
+    }
+   },
+   "note": "gap after is 0 by construction where widths match; non-zero only for unequal-width pairs (check in results)."
+  },
+  "acceptanceTests": [
+   "Road endpoint scan: pairs 47,766 unchanged; with wid groups, every same-way pair has a join entry; no join entry exists for two different wids.",
+   "Edge-gap residual on joined pairs <= 0.05 m (currently 18.50 m max; 333 pairs >1 m).",
+   "Byte-level: same tile road counts/vertex counts; all interior vertices identical; only boundary endpoint normal offsets for joined pairs differ.",
+   "Determinism: rebuild seam_joins twice -> identical sha256; tile build unchanged.",
+   "Regression: existing route/collision tests pass; no change to road centreline, width, lift, class or colour.",
+   "Visual (after unfreeze): before/after aerial screenshots at top 10 worst coordinates and at Реутовская; seam wedge closed, no spikes (miter cap 0.35 retained), no z-fighting."
+  ],
+  "excludedFromFix": [
+   "144 junction mismatches (no same-way join) — separate junction-cap / roundabout-quality task; mitering them would rotate road ends into the wrong direction",
+   "12 dot>0 pairs — impossible miter geometry; never join",
+   "359 stub pairs are not removed; a 0.1 m stub stays in the centreline (visual output preserved); the shared join uses the joined polyline so its normal is consistent in both tiles"
+  ]
+ },
+ "blockers": [
+  "Graphics frozen: no renderer change or screenshot verification performed; simulation is arithmetic only.",
+  "Tile records carry no OSM way id: same-way attribution is inferred from the raw PBF with 0.75 m tolerance and tangent alignment; not exact. Add road.wid before implementing the fix.",
+  "Worst-gap case (18.5 m, ул. Реутовская) is a boundary junction, not a same-way seam; a shared miter would be wrong there. The same-way fix addresses at most 313/451 (conservative 189) flagged pairs.",
+  "16 internal unpaired boundary endpoints are <=0.5 m apart: candidate rounding gaps not included in the 451. Need a way-aware pass."
+ ],
+ "verificationCommands": [
+  "python3 inline scan (see docs/data/SEAM_AUDIT_V2.md appendix): 451/47,766",
+  ".venv/bin/python inline PBF scan: 451/451 points have >=1 eligible OSM way within 0.75 m; 189 single / 262 multi",
+  "sha256 tile set: bd81eb87bc11a50da1d59bc073528e364fd6a37039a1562f73af711075279f79"
+ ]
+}

@@ -1,0 +1,1191 @@
+{
+ "schema": "bike-moscow.vegetation-sources.v1",
+ "v": 1,
+ "generated_at_utc": "2026-12-22T14:10:00Z",
+ "evaluation_date": "2026-12-22",
+ "timezone": "Europe/Moscow",
+ "agent": "d17-vegetation",
+ "task_id": "task-17",
+ "phase": "0A",
+ "scope": "D17 vegetation/tree data coverage assessment: what the current tile pipeline actually carries for green land cover and trees, what raw OSM vegetation is left unused, and which permitted open tree-inventory / canopy sources for Moscow are real, licensed and worth adding.",
+ "status": "complete-with-caveats",
+ "verdict": {
+  "ingest": "PARTIAL — baseline green land cover is real OSM-derived data; tree points are procedural scatter only. Add OSM natural=tree before any canopy raster.",
+  "statement": "The current 1,404-tile world has 86,566 clipped OSM-derived green polygons (548.66 km2) but 276,843 tree points are a deterministic seeded scatter inside those polygons (record = [x,z,scale] only). The source PBF contains 40,673 mapped natural=tree nodes (species 1.03%, genus 8.05%, leaf_type 45.81%, height 1.36%) and 3,076 natural=tree_row ways (268.7 km), none of which the pipeline reads. 21.2% of mapped tree nodes lie outside any currently exported green polygon. The 250/tile cap binds hard: 200 tiles finish at 250; 1,210 tiles have density demand >250 (99.5% of total demand); area-weighted demand ~3.94M vs 276,843 delivered. No public citywide point-level tree inventory exists on data.mos.ru; the only large licensed citywide vegetation layer found is data.mos.ru 63181 «Газоны» (1,154,447 polygon records, CC BY 4.0, not yet ingested; only header + first row previewed). iNaturalist Moscow Trees is species evidence only with a mixed licence mix (15.5% CC0/CC BY). ESA WorldCover 10m and Copernicus HRL TCD/FTY/DLT are district-scale canopy layers, not individual-tree inventories."
+ },
+ "method": [
+  "Recounted all 1,404 public/world/tiles/*.json + manifest.json + data/processed/stats.json in Python (shapely for polygon area).",
+  "Scanned data/raw/Moscow.osm.pbf once with osmium SimpleHandler (nodes, ways, relations) for vegetation tags and tag presence on natural=tree nodes and natural=tree_row ways.",
+  "Overlay: 40,673 natural=tree node coordinates vs union of all 86,566 exported green polygons (STRtree + within).",
+  "Live metadata reads on 2026-12-22: data.mos.ru catalogue search (1,248 datasets), dataset detail for 63181/61041/2450/60842/60861/1465, export status for 63181 and a 5,001-byte HTTP Range preview of its zip-CSV; iNaturalist API project 246492 and licence-split counts; ESA WorldCover and Copernicus documentation pages; AIS RZN about page.",
+  "No full dataset download other than the local PBF scan; no source was ingested or modified outside the two D17 deliverables. Existing graphics/renderer untouched (Phase 0A, graphics frozen)."
+ ],
+ "inputs": {
+  "pbf": {
+   "path": "data/raw/Moscow.osm.pbf",
+   "bytes": 85994364,
+   "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9"
+  },
+  "manifest": {
+   "path": "public/world/manifest.json",
+   "sha256": "471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3"
+  },
+  "stats": {
+   "path": "data/processed/stats.json",
+   "sha256": "521f2761ad63513ebf9c63247399c16e165531f752d9c2640ddad53b2dc63fad"
+  }
+ },
+ "baseline": {
+  "world": {
+   "tiles": 1404,
+   "tilesWithGreen": 1387,
+   "tilesWithTrees": 1380,
+   "tilesZeroTrees": 24,
+   "tilesGreenButZeroTrees": 7
+  },
+  "green": {
+   "records": 86566,
+   "areaObjects": 75201,
+   "holeRings": 3206,
+   "invalidDropped": 0,
+   "tooSmallDropped": 591,
+   "areaM2": 548662703.9,
+   "areaKm2": 548.66,
+   "byClass": [
+    {
+     "k": 0,
+     "label": "park",
+     "records": 2441,
+     "areaKm2": 137.199
+    },
+    {
+     "k": 1,
+     "label": "forest/wood",
+     "records": 19706,
+     "areaKm2": 259.296
+    },
+    {
+     "k": 2,
+     "label": "grass/meadow (includes scrub/shrubbery/wetland)",
+     "records": 36525,
+     "areaKm2": 110.226
+    },
+    {
+     "k": 3,
+     "label": "garden",
+     "records": 661,
+     "areaKm2": 14.452
+    },
+    {
+     "k": 4,
+     "label": "recreation/pitch",
+     "records": 27233,
+     "areaKm2": 27.489
+    }
+   ],
+   "note": "Records are tile-clipped pieces of 75,201 OSM area objects (not unique OSM objects). Area-by-class recomputed from tile rings with holes subtracted; total equals stats.json areaM2."
+  },
+  "trees": {
+   "total": 276843,
+   "capPerTile": 250,
+   "tilesAtCap250": 200,
+   "tilesGe200": 939,
+   "tilesGe100": 1235,
+   "perTile": {
+    "min": 0,
+    "median": 229,
+    "mean": 197.18,
+    "max": 250
+   },
+   "fields": [
+    "x (tile-local m, 0.1 m rounding)",
+    "z (tile-local m, 0.1 m rounding)",
+    "scale (seeded uniform 0.75-1.25)"
+   ],
+   "source": "deterministic seeded scatter inside clipped green polygons; rejected only against same-tile buildings and water; inferred, not surveyed",
+   "speciesSource": "renderer hash splits each tile's trees 50/50 between two silhouettes (trees_linden / trees_birch) — unrelated to OSM species (per 057 report, src/world/tileGeometry.ts:302-323)",
+   "density": {
+    "0": 0.0045,
+    "1": 0.012,
+    "2": 0.0012,
+    "3": 0.004,
+    "4": 0.0008
+   }
+  },
+  "capAnalysis": {
+   "demandEstimateTrees": 3941021,
+   "demandMethod": "sum over all clipped green polygons of ring area (holes subtracted) x class density; an estimate of scatter demand, NOT a count of real trees",
+   "tilesWithDemandOver250": 1210,
+   "shareOfDemandInOverCapTilesPct": 99.5,
+   "cappedTiles": 200,
+   "cappedTilesGreenAreaKm2": 128.54,
+   "cappedTilesDemandEstimate": 1148217,
+   "cappedTilesDelivered": 50000,
+   "cappedTilesRetainedSharePct": 4.35,
+   "biggestDeficit": {
+    "tile": "8_-2",
+    "trees": 243,
+    "greenAreaKm2": 3,
+    "demandEstimate": 20273.8
+   },
+   "note": "Independent recount agrees with 057's figures (057 used outer rings only: total demand ~3.99M, 1,212 tiles over cap). 200 cappedTiles in stats.json counts only tiles that finish at exactly 250 after exclusion; 057 reports 1,012 over-cap tiles end below 250 after rejections are not refilled."
+  }
+ },
+ "osm_raw_vegetation": {
+  "note": "Counted from data/raw/Moscow.osm.pbf on 2026-12-22. Ways and relations counted separately; area multipolygons may pair a relation with member ways, so raw counts are source tag counts, not deduplicated areas.",
+  "treeNodes": {
+   "total": 40673,
+   "inExtent": 40673,
+   "tilesWithAnyNode": 639,
+   "topTiles": [
+    [
+     "-6_-4",
+     1710
+    ],
+    [
+     "-1_-9",
+     1550
+    ],
+    [
+     "0_0",
+     1293
+    ],
+    [
+     "-1_-8",
+     1217
+    ],
+    [
+     "0_-9",
+     1215
+    ],
+    [
+     "0_-8",
+     1038
+    ],
+    [
+     "-6_-14",
+     977
+    ],
+    [
+     "1_-7",
+     942
+    ],
+    [
+     "-2_-15",
+     913
+    ],
+    [
+     "-1_-3",
+     883
+    ],
+    [
+     "0_-2",
+     779
+    ],
+    [
+     "2_1",
+     752
+    ],
+    [
+     "1_-8",
+     749
+    ],
+    [
+     "-1_-2",
+     749
+    ],
+    [
+     "-3_-17",
+     637
+    ]
+   ],
+   "tagPresence": {
+    "species": 417,
+    "genus": 3273,
+    "leaf_type": 18633,
+    "leaf_cycle": 15604,
+    "height": 553,
+    "diameter_crown": 116,
+    "denotation": 2008,
+    "start_date": 285,
+    "species:ru": 154,
+    "taxon": 379,
+    "name": 28,
+    "ref": 51
+   },
+   "tagPresencePct": {
+    "species": 1.03,
+    "genus": 8.05,
+    "leaf_type": 45.81,
+    "leaf_cycle": 38.37,
+    "height": 1.36,
+    "diameter_crown": 0.29,
+    "denotation": 4.94,
+    "start_date": 0.7,
+    "species:ru": 0.38,
+    "taxon": 0.93
+   },
+   "leafType": {
+    "broadleaved": 16781,
+    "needleleaved": 1840,
+    "mixed": 6,
+    "leafless": 6
+   },
+   "genusTop": [
+    [
+     "Malus",
+     1634
+    ],
+    [
+     "Betula",
+     235
+    ],
+    [
+     "Prunus",
+     214
+    ],
+    [
+     "Picea",
+     125
+    ],
+    [
+     "Pyrus",
+     123
+    ],
+    [
+     "Tilia",
+     113
+    ],
+    [
+     "Quercus",
+     111
+    ],
+    [
+     "Pinus",
+     92
+    ],
+    [
+     "Acer",
+     91
+    ],
+    [
+     "Populus",
+     59
+    ],
+    [
+     "Salix",
+     53
+    ],
+    [
+     "Thuja",
+     43
+    ],
+    [
+     "Larix",
+     42
+    ],
+    [
+     "Aesculus",
+     30
+    ],
+    [
+     "Padus",
+     26
+    ]
+   ],
+   "speciesTop": [
+    [
+     "Quercus robur",
+     60
+    ],
+    [
+     "Prunus cerasus",
+     59
+    ],
+    [
+     "Tilia cordata",
+     49
+    ],
+    [
+     "Betula pendula",
+     44
+    ],
+    [
+     "domestica",
+     21
+    ],
+    [
+     "Рadus maackii (Rupr.)",
+     17
+    ],
+    [
+     "cerasus",
+     14
+    ],
+    [
+     "Aesculus hippocastanum",
+     12
+    ],
+    [
+     "Picea pungens",
+     10
+    ],
+    [
+     "Acer platanoides",
+     9
+    ]
+   ],
+   "qualityNote": "Species/genus values are unnormalized: mixed Latin/Cyrillic, truncations and typos ('domestica', 'petula', 'Рadus maackii (Rupr.)'). Normalize conservatively and keep raw value."
+  },
+  "treeRows": {
+   "ways": 3076,
+   "nodeRefs": 7979,
+   "lengthM": 268731.3,
+   "tagPresence": {
+    "leaf_type": 1671,
+    "genus": 425,
+    "species": 68,
+    "height": 67,
+    "start_date": 171,
+    "taxon": 154,
+    "leaf_cycle": 695,
+    "species:ru": 48,
+    "name": 9,
+    "denotation": 23
+   },
+   "note": "7,979 node refs are geometry vertices, not a tree count. A row is a line of trees; individual stems must be placed along the line using a documented spacing rule (not present in data) and flagged derived."
+  },
+  "overlayWithExportedGreen": {
+   "total": 40673,
+   "insideAnyGreenPolygon": 32052,
+   "insidePct": 78.8,
+   "outsideAnyGreenPolygon": 8621,
+   "outsidePct": 21.2,
+   "tilesWithAnyNode": 639,
+   "tilesWithOutsideGreenNodes": 445,
+   "method": "shapely points vs union of 86,566 exported green polygons (STRtree within); tile-local m -> world x,z via crs.py constants"
+  },
+  "greenTagCounts": {
+   "wayNatural": {
+    "wood": 13103,
+    "tree_row": 3076,
+    "scrub": 837,
+    "grassland": 765,
+    "shrubbery": 400,
+    "wetland": 313,
+    "grass": 2,
+    "shrub": 2,
+    "tree_group": 1
+   },
+   "relationNatural": {
+    "wood": 2231,
+    "grassland": 577,
+    "scrub": 288,
+    "wetland": 100,
+    "heath": 2,
+    "tree_group": 2,
+    "shrubbery": 2,
+    "tree_row": 1,
+    "grass": 1
+   },
+   "wayLanduse": {
+    "grass": 21398,
+    "forest": 99,
+    "allotments": 70,
+    "orchard": 49,
+    "farmland": 41,
+    "shrubs": 34,
+    "cemetery": 30,
+    "meadow": 29,
+    "village_green": 26,
+    "recreation_ground": 165
+   },
+   "relationLanduse": {
+    "grass": 7508,
+    "forest": 16,
+    "allotments": 57,
+    "cemetery": 53,
+    "farmland": 49,
+    "meadow": 15,
+    "orchard": 14,
+    "plant_nursery": 11,
+    "greenfield": 8
+   },
+   "wayLeisure": {
+    "playground": 13000,
+    "pitch": 7947,
+    "park": 793,
+    "garden": 154,
+    "stadium": 44,
+    "common": 23,
+    "dog_park": 578,
+    "track": 1108,
+    "fitness_station": 1734
+   },
+   "relationLeisure": {
+    "park": 536,
+    "playground": 401,
+    "pitch": 336,
+    "garden": 48,
+    "stadium": 42
+   },
+   "landcover": {
+    "wayTrees": 14,
+    "relationTrees": 3,
+    "wayGrass": 1
+   },
+   "unmappedOrMerged": "landcover=trees (14 ways + 3 rels), natural=tree_group (1 way + 2 rels) are not classified. natural=scrub/shrubbery/shrub/heath are merged into class 2 grass (no bush class). landuse=flowerbed (650 ways) and landuse=shrubs (34 ways) are not green_class inputs. natural=shrub nodes (290) and natural=bush (27) are never read."
+  }
+ },
+ "gaps": [
+  {
+   "id": "G1",
+   "severity": "high",
+   "area": "tree points",
+   "statement": "OSM natural=tree nodes are not read by the pipeline (on_node only handles named metro/POI nodes); 40,673 mapped point trees are unused.",
+   "evidence": "build_world.py:242-268 on_node; tiles.py sample_trees inputs are green polygons only; 057 report."
+  },
+  {
+   "id": "G2",
+   "severity": "high",
+   "area": "street trees",
+   "statement": "OSM natural=tree_row ways are not read: 3,076 rows over 268.7 km. Current scatter lives only inside green polygons, so boulevard/street-tree rows are absent.",
+   "evidence": "PBF scan; sample_trees only consumes green records."
+  },
+  {
+   "id": "G3",
+   "severity": "high",
+   "area": "tree density",
+   "statement": "Hard 250 trees/tile cap flattens large forest/park tiles: 200 tiles finish at 250, 1,210 tiles demand >250 (99.5% of ~3.94M demand estimate); the 200 capped tiles cover 128.54 km2 and keep only 50,000 trees (4.35% of their 1,148,217 demand estimate).",
+   "evidence": "Recount of 1,404 tile JSONs; stats.json cappedTiles=200; 057 report."
+  },
+  {
+   "id": "G4",
+   "severity": "high",
+   "area": "tree attributes",
+   "statement": "Tile tree record has only [x, z, scale]. No species, height, crown diameter, age or source id. The renderer assigns 2 species by hash and random scale.",
+   "evidence": "tile JSON sample [1020.9,933.1,1.04]; tiles.py:361-365; 057 report on tileGeometry.ts:302-323."
+  },
+  {
+   "id": "G5",
+   "severity": "medium",
+   "area": "OSM tag sparsity",
+   "statement": "Even if ingested, OSM tree attributes are sparse: species 1.03%, genus 8.05%, leaf_type 45.81%, height 1.36%, diameter_crown 0.29%, start_date 0.70%. Species values need normalization. Do not present mapped tags as complete.",
+   "evidence": "PBF tag-presence counts (40,673 nodes)."
+  },
+  {
+   "id": "G6",
+   "severity": "medium",
+   "area": "green classification",
+   "statement": "No bush/shrub class: natural=scrub (837 ways + 288 rels), shrubbery (400+2), landuse=shrubs (34) are painted as class 2 grass; landcover=trees and natural=tree_group are not classified; flowerbeds (650 ways) ignored. Class 4 merges pitches/playgrounds/bleachers/stadiums into a green class, so 'green' area is not all soft vegetation.",
+   "evidence": "water.py green_class; 059 report; PBF tag counts."
+  },
+  {
+   "id": "G7",
+   "severity": "medium",
+   "area": "coverage gaps",
+   "statement": "24 tiles have no trees; 7 of them have green polygons yet finish at 0 trees; 17 tiles have no green polygons; only 639/1,404 tiles (45.5%) contain any mapped OSM tree node. Mapped nodes are strongly central (top tile -6_-4: 1,710; 0_0: 1,293).",
+   "evidence": "tile recount; PBF tree-node tile histogram."
+  },
+  {
+   "id": "G8",
+   "severity": "medium",
+   "area": "placement",
+   "statement": "Scatter is not excluded from road/path corridors (057: 12,621 trees / 4.56% inside a road corridor, 2,144 pairs <1.5 m apart) and no cross-tile avoid set exists. Adding OSM points does not by itself fix the scatter.",
+   "evidence": "057 independent geometry audit; tiles.py sample_trees."
+  },
+  {
+   "id": "G9",
+   "severity": "low",
+   "area": "greenage / canopy",
+   "statement": "No district-scale canopy validation layer is integrated; OSM polygons alone cannot verify completeness. Copernicus TCD/Forest Type and ESA WorldCover are the only practical licensed references, but at 10-100 m they cannot place individual trees.",
+   "evidence": "source review below."
+  },
+  {
+   "id": "G10",
+   "severity": "low",
+   "area": "data freshness",
+   "statement": "OSM extract is a snapshot (PBF mtime 2026-12-22 14:25 MSK local file); OSM tree edits are not re-fetched. data.mos.ru «Газоны» is updated continuously (release 1159 opened 22.12.2026 15:00:44) and has 674 MB current CSV.",
+   "evidence": "PBF file; data.mos.ru status for 63181."
+  }
+ ],
+ "catalogueScan": {
+  "date": "2026-12-22",
+  "portal": "https://data.mos.ru/opendata",
+  "totalDatasets": 1248,
+  "method": "POST https://data.mos.ru/api/v2/odata/datasets/search (limit 100, offsets 0..1200) -> 1,248 summaries; filtered fullName/fullNameEn/thematicCategory/oivName for vegetation keywords",
+  "keywordHits": 82,
+  "finding": "No dataset of individual trees / tree passports was found by name in the 1,248-dataset catalogue. Relevant records: 63181 Газоны, 1465 Парковые территории, 2450 Состояние зелёных насаждений, 60861 Ботаническая коллекция Зарядье, 61041 Мероприятия по озеленению, 60842 Государственный лесной реестр (empty)."
+ },
+ "sources": [
+  {
+   "id": "osm_natural_tree_nodes",
+   "name": "OSM natural=tree nodes (Moscow.osm.pbf)",
+   "family": "open map data",
+   "official": false,
+   "decision": "RECOMMENDED — highest incremental value; not yet ingested",
+   "licence": {
+    "name": "Open Database License (ODbL) 1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors",
+    "note": "Already covered by the project's OSM attribution; share-alike applies to derived DB."
+   },
+   "access": {
+    "method": "local pyosmium scan of data/raw/Moscow.osm.pbf (locations=True)",
+    "cost": "free; already on disk",
+    "verified": "full count 2026-12-22"
+   },
+   "coverage": {
+    "nodes": 40673,
+    "tilesWithAnyNode": 639,
+    "insideExportedGreen": 32052,
+    "outsideExportedGreen": 8621,
+    "outsideGreenTiles": 445
+   },
+   "fields": {
+    "mapped": [
+     "species 417",
+     "genus 3,273",
+     "leaf_type 18,633",
+     "leaf_cycle 15,604",
+     "height 553",
+     "diameter_crown 116",
+     "denotation 2,008",
+     "start_date 285",
+     "species:ru 154",
+     "taxon 379",
+     "name 28",
+     "ref 51"
+    ],
+    "geometry": "point WGS84 (node)",
+    "ids": "OSM node id (stable source id)"
+   },
+   "incrementalValue": "Real mapped locations; adds street/yard trees outside green polygons (8,621 nodes, 21.2%), plus species/genus/leaf_type/height signals. Anchors tree placement to surveyed data where it exists instead of uniform scatter.",
+   "risks": [
+    "attribute sparsity G5",
+    "species values need normalization",
+    "positions are mapped, not a complete census; do not describe as such"
+   ],
+   "next": "Export as a new tile point layer (e.g. surveyedTrees) with x/z local m, osm id, raw+normalized species, genus, leaf_type, height, diameter_crown, denotation, start_date, source='osm'; blend with scatter (scatter only in remaining green area)."
+  },
+  {
+   "id": "osm_natural_tree_rows",
+   "name": "OSM natural=tree_row ways (Moscow.osm.pbf)",
+   "family": "open map data",
+   "official": false,
+   "decision": "RECOMMENDED — second tier; not yet ingested",
+   "licence": {
+    "name": "ODbL 1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors"
+   },
+   "access": {
+    "method": "local pyosmium scan",
+    "verified": "full count 2026-12-22"
+   },
+   "coverage": {
+    "ways": 3076,
+    "nodeRefs": 7979,
+    "lengthM": 268731.3,
+    "tiles": "not counted this pass"
+   },
+   "fields": {
+    "mapped": [
+     "leaf_type 1,671",
+     "genus 425",
+     "species 68",
+     "height 67",
+     "start_date 171",
+     "taxon 154",
+     "leaf_cycle 695",
+     "species:ru 48",
+     "name 9"
+    ],
+    "geometry": "linestring WGS84 (way)"
+   },
+   "incrementalValue": "Street and boulevard tree rows missing from polygon-only scatter; ~269 km of tree-lined corridors. Must derive stem positions along each line with a documented spacing rule (spacing is not tagged); stem count is derived, not source-reported.",
+   "risks": [
+    "nodeRefs 7,979 are geometry vertices, NOT a tree count",
+    "sparse species tags (2.2%)",
+    "spacing inferred"
+   ],
+   "next": "Keep tree_row as a line layer or distribute stems at a documented spacing (e.g. by class and length) and flag derived."
+  },
+  {
+   "id": "osm_green_polygons",
+   "name": "OSM green land-cover polygons (integrated baseline)",
+   "family": "open map data",
+   "official": false,
+   "decision": "INTEGRATED BASELINE — retain; fix classification gaps",
+   "licence": {
+    "name": "ODbL 1.0",
+    "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+    "attribution": "© OpenStreetMap contributors"
+   },
+   "access": {
+    "method": "integrated: tools/geo/build_world.py + water.py green_class",
+    "verified": "recounted all tile files 2026-12-22"
+   },
+   "coverage": {
+    "records": 86566,
+    "sourceAreaObjects": 75201,
+    "areaKm2": 548.66,
+    "tilesWithGreen": 1387,
+    "byClassAreaKm2": {
+     "park": 137.199,
+     "forest": 259.296,
+     "grass": 110.226,
+     "garden": 14.452,
+     "recreation": 27.489
+    }
+   },
+   "fields": {
+    "tileSchema": [
+     "o (outer ring)",
+     "h (holes, optional)",
+     "k (0 park, 1 forest, 2 grass, 3 garden, 4 recreation)"
+    ],
+    "missing": [
+     "no name",
+     "no source id",
+     "no subtype for scrub/shrub/wetland",
+     "no canopy density"
+    ]
+   },
+   "incrementalValue": "Backbone green layer; real OSM geometry. Needs subtype split (shrubs) and missing tags landcover=trees, natural=tree_group, flowerbeds; class 4 is mixed use.",
+   "risks": [
+    "class 4 includes playgrounds/pitches/bleachers — not all soft vegetation",
+    "no shrub class"
+   ],
+   "next": "Keep class codes compatible; add optional subtype and extra green source tags without breaking v1 schema."
+  },
+  {
+   "id": "data_mos_63181_gazony",
+   "name": "data.mos.ru 63181 — Газоны (Lawns)",
+   "family": "municipal open data",
+   "official": true,
+   "decision": "CANDIDATE — metadata + CSV header/first-row preview only; not ingested",
+   "url": "https://data.mos.ru/opendata/63181",
+   "licence": {
+    "name": "CC BY 4.0 (portal-wide)",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.ru",
+    "attribution": "Данные: Портал открытых данных Правительства Москвы, data.mos.ru, набор «Газоны» (https://data.mos.ru/opendata/63181), CC BY 4.0",
+    "note": "same portal-wide basis as D07 MOSCOW_OPEN_DATA.md; no per-dataset licence field"
+   },
+   "source": "АИС «Реестр зеленых насаждений» (AIS RZN) data entered by land-plot rights holders",
+   "access": {
+    "metadata": "GET https://data.mos.ru/api/v2/odata/datasets/63181",
+    "exportStatus": "POST https://data.mos.ru/api/v2/odataExports/status {datasetId:63181,format:'CSV',isAllVersions:true} -> finished CSV for release 1159, fileSize '674 MB', fileId c769b487-2bfc-41e4-acaf-ccc9ed929279",
+    "preview": "5,001-byte HTTP Range of https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=c769b487-2bfc-41e4-acaf-ccc9ed929279 (zip; local entry data-63181-22-12-2026.csv) decoded with zlib; header + first data row read, not the full file",
+    "rowsDownloaded": 0
+   },
+   "coverage": {
+    "cntObjects": 1154447,
+    "releaseNum": 1159,
+    "releaseOpenDate": "22.12.2026 15:00:44",
+    "versionNum": 1,
+    "hasGeo": true,
+    "periodUpdate": "По мере поступления изменений из источников актуализации",
+    "exportCsvBytes": 674000000,
+    "previousExportCsvBytes": 189000000
+   },
+   "fields": [
+    "ID",
+    "Code",
+    "Territory (address string)",
+    "Year",
+    "Type of territory",
+    "Balanceholder",
+    "Status",
+    "global_id",
+    "Geodata (MultiPolygon, WGS84 lon/lat)",
+    "Centroid"
+   ],
+   "sampleRow": {
+    "ID": "70148",
+    "Code": "70148",
+    "Territory": "улица Марии Ульяновой, дом 9, корпус 2",
+    "Year": "2017",
+    "TypeOfTerritory": "Префектуры АО и Администрации поселений",
+    "Balanceholder": "ГБУ «Жилищник района Ломоносовский»",
+    "Status": "Утвержден",
+    "global_id": "683260781",
+    "geometry": "MultiPolygon (WGS84)"
+   },
+   "incrementalValue": "Citywide lawn/landscaped-territory polygons (1.15M rows) from the official green-space register: could improve lawn extents, courtyard lawns and territory boundaries where OSM landuse=grass is sparse or missing. No tree points, no species/height/age.",
+   "risks": [
+    "674 MB CSV export, needs offline preprocessing and tile clipping",
+    "overlap with OSM green polygons unmeasured; dedupe needed",
+    "semantics: 'territory' vs 'lawn' not fully known from header",
+    "records are administrative, not field-surveyed geometry"
+   ],
+   "next": "Only if v2 budget allows: full export -> profile Year/Type/Status, dissolve duplicates, clip to tiles, match against OSM green; report area gained, overlap and duplication. Do not use for individual trees."
+  },
+  {
+   "id": "data_mos_1465_park_territories",
+   "name": "data.mos.ru 1465 — Парковые территории",
+   "family": "municipal open data",
+   "official": true,
+   "decision": "REFERENCE — park polygons already covered by D07/MOSCOW_OPEN_DATA.md; not re-ingested",
+   "url": "https://data.mos.ru/opendata/1465",
+   "licence": {
+    "name": "CC BY 4.0 (portal-wide)",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.ru"
+   },
+   "coverage": {
+    "cntObjects": 1456,
+    "releaseOpenDate": "21.12.2026",
+    "hasGeo": true,
+    "fields": [
+     "CommonName",
+     "Location",
+     "HasWater",
+     "HasPlayground",
+     "HasSportground",
+     "geoData"
+    ]
+   },
+   "incrementalValue": "Park boundaries/names/amenity flags; no tree counts or species. Could validate park names/POI, not tree placement.",
+   "risks": [
+    "park polygons may duplicate OSM leisure=park"
+   ],
+   "next": "No new work for vegetation beyond D07/D08."
+  },
+  {
+   "id": "data_mos_2450_green_condition",
+   "name": "data.mos.ru 2450 — Состояние зелёных насаждений (контрольные площадки)",
+   "family": "municipal open data",
+   "official": true,
+   "decision": "REFERENCE ONLY — low incremental value",
+   "url": "https://data.mos.ru/opendata/2450",
+   "licence": {
+    "name": "CC BY 4.0 (portal-wide)",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.ru"
+   },
+   "coverage": {
+    "cntObjects": 284,
+    "releaseOpenDate": "20.04.2026",
+    "periodUpdate": "Ежегодно",
+    "hasGeo": true
+   },
+   "fields": [
+    "ID",
+    "Period",
+    "global_id",
+    "AdmArea",
+    "District",
+    "Address",
+    "Conditions (Состояние насаждений)",
+    "geoData",
+    "geodata_center"
+   ],
+   "incrementalValue": "284 monitoring plots (description: at least 10,000 trees surveyed per year) with condition class only; no per-tree species, height or coordinates. Could support condition context, not placement.",
+   "risks": [
+    "284 rows, not tree-level"
+   ],
+   "next": "Do not ingest for tree geometry."
+  },
+  {
+   "id": "data_mos_60861_zaryadye_botanical",
+   "name": "data.mos.ru 60861 — Ботаническая коллекция парка «Зарядье»",
+   "family": "municipal open data",
+   "official": true,
+   "decision": "REFERENCE ONLY — species list for one park; no coordinates",
+   "url": "https://data.mos.ru/opendata/60861",
+   "licence": {
+    "name": "CC BY 4.0 (portal-wide)",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.ru"
+   },
+   "coverage": {
+    "cntObjects": 155,
+    "releaseOpenDate": "05.09.2025",
+    "hasGeo": false,
+    "validDate": "05.09.2026"
+   },
+   "fields": [
+    "ID",
+    "Name",
+    "LatinName",
+    "Photo",
+    "LandscapingZone",
+    "ProsperityPeriod",
+    "Description",
+    "LocationPlace",
+    "ViewForm",
+    "global_id"
+   ],
+   "incrementalValue": "Species/landscaping-zone context for Zaryadye only; no geometry, no counts; data may be near expiry (validDate 05.09.2026).",
+   "risks": [
+    "no geo",
+    "single park"
+   ],
+   "next": "Optional reference for Zaryadye species labels."
+  },
+  {
+   "id": "data_mos_61041_greening_works",
+   "name": "data.mos.ru 61041 — Мероприятия по созданию и благоустройству парков и озелененных территорий",
+   "family": "municipal open data",
+   "official": true,
+   "decision": "REJECT for vegetation geometry — works programme, not an inventory",
+   "url": "https://data.mos.ru/opendata/61041",
+   "licence": {
+    "name": "CC BY 4.0 (portal-wide)",
+    "url": "https://creativecommons.org/licenses/by/4.0/deed.ru"
+   },
+   "coverage": {
+    "cntObjects": 45,
+    "releaseOpenDate": "14.10.2026",
+    "hasGeo": true
+   },
+   "fields": [
+    "ID",
+    "WorkType",
+    "AdmArea",
+    "District",
+    "Works",
+    "ContractorName",
+    "WorkYear",
+    "StartDatePlanned",
+    "EndDatePlanned",
+    "WorkEntityState",
+    "geoData"
+   ],
+   "incrementalValue": "45 contracting rows about greening works; no per-tree positions or species.",
+   "risks": [
+    "programme metadata only"
+   ],
+   "next": "Skip."
+  },
+  {
+   "id": "data_mos_60842_forest_registry",
+   "name": "data.mos.ru 60842 — Государственный лесной реестр города Москвы",
+   "family": "municipal open data",
+   "official": true,
+   "decision": "UNAVAILABLE — empty dataset",
+   "url": "https://data.mos.ru/opendata/60842",
+   "licence": {
+    "name": "CC BY 4.0 (portal-wide) — but no rows"
+   },
+   "coverage": {
+    "cntObjects": 0,
+    "releaseOpenDate": "17.04.2019",
+    "hasGeo": false
+   },
+   "incrementalValue": "None: 0 objects, stale 2019 metadata.",
+   "risks": [
+    "empty"
+   ],
+   "next": "Do not use."
+  },
+  {
+   "id": "ais_rzn",
+   "name": "АИС «Реестр Зеленых Насаждений» (AIS RZN)",
+   "family": "municipal register",
+   "official": true,
+   "decision": "RESTRICTED — no public bulk access; reference only",
+   "url": "https://aisrzn.ru/about/",
+   "licence": {
+    "name": "not stated publicly for bulk reuse",
+    "note": "access limited to Moscow executive authorities via request to the Department; no public export found; do not bypass"
+   },
+   "access": {
+    "verified": "fetched https://aisrzn.ru/about/ 2026-12-22",
+    "statement": "Доступ в Реестр предоставляется органам исполнительной власти города Москвы — поставщикам и пользователям информации на основании запросов, направляемых в Департамент"
+   },
+   "coverage": "AIS RZN contains tree passports, species, age, inventory records (per site description and Moscow regulations); no public API/dump found; the public «Газоны» dataset (63181) is the visible derivative.",
+   "incrementalValue": "Potentially the authoritative tree inventory, but not accessible for this project without an institutional access request. Do not scrape or bypass.",
+   "risks": [
+    "restricted",
+    "no permission"
+   ],
+   "next": "Treat as reference; use OSM natural=tree and public data.mos.ru derivatives only."
+  },
+  {
+   "id": "inaturalist_moscow_trees",
+   "name": "iNaturalist project 246492 «Деревья Москвы | Moscow Trees»",
+   "family": "citizen-science observations",
+   "official": false,
+   "decision": "REFERENCE / SPECIES EVIDENCE ONLY — mixed licences; not a census",
+   "url": "https://www.inaturalist.org/projects/derevya-moskvy-moscow-trees",
+   "api": "https://api.inaturalist.org/v1/projects/246492 ; /v1/observations?project_id=246492&per_page=0",
+   "licence": {
+    "name": "per-observation (varies)",
+    "breakdown": {
+     "cc0": 492,
+     "cc-by": 3624,
+     "cc-by-nc": 20114,
+     "cc-by-nc-sa": 34,
+     "cc-by-nc-nd": 1,
+     "otherOrMissing": 2356
+    },
+    "commerciallyReusableCc0OrBy": 4116,
+    "ncOnly": 20149,
+    "note": "CC BY-NC licences (75.6% of observations) are not reusable for a commercial product; filter by licence before any use. Research-grade only per project rule."
+   },
+   "coverage": {
+    "totalObservations": 26621,
+    "researchGrade": 26621,
+    "placeId": 131008,
+    "place": "Moscow within MKAD",
+    "created": "2025-06-06",
+    "speciesCount": 60,
+    "topTaxa": [
+     [
+      "Acer negundo",
+      4610
+     ],
+     [
+      "Acer platanoides",
+      3419
+     ],
+     [
+      "Quercus robur",
+      2647
+     ],
+     [
+      "Sorbus aucuparia",
+      1724
+     ],
+     [
+      "Prunus padus",
+      1564
+     ],
+     [
+      "Fraxinus pennsylvanica",
+      1207
+     ],
+     [
+      "Pinus sylvestris",
+      1078
+     ],
+     [
+      "Tilia cordata",
+      1075
+     ],
+     [
+      "Populus tremula",
+      1045
+     ],
+     [
+      "Ulmus laevis",
+      966
+     ],
+     [
+      "Betula pendula",
+      925
+     ],
+     [
+      "Salix caprea",
+      801
+     ],
+     [
+      "Aesculus hippocastanum",
+      562
+     ],
+     [
+      "Picea abies",
+      539
+     ],
+     [
+      "Quercus rubra",
+      452
+     ]
+    ]
+   },
+   "incrementalValue": "Species frequency plausibility evidence: top taxa match common Moscow urban trees; could inform species-mix defaults per district and validate OSM species names. Not a tree inventory: repeated observations, observer bias, no exhaustive coverage, no height/crown data.",
+   "risks": [
+    "mixed licences",
+    "observer sampling bias",
+    "not geodetically systematic"
+   ],
+   "next": "If used at all: derive aggregate species shares only from CC0/CC BY observations and record licence filter; do not import positions."
+  },
+  {
+   "id": "esa_worldcover",
+   "name": "ESA WorldCover 10 m (2020 v100 / 2021 v200)",
+   "family": "global land-cover raster",
+   "official": false,
+   "decision": "REFERENCE ONLY — district-scale canopy validation; not per-tree",
+   "url": "https://esa-worldcover.org/en/data-access",
+   "licence": {
+    "name": "CC BY 4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "ESA WorldCover 2021 v200, DOI 10.5281/zenodo.7254221; Zanaga et al., 2022"
+   },
+   "access": {
+    "format": "3x3 degree Cloud Optimized GeoTIFF, EPSG:4326, 10 m, 11 classes; Terrascope / AWS Open Data / Zenodo",
+    "verified": "data-access page read 2026-12-22; Moscow tile NOT downloaded"
+   },
+   "coverage": {
+    "classesOfInterest": "10 Tree cover, 20 Shrubland, 30 Grassland",
+    "resolutionM": 10,
+    "versions": [
+     "2020 v100",
+     "2021 v200"
+    ],
+    "scope": "global"
+   },
+   "incrementalValue": "Independent check of where tree/shrub/grass cover exists beyond OSM polygons and district-level greenness; cannot place individual trees or give species/height.",
+   "risks": [
+    "10 m mixed pixels",
+    "year mismatch",
+    "not validated on Moscow sample"
+   ],
+   "next": "Use only as validation mask / overview; not a placement source."
+  },
+  {
+   "id": "copernicus_hrl_tree_cover_density",
+   "name": "Copernicus HRL Tree Cover Density (TCD) 100 m, yearly 2018-present",
+   "family": "Copernicus Land Monitoring Service raster",
+   "official": true,
+   "decision": "REFERENCE ONLY — district canopy metric",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/clms/land-cover-and-land-use-mapping/tree-cover-and-forests/tree-cover-density/tree-cover-density/clms_vlcc_tree-cover-density_europe_100m_yearly_v1.html",
+   "licence": {
+    "name": "Copernicus data and information policy (free, full, open access; Regulation (EU) No 1159/2013)",
+    "url": "https://land.copernicus.eu/en/data-policy",
+    "note": "attribution for modified Copernicus data required; EEA catalogue access basis stated as full, open and free access"
+   },
+   "access": {
+    "format": "EEA reference grid 100 m rasters, 100x100 km tiles, annual",
+    "verified": "documentation page title/description read 2026-12-22; NOT downloaded (Sentinel Hub token needed for API)"
+   },
+   "coverage": {
+    "resolutionM": 100,
+    "meaning": "proportional crown coverage per pixel 0-100%",
+    "scope": "EEA38, annual since 2018"
+   },
+   "incrementalValue": "Independent district-level crown-cover percentage: useful to rank canopy, spot OSM under-coverage, set district species densities. Too coarse for tree placement.",
+   "risks": [
+    "100 m",
+    "not field-validated for Moscow"
+   ],
+   "next": "Optional validation map only."
+  },
+  {
+   "id": "copernicus_hrl_forest_type",
+   "name": "Copernicus HRL Forest Type (FTY) 10 m, 3-yearly 2018-present",
+   "family": "Copernicus Land Monitoring Service raster",
+   "official": true,
+   "decision": "REFERENCE ONLY — broadleaf/conifer context",
+   "url": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/clms/land-cover-and-land-use-mapping/tree-cover-and-forests/forest-type/forest-type/clms_vlcc_forest-type_europe_10m_3yearly_v1.html",
+   "licence": {
+    "name": "Copernicus data and information policy (free, full, open access)",
+    "url": "https://land.copernicus.eu/en/data-policy"
+   },
+   "access": {
+    "format": "10 m rasters, 3-yearly, 100x100 km EEA tiles; Sentinel Hub CLMS",
+    "verified": "documentation page read 2026-12-22; NOT downloaded"
+   },
+   "coverage": {
+    "resolutionM": 10,
+    "scope": "EEA38",
+    "note": "EEA catalogue record title: Forest Type 2018 - Present, raster 10 m, 3-yearly, Nov 2024"
+   },
+   "incrementalValue": "Broadleaf/conifer/mixed context at 10 m, plus dominant leaf type product; not individual trees. Could validate species mix by district.",
+   "risks": [
+    "10 m",
+    "3-yearly",
+    "not downloaded/validated for Moscow"
+   ],
+   "next": "Reference only; use DLT 10 m for leaf-type validation if needed."
+  },
+  {
+   "id": "copernicus_hrl_dominant_leaf_type",
+   "name": "Copernicus HRL Dominant Leaf Type (DLT) 10 m, yearly 2018-present",
+   "family": "Copernicus Land Monitoring Service raster",
+   "official": true,
+   "decision": "REFERENCE ONLY — leaf-type context",
+   "url": "https://sdi.eea.europa.eu/catalogue/srv/api/records/82f93572-9888-47ef-97a1-5cac5985a26a",
+   "licence": {
+    "name": "Copernicus data and information policy (free, full, open access)"
+   },
+   "access": {
+    "format": "10 m rasters, annual, EEA38",
+    "verified": "EEA catalogue title/abstract via search snippet 2026-12-22; NOT downloaded"
+   },
+   "coverage": {
+    "resolutionM": 10,
+    "classes": "all non-tree covered / broadleaved / coniferous"
+   },
+   "incrementalValue": "Broadleaf vs conifer dominance for district-level species defaults; cannot place trees.",
+   "risks": [
+    "10 m"
+   ],
+   "next": "Reference only."
+  }
+ ],
+ "recommendations": [
+  {
+   "priority": 1,
+   "id": "R1",
+   "action": "Add OSM natural=tree nodes to a versioned tile point layer (40,673 points; osm node id; raw+normalized species; genus; leaf_type; height; diameter_crown; denotation; start_date; source=osm). Keep scatter as fallback for the rest of green polygons.",
+   "why": "Real mapped locations and attributes; 21.2% sit outside current green polygons; direct same-license (ODbL) gain.",
+   "effort": "medium",
+   "owner_hint": "next pipeline pass (graphics frozen; data only)"
+  },
+  {
+   "priority": 2,
+   "id": "R2",
+   "action": "Add natural=tree_row as a separate line layer (3,076 ways, 268.7 km) and, if points are needed, derive stems along it with a documented spacing rule; mark derived.",
+   "why": "Street-tree corridors missing; do not treat 7,979 geometry nodes as tree count."
+  },
+  {
+   "priority": 3,
+   "id": "R3",
+   "action": "Fix the tree density cap: split big tiles into sub-cells / raise the cap for forest class; refill after building/water exclusions. Also add road/path corridor exclusion and min spacing (057: 12,621 trees in road corridors; 2,144 pairs <1.5 m).",
+   "why": "1,210 tiles demand >250 and deliver at most 250; 200 capped tiles retain only ~4.35% of estimated demand."
+  },
+  {
+   "priority": 4,
+   "id": "R4",
+   "action": "Bring per-tree attributes into the tile schema with a fallback hierarchy: tagged species > genus > leaf_type/leaf_cycle > district species mix > deterministic. Use the iNaturalist Moscow Trees top-taxa mix only as a plausibility check and only from CC0/CC BY observations; normalise raw names.",
+   "why": "Current tile record has only x,z,scale and renderer hashes 2 species."
+  },
+  {
+   "priority": 5,
+   "id": "R5",
+   "action": "Fix green classification: split shrub/scrub/wetland out of class 2 (new optional subtype), accept landcover=trees and natural=tree_group, treat flowerbeds separately; keep k codes backward compatible.",
+   "why": "No bush class today; 837 scrub ways + 288 rels merged into grass; class 4 mixes playgrounds/pitches."
+  },
+  {
+   "priority": 6,
+   "id": "R6",
+   "action": "Treat data.mos.ru 63181 «Газоны» (1,154,447 polygons, CC BY 4.0) as a conditional v2 layer: full export (674 MB), profile Type/Year/Status, dedupe vs OSM, clip to tiles, report gained area. Not for trees.",
+   "why": "Largest licensed citywide vegetation polygon layer; only metadata + header/first row previewed so far."
+  },
+  {
+   "priority": 7,
+   "id": "R7",
+   "action": "Use ESA WorldCover 10 m / Copernicus TCD 100 m / Forest Type 10 m only for district-level canopy validation and species-mix context; do not use as tree placement. Keep provenance and attribution.",
+   "why": "10-100 m rasters cannot produce individual tree points."
+  }
+ ],
+ "limitations": [
+  "No satellite raster or «Газоны» rows were downloaded: canopy and lawn incremental value is a desk assessment except for the 5,001-byte CSV header/first-row preview and metadata counts.",
+  "Counts are of source tags and clipped tile records, not a field census; natural=tree is incomplete and spatially biased toward central Moscow (639/1,404 tiles have any node).",
+  "3.94M demand is a procedural density estimate with holes subtracted; it is not an estimate of Moscow's real tree population. 057's outer-ring-only figure is ~3.99M.",
+  "Overlay 'inside green' uses the exported clipped tile green polygons (union); 78.8%/21.2% split is geometry-based, not a validation of tree belonging.",
+  "data.mos.ru export preview used a 5,001-byte HTTP Range request; only header and first data row were decoded. Full 674 MB CSV and all 1,154,447 rows were NOT downloaded or verified.",
+  "iNaturalist licence split queries were summed: 492+3,624+20,114+34+1=24,265 of 26,621; the remaining 2,356 have a non-listed/missing licence and are excluded from reuse counts.",
+  "No changes were made to pipeline, tile schema, renderer or any file other than the two D17 deliverables. Graphics remain frozen (Phase 0A)."
+ ],
+ "reproduce": {
+  "note": "Ad-hoc Python (osmium + shapely) was run from /tmp for this audit and committed nowhere (task write scope is only the two deliverable files). The snippets below are the exact logic in outline.",
+  "commands": [
+   ".venv/bin/python - <<'PY'  # PBF tag scan: osmium.SimpleHandler; node natural=tree, way natural=tree_row, way/relation green tags -> /tmp/veg_scan.json",
+   ".venv/bin/python - <<'PY'  # tile recount: manifest + all 1,404 tiles; tree buckets, cap, area by class, demand=area*density (holes subtracted)",
+   ".venv/bin/python - <<'PY'  # overlay: STRtree of all green polygons vs 40,673 natural=tree node coords -> 32,052 inside / 8,621 outside",
+   "curl -s 'https://data.mos.ru/api/v2/odata/datasets/63181' ; curl -s -X POST 'https://data.mos.ru/api/v2/odataExports/status' -H 'Content-Type: application/json' -d '{\"datasetId\":63181,\"format\":\"CSV\",\"isAllVersions\":true}'",
+   "curl -s -r 0-5000 'https://data.mos.ru/api/v2/odata/MEDIA/getFile?id=c769b487-2bfc-41e4-acaf-ccc9ed929279' -> /tmp/gazon_preview.bin (zip local header; zlib decompress -> CSV header + first row)",
+   "curl -s 'https://api.inaturalist.org/v1/observations?project_id=246492&per_page=0&license=cc-by' ; ... repeat for cc0, cc-by-nc, cc-by-nc-sa, cc-by-nc-nd",
+   "curl -s 'https://api.inaturalist.org/v1/observations/species_counts?project_id=246492&per_page=20'"
+  ]
+ },
+ "attribution": {
+  "osm": "© OpenStreetMap contributors, ODbL 1.0 — https://www.openstreetmap.org/copyright",
+  "data_mos": "Данные: Портал открытых данных Правительства Москвы, data.mos.ru — CC BY 4.0",
+  "inaturalist": "per-observation licence; cite observation URLs + observers if used; filter CC0/CC BY",
+  "worldcover": "ESA WorldCover 2021 v200 (Zanaga et al., 2022), CC BY 4.0",
+  "copernicus": "Contains modified Copernicus Land Monitoring Service information; Copernicus data and information policy"
+ }
+}

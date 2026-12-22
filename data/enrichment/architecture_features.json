@@ -1,0 +1,3759 @@
+{
+  "schema": "bike-moscow.architecture-features/1",
+  "version": "2.0.0-draft",
+  "phase": "0A",
+  "task": "D15",
+  "task_board_id": "task-15",
+  "author": "d15-arch-features",
+  "generated_at": "2026-12-22T14:00:16Z",
+  "status": "draft_for_review",
+  "scope_statement": "Reviewable synthesis of series- and period-typical architectural features (windows, balconies, entrances, panel seams, roof, materials, colour) for major Moscow residential, commercial and historic building families. Data-only; no renderer/visual code touched; graphics stay frozen until the Phase 0A gate passes.",
+  "separation_rule": "Every entry here is series- or period-typical (or an OSM count), NOT an address-specific fact. No individual address was inspected. Address-specific facts remain only in OSM per-building tags and must come from D03/D18 joins.",
+  "evidence_classes": {
+    "documented": "stated in a cited text source (source ids in the entry's sources / trait_basis is 'documented')",
+    "documented_partial": "some facet is documented; the rest of the trait is period-typical or unknown",
+    "osm_pattern_only": "only an OSM tag count supports it; not verified in text or photos",
+    "period_typical_inference": "informed expectation from era/type; NOT verified for this family in this pass; must not be shown as measured",
+    "unknown": "no evidence; generator should use deterministic fallback, not treat as fact",
+    "address_specific": "attached to one building; none asserted in this file"
+  },
+  "input_fingerprints": {
+    "data/raw/Moscow.osm.pbf": {
+      "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+      "bytes": 85994364
+    },
+    "data/processed/stats.json": {
+      "sha256": "521f2761ad63513ebf9c63247399c16e165531f752d9c2640ddad53b2dc63fad"
+    },
+    "data/processed/validation.json": {
+      "sha256": "e573e2be34a3262c10b4fc1406e310dbe4615432a9928d8a30393827eb913677"
+    }
+  },
+  "method": {
+    "count_scan": "Ad-hoc pyosmium (osmium.SimpleHandler.apply_file(locations=False)) over data/raw/Moscow.osm.pbf on 2026-12-22 (~9 s): count ways+relations that carry building or building:part; building:part objects counted separately; count tag keys and values; cross-tab design:ref by levels/material/colour/roof; aggregate design:ref into families with ordered regexes (П-44Т before П-44; К-7; КОПЭ; etc.); 16 families profiled, remaining values grouped as 'other' (4,959 = 21.4%).",
+    "count_denominator": "230,032 building-tagged objects = 199,562 building objects without building:part + 30,470 building:part objects (ways+relations in the PBF, raw before V1 filters). V1 exported 198,951 tile buildings after its filters. Shares use 230,032 unless stated; design:ref shares use 23,225.",
+    "scan_script_committed": false,
+    "scan_script_note": "D15's write scope is limited to this JSON and the companion MD, so the scan script was not committed. Appendix A of the MD carries the exact recipe for reproduction (D01/D03/D20).",
+    "text_method": "Targeted web review on 2026-12-22: full text read for 13 novostroev.ru series pages; snippet-only for mos.ru news, PDFs, restate.ru, domophoto.ru, elib.bsut.by, pnp.ru; encyclopaedia pages fetched but not sentence-extracted. Source ids recorded in source_register.",
+    "photography": "NONE. No facade photograph, street image, Street View, Mapillary, PastVu or Commons image was inspected. All window typology (except where a text source states a window type) is period_typical_inference. Do not present these as observed.",
+    "d13_d14": "D13 and D14 were in_progress and their expected files (data/reference/wikimedia_refs.json, docs/data/WIKIMEDIA_REFERENCES.md, data/reference/imagery_refs.json, docs/data/STREET_IMAGERY_SOURCES.md) did NOT exist on disk at authoring time (checked under the workspace; data/reference/ absent). No D13/D14 record-level references are cited here. A re-check is required before the gate."
+  },
+  "coverage_counts": {
+    "manifest_v1": {
+      "tiles": 1404,
+      "exported_buildings": 198951,
+      "measured_height_tag": 3085,
+      "levels_height": 101183,
+      "fallback_height": 94683,
+      "v1_style_buckets": {
+        "historic": 10185,
+        "stalin": 918,
+        "soviet": 123439,
+        "modern": 21139,
+        "industrial": 32671,
+        "civic": 9670,
+        "church": 878,
+        "glass": 51
+      }
+    },
+    "osm_scan_2026_12_22": {
+      "building_objects_no_part": 199562,
+      "building_parts": 30470,
+      "all_building_tagged_objects": 230032,
+      "design_ref_occurrences": 23225,
+      "design_ref_distinct_values": 1232,
+      "design_ref_family_groups": 26,
+      "design_ref_other": 4959,
+      "start_date_with_4digit_year": 30698,
+      "start_date_decades": {
+        "pre1917": 675,
+        "1918-1955": 1004,
+        "1956-1994": 21772,
+        "1995-2010": 3787,
+        "2011+": 3460
+      }
+    },
+    "series_coverage": {
+      "top10_share_of_design_ref": 0.5801,
+      "top15_share_of_design_ref": 0.716,
+      "profiles": 16
+    },
+    "headline": "design:ref has 23,225 occurrences (10.1% of 230,032 building-tagged objects; 11.7% of 198,951 exported buildings in share terms). 52.9% of objects have building:levels; 13.4% start_date; 20.2% roof:shape; 14.2% building:colour; 1.2% building:architecture. 21.4% of design:ref occurrences stay 'other'.",
+    "field_coverage_note": "counts from one pass over ways+relations in data/raw/Moscow.osm.pbf including building:part; shares use 230,032; see field_coverage"
+  },
+  "field_coverage": [
+    {
+      "field": "design:ref",
+      "count": 23225,
+      "share_of_building_tagged_objects_pct": 10.1,
+      "note": "series / project variant; 1,232 distinct raw values; D15 regex groups 26 families + other"
+    },
+    {
+      "field": "building:levels",
+      "count": 121718,
+      "share_of_building_tagged_objects_pct": 52.91,
+      "note": "121,692 parse as numeric; top: 1 (40,347), 2 (17,179), 5 (12,321), 3 (9,756), 9 (6,616), 4 (5,949), 12 (4,986), 14 (3,081), 17 (3,022), 16 (3,009)"
+    },
+    {
+      "field": "start_date",
+      "count": 30799,
+      "share_of_building_tagged_objects_pct": 13.39,
+      "note": "1,204 distinct; 30,698 with a 4-digit year: pre-1917 675; 1918–1955 1,004; 1956–1994 21,772; 1995–2010 3,787; 2011+ 3,460"
+    },
+    {
+      "field": "height",
+      "count": 15224,
+      "share_of_building_tagged_objects_pct": 6.62,
+      "note": "V1 stats: 3,085 height_tag used as measured; 101,183 from levels; 94,683 fallback"
+    },
+    {
+      "field": "building:material",
+      "count": 26437,
+      "share_of_building_tagged_objects_pct": 11.49,
+      "note": "top: brick 9,055; plaster 6,701; concrete 2,814; metal 2,718; metal_plates 1,320; porcelain_stoneware 1,143; glass 612"
+    },
+    {
+      "field": "roof:shape",
+      "count": 46490,
+      "share_of_building_tagged_objects_pct": 20.21,
+      "note": "top: flat 24,824; hipped 8,513; gabled 6,603; skillion 3,548; round 1,052; pyramidal 585; dome 205; onion 145; mansard 149"
+    },
+    {
+      "field": "roof:material",
+      "count": 26270,
+      "share_of_building_tagged_objects_pct": 11.42,
+      "note": "top: tar_paper 13,156; metal 11,142; concrete 335; glass 314; zinc 300; roof_tiles 272; slate 208; brick 189"
+    },
+    {
+      "field": "building:colour",
+      "count": 32708,
+      "share_of_building_tagged_objects_pct": 14.22,
+      "note": "top: white 3,200; beige 2,703; grey 2,565; yellow 1,531; lightgrey 1,312; #ec8859 1,312; white;blue 1,090; red 1,067"
+    },
+    {
+      "field": "roof:colour",
+      "count": 28240,
+      "share_of_building_tagged_objects_pct": 12.28,
+      "note": "top: grey 16,288; lightgrey 4,036; white 1,087; brown 751; green 648; gray 622; red 547; silver 519"
+    },
+    {
+      "field": "building:architecture",
+      "count": 2754,
+      "share_of_building_tagged_objects_pct": 1.2,
+      "note": "top: stalinist_neoclassicism 1,242; neoclassicism 676; constructivism 433; art_nouveau 142; neo-gothic 39; baroque 25; brutalist 22; postconstructivism 21"
+    },
+    {
+      "field": "building:part",
+      "count": 30470,
+      "share_of_building_tagged_objects_pct": 13.25,
+      "note": "counted separately from building footprints; building:part=yes 21,554"
+    },
+    {
+      "field": "roof:levels",
+      "count": 2464,
+      "share_of_building_tagged_objects_pct": 1.07,
+      "note": "top: 0 (1,469), 1 (763), 5 (116), 2 (53)"
+    },
+    {
+      "field": "roof:height",
+      "count": 4646,
+      "share_of_building_tagged_objects_pct": 2.02,
+      "note": "values include 0 (551), 0.3 (425), 3 (335), 1 (305), 2 (303)"
+    },
+    {
+      "field": "building:use",
+      "count": 435,
+      "share_of_building_tagged_objects_pct": 0.19,
+      "note": "residential 381; commercial 19; religious 5; office 3"
+    },
+    {
+      "field": "heritage",
+      "count": 351,
+      "share_of_building_tagged_objects_pct": 0.15,
+      "note": "yes 276; 2 40; 4 26; 1 6"
+    },
+    {
+      "field": "historic",
+      "count": 286,
+      "share_of_building_tagged_objects_pct": 0.12,
+      "note": "manor 61; tomb 59; building 53; yes 50; castle 13; heritage 12"
+    },
+    {
+      "field": "architect",
+      "count": 152,
+      "share_of_building_tagged_objects_pct": 0.07,
+      "note": "e.g. Константин Андреевич Тон 11; Леонид Павлов 5"
+    },
+    {
+      "field": "amenity",
+      "count": 5141,
+      "share_of_building_tagged_objects_pct": 2.23,
+      "note": "place_of_worship 733; parking 627; shelter 395; clinic 332; toilets 276; kindergarten 252; school 244"
+    },
+    {
+      "field": "shop",
+      "count": 1945,
+      "share_of_building_tagged_objects_pct": 0.85,
+      "note": "mall 528; car_repair 258; supermarket 244; convenience 167"
+    },
+    {
+      "field": "office",
+      "count": 677,
+      "share_of_building_tagged_objects_pct": 0.29,
+      "note": "government 234; research 110; company 101; diplomatic 91"
+    },
+    {
+      "field": "tourism",
+      "count": 600,
+      "share_of_building_tagged_objects_pct": 0.26,
+      "note": "attraction 302; hotel 172; museum 85"
+    }
+  ],
+  "osm_tag_distributions": {
+    "building:architecture": [
+      [
+        "stalinist_neoclassicism",
+        1242
+      ],
+      [
+        "neoclassicism",
+        676
+      ],
+      [
+        "constructivism",
+        433
+      ],
+      [
+        "art_nouveau",
+        142
+      ],
+      [
+        "neo-gothic",
+        39
+      ],
+      [
+        "baroque",
+        25
+      ],
+      [
+        "brutalist",
+        22
+      ],
+      [
+        "postconstructivism",
+        21
+      ],
+      [
+        "classicism",
+        19
+      ],
+      [
+        "contemporary",
+        17
+      ],
+      [
+        "empire",
+        15
+      ],
+      [
+        "constructivism;rationalism",
+        13
+      ],
+      [
+        "eclectic",
+        13
+      ],
+      [
+        "pseudo-russian",
+        11
+      ],
+      [
+        "modern",
+        9
+      ],
+      [
+        "kitch",
+        6
+      ],
+      [
+        "modernism",
+        5
+      ],
+      [
+        "pseudo-gothic",
+        4
+      ],
+      [
+        "russian_gothic",
+        4
+      ],
+      [
+        "art_deco",
+        4
+      ]
+    ],
+    "building:material": [
+      [
+        "brick",
+        9055
+      ],
+      [
+        "plaster",
+        6701
+      ],
+      [
+        "concrete",
+        2814
+      ],
+      [
+        "metal",
+        2718
+      ],
+      [
+        "metal_plates",
+        1320
+      ],
+      [
+        "porcelain_stoneware",
+        1143
+      ],
+      [
+        "glass",
+        612
+      ],
+      [
+        "cement_block",
+        409
+      ],
+      [
+        "wood",
+        390
+      ],
+      [
+        "vinyl",
+        319
+      ],
+      [
+        "marble",
+        267
+      ],
+      [
+        "granite",
+        168
+      ],
+      [
+        "plastic",
+        98
+      ],
+      [
+        "limestone",
+        68
+      ],
+      [
+        "tiles",
+        36
+      ]
+    ],
+    "roof:shape": [
+      [
+        "flat",
+        24824
+      ],
+      [
+        "hipped",
+        8513
+      ],
+      [
+        "gabled",
+        6603
+      ],
+      [
+        "skillion",
+        3548
+      ],
+      [
+        "round",
+        1052
+      ],
+      [
+        "pyramidal",
+        585
+      ],
+      [
+        "many",
+        318
+      ],
+      [
+        "dome",
+        205
+      ],
+      [
+        "quadruple_saltbox",
+        154
+      ],
+      [
+        "mansard",
+        149
+      ],
+      [
+        "onion",
+        145
+      ],
+      [
+        "gambrel",
+        89
+      ],
+      [
+        "mixed",
+        50
+      ],
+      [
+        "saltbox",
+        46
+      ],
+      [
+        "half-hipped",
+        44
+      ]
+    ],
+    "roof:material": [
+      [
+        "tar_paper",
+        13156
+      ],
+      [
+        "metal",
+        11142
+      ],
+      [
+        "concrete",
+        335
+      ],
+      [
+        "glass",
+        314
+      ],
+      [
+        "zinc",
+        300
+      ],
+      [
+        "roof_tiles",
+        272
+      ],
+      [
+        "slate",
+        208
+      ],
+      [
+        "brick",
+        189
+      ]
+    ],
+    "building:colour": [
+      [
+        "white",
+        3200
+      ],
+      [
+        "beige",
+        2703
+      ],
+      [
+        "grey",
+        2565
+      ],
+      [
+        "yellow",
+        1531
+      ],
+      [
+        "lightgrey",
+        1312
+      ],
+      [
+        "#ec8859",
+        1312
+      ],
+      [
+        "white;blue",
+        1090
+      ],
+      [
+        "red",
+        1067
+      ],
+      [
+        "orange",
+        848
+      ],
+      [
+        "beige;brown",
+        701
+      ],
+      [
+        "green",
+        688
+      ],
+      [
+        "brown",
+        593
+      ],
+      [
+        "white;brown",
+        563
+      ],
+      [
+        "lightyellow",
+        483
+      ],
+      [
+        "white;grey",
+        422
+      ]
+    ],
+    "roof:colour": [
+      [
+        "grey",
+        16288
+      ],
+      [
+        "lightgrey",
+        4036
+      ],
+      [
+        "white",
+        1087
+      ],
+      [
+        "brown",
+        751
+      ],
+      [
+        "green",
+        648
+      ],
+      [
+        "gray",
+        622
+      ],
+      [
+        "red",
+        547
+      ],
+      [
+        "silver",
+        519
+      ],
+      [
+        "black",
+        270
+      ],
+      [
+        "#1a5947",
+        255
+      ],
+      [
+        "#000000",
+        242
+      ],
+      [
+        "dimgray",
+        187
+      ],
+      [
+        "dimgrey",
+        169
+      ],
+      [
+        "#ec8859",
+        155
+      ],
+      [
+        "blue",
+        154
+      ]
+    ],
+    "building:levels": [
+      [
+        "1",
+        40347
+      ],
+      [
+        "2",
+        17179
+      ],
+      [
+        "3",
+        9756
+      ],
+      [
+        "4",
+        5949
+      ],
+      [
+        "5",
+        12321
+      ],
+      [
+        "6",
+        2526
+      ],
+      [
+        "7",
+        1753
+      ],
+      [
+        "8",
+        1926
+      ],
+      [
+        "9",
+        6616
+      ],
+      [
+        "10",
+        1075
+      ],
+      [
+        "11",
+        557
+      ],
+      [
+        "12",
+        4986
+      ],
+      [
+        "13",
+        601
+      ],
+      [
+        "14",
+        3081
+      ],
+      [
+        "15",
+        781
+      ],
+      [
+        "16",
+        3009
+      ],
+      [
+        "17",
+        3022
+      ],
+      [
+        "18",
+        654
+      ],
+      [
+        "19",
+        426
+      ],
+      [
+        "20",
+        461
+      ]
+    ],
+    "start_date_decade": [
+      [
+        "1500",
+        3
+      ],
+      [
+        "1520",
+        1
+      ],
+      [
+        "1530",
+        1
+      ],
+      [
+        "1550",
+        1
+      ],
+      [
+        "1590",
+        1
+      ],
+      [
+        "1630",
+        1
+      ],
+      [
+        "1640",
+        1
+      ],
+      [
+        "1650",
+        4
+      ],
+      [
+        "1670",
+        9
+      ],
+      [
+        "1680",
+        26
+      ],
+      [
+        "1690",
+        9
+      ],
+      [
+        "1700",
+        5
+      ],
+      [
+        "1710",
+        1
+      ],
+      [
+        "1720",
+        1
+      ],
+      [
+        "1730",
+        4
+      ],
+      [
+        "1740",
+        1
+      ],
+      [
+        "1750",
+        3
+      ],
+      [
+        "1760",
+        5
+      ],
+      [
+        "1770",
+        9
+      ],
+      [
+        "1780",
+        16
+      ],
+      [
+        "1790",
+        7
+      ],
+      [
+        "1800",
+        23
+      ],
+      [
+        "1810",
+        20
+      ],
+      [
+        "1820",
+        33
+      ],
+      [
+        "1830",
+        7
+      ],
+      [
+        "1840",
+        19
+      ],
+      [
+        "1850",
+        25
+      ],
+      [
+        "1860",
+        19
+      ],
+      [
+        "1870",
+        30
+      ],
+      [
+        "1880",
+        54
+      ],
+      [
+        "1890",
+        69
+      ],
+      [
+        "1900",
+        121
+      ],
+      [
+        "1910",
+        148
+      ],
+      [
+        "1920",
+        144
+      ],
+      [
+        "1930",
+        282
+      ],
+      [
+        "1940",
+        108
+      ],
+      [
+        "1950",
+        3091
+      ],
+      [
+        "1960",
+        9676
+      ],
+      [
+        "1970",
+        5602
+      ],
+      [
+        "1980",
+        3010
+      ],
+      [
+        "1990",
+        2009
+      ],
+      [
+        "2000",
+        2482
+      ],
+      [
+        "2010",
+        2059
+      ],
+      [
+        "2020",
+        1558
+      ]
+    ],
+    "building_type_value": [
+      [
+        "yes",
+        88933
+      ],
+      [
+        "apartments",
+        35661
+      ],
+      [
+        "service",
+        12989
+      ],
+      [
+        "house",
+        11485
+      ],
+      [
+        "industrial",
+        7344
+      ],
+      [
+        "garages",
+        7253
+      ],
+      [
+        "office",
+        5008
+      ],
+      [
+        "retail",
+        4993
+      ],
+      [
+        "commercial",
+        3422
+      ],
+      [
+        "roof",
+        2966
+      ],
+      [
+        "detached",
+        2280
+      ],
+      [
+        "kindergarten",
+        2180
+      ],
+      [
+        "school",
+        2158
+      ],
+      [
+        "construction",
+        1608
+      ],
+      [
+        "garage",
+        1222
+      ],
+      [
+        "hospital",
+        1071
+      ],
+      [
+        "warehouse",
+        926
+      ],
+      [
+        "university",
+        805
+      ],
+      [
+        "public",
+        767
+      ],
+      [
+        "church",
+        552
+      ],
+      [
+        "guardhouse",
+        514
+      ],
+      [
+        "kiosk",
+        440
+      ],
+      [
+        "parking",
+        401
+      ],
+      [
+        "dormitory",
+        389
+      ],
+      [
+        "shed",
+        379
+      ]
+    ]
+  },
+  "series_ranking": [
+    {
+      "rank": 1,
+      "id": "II-18",
+      "name_ru": "II-18",
+      "design_ref_count": 2695,
+      "share_of_design_ref_records": 0.116,
+      "has_profile": true
+    },
+    {
+      "rank": 2,
+      "id": "1-511",
+      "name_ru": "1-511",
+      "design_ref_count": 1814,
+      "share_of_design_ref_records": 0.0781,
+      "has_profile": true
+    },
+    {
+      "rank": 3,
+      "id": "1-515",
+      "name_ru": "1-515",
+      "design_ref_count": 1794,
+      "share_of_design_ref_records": 0.0772,
+      "has_profile": true
+    },
+    {
+      "rank": 4,
+      "id": "II-49",
+      "name_ru": "II-49",
+      "design_ref_count": 1346,
+      "share_of_design_ref_records": 0.058,
+      "has_profile": true
+    },
+    {
+      "rank": 5,
+      "id": "II-68",
+      "name_ru": "II-68",
+      "design_ref_count": 1123,
+      "share_of_design_ref_records": 0.0484,
+      "has_profile": true
+    },
+    {
+      "rank": 6,
+      "id": "P-44",
+      "name_ru": "P-44",
+      "design_ref_count": 1112,
+      "share_of_design_ref_records": 0.0479,
+      "has_profile": true
+    },
+    {
+      "rank": 7,
+      "id": "II-29",
+      "name_ru": "II-29",
+      "design_ref_count": 979,
+      "share_of_design_ref_records": 0.0422,
+      "has_profile": true
+    },
+    {
+      "rank": 8,
+      "id": "II-14",
+      "name_ru": "II-14",
+      "design_ref_count": 884,
+      "share_of_design_ref_records": 0.0381,
+      "has_profile": true
+    },
+    {
+      "rank": 9,
+      "id": "1-410",
+      "name_ru": "1-410",
+      "design_ref_count": 868,
+      "share_of_design_ref_records": 0.0374,
+      "has_profile": true
+    },
+    {
+      "rank": 10,
+      "id": "1-510",
+      "name_ru": "1-510",
+      "design_ref_count": 858,
+      "share_of_design_ref_records": 0.0369,
+      "has_profile": true
+    },
+    {
+      "rank": 11,
+      "id": "P-3",
+      "name_ru": "П-3",
+      "design_ref_count": 826,
+      "share_of_design_ref_records": 0.0356,
+      "has_profile": true
+    },
+    {
+      "rank": 12,
+      "id": "I-209A",
+      "name_ru": "И-209А",
+      "design_ref_count": 825,
+      "share_of_design_ref_records": 0.0355,
+      "has_profile": true
+    },
+    {
+      "rank": 13,
+      "id": "P-44T",
+      "name_ru": "P-44T",
+      "design_ref_count": 573,
+      "share_of_design_ref_records": 0.0247,
+      "has_profile": true
+    },
+    {
+      "rank": 14,
+      "id": "KOPE",
+      "name_ru": "КОПЭ",
+      "design_ref_count": 480,
+      "share_of_design_ref_records": 0.0207,
+      "has_profile": true
+    },
+    {
+      "rank": 15,
+      "id": "1605АМ",
+      "name_ru": "1605АМ",
+      "design_ref_count": 453,
+      "share_of_design_ref_records": 0.0195,
+      "has_profile": false
+    },
+    {
+      "rank": 16,
+      "id": "Башня Вулыха",
+      "name_ru": "Башня Вулыха",
+      "design_ref_count": 303,
+      "share_of_design_ref_records": 0.013,
+      "has_profile": false
+    },
+    {
+      "rank": 17,
+      "id": "SM-6",
+      "name_ru": "СМ-6",
+      "design_ref_count": 274,
+      "share_of_design_ref_records": 0.0118,
+      "has_profile": true
+    },
+    {
+      "rank": 18,
+      "id": "1-447",
+      "name_ru": "1-447",
+      "design_ref_count": 243,
+      "share_of_design_ref_records": 0.0105,
+      "has_profile": false
+    },
+    {
+      "rank": 19,
+      "id": "П-43",
+      "name_ru": "П-43",
+      "design_ref_count": 235,
+      "share_of_design_ref_records": 0.0101,
+      "has_profile": false
+    },
+    {
+      "rank": 20,
+      "id": "П-47",
+      "name_ru": "П-47",
+      "design_ref_count": 192,
+      "share_of_design_ref_records": 0.0083,
+      "has_profile": false
+    },
+    {
+      "rank": 21,
+      "id": "II-01",
+      "name_ru": "II-01",
+      "design_ref_count": 187,
+      "share_of_design_ref_records": 0.0081,
+      "has_profile": false
+    },
+    {
+      "rank": 22,
+      "id": "II-67",
+      "name_ru": "II-67",
+      "design_ref_count": 115,
+      "share_of_design_ref_records": 0.005,
+      "has_profile": false
+    },
+    {
+      "rank": 23,
+      "id": "II-04",
+      "name_ru": "II-04",
+      "design_ref_count": 45,
+      "share_of_design_ref_records": 0.0019,
+      "has_profile": false
+    },
+    {
+      "rank": 24,
+      "id": "II-34",
+      "name_ru": "II-34",
+      "design_ref_count": 25,
+      "share_of_design_ref_records": 0.0011,
+      "has_profile": false
+    },
+    {
+      "rank": 25,
+      "id": "K-7",
+      "name_ru": "К-7",
+      "design_ref_count": 16,
+      "share_of_design_ref_records": 0.0007,
+      "has_profile": true
+    },
+    {
+      "rank": 26,
+      "id": "П-49",
+      "name_ru": "П-49",
+      "design_ref_count": 1,
+      "share_of_design_ref_records": 0,
+      "has_profile": false
+    }
+  ],
+  "series_profiles": [
+    {
+      "id": "II-18",
+      "name_ru": "II-18",
+      "name_latin": "II-18",
+      "group": "brezhnevka_panel",
+      "structure_class": "block",
+      "aliases": [
+        "II-18",
+        "II-18-01/12",
+        "II-18-01/МИ вариант «Б»",
+        "II-18-11/МИ вариант «Б»",
+        "II-18-21/12",
+        "II-18-31/12"
+      ],
+      "example_design_refs": [
+        "II-18-01/12",
+        "II-18-01/МИ вариант «Б»",
+        "II-18-11/МИ вариант «Б»",
+        "II-18-21/12",
+        "II-18-31/12"
+      ],
+      "documented_years": [
+        1958,
+        1972
+      ],
+      "documented_years_text": "Москва: 1958–1972; другие регионы: 1964–1975 (S-NOV-II18)",
+      "documented_storeys": [
+        8,
+        9,
+        12
+      ],
+      "documented_sections": "1 (sometimes 2; one 3-section house in Moscow)",
+      "documented_ceiling_m": 2.5,
+      "traits": {
+        "massing": "Predominantly single-section tower blocks ('башни') of 8/9/12 storeys; rare 2–3-section buildings. First 8-storey examples in Cheryomushki (1958).",
+        "windows": "Period-typical only: rows of rectangular punched windows with balcony doors on the balcony bays, aligned to the structural room grid. No window typology was found in the reviewed sources.",
+        "balconies": "Balconies in every flat from the 3rd to the 12th floor (documented).",
+        "entrances": "Usually one entrance per tower (1 section). 7 flats per landing (8 in some houses). Lift doors and garbage-chute hatches open onto inter-floor landings; no common fire-escape balcony.",
+        "panel_seams": "Not a large-panel series: external walls are 40 cm expanded-clay concrete blocks; originally no facade cladding. Joints between blocks, not large-panel seams.",
+        "roof": "Flat roof with roll (bitumen) covering.",
+        "materials": "Expanded-clay concrete blocks 40 cm; hollow-core RC floor slabs 22 cm; brick variant II-18/12 МИК.",
+        "colour": "Facades were not painted at construction; later renovation painted them blue, yellow, pink, etc. (documented; address-dependent)."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-II18",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "entrance/porch details",
+        "actual post-renovation colour by address"
+      ],
+      "design_ref_count": 2695,
+      "share_of_design_ref_records": 0.116,
+      "share_of_building_tagged_objects_pct": 1.17,
+      "osm_observed": {
+        "levels": {
+          "4": 1,
+          "5": 1,
+          "6": 1,
+          "8": 65,
+          "9": 952,
+          "10": 12,
+          "11": 2,
+          "12": 1625,
+          "13": 7,
+          "14": 1
+        },
+        "building_material": {
+          "concrete": 54,
+          "porcelain_stoneware": 16,
+          "brick": 7,
+          "plaster": 5,
+          "orange": 1,
+          "plastic": 1
+        },
+        "building_colour": {
+          "white;brown": 111,
+          "white;grey": 65,
+          "white;red": 43,
+          "white": 34,
+          "beige": 25,
+          "beige;brown": 21
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 830,
+          "tar_paper": 34,
+          "hipped": 6,
+          "concrete": 4,
+          "gabled": 4,
+          "metal": 3
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "1-511",
+      "name_ru": "1-511",
+      "name_latin": "1-511",
+      "group": "khrushchevka_brick",
+      "structure_class": "brick",
+      "aliases": [
+        "1-511",
+        "1-511-4/М",
+        "1-511-3/М",
+        "1-511-4/М37"
+      ],
+      "example_design_refs": [
+        "1-511-4/М",
+        "1-511-3/М",
+        "1-511-4/М37",
+        "1-511-3/Ю",
+        "1-511-4/Ю"
+      ],
+      "documented_years": [
+        1958,
+        1969
+      ],
+      "documented_years_text": "1958–1969 (S-NOV-1511)",
+      "documented_storeys": [
+        5,
+        3
+      ],
+      "documented_sections": "2+",
+      "documented_ceiling_m": 2.72,
+      "traits": {
+        "massing": "Brick 5-storey multi-section blocks (rare 3-storey variants); 2+ sections; 4 flats per landing.",
+        "windows": "Period-typical only: rectangular windows in a regular structural bay grid; no documented special window type in the reviewed source.",
+        "balconies": "Balconies in all flats from the 2nd floor (documented).",
+        "entrances": "Multi-section; 4 flats per landing; no lift; normally no garbage chute; no common fire-escape balcony; first floor residential. 2.72 m ceilings in early houses, 2.48 m in late ones.",
+        "panel_seams": "Masonry; no large-panel seams. No facade cladding; brick is exposed.",
+        "roof": "Early: hipped (four-slope) with slate or sheet iron. Later: flat with a slight gable fall and roll waterproofing.",
+        "materials": "7-slot or porous-hollow brick 38–40 cm (early silicate brick); hollow-core RC slabs 22 cm; gypsum-concrete partitions.",
+        "colour": "Dark sand, grey, red; no cladding (documented)."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-1511",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "entrance/porch details"
+      ],
+      "design_ref_count": 1814,
+      "share_of_design_ref_records": 0.0781,
+      "share_of_building_tagged_objects_pct": 0.79,
+      "osm_observed": {
+        "levels": {
+          "5": 1728,
+          "6": 70,
+          "7": 3
+        },
+        "building_material": {
+          "brick": 210
+        },
+        "building_colour": {
+          "beige;red": 47,
+          "beige;brown": 43,
+          "grey;brown": 26,
+          "lightgrey;red": 24,
+          "beige": 17,
+          "grey;red": 16
+        },
+        "roof_shape_or_material_mixed": {
+          "hipped": 327,
+          "gabled": 228,
+          "metal": 84,
+          "flat": 75,
+          "tar_paper": 25,
+          "quadruple_saltbox": 4
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "1-515",
+      "name_ru": "1-515",
+      "name_latin": "1-515",
+      "group": "khrushchevka_panel",
+      "structure_class": "panel",
+      "aliases": [
+        "1-515",
+        "1-515/5",
+        "1-515-4/М",
+        "1-515-04/9ЮЛ",
+        "1-515-3/Ю37"
+      ],
+      "example_design_refs": [
+        "1-515-4/М",
+        "1-515-04/9ЮЛ",
+        "1-515-4/М37",
+        "1-515-3/Ю37",
+        "1-515-5/М"
+      ],
+      "documented_years": [
+        1957,
+        1973
+      ],
+      "documented_years_text": "1957–1973 Moscow (other regions 1959–1976); 9-storey variants were built later (S-NOV-1515)",
+      "documented_storeys": [
+        5,
+        9,
+        12
+      ],
+      "documented_sections": "4+ (typical 5-storey sections)",
+      "documented_ceiling_m": 2.48,
+      "traits": {
+        "massing": "Panel 5-storey blocks (1-515/5) are the mass variant; 9- and 12-storey variants of the same series also exist and dominate the OSM design:ref sample (9-storey: 675 records).",
+        "windows": "Distinguishing feature: two rows of windows on the END walls (documented). General window typology not described: period-typical rectangular windows.",
+        "balconies": "Balconies in all flats from the 2nd floor; RC slab balconies with asbestos-cement screens (documented).",
+        "entrances": "4+ sections; 4 flats per landing; no lift, no garbage chute; stair flights are two-flight RC stairs without a common fire balcony.",
+        "panel_seams": "Expanded-clay concrete wall panels 40 cm; vertical exterior joints filled with expanded-clay concrete. Some facades clad with small ceramic tiles; most unclad, plastered and painted during renovation.",
+        "roof": "Roof form is not stated in the reviewed text; OSM has gabled 328 and flat 192 for this family. Drainage is external, discharged at plinth level (documented).",
+        "materials": "Expanded-clay concrete panels 40 cm (М150); hollow-core RC floor slabs 22 cm; gypsum-concrete partitions; ceramic tile cladding on part of the stock.",
+        "colour": "Small ceramic tile cladding on some; after renovation plastered and painted in arbitrary colours (documented). OSM colours: beige, white, white;red."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "documented_partial",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "osm_pattern_only",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-1515",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "end-wall window pairing",
+        "entrance doors",
+        "which storey variants carry the 9-storey facade treatment"
+      ],
+      "design_ref_count": 1794,
+      "share_of_design_ref_records": 0.0772,
+      "share_of_building_tagged_objects_pct": 0.78,
+      "osm_observed": {
+        "levels": {
+          "4": 1,
+          "5": 1099,
+          "6": 5,
+          "9": 675,
+          "10": 13,
+          "22": 1
+        },
+        "building_material": {
+          "concrete": 26,
+          "plaster": 7,
+          "porcelain_stoneware": 2
+        },
+        "building_colour": {
+          "beige": 20,
+          "white": 19,
+          "white;red": 16,
+          "beige;red": 12,
+          "white;brown": 12,
+          "beige;brown": 11
+        },
+        "roof_shape_or_material_mixed": {
+          "gabled": 328,
+          "flat": 192,
+          "tar_paper": 16,
+          "concrete": 4,
+          "hipped": 4
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "II-49",
+      "name_ru": "II-49",
+      "name_latin": "II-49",
+      "group": "brezhnevka_panel",
+      "structure_class": "panel",
+      "aliases": [
+        "II-49",
+        "II-49-04/Ю вариант «Д»",
+        "II-49-06/Ю вариант «Д»",
+        "II-49-08/Ю вариант «Д»"
+      ],
+      "example_design_refs": [
+        "II-49-04/Ю вариант «Д»",
+        "II-49-06/Ю вариант «Д»",
+        "II-49-08/Ю вариант «Д»",
+        "II-49-06/Ю вариант «П»"
+      ],
+      "documented_years": [
+        1965,
+        1985
+      ],
+      "documented_years_text": "1965–1985 (S-NOV-II49)",
+      "documented_storeys": [
+        9,
+        12
+      ],
+      "documented_sections": "2+",
+      "documented_ceiling_m": 2.64,
+      "traits": {
+        "massing": "Multi-section 9-storey panel blocks (a few 12-storey); 4 flats per landing; first floor often non-residential/infrastructure.",
+        "windows": "Period-typical only: regular punched windows in a panel grid. Not described in the reviewed source.",
+        "balconies": "Loggias in all flats except one-room flats (documented).",
+        "entrances": "One passenger lift (400 kg) per section; garbage chute; 4 flats per landing; two-flight RC stairs; no entrance vestibules (there is a documented lack of тамбуры).",
+        "panel_seams": "Three-layer expanded-clay concrete wall panels 30 cm with foam or fibreboard insulation. Facade finish: small-sized glazed/ceramic tiles (yellow, pink, light blue, light green) on part of the stock; other houses unclad. This series pioneered factory-applied facade tiling.",
+        "roof": "Flat roof, internal drainage discharging at plinth level; technical attic in some modifications.",
+        "materials": "Three-layer expanded-clay concrete panels 30 cm; internal RC panels; 14 cm RC floor slabs; gypsum-concrete partitions 8 cm; ceramic/glazed small tiles.",
+        "colour": "Tile colours documented: yellow, pink, light blue, light green; others unclad. OSM: beige;grey, white;green, beige."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-II49",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium-high",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "entrance door details",
+        "share of tiled vs unclad houses"
+      ],
+      "design_ref_count": 1346,
+      "share_of_design_ref_records": 0.058,
+      "share_of_building_tagged_objects_pct": 0.59,
+      "osm_observed": {
+        "levels": {
+          "2": 1,
+          "5": 3,
+          "8": 1,
+          "9": 1299,
+          "10": 10,
+          "12": 30,
+          "13": 1,
+          "16": 1
+        },
+        "building_material": {
+          "concrete": 29,
+          "plaster": 6,
+          "brick": 1
+        },
+        "building_colour": {
+          "beige;grey": 23,
+          "white;green": 19,
+          "beige": 18,
+          "beige;brown": 17,
+          "beige;green": 12,
+          "#B4DFC4": 11
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 288,
+          "tar_paper": 2,
+          "hipped": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "II-68",
+      "name_ru": "II-68",
+      "name_latin": "II-68",
+      "group": "brezhnevka_panel",
+      "structure_class": "block-panel",
+      "aliases": [
+        "II-68",
+        "II-68-01/16Ю-2/78",
+        "II-68-01/16Ю",
+        "II-68-03/12Ю",
+        "II-68-02/16М"
+      ],
+      "example_design_refs": [
+        "II-68-01/16Ю-2/78",
+        "II-68-01/16Ю",
+        "II-68-03/12Ю",
+        "II-68-02/16М",
+        "II-68-02/12К"
+      ],
+      "documented_years": [
+        1970,
+        1990
+      ],
+      "documented_years_text": "14-storey: 1970–1980; 16/17-storey: through the late 1990s (S-NOV-II68)",
+      "documented_storeys": [
+        16,
+        12,
+        14,
+        17
+      ],
+      "documented_sections": "1 (односекционные башни; some multi-section)",
+      "documented_ceiling_m": 2.48,
+      "traits": {
+        "massing": "Single-section tower blocks of 16 storeys (also 12, 14, 17); 7–9 flats per floor; stepped balcony variants are called 'дома-лесенки'.",
+        "windows": "Period-typical only: rectangular punched windows; loggia/balcony glazing varies by address (not inspected).",
+        "balconies": "Balconies in almost all flats (documented); stepped balconies on some variants; spacious fire-safety loggias; escape route via a common balcony.",
+        "entrances": "One entrance; 7–9 flats per landing; two lifts (passenger + freight-passenger); warm smoke-free stairs opening onto a common fire balcony; garbage chute; basement and attic technical floors.",
+        "panel_seams": "12-storey version: large expanded-clay concrete blocks 400 mm. 14 storeys and above: hinged three-layer expanded-clay concrete wall panels. Late 1970s hinged panels were produced light blue.",
+        "roof": "Flat roof with rolled covering and internal drainage.",
+        "materials": "Expanded-clay concrete blocks 400 mm / hinged three-layer panels; RC slabs; ceiling 2.48 m.",
+        "colour": "Grey series; late-1970s hinged panels light blue (documented). OSM: grey, lightgrey, lightgrey;white, grey;beige."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-II68",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium-high",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "which variants have stepped balconies",
+        "actual colour by address"
+      ],
+      "design_ref_count": 1123,
+      "share_of_design_ref_records": 0.0484,
+      "share_of_building_tagged_objects_pct": 0.49,
+      "osm_observed": {
+        "levels": {
+          "4": 1,
+          "8": 2,
+          "9": 12,
+          "10": 5,
+          "12": 238,
+          "14": 32,
+          "16": 785,
+          "17": 3,
+          "19": 1,
+          "21": 4,
+          "22": 34,
+          "24": 2
+        },
+        "building_material": {
+          "concrete": 12,
+          "plastic": 3,
+          "brick": 2,
+          "plastic_sheeting": 1,
+          "concrate": 1
+        },
+        "building_colour": {
+          "grey": 38,
+          "lightgrey": 19,
+          "lightgrey;white": 16,
+          "grey;beige": 15,
+          "grey;white": 12,
+          "beige": 12
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 235,
+          "tar_paper": 12,
+          "concrete": 4,
+          "gabled": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "P-44",
+      "name_ru": "P-44",
+      "name_latin": "P-44",
+      "group": "brezhnevka_panel",
+      "structure_class": "panel",
+      "aliases": [
+        "P-44",
+        "П-44",
+        "П44-1/17 тип 1",
+        "П44-1/16 тип 1",
+        "П44-4/17 тип 2"
+      ],
+      "example_design_refs": [
+        "П44-1/17 тип 1",
+        "П44-1/16 тип 1",
+        "П44-1/17 тип 1;П44-4/17 тип 2",
+        "П-44",
+        "П44-1/17 тип 1;П44-4/17 тип 3"
+      ],
+      "documented_years": [
+        1979,
+        2001
+      ],
+      "documented_years_text": "1979–2001 (S-NOV-P44); series designed by MNIITEP",
+      "documented_storeys": [
+        17,
+        16,
+        14
+      ],
+      "documented_sections": "2+ (sections arranged in П or Г shapes)",
+      "documented_ceiling_m": 2.64,
+      "traits": {
+        "massing": "Multi-section 17-storey panel houses (also 14/16), sections arranged in П or Г shapes; technical floor and warm attic above the top residential floor.",
+        "windows": "Period-typical only: regular rectangular windows in a panel grid; loggia and balcony bays. No window typology was described in the reviewed source.",
+        "balconies": "One balcony/loggia per flat except the first floor; early houses used metal balcony railings, later ones RC parapets; some earliest houses had an extra row of balconies on 3-room flats.",
+        "entrances": "Entrance hall with a concierge place; passenger + freight lifts; smoke exhaust from corridors; garbage chute on every floor; 2.64 m ceilings.",
+        "panel_seams": "Three-layer exterior wall panels with lock joints (30 cm RC); facade clad with ceramic tiles. No cladding described on balconies; panel seams are the dominant facade grid.",
+        "roof": "Flat exploitable roof with internal drainage, above a technical floor and warm attic.",
+        "materials": "Three-layer RC exterior panels 30 cm with lock joint; gypsum-concrete partitions 16–18 cm; ceramic tile cladding.",
+        "colour": "Initial tile scheme white + blue; from 1987 white + brown (documented). OSM: white;beige 97, white;blue 29, white;brown 23."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-P44",
+        "S-MOS-P44-NEWS",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium-high",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "which addresses use the early white+blue scheme",
+        "balcony glazing share"
+      ],
+      "design_ref_count": 1112,
+      "share_of_design_ref_records": 0.0479,
+      "share_of_building_tagged_objects_pct": 0.48,
+      "osm_observed": {
+        "levels": {
+          "8": 2,
+          "10": 18,
+          "11": 1,
+          "12": 10,
+          "13": 2,
+          "14": 90,
+          "15": 7,
+          "16": 142,
+          "17": 832,
+          "18": 3,
+          "19": 1
+        },
+        "building_material": {
+          "concrete": 8,
+          "tiles": 1
+        },
+        "building_colour": {
+          "white;beige": 97,
+          "white;blue": 29,
+          "white;brown": 23,
+          "beige": 10,
+          "lightgrey;beige": 8,
+          "white;beige;brown": 6
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 219,
+          "tar_paper": 10,
+          "quadruple_saltbox": 7,
+          "mansard": 2,
+          "concrete": 2
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "II-29",
+      "name_ru": "II-29",
+      "name_latin": "II-29",
+      "group": "soviet_brick_midrise",
+      "structure_class": "brick",
+      "aliases": [
+        "II-29",
+        "II-29-41/37"
+      ],
+      "example_design_refs": [
+        "II-29-41/37"
+      ],
+      "documented_years": null,
+      "documented_years_text": "not captured in the reviewed excerpt (S-NOV-II29); opening date not verified",
+      "documented_storeys": [
+        9,
+        8,
+        10
+      ],
+      "documented_sections": "mostly single-section; multi-entrance variants exist",
+      "documented_ceiling_m": null,
+      "traits": {
+        "massing": "9-storey brick houses (8–10 storeys in OSM), most often single-section towers, also multi-entrance variants.",
+        "windows": "Period-typical only: rectangular windows; not described in the reviewed source.",
+        "balconies": "Balconies present (documented); built-in wardrobes and storage rooms in flats.",
+        "entrances": "Garbage chute on inter-floor landings; no freight or freight-passenger lift; no common fire-escape balcony; two-flight RC stairs; technical basement only (no attic).",
+        "panel_seams": "Brick masonry 51 cm external walls; no facade cladding, brick left exposed.",
+        "roof": "Flat ventilated roof; no attic floor.",
+        "materials": "Brick 51 cm (external and internal load-bearing); hollow-core RC floor slabs 22 cm; gypsum-concrete partitions 8/16 cm.",
+        "colour": "Unclad brick (documented). OSM: orange, lightgrey;brown, and other brick tones."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-II29",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "construction years"
+      ],
+      "design_ref_count": 979,
+      "share_of_design_ref_records": 0.0422,
+      "share_of_building_tagged_objects_pct": 0.43,
+      "osm_observed": {
+        "levels": {
+          "5": 11,
+          "6": 3,
+          "7": 7,
+          "8": 172,
+          "9": 744,
+          "10": 32,
+          "11": 3,
+          "12": 1
+        },
+        "building_material": {
+          "brick": 108
+        },
+        "building_colour": {
+          "orange": 41,
+          "beige;red": 23,
+          "beige;lightgrey": 21,
+          "lightgrey;brown": 21,
+          "beige": 20,
+          "beige;white": 16
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 274,
+          "hipped": 27,
+          "tar_paper": 19,
+          "metal": 6,
+          "gabled": 5,
+          "concrete": 3
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "II-14",
+      "name_ru": "II-14",
+      "name_latin": "II-14",
+      "group": "khrushchevka_brick",
+      "structure_class": "brick",
+      "aliases": [
+        "II-14",
+        "II-14-33",
+        "II-14-31",
+        "II-14-32"
+      ],
+      "example_design_refs": [
+        "II-14",
+        "II-14-33",
+        "II-14-31",
+        "II-14-32"
+      ],
+      "documented_years": [
+        1957,
+        1965
+      ],
+      "documented_years_text": "Project II-14-33 approved 18.12.1957 (S-DOMOPHOTO); 5-storey brick blocks of the late 1950s–1960s",
+      "documented_storeys": [
+        5,
+        4,
+        6
+      ],
+      "documented_sections": "multi-section",
+      "documented_ceiling_m": 2.7,
+      "traits": {
+        "massing": "Brick 4–5-storey blocks (rarely 6-storey); II-14-33: 5 storeys, 60 flats, 2.7 m floor height.",
+        "windows": "Characteristic four-leaf (четырёхстворчатые) windows (documented via S-RESTATE).",
+        "balconies": "Standard balconies (documented).",
+        "entrances": "5-storey blocks without lifts (implied by the typology; the reviewed sources do not detail the porch).",
+        "panel_seams": "Brick masonry; no panel seams. Facades without cladding.",
+        "roof": "Hipped roofs predominate in OSM (350 of the family's roof:shape values); no text description of the roof in the reviewed excerpts.",
+        "materials": "Brick; 2.7 m floor height; RC floor slabs.",
+        "colour": "Strict grey or red brick facades (documented)."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "documented",
+        "balconies": "documented",
+        "entrances": "period_typical_inference",
+        "panel_seams": "documented",
+        "roof": "osm_pattern_only",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-RESTATE-II14",
+        "S-DOMOPHOTO-II14-33",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "entrance porch details",
+        "roof typology by variant"
+      ],
+      "design_ref_count": 884,
+      "share_of_design_ref_records": 0.0381,
+      "share_of_building_tagged_objects_pct": 0.38,
+      "osm_observed": {
+        "levels": {
+          "3": 2,
+          "4": 112,
+          "5": 593,
+          "6": 72,
+          "7": 5,
+          "8": 5,
+          "9": 34,
+          "10": 3
+        },
+        "building_material": {
+          "brick": 98,
+          "concrete": 1,
+          "plaster": 1
+        },
+        "building_colour": {
+          "beige": 27,
+          "lightgrey;brown": 18,
+          "grey;brown": 17,
+          "lightgrey;red": 16,
+          "beige;red": 9,
+          "beige;brown": 8
+        },
+        "roof_shape_or_material_mixed": {
+          "hipped": 350,
+          "metal": 84,
+          "flat": 30,
+          "tar_paper": 18,
+          "gabled": 15,
+          "mansard": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "1-410",
+      "name_ru": "1-410",
+      "name_latin": "1-410",
+      "group": "khrushchevka_brick",
+      "structure_class": "brick",
+      "aliases": [
+        "1-410",
+        "1-410-9",
+        "1-410-10",
+        "1-410-12"
+      ],
+      "example_design_refs": [
+        "1-410",
+        "1-410-9",
+        "1-410-10",
+        "1-410 (общежития);Тип IV"
+      ],
+      "documented_years": null,
+      "documented_years_text": "no dedicated text source reviewed (series page not available at fetch); years not verified",
+      "documented_storeys": [
+        5,
+        4,
+        3
+      ],
+      "documented_sections": null,
+      "documented_ceiling_m": null,
+      "traits": {
+        "massing": "Brick 5-storey blocks (4–6 storeys in OSM), typical early Khrushchevka massing; also dormitory variants (design:ref notes 'общежития').",
+        "windows": "Period-typical only: rectangular windows; not documented in this pass.",
+        "balconies": "Not documented in this pass; period-typical: balconies from the 2nd floor.",
+        "entrances": "Not documented in this pass.",
+        "panel_seams": "Brick masonry; no panel seams (OSM building:material: brick 86).",
+        "roof": "OSM dominant: hipped 434, metal 117 (roof:shape/roof:material mixed); no text confirmation.",
+        "materials": "Brick; OSM building:material brick 86.",
+        "colour": "OSM: red 17, lightgrey;red 14, beige 14; no text confirmation."
+      },
+      "trait_basis": {
+        "massing": "osm_pattern_only",
+        "windows": "period_typical_inference",
+        "balconies": "unknown",
+        "entrances": "unknown",
+        "panel_seams": "osm_pattern_only",
+        "roof": "osm_pattern_only",
+        "materials": "osm_pattern_only",
+        "colour": "osm_pattern_only"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "balconies",
+        "entrances",
+        "text source"
+      ],
+      "design_ref_count": 868,
+      "share_of_design_ref_records": 0.0374,
+      "share_of_building_tagged_objects_pct": 0.38,
+      "osm_observed": {
+        "levels": {
+          "3": 30,
+          "4": 64,
+          "5": 741,
+          "6": 19,
+          "7": 1,
+          "8": 4
+        },
+        "building_material": {
+          "brick": 86,
+          "plaster": 8,
+          "cement_block": 2,
+          "white;orange": 1
+        },
+        "building_colour": {
+          "red": 17,
+          "lightgrey;red": 14,
+          "beige": 14,
+          "beige;red": 13,
+          "lightgrey;grey": 12,
+          "beige;lightgrey": 11
+        },
+        "roof_shape_or_material_mixed": {
+          "hipped": 434,
+          "metal": 117,
+          "flat": 5,
+          "gabled": 4,
+          "tar_paper": 3,
+          "zinc": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "1-510",
+      "name_ru": "1-510",
+      "name_latin": "1-510",
+      "group": "khrushchevka_panel",
+      "structure_class": "block",
+      "aliases": [
+        "1-510",
+        "1-510-4/М23",
+        "1-510-3/М23",
+        "1-510-4/М"
+      ],
+      "example_design_refs": [
+        "1-510-4/М23",
+        "1-510-3/М23",
+        "1-510-4/М",
+        "1-510-3/М",
+        "1-510-4/Ю23"
+      ],
+      "documented_years": [
+        1957,
+        1968
+      ],
+      "documented_years_text": "1957–1968 (S-NOV-1510)",
+      "documented_storeys": [
+        5,
+        4
+      ],
+      "documented_sections": "2+ (рядные and торцевые sections)",
+      "documented_ceiling_m": 2.48,
+      "traits": {
+        "massing": "Block-built multi-section 5-storey houses (a few 4-storey); 2+ sections; first floor residential.",
+        "windows": "Period-typical only: regular rectangular windows. The distinct feature is not the window shape but the balconies on the end walls.",
+        "balconies": "Balconies in all flats from the 2nd floor; DISTINCTIVE: balconies on the end walls in two rows (documented).",
+        "entrances": "Multi-section; no lift, no garbage chute; 2+ sections; first floor residential; no common fire-escape balcony; all services in the technical basement.",
+        "panel_seams": "Block-built: slag-expanded-clay concrete wall blocks 40 cm; joints between blocks filled with mineral wool (documented as a weak point); no facade cladding.",
+        "roof": "Early: four-slope with asbestos-cement sheets; later: gabled with roll waterproofing. OSM: gabled 204, hipped 66.",
+        "materials": "Slag-expanded-clay concrete blocks 40 cm; concrete internal panels 27 cm; gypsum-concrete partitions 8 cm; hollow-core RC slabs 22 cm.",
+        "colour": "Facades unclad, painted white or other light shades (documented). OSM shows white and light-grey as most common."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-1510",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium-high",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "end-wall balcony arrangement"
+      ],
+      "design_ref_count": 858,
+      "share_of_design_ref_records": 0.0369,
+      "share_of_building_tagged_objects_pct": 0.37,
+      "osm_observed": {
+        "levels": {
+          "4": 1,
+          "5": 840,
+          "6": 16,
+          "7": 1
+        },
+        "building_material": {
+          "concrete": 37,
+          "plaster": 1
+        },
+        "building_colour": {
+          "#FFFFFF": 28,
+          "#A3A8AC": 19,
+          "white;brown": 14,
+          "white;grey": 8,
+          "beige;brown": 7,
+          "white;beige": 6
+        },
+        "roof_shape_or_material_mixed": {
+          "gabled": 204,
+          "hipped": 66,
+          "tar_paper": 35,
+          "flat": 7
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "P-3",
+      "name_ru": "П-3",
+      "name_latin": "P-3",
+      "group": "brezhnevka_panel",
+      "structure_class": "panel",
+      "aliases": [
+        "П-3",
+        "П3-2/16",
+        "П3-1/16",
+        "П3-1/16;П3-2/16"
+      ],
+      "example_design_refs": [
+        "П3-2/16",
+        "П3-1/16;П3-2/16"
+      ],
+      "documented_years": [
+        1975,
+        1998
+      ],
+      "documented_years_text": "1975–1998 (S-NOV-P3); mos.ru gives 1976–1994 for the stock under renovation (S-MOS-P3-NEWS)",
+      "documented_storeys": [
+        16,
+        17
+      ],
+      "documented_sections": "2+ (рядовые 4 flats/floor; угловые 8 flats/floor)",
+      "documented_ceiling_m": 2.64,
+      "traits": {
+        "massing": "Late-Brezhnev panel blocks of 16 or 17 storeys; typical sections 4 flats per floor, corner sections 8; first floor may be residential or occupied by infrastructure.",
+        "windows": "Period-typical only: wide window bays; large glazed loggias on the main facade are typical; 1-room flats have no balconies.",
+        "balconies": "Balconies in all 2-, 3- and 4-room flats, none in 1-room flats; RC slab 22 cm on exterior expanded-clay concrete panels; metal blind-screen railing.",
+        "entrances": "2+ sections; 4 flats per landing (row sections) or 8 (corner sections); passenger 400 kg + freight lift; garbage chute on each floor; sanitary cabins; 2.64 m ceilings.",
+        "panel_seams": "Three-layer exterior wall panels; internal RC panels 14/18 cm; RC floor slabs 14 cm; typical panel-joint facade.",
+        "roof": "Flat roof with internal drainage.",
+        "materials": "Three-layer exterior wall panels on expanded-clay concrete; RC slabs; gypsum-concrete partitions 8 cm; metal balcony railings.",
+        "colour": "Colour is arbitrary per house (documented); OSM: white;orange 28, white;beige 16, white;red 13, white;grey 12."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-P3",
+        "S-MOS-P3-NEWS",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium-high",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "how arbitrary colours map to addresses"
+      ],
+      "design_ref_count": 826,
+      "share_of_design_ref_records": 0.0356,
+      "share_of_building_tagged_objects_pct": 0.36,
+      "osm_observed": {
+        "levels": {
+          "9": 4,
+          "10": 8,
+          "12": 20,
+          "13": 2,
+          "14": 44,
+          "15": 5,
+          "16": 349,
+          "17": 372,
+          "18": 1,
+          "20": 1,
+          "21": 1,
+          "23": 18
+        },
+        "building_material": {
+          "concrete": 14
+        },
+        "building_colour": {
+          "white;orange": 28,
+          "white;beige": 16,
+          "white;red": 13,
+          "white;grey": 12,
+          "white;pink": 11,
+          "white;brown": 11
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 113,
+          "tar_paper": 8
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "I-209A",
+      "name_ru": "И-209А",
+      "name_latin": "I-209A",
+      "group": "brezhnevka_panel",
+      "structure_class": "block-tower",
+      "aliases": [
+        "И-209А",
+        "И-209",
+        "I-209A"
+      ],
+      "example_design_refs": [
+        "И-209А",
+        "И-209"
+      ],
+      "documented_years": null,
+      "documented_years_text": "not established in this pass; 14-storey block tower by MNIITEP (S-MOS-COLOR-ALBUM snippet)",
+      "documented_storeys": [
+        14
+      ],
+      "documented_sections": "1",
+      "documented_ceiling_m": 2.64,
+      "traits": {
+        "massing": "Single-section 14-storey block tower; one section; 2.64 m ceilings; described by mos.ru colour album as a block tower series by MNIITEP that develops the ideas of the 12-storey II-18.",
+        "windows": "Period-typical only: punched rectangular windows; no description in the reviewed material.",
+        "balconies": "Not documented in the reviewed material.",
+        "entrances": "One section/entrance; 14 storeys; 2.64 m ceilings (documented). Other entrance details not reviewed.",
+        "panel_seams": "Block tower (блочная серия) — block joints; no large-panel seam description reviewed.",
+        "roof": "OSM roof:shape: flat 176, tar_paper 25 — flat rolled roof; no text confirmation.",
+        "materials": "OSM: concrete 7; block construction per description.",
+        "colour": "OSM: grey;brown 21, grey 19, lightgrey 15, brown;white 14; no text colour scheme reviewed."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "period_typical_inference",
+        "balconies": "unknown",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "osm_pattern_only",
+        "materials": "osm_pattern_only",
+        "colour": "osm_pattern_only"
+      },
+      "sources": [
+        "S-MOS-COLOR-ALBUM",
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "balconies",
+        "construction years",
+        "colour by address"
+      ],
+      "design_ref_count": 825,
+      "share_of_design_ref_records": 0.0355,
+      "share_of_building_tagged_objects_pct": 0.36,
+      "osm_observed": {
+        "levels": {
+          "5": 1,
+          "12": 3,
+          "14": 787,
+          "15": 4
+        },
+        "building_material": {
+          "concrete": 7,
+          "porcelain_stoneware": 1
+        },
+        "building_colour": {
+          "grey;brown": 21,
+          "grey": 19,
+          "lightgrey": 15,
+          "brown;white": 14,
+          "lightgrey;white": 14,
+          "grey;green": 12
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 176,
+          "tar_paper": 25,
+          "gambrel": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "P-44T",
+      "name_ru": "П-44Т",
+      "name_latin": "P-44T",
+      "group": "late_soviet_panel",
+      "structure_class": "panel",
+      "aliases": [
+        "П-44Т",
+        "П44Т-1/17 тип 1",
+        "П44Т-4/17 тип 2",
+        "P-44T"
+      ],
+      "example_design_refs": [
+        "П44Т-1/17 тип 1",
+        "П44Т-1/17 тип 1;П44Т-4/17 тип 2",
+        "П44Т",
+        "П44Т-1/17 тип 1;П44Т-4/17 тип 3"
+      ],
+      "documented_years": [
+        1997,
+        2019
+      ],
+      "documented_years_text": "1997–2019 (S-WIKI-P44T); S-NOV-P44T: from 1997 to present",
+      "documented_storeys": [
+        17,
+        14,
+        12
+      ],
+      "documented_sections": "1–8",
+      "documented_ceiling_m": null,
+      "traits": {
+        "massing": "Panel sections of 12–17 storeys (OSM 17: 369, 14: 118); 1–8 sections; some flats on mansard floors; a distinct later evolution of P-44 — DO NOT merge with P-44.",
+        "windows": "Bay windows (эркеры) and semi-bay windows (полуэркеры) are a documented distinguishing feature of P-44T vs P-44.",
+        "balconies": "Glazed loggias (documented distinguishing feature vs P-44); bay windows; glazing is part of the series character.",
+        "entrances": "1–8 sections; other entrance details not captured. The series has modern fire-safety and alert systems.",
+        "panel_seams": "Panel joints; source notes that shrinkage can cause cracks and joint depressurisation, so sealing quality varies; panels are smoother than earlier series; facade finish imitates brick.",
+        "roof": "Not documented in the reviewed source; OSM roof values are mixed (quadruple_saltbox 64, flat 42, mansard 13) and should be treated as tag noise until reviewed. Mansard flats exist in some houses.",
+        "materials": "Panel; facade finish 'под кирпич' (brick-like); better panel thermal insulation; partition pitch up to 4.2 m.",
+        "colour": "Facade finish in dark orange or light sand; lower floors, bay windows and semi-bay windows in grey-white (documented); OSM: orange;white;grey 55, orange;white 39."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "documented",
+        "balconies": "documented",
+        "entrances": "documented_partial",
+        "panel_seams": "documented",
+        "roof": "unknown",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-P44T",
+        "S-WIKI-P44T",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium-high",
+      "uninspected": [
+        "facade photographs",
+        "true roof forms (OSM is inconsistent)",
+        "entrance details",
+        "which addresses carry bay windows"
+      ],
+      "design_ref_count": 573,
+      "share_of_design_ref_records": 0.0247,
+      "share_of_building_tagged_objects_pct": 0.25,
+      "osm_observed": {
+        "levels": {
+          "10": 9,
+          "11": 1,
+          "12": 23,
+          "13": 2,
+          "14": 118,
+          "15": 15,
+          "16": 14,
+          "17": 369,
+          "22": 1,
+          "23": 1,
+          "24": 3,
+          "25": 16
+        },
+        "building_material": {
+          "brick": 7
+        },
+        "building_colour": {
+          "orange;white;grey": 55,
+          "orange;white": 39,
+          "orange;grey": 10,
+          "#f4a460": 8,
+          "white;orange": 7,
+          "orange;white;lightgrey": 7
+        },
+        "roof_shape_or_material_mixed": {
+          "quadruple_saltbox": 64,
+          "flat": 42,
+          "mansard": 13,
+          "saltbox": 4
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "KOPE",
+      "name_ru": "КОПЭ",
+      "name_latin": "KOPE",
+      "group": "late_soviet_panel",
+      "structure_class": "panel",
+      "aliases": [
+        "КОПЭ",
+        "КОПЭ-85",
+        "КОПЭ-80",
+        "КОПЭ-2000"
+      ],
+      "example_design_refs": [
+        "КОПЭ-85;КТЖС-2;КТЖС-5",
+        "КОПЭ-85;КТЖС-1"
+      ],
+      "documented_years": [
+        1981,
+        2019
+      ],
+      "documented_years_text": "from 1981 (S-NOV-KOPE); KOPE-2000 modifications continue later — end year not verified",
+      "documented_storeys": [
+        22,
+        18,
+        25,
+        16
+      ],
+      "documented_sections": "modular vertical block sections; variable storeys",
+      "documented_ceiling_m": null,
+      "traits": {
+        "massing": "Composite panel towers up to 22 storeys (OSM: 22: 366, 18: 52, 25: 20, 16: 9); variable storey configurations; KOPE-80/85/87 had continuous facades without projections; later KOPE-Bashnya, KOPE-2000, KOPE-Parus have more complex facades and variable storeys.",
+        "windows": "Late variants (KOPE-Parus, KOPE-Bashnya) have bay windows and stained-glass/loggia glazing; earlier KOPE-80/85/87 facades are plain. Not documented per variant in detail.",
+        "balconies": "After 1985 every flat has a balcony or loggia (documented); transition balconies absent in KOPE-80/85/87; late variants have two loggia types (round and rectangular), mostly glazed (KOPE-M-Parus).",
+        "entrances": "Built-in premises on the first floor in later projects; underground parking in newer versions; entrance details not reviewed.",
+        "panel_seams": "Large-panel; early KOPE-80/85/87 facades continuous without projections; later facades more complex; KOPE-M-Parus uses marble-like tile; KOPE-2000 used unusual colour schemes.",
+        "roof": "OSM: flat 99, tar_paper 1; no text description.",
+        "materials": "Large panels; KOPE-M-Parus marble-like facade tile; glazed loggia glazing; some variants with bay windows.",
+        "colour": "Early KOPE no colour description in the reviewed source; KOPE-2000 used unusual colour variations (documented); OSM: white;brown 67, white;beige 20, brown 11."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "documented_partial",
+        "balconies": "documented",
+        "entrances": "documented_partial",
+        "panel_seams": "documented",
+        "roof": "osm_pattern_only",
+        "materials": "documented",
+        "colour": "documented_partial"
+      },
+      "sources": [
+        "S-NOV-KOPE",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "variant-level facade differences",
+        "construction years",
+        "roof"
+      ],
+      "design_ref_count": 480,
+      "share_of_design_ref_records": 0.0207,
+      "share_of_building_tagged_objects_pct": 0.21,
+      "osm_observed": {
+        "levels": {
+          "12": 2,
+          "13": 1,
+          "14": 8,
+          "16": 9,
+          "17": 5,
+          "18": 52,
+          "19": 4,
+          "20": 5,
+          "21": 3,
+          "22": 366,
+          "24": 2,
+          "25": 20
+        },
+        "building_material": {
+          "concrete": 4,
+          "concrate": 2
+        },
+        "building_colour": {
+          "white;brown": 67,
+          "white;beige": 20,
+          "brown": 11,
+          "white;beige;orange;pink": 7,
+          "yellow;white": 6,
+          "lightgrey;brown": 5
+        },
+        "roof_shape_or_material_mixed": {
+          "flat": 99,
+          "tar_paper": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "SM-6",
+      "name_ru": "СМ-6",
+      "name_latin": "SM-6",
+      "group": "soviet_brick_midrise",
+      "structure_class": "brick",
+      "aliases": [
+        "СМ-6",
+        "SM-6"
+      ],
+      "example_design_refs": [
+        "СМ-6"
+      ],
+      "documented_years": [
+        1960,
+        1970
+      ],
+      "documented_years_text": "SM-6 blocks existed by 1960 (Leninsky 57, 1960, S-MOS-SM6-NEWS); full range not verified",
+      "documented_storeys": [
+        8,
+        9
+      ],
+      "documented_sections": "multi-section; П-shaped plans",
+      "documented_ceiling_m": null,
+      "traits": {
+        "massing": "Brick 8-storey multi-section blocks (7–10 storeys in OSM); П-shaped plans enclose a courtyard on three sides (documented example: Leninsky Prospekt 57, 1960).",
+        "windows": "Some buildings of the series have bay windows (эркеры) (documented, S-BSUT-SM6).",
+        "balconies": "Not documented in this pass; period-typical: balconies from the 2nd floor.",
+        "entrances": "Not documented in this pass.",
+        "panel_seams": "Brick masonry; unclad outer brick walls (documented); no panel seams.",
+        "roof": "Hipped roof with sheet-iron covering (documented); OSM: hipped 78, metal 14.",
+        "materials": "Brick, unclad; OSM building:material brick 29.",
+        "colour": "Dark sand; sometimes sand with red (documented). OSM: beige, beige;grey, beige;lightgrey."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "documented",
+        "balconies": "unknown",
+        "entrances": "unknown",
+        "panel_seams": "documented",
+        "roof": "documented",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-MOS-SM6-NEWS",
+        "S-BSUT-SM6",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "balconies",
+        "entrances",
+        "how many SM-6 blocks have bay windows"
+      ],
+      "design_ref_count": 274,
+      "share_of_design_ref_records": 0.0118,
+      "share_of_building_tagged_objects_pct": 0.12,
+      "osm_observed": {
+        "levels": {
+          "5": 2,
+          "6": 3,
+          "7": 12,
+          "8": 199,
+          "9": 51,
+          "10": 5
+        },
+        "building_material": {
+          "brick": 29
+        },
+        "building_colour": {
+          "beige": 11,
+          "beige;grey": 7,
+          "beige;lightgrey": 6,
+          "beige;brown": 6,
+          "beige;white": 6,
+          "beige;red": 5
+        },
+        "roof_shape_or_material_mixed": {
+          "hipped": 78,
+          "metal": 14,
+          "flat": 3,
+          "tar_paper": 1,
+          "skillion": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    },
+    {
+      "id": "K-7",
+      "name_ru": "К-7",
+      "name_latin": "K-7",
+      "group": "khrushchevka_panel",
+      "structure_class": "frame-panel",
+      "aliases": [
+        "К-7",
+        "K-7",
+        "К-7-3"
+      ],
+      "example_design_refs": [
+        "К-7-3"
+      ],
+      "documented_years": null,
+      "documented_years_text": "first mass Soviet panel series; exact years not captured in the reviewed excerpt (S-NOV-K7)",
+      "documented_storeys": [
+        5,
+        4
+      ],
+      "documented_sections": "multi-section",
+      "documented_ceiling_m": null,
+      "traits": {
+        "massing": "First mass Soviet panel series: 5-storey multi-section blocks (some 4-storey); 3 flats per section/landing; frame-panel ('К' = каркасный); four-section block assembled in ~12 working days.",
+        "windows": "Period-typical only: regular window grid; END walls are blind (documented).",
+        "balconies": "No balconies by design (documented), except the rare K-7-3-3 modification in Zelenograd.",
+        "entrances": "No lifts; garbage chute only in some 3rd-modification and all 5th-modification houses; first floor mostly residential (sometimes infrastructure in Lefortovo / Khoroshyovo-Mnyovniki); 3 flats per section per floor.",
+        "panel_seams": "Frame-panel: hinged concrete wall panels with foam-glass insulation, total 16 cm (S-PNP-K7 snippet); facade clad small tiles white/light grey/red, some stone chips or mosaic, some unclad.",
+        "roof": "Not documented in the reviewed source; OSM roof:shape flat on the few tagged K-7 (1 record).",
+        "materials": "Hinged concrete facade panels; foam-glass insulation; RC frame panels; small ceramic tile cladding.",
+        "colour": "Small tiles white, light grey or red; some stone chips/mosaic; some unclad (documented)."
+      },
+      "trait_basis": {
+        "massing": "documented",
+        "windows": "documented_partial",
+        "balconies": "documented",
+        "entrances": "documented",
+        "panel_seams": "documented",
+        "roof": "unknown",
+        "materials": "documented",
+        "colour": "documented"
+      },
+      "sources": [
+        "S-NOV-K7",
+        "S-PNP-K7",
+        "S-WIKI-K7",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "facade photographs",
+        "window typology",
+        "roof typology",
+        "exact construction years"
+      ],
+      "design_ref_count": 16,
+      "share_of_design_ref_records": 0.0007,
+      "share_of_building_tagged_objects_pct": 0.01,
+      "osm_observed": {
+        "levels": {
+          "5": 12,
+          "16": 4
+        },
+        "building_material": {
+          "concrete": 10
+        },
+        "building_colour": {},
+        "roof_shape_or_material_mixed": {
+          "flat": 1
+        }
+      },
+      "osm_observed_note": "Counts are raw values among building objects whose design:ref maps to this family via D15's conservative regex grouping (see method). They are mapper-reported, not survey-verified, and may include typos/wrong tags. roof_shape_or_material_mixed merges roof:shape and roof:material observations.",
+      "address_specific": false,
+      "address_specific_note": "This profile describes series/period-typical traits only. No individual address was inspected or asserted here. Per-building facts must come from OSM tags or a proven join."
+    }
+  ],
+  "family_groups": {
+    "khrushchevka_panel": {
+      "series": [
+        "K-7",
+        "1-515",
+        "1-510"
+      ],
+      "summary": "first-generation 5-storey large-panel/block-panel, 1957–1973; no lifts; flat or low roofs"
+    },
+    "khrushchevka_brick": {
+      "series": [
+        "1-511",
+        "II-14",
+        "1-410"
+      ],
+      "summary": "5-storey brick, 1950s–60s; pitched roofs on earlier types; balconies from 2nd floor"
+    },
+    "soviet_brick_midrise": {
+      "series": [
+        "II-29",
+        "SM-6"
+      ],
+      "summary": "8–10-storey brick, 1960s–70s; unclad brick; hipped or flat ventilated roofs"
+    },
+    "brezhnevka_panel": {
+      "series": [
+        "II-18",
+        "II-49",
+        "II-68",
+        "P-44",
+        "P-3",
+        "I-209A"
+      ],
+      "summary": "8–17-storey panel/block towers and slabs; flat roofs, internal drainage, lifts, garbage chutes"
+    },
+    "late_soviet_panel": {
+      "series": [
+        "P-44T",
+        "KOPE"
+      ],
+      "summary": "12–22-storey 1980s–2000s panel; bay windows/glazed loggias, brick-like or marble-like finishes"
+    }
+  },
+  "families": [
+    {
+      "id": "pre_revolutionary_historic",
+      "label": "Pre-revolutionary Moscow (pre-1917)",
+      "scope": "period family",
+      "osm_indicators": {
+        "start_date_pre_1917": 675,
+        "architecture_tags": [
+          [
+            "stalinist_neoclassicism",
+            1242
+          ],
+          [
+            "neoclassicism",
+            676
+          ],
+          [
+            "constructivism",
+            433
+          ],
+          [
+            "art_nouveau",
+            142
+          ],
+          [
+            "neo-gothic",
+            39
+          ],
+          [
+            "baroque",
+            25
+          ],
+          [
+            "brutalist",
+            22
+          ],
+          [
+            "postconstructivism",
+            21
+          ],
+          [
+            "classicism",
+            19
+          ],
+          [
+            "contemporary",
+            17
+          ],
+          [
+            "empire",
+            15
+          ],
+          [
+            "constructivism;rationalism",
+            13
+          ],
+          [
+            "eclectic",
+            13
+          ],
+          [
+            "pseudo-russian",
+            11
+          ],
+          [
+            "modern",
+            9
+          ],
+          [
+            "kitch",
+            6
+          ],
+          [
+            "modernism",
+            5
+          ],
+          [
+            "pseudo-gothic",
+            4
+          ],
+          [
+            "russian_gothic",
+            4
+          ],
+          [
+            "art_deco",
+            4
+          ]
+        ],
+        "caveat": "building:architecture tags mix periods and cover only 1.2% of buildings; start_date pre-1917 covers only dated records (675 of 30,698 dated)."
+      },
+      "traits": {
+        "massing": "Period-typical: 2–5-storey street-wall perimeter blocks, mixed residential/commercial with ground-floor shops, courtyards and outbuildings.",
+        "windows": "Period-typical: tall rectangular, often arched windows with stucco surrounds, keystones and pediments; Art Nouveau bay windows (эркеры); large ground-floor shop windows. NOT photo-verified.",
+        "balconies": "Period-typical: wrought-iron or stone balconies, balustrades, bay windows.",
+        "entrances": "Period-typical: grand front staircases, portal archways, courtyard archways (проездные арки).",
+        "panel_seams": "Brick masonry with stucco/plaster; no panel seams.",
+        "roof": "Period-typical: pitched/hipped sheet-metal roofs, dormers, occasionally turrets; prominent crowning cornice.",
+        "materials": "Period-typical: brick + stucco; limestone/granite plinths; terracotta; sheet metal.",
+        "colour": "Period-typical: ochre, cream, pale yellow, terracotta, white stucco; red brick; green/patina roofs."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "caution": "MASTER §6A: do not infer pre-1917 architecture solely from a 3 km centre radius. V1 classify_style does exactly that and should not be treated as evidence. Only start_date / building:architecture / heritage tags can classify.",
+      "uninspected": [
+        "any facade photograph",
+        "building:architecture sub-styles",
+        "reconstruction-era changes"
+      ]
+    },
+    {
+      "id": "constructivism",
+      "label": "Constructivism (1920s–early 1930s)",
+      "scope": "period family",
+      "osm_indicators": {
+        "building_architecture_constructivism": 433,
+        "constructivism_rationalism": 13,
+        "postconstructivism": 21,
+        "levels_constructivism": {
+          "3": 25,
+          "4": 56,
+          "5": 173,
+          "6": 92,
+          "7": 26
+        }
+      },
+      "traits": {
+        "massing": "Period-typical: 3–7-storey asymmetric volumes, glazed stair towers, roof terraces; strict geometric forms and functional planning; rejection of ornament. (S-MOS-CONSTRUCTIVISM)",
+        "windows": "Documented on a 1928 Zemlyanoy Val building: windows set in vertical niches; round window openings at the inner corner; ribbon/corner glazing is period-typical.",
+        "balconies": "Period-typical: cantilevered slab balconies and roof terraces; simple railings.",
+        "entrances": "Period-typical: functional entrances, often via a glazed stair tower.",
+        "panel_seams": "Concrete/brick/plaster; no ornament; horizontal ribbon or strip window bands; no panel seams documented.",
+        "roof": "Period-typical: flat roofs, roof terraces, exposed parapets.",
+        "materials": "Period-typical: concrete, brick, plaster, glass, metal.",
+        "colour": "Period-typical: grey, white, ochre; minimal decoration."
+      },
+      "trait_basis": {
+        "massing": "documented_partial",
+        "windows": "documented_partial",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-MOS-CONSTRUCTIVISM",
+        "S-WIKI-CONSTRUCTIVISM",
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "uninspected": [
+        "any facade photograph",
+        "address-level style confirmation"
+      ]
+    },
+    {
+      "id": "stalinist_neoclassicism",
+      "label": "Stalinist neoclassicism / Empire (1930s–1950s)",
+      "scope": "period family",
+      "osm_indicators": {
+        "building_architecture_stalinist_neoclassicism": 1242,
+        "neoclassicism": 676,
+        "empire": 15,
+        "classicism": 19,
+        "levels_stalinist_neoclassicism": {
+          "4": 110,
+          "5": 251,
+          "6": 113,
+          "7": 173,
+          "8": 181
+        }
+      },
+      "traits": {
+        "massing": "Period-typical: 5–8-storey symmetrical street-defining blocks, often with a central risalit/apse or tower; monumental, hierarchical composition.",
+        "windows": "Documented decor (Smolenskaya embankment restoration): profiled inter-floor and crowning cornices, friezes with Empire-style reliefs, pilasters, sculptural decor, window-pier relief compositions; tall rectangular/arched windows with decorative surrounds. Open balconies with balustrades.",
+        "balconies": "Documented: open balconies, balustrades, sculptural decor; some corner balconies.",
+        "entrances": "Period-typical: grand central portal, arches, grand lobby/staircase; often through a courtyard arch.",
+        "panel_seams": "Brick masonry + plaster; no panel seams; rustication and stucco relief.",
+        "roof": "Period-typical: hipped/attic roofs, strong crowning cornice; some with spires (Seven Sisters — separate family).",
+        "materials": "Brick, stucco/plaster, granite plinth, metal, bronze; sculptural relief.",
+        "colour": "Period-typical: ochre, cream, light grey, terracotta, white; red-brick variants."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "documented_partial",
+        "balconies": "documented_partial",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-MOS-SMOLENSKAYA-PDF",
+        "S-WIKI-STALIN",
+        "S-OSM-PBF"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "any facade photograph",
+        "which OSM-tagged buildings are true Stalinist era"
+      ]
+    },
+    {
+      "id": "stalin_highrise_seven_sisters",
+      "label": "Seven Sisters high-rises (1949–1953)",
+      "scope": "landmark family",
+      "osm_indicators": {
+        "note": "Seven buildings; not isolated by OSM building:architecture tags in this pass. Context only — landmark models are outside D15's files."
+      },
+      "traits": {
+        "massing": "Seven tiered high-rises built 1949–1953: central tower + stepped side wings + spire; ceremonial symmetric composition (S-WIKI-SEVEN-SISTERS; S-MOS-SEVEN-SISTERS).",
+        "windows": "Period-typical: tall windows in vertical bays; monumental neoclassical decoration and bas-reliefs; ground-level arcades.",
+        "balconies": "Period-typical: balustraded balconies and terraces on side wings.",
+        "entrances": "Period-typical: grand portals facing a central axis.",
+        "panel_seams": "Masonry/stucco; no panel seams.",
+        "roof": "Documented: spires above the central tower; tiered roofline.",
+        "materials": "Brick/stucco, granite, bronze, metal spire.",
+        "colour": "Period-typical: pale ochre/cream/white with darker roof and spire accents."
+      },
+      "trait_basis": {
+        "massing": "documented_partial",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "documented_partial",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-WIKI-SEVEN-SISTERS",
+        "S-MOS-SEVEN-SISTERS"
+      ],
+      "confidence": "medium",
+      "uninspected": [
+        "any landmark geometry",
+        "per-building differences"
+      ]
+    },
+    {
+      "id": "post_soviet_modern_residential",
+      "label": "Post-Soviet / modern residential (1990s–2020s)",
+      "scope": "period family",
+      "osm_indicators": {
+        "dated_1995_2010": 3787,
+        "dated_2011_plus": 3460,
+        "architecture_contemporary": 17,
+        "building_material_porcelain_stoneware": 1143,
+        "building_material_glass": 612,
+        "building_material_metal_plates": 1320
+      },
+      "traits": {
+        "massing": "Period-typical: 10–25-storey towers and plates, often in residential complexes with landscaped courtyards; podium retail; variable storeys.",
+        "windows": "Period-typical: large glazed openings, floor-to-ceiling windows on newer complexes, bay windows and glazed loggias.",
+        "balconies": "Period-typical: glazed balconies/loggias; continuous glazed French balconies on some.",
+        "entrances": "Period-typical: glazed entrance vestibules, concierge, underground parking access.",
+        "panel_seams": "Period-typical: ventilated facades (porcelain stoneware/metal cassettes), curtain-wall glazing, monolithic concrete; coloured accent panels.",
+        "roof": "Period-typical: flat roofs with parapets and rooftop plant; some stepped/crown tops.",
+        "materials": "Period-typical: porcelain stoneware, metal panels, glass, concrete, brick; OSM material tags show porcelain_stoneware and metal_plates growth.",
+        "colour": "Period-typical: bright accent panels, white/grey bases, terracotta/brown and orange accents."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "caution": "No dedicated modern-residential text source reviewed in this pass; treat as period-typical only. Do not assign from coarse imagery.",
+      "uninspected": [
+        "any facade photograph",
+        "developer/style classification"
+      ]
+    },
+    {
+      "id": "commercial_office",
+      "label": "Commercial, retail and office buildings",
+      "scope": "functional family",
+      "osm_indicators": {
+        "building_office": 5008,
+        "building_retail": 4993,
+        "building_commercial": 3422,
+        "shop": 1945,
+        "office": 677,
+        "office_government": 234,
+        "building_material_glass": 612,
+        "v1_style_glass_buildings": 51
+      },
+      "traits": {
+        "massing": "Mixed: glass business towers (Moscow City cluster), mid-rise office blocks, shopping centres, and historic arcades (e.g. GUM) with long two-level galleries; podium + tower composition for modern complexes.",
+        "windows": "Modern: curtain-wall/glass façade grids and shopfront glazing at street level. Historic: large arched shop windows and arcade openings.",
+        "balconies": "Usually none; terraces/rooftop terraces on some modern offices.",
+        "entrances": "Period-typical: large glazed lobbies, multiple entrances, loading/service zones; ground-floor shopfronts/awnings/signage bands.",
+        "panel_seams": "Modern: curtain wall mullion grid, metal/stone cladding, glass. Historic: masonry.",
+        "roof": "Period-typical: flat roofs with plant rooms; rooftop signage; historic pitched roofs replaced by flat in many cases.",
+        "materials": "Glass, aluminium/metal plates, granite/stone plinth, concrete, brick (historic).",
+        "colour": "Period-typical: glass blue-grey/green, dark metal mullions, stone/beige plinth; bright retail signage."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "caution": "Moscow City towers and GUM etc. are handled by landmark models; this family is a generic context description only. No source inspection this pass.",
+      "uninspected": [
+        "facade photographs",
+        "Moscow City tower-by-tower detail",
+        "signage standards"
+      ]
+    },
+    {
+      "id": "industrial",
+      "label": "Industrial and warehouse buildings",
+      "scope": "functional family",
+      "osm_indicators": {
+        "building_industrial": 7344,
+        "building_warehouse": 926,
+        "building_garages": 7253,
+        "building_garage": 1222,
+        "building_shed": 379,
+        "roof_shape_skillion": 3548
+      },
+      "traits": {
+        "massing": "Period-typical: long low sheds and multi-bay factory blocks; sawtooth or high-bay volumes; chimneys and silos on some sites.",
+        "windows": "Period-typical: large multi-pane industrial windows, often in bands or grids; sparse small windows on warehouses.",
+        "balconies": "None.",
+        "entrances": "Period-typical: large industrial doors, loading docks, rail sidings.",
+        "panel_seams": "Period-typical: brick masonry or precast concrete panels; corrugated metal cladding on newer sheds.",
+        "roof": "Period-typical: sawtooth, skillion, gabled or flat industrial roofs; roof lanterns.",
+        "materials": "Period-typical: red brick, concrete, corrugated metal, metal plates.",
+        "colour": "Period-typical: red/brown brick, grey concrete, zinc/grey metal roofs."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "uninspected": [
+        "any facade photograph"
+      ]
+    },
+    {
+      "id": "civic_education",
+      "label": "Civic, education and healthcare buildings",
+      "scope": "functional family",
+      "osm_indicators": {
+        "building_school": 2158,
+        "building_kindergarten": 2180,
+        "building_hospital": 1071,
+        "building_university": 805,
+        "building_public": 767,
+        "v1_style_civic_buildings": 9670
+      },
+      "traits": {
+        "massing": "Period-typical: 2–4-storey symmetrical school/kindergarten/hospital blocks, often with a central entrance and courtyard wings; some Stalinist monumental civic buildings.",
+        "windows": "Period-typical: large regular classroom windows in repetitive bays; tall windows and pilasters on Stalinist civic buildings.",
+        "balconies": "Usually none; occasional balconies on administration wings.",
+        "entrances": "Period-typical: central entrance, sometimes a portico or porch; separate service entrance.",
+        "panel_seams": "Brick/plaster, concrete panel or brick; stucco on Stalinist examples.",
+        "roof": "Period-typical: flat or low hipped roofs, parapets.",
+        "materials": "Brick, plaster, concrete, glass; concrete/stone plinths.",
+        "colour": "Period-typical: white/cream/ochre, light brick; bright accent panels on modern schools."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "uninspected": [
+        "any facade photograph"
+      ]
+    },
+    {
+      "id": "religious",
+      "label": "Religious architecture",
+      "scope": "functional family",
+      "osm_indicators": {
+        "building_church": 552,
+        "amenity_place_of_worship": 733,
+        "roof_shape_dome": 205,
+        "roof_shape_onion": 145,
+        "v1_style_church_buildings": 878
+      },
+      "traits": {
+        "massing": "Period-typical: church volumes with one or more onion domes; bell towers; refectory and chapel extensions.",
+        "windows": "Period-typical: narrow tall arched windows; drum windows under the domes.",
+        "balconies": "None typical.",
+        "entrances": "Period-typical: arched portals on the west side; raised porch.",
+        "panel_seams": "Brick/plaster masonry; no panel seams.",
+        "roof": "Documented tags: dome 205 and onion 145 roof:shape records; crosses above domes.",
+        "materials": "Brick, whitewashed plaster, stone, gold/green copper roofs.",
+        "colour": "Period-typical: white walls, green/blue/gold domes, red-brick variants."
+      },
+      "trait_basis": {
+        "massing": "period_typical_inference",
+        "windows": "period_typical_inference",
+        "balconies": "period_typical_inference",
+        "entrances": "period_typical_inference",
+        "panel_seams": "period_typical_inference",
+        "roof": "period_typical_inference",
+        "materials": "period_typical_inference",
+        "colour": "period_typical_inference"
+      },
+      "sources": [
+        "S-OSM-PBF"
+      ],
+      "confidence": "low",
+      "uninspected": [
+        "any facade photograph",
+        "landmark church models are out of scope"
+      ]
+    }
+  ],
+  "feature_vocabulary": {
+    "note": "Descriptive controlled terms for the future generator/schema (D18). Not yet bound to a schema; no dimension or frequency is implied unless stated in a profile.",
+    "windows": [
+      "rectangular_punched",
+      "ribbon_window",
+      "arched_window",
+      "four_leaf_window",
+      "bay_window",
+      "semi_bay_window",
+      "round_oculus",
+      "vertical_window_niche",
+      "glazed_loggia",
+      "shopfront_glazing",
+      "dormer_window"
+    ],
+    "balconies": [
+      "none",
+      "cantilevered_slab_balcony",
+      "loggia",
+      "french_balcony",
+      "stepped_balcony",
+      "bay_window",
+      "glazed_balcony",
+      "balcony_balustrade",
+      "solid_parapet",
+      "metal_blind_screen"
+    ],
+    "entrances": [
+      "single_section_tower",
+      "multi_section_block",
+      "inter_floor_landing",
+      "lift_group",
+      "garbage_chute",
+      "concierge",
+      "common_fire_balcony",
+      "courtyard_arch",
+      "grand_portal",
+      "ground_floor_shopfront"
+    ],
+    "panel_seams": [
+      "large_panel_joint",
+      "block_joint",
+      "brick_masonry",
+      "plastered_facade",
+      "tile_cladding",
+      "metal_panel_cladding",
+      "unclad_brick",
+      "sealant_joint",
+      "frame_panel"
+    ],
+    "roof": [
+      "flat_rolled",
+      "flat_internal_drain",
+      "flat_external_drain",
+      "hipped_roof",
+      "gabled_roof",
+      "pitched_metal",
+      "mansard",
+      "sawtooth",
+      "spire",
+      "onion_dome",
+      "parapet",
+      "technical_attic",
+      "roof_terrace"
+    ],
+    "materials": [
+      "brick",
+      "plaster",
+      "concrete",
+      "expanded_clay_concrete",
+      "metal",
+      "metal_plates",
+      "porcelain_stoneware",
+      "glass",
+      "wood",
+      "cement_block",
+      "limestone",
+      "granite",
+      "ceramic_tile",
+      "asbestos_cement"
+    ],
+    "colour_names_osm_top": [
+      "white",
+      "beige",
+      "grey",
+      "yellow",
+      "lightgrey",
+      "red",
+      "orange",
+      "green",
+      "brown",
+      "pink",
+      "blue",
+      "lightgreen",
+      "lightyellow"
+    ],
+    "encoding_caution": "OSM colour values include hex codes (#ec8859, #FFFFFF, #A3A8AC) and multi-colour strings separated by ';' (e.g. white;blue, white;brown). These are mapper shorthand, not a measured facade colour; a schema must normalise and mark source=OSM and confidence=reported."
+  },
+  "address_specific": {
+    "policy": "This file makes NO address-specific architectural claims. All traits are family/series/period-typical. Do not render any sentence here as a fact about a particular address.",
+    "address_specific_fields_present_in_v1": [
+      "building:colour",
+      "roof:colour",
+      "building:material",
+      "roof:shape",
+      "building:architecture",
+      "start_date",
+      "design:ref",
+      "building:levels",
+      "height"
+    ],
+    "inspected_addresses": [],
+    "not_performed": [
+      "photo survey of any address",
+      "field visit",
+      "join of these profiles to individual tile buildings (D03/D12/D18 job)",
+      "address-level colour check"
+    ],
+    "rule_for_generator": "Per-building facts come only from the building's own OSM tags (or a later verified join). If a tag is absent, use the series/period-typical profile as a deterministic fallback and record it as inferred, never as measured. Do not overwrite stronger per-building OSM evidence with these profiles."
+  },
+  "d13_d14_cross_reference": {
+    "status": "PENDING — not available at authoring time",
+    "checked_at": "2026-12-22T14:00Z",
+    "expected_files": [
+      "data/reference/wikimedia_refs.json",
+      "docs/data/WIKIMEDIA_REFERENCES.md",
+      "data/reference/imagery_refs.json",
+      "docs/data/STREET_IMAGERY_SOURCES.md"
+    ],
+    "present": false,
+    "direct_commons_check": "D15 verified only https://commons.wikimedia.org/wiki/Category:P-44_in_Moscow (HTTP 200, 23 subcategories) as a reference-only pointer. No image inspected or copied.",
+    "action": "When D13/D14 land, attach their record ids to the relevant series profile (e.g. Commons category / Wikidata Q ids) and sample 2–3 references per series for vision review."
+  },
+  "gaps_and_blockers": [
+    {
+      "id": "G1",
+      "severity": "blocker_for_full_review",
+      "text": "No photography/vision inspection was possible in this pass: all window typology (except documented four-leaf / bay / round), many balcony and entrance details are period-typical inference.",
+      "owner": "D15b / vision-capable reviewer / D13-D14 imagery"
+    },
+    {
+      "id": "G2",
+      "severity": "pending",
+      "text": "D13 and D14 outputs absent at authoring time; no record-level Wikimedia/imagery references could be cited.",
+      "owner": "D13, D14"
+    },
+    {
+      "id": "G3",
+      "severity": "medium",
+      "text": "Counts are D15 ad hoc and not reconciled with D01/D02/D03 (prior hints differ: design:ref 22,015 vs 23,225; start_date 30,592 vs 30,799; building:architecture 2,703 vs 2,754; building:colour 27,832 vs 32,708; roof:shape 37,921 vs 46,490). D15 counted ways+relations incl. building:part; denominators differ.",
+      "owner": "D01, D02, D03, D15"
+    },
+    {
+      "id": "G4",
+      "severity": "medium",
+      "text": "1-410 has no text source reviewed (novostroev page unavailable; returned placeholder); II-14, CM-6, P-44T, KOPE partly snippet-only; years missing for I-209A, K-7, II-29, 1-410.",
+      "owner": "D15b"
+    },
+    {
+      "id": "G5",
+      "severity": "medium",
+      "text": "OSM tag values are mapper-reported and noisy: e.g. P-44T roof values quadruple_saltbox/flat/mansard conflict with its known flat-roof massing; building:architecture only 1.2% coverage; colour hex strings and multi-value strings.",
+      "owner": "D18 schema"
+    },
+    {
+      "id": "G6",
+      "severity": "medium",
+      "text": "The 21.4% 'other' design:ref bucket includes 1,600+ occurrences and unprofiled families (1605АМ 453, Башня Вулыха 303, 1-447 243, П-43 235, П-47 192, II-01 187, II-67 115, etc.). Only 16 profiles delivered.",
+      "owner": "D15b / D10"
+    },
+    {
+      "id": "G7",
+      "severity": "low",
+      "text": "V1 style buckets (historic/stalin/soviet/modern/industrial/civic/church/glass) are coarse and not consistent with this catalogue: V1 'soviet' 62% bundles Khrushchevka, Brezhnevka and panel types. No automatic mapping from V1 style code to series profile is asserted here.",
+      "owner": "D18"
+    },
+    {
+      "id": "G8",
+      "severity": "low",
+      "text": "No derived dimensions (bay spacing, window dimensions, storey pitch) were validated; only documented ceiling heights exist (2.48, 2.50, 2.64, 2.72, 2.7 m). Do not hardcode derived numbers without marking them derived.",
+      "owner": "Phase 1 generator"
+    }
+  ],
+  "review_checklist": [
+    "Open source_register ids used by a claim; confirm the source URL and the sentence (full-text ids vs snippet-only ids are labelled).",
+    "Confirm no trait marked documented is missing from its profile's sources; confirm no address-specific assertion leaked into traits.",
+    "Spot-check 20 random design:ref values from data/raw/Moscow.osm.pbf against the family regex classification in Appendix A; count mismatches.",
+    "Re-run the count scan (Appendix A) and compare: 230,032 / 199,562 / 30,470 / 23,225 / 1,232. Reconcile any delta with D01/D03 before the gate.",
+    "Re-check D13/D14 artifacts and attach record-level reference ids; sample 2–3 references per series for vision review.",
+    "Treat all period_typical_inference and osm_pattern_only traits as non-factual until photo-reviewed; the generator may use them only as deterministic fallback labelled inferred.",
+    "Confirm no V1 style→series mapping is implied: coverage_counts.v1_style_buckets is context only.",
+    "Confirm no imagery was copied and no source licence is claimed integrated: this is reference-only synthesis (D19 owns the licence register)."
+  ],
+  "next_steps": [
+    "D18: add optional fields to building enrichment: series_id, series_group, era_class, generator_key; carry per-attribute provenance {value, source, method, confidence, class}.",
+    "Vision review with D13/D14: 2–3 references per top 10 series; fill windows and entrance gaps; record address, date, licence, viewpoint; mark inspects in a separate file (do not copy imagery).",
+    "D15b: profile remaining >100-count families and 1605АМ / Башня Вулыха / П-43 / П-47; add 1-410/II-29/К-7 sources and years.",
+    "Join audit: measure how many of the 198,951 buildings get a design:ref family, and what share fall back to building:architecture / start_date / levels heuristics.",
+    "Before any generator use: define the deterministic fallback order and the uncertainty label; do not claim measured values for inferred traits."
+  ],
+  "source_register": [
+    {
+      "id": "S-OSM-PBF",
+      "title": "OpenStreetMap Moscow extract (PBF)",
+      "url": "local:data/raw/Moscow.osm.pbf",
+      "type": "dataset",
+      "licence": "ODbL 1.0 — © OpenStreetMap contributors",
+      "review_level": "data_scan",
+      "accessed": "2026-12-22",
+      "sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+      "used_for": "All tag counts, level/material/colour/roof observations, design:ref ranking"
+    },
+    {
+      "id": "S-OSM-STATS",
+      "title": "V1 world pipeline stats",
+      "url": "local:data/processed/stats.json",
+      "type": "internal dataset",
+      "licence": "derived from OSM (ODbL)",
+      "review_level": "data_scan",
+      "accessed": "2026-12-22",
+      "sha256": "521f2761ad63513ebf9c63247399c16e165531f752d9c2640ddad53b2dc63fad",
+      "used_for": "198,951 exported buildings; 1,404 tiles; height provenance; style buckets"
+    },
+    {
+      "id": "S-OSM-WIKI-DESIGNREF",
+      "title": "OSM Wiki RU:Key:design:ref",
+      "url": "https://wiki.openstreetmap.org/wiki/RU:Key:design:ref",
+      "type": "documentation",
+      "licence": "CC BY-SA / OSM wiki",
+      "review_level": "linked_by_master_not_refetched",
+      "accessed": "2026-12-22",
+      "used_for": "definition of design:ref"
+    },
+    {
+      "id": "S-NOV-II18",
+      "title": "Дома серии II-18",
+      "url": "https://novostroev.ru/other/doma-serii-ii-18/",
+      "type": "editorial reference",
+      "licence": "editorial web content — cited, not redistributed",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "II-18 traits (years, storeys, balconies, walls, roof, colour)"
+    },
+    {
+      "id": "S-NOV-1511",
+      "title": "Дома серии 1-511",
+      "url": "https://novostroev.ru/other/doma-serii-1-511/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "1-511 traits"
+    },
+    {
+      "id": "S-NOV-1515",
+      "title": "Дома серии 1-515/5",
+      "url": "https://novostroev.ru/other/doma-serii-1-515-5/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "1-515 traits"
+    },
+    {
+      "id": "S-NOV-II49",
+      "title": "Дома серии II-49",
+      "url": "https://novostroev.ru/other/doma-serii-ii-49/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "II-49 traits"
+    },
+    {
+      "id": "S-NOV-II68",
+      "title": "Дома серии II-68",
+      "url": "https://novostroev.ru/other/doma-serii-ii-68/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "II-68 traits"
+    },
+    {
+      "id": "S-NOV-P44",
+      "title": "Дома серии П-44",
+      "url": "https://novostroev.ru/other/doma-serii-p-44/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "P-44 traits"
+    },
+    {
+      "id": "S-NOV-P3",
+      "title": "Дома серии П-3",
+      "url": "https://novostroev.ru/other/doma-serii-p-3/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "P-3 traits"
+    },
+    {
+      "id": "S-NOV-II29",
+      "title": "Дома серии II-29",
+      "url": "https://novostroev.ru/other/doma-serii-ii-29/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "II-29 traits (excerpt; construction years not captured)"
+    },
+    {
+      "id": "S-NOV-1510",
+      "title": "Дома серии 1-510",
+      "url": "https://novostroev.ru/other/doma-serii-1-510/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "1-510 traits"
+    },
+    {
+      "id": "S-NOV-K7",
+      "title": "Дома серии К-7",
+      "url": "https://novostroev.ru/other/doma-serii-k-7/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "K-7 traits"
+    },
+    {
+      "id": "S-NOV-P44T",
+      "title": "Дома серии П-44Т",
+      "url": "https://novostroev.ru/other/doma-serii-p-44t/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "P-44T traits"
+    },
+    {
+      "id": "S-NOV-KOPE",
+      "title": "Дома серии КОПЭ",
+      "url": "https://novostroev.ru/other/doma-serii-kope/",
+      "type": "editorial reference",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "KOPE traits"
+    },
+    {
+      "id": "S-RESTATE-II14",
+      "title": "Толстые стены, отсутствие лифта и риски старого фонда — стоит ли покупать II-14",
+      "url": "https://www.restate.ru/material/pyatietazhki-ii14-pochemu-eti-doma-dorozhe-hrushhevok-na-vtorichke-moskvy-187892.html",
+      "type": "editorial reference",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "II-14: grey/red brick facades, standard balconies, four-leaf windows, 4–5 (rare 6) storeys"
+    },
+    {
+      "id": "S-DOMOPHOTO-II14-33",
+      "title": "Серия II-14, проект II-14-33",
+      "url": "https://domophoto.ru/projects/5834/",
+      "type": "reference database",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "II-14-33: approved 18.12.1957, 5 storeys, brick, 2.7 m floor height, 60 flats"
+    },
+    {
+      "id": "S-BSUT-SM6",
+      "title": "Типология жилых строений (PDF, elib.bsut.by)",
+      "url": "http://elib.bsut.by:80/bitstream/handle/123456789/672/karamyshev_tip_jil_str-%D0%BA%D0%BE%D0%BD%D0%B2%D0%B5%D1%80%D1%82%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD.pdf?sequence=1&isAllowed=y",
+      "type": "academic PDF",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "SM-6: unclad brick facades, bay windows in some buildings, dark sand colour, hipped metal roof"
+    },
+    {
+      "id": "S-MOS-SM6-NEWS",
+      "title": "В 2025 году в столице капитально отремонтируют 13 домов с внутренними дворами",
+      "url": "https://www.mos.ru/news/item/154874073/",
+      "type": "official city news",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "SM-6: Leninsky 57, 1960, 8 storeys, П-shaped plan, crowning cornice"
+    },
+    {
+      "id": "S-MOS-P44-NEWS",
+      "title": "В 2024 году в Москве отремонтируют 57 домов самой массовой позднесоветской типовой серии",
+      "url": "https://www.mos.ru/news/item/144254073/",
+      "type": "official city news",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "P-44: most massive late-Soviet panel series, MNIITEP, late 1970s"
+    },
+    {
+      "id": "S-MOS-P3-NEWS",
+      "title": "В Москве капитально отремонтируют 47 домов позднесоветской серии",
+      "url": "https://www.mos.ru/news/item/144143073/",
+      "type": "official city news",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "P-3 built 1976–1994"
+    },
+    {
+      "id": "S-MOS-CONSTRUCTIVISM",
+      "title": "В столице завершают капремонт двух уникальных зданий в стиле конструктивизма",
+      "url": "https://www.mos.ru/news/item/177010073/",
+      "type": "official city news",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "Constructivism: strict geometry, vertical window niches, round corner windows (1928 Zemlyanoy Val)"
+    },
+    {
+      "id": "S-MOS-SMOLENSKAYA-PDF",
+      "title": "Проект реставрации, Смоленская набережная 53–57 (PDF)",
+      "url": "https://www.mos.ru/upload/documents/files/1931/GIKESmolenskayanab53004.pdf",
+      "type": "official document",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "Stalinist facade decor: risalits, profiled cornices, Empire relief friezes, pilasters, sculptural decor, balustrades, open balconies"
+    },
+    {
+      "id": "S-MOS-COLOR-ALBUM",
+      "title": "Актуализация Альбома колористики МКА (PDF)",
+      "url": "https://www.mos.ru/upload/documents/files/5717/Aktualizatsiya_Alboma_koloristiki_MKA_itog.pdf",
+      "type": "official document",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "И-209А: block tower series, MNIITEP, one section, 14 storeys, 2.64 m; II-68: 16 storeys, flat rolled roof with internal drain; colour album exists"
+    },
+    {
+      "id": "S-MOS-SEVEN-SISTERS",
+      "title": "«Семь сестер»: как строились сталинские высотки и как их реставрируют 70 лет спустя",
+      "url": "https://www.mos.ru/news/item/147840073/",
+      "type": "official city news",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "Seven Sisters: monumental neoclassicism, baroque decor, spires"
+    },
+    {
+      "id": "S-WIKI-KHRUSHCHEVKA",
+      "title": "Хрущёвка — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/Хрущёвка",
+      "type": "encyclopaedia",
+      "review_level": "page_fetched_not_sentence_extracted",
+      "accessed": "2026-12-22",
+      "used_for": "period terminology / general context"
+    },
+    {
+      "id": "S-WIKI-BREZHNEVKA",
+      "title": "Брежневка — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/Брежневка",
+      "type": "encyclopaedia",
+      "review_level": "page_fetched_not_sentence_extracted",
+      "accessed": "2026-12-22",
+      "used_for": "period terminology / series list context"
+    },
+    {
+      "id": "S-WIKI-STALIN",
+      "title": "Сталинская архитектура — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/Сталинская_архитектура",
+      "type": "encyclopaedia",
+      "review_level": "page_fetched_not_sentence_extracted",
+      "accessed": "2026-12-22",
+      "used_for": "period context"
+    },
+    {
+      "id": "S-WIKI-CONSTRUCTIVISM",
+      "title": "Конструктивистские здания Москвы — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/Конструктивистские_здания_Москвы",
+      "type": "encyclopaedia",
+      "review_level": "search_result",
+      "accessed": "2026-12-22",
+      "used_for": "constructivism context"
+    },
+    {
+      "id": "S-WIKI-SEVEN-SISTERS",
+      "title": "Сталинские высотки — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/Сталинские_высотки",
+      "type": "encyclopaedia",
+      "review_level": "search_result",
+      "accessed": "2026-12-22",
+      "used_for": "Seven Sisters: built late 1940s–early 1950s"
+    },
+    {
+      "id": "S-WIKI-P44T",
+      "title": "П-44Т — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/П-44Т",
+      "type": "encyclopaedia",
+      "review_level": "search_result",
+      "accessed": "2026-12-22",
+      "used_for": "P-44T: 1997–2019, MNIITEP block-sections"
+    },
+    {
+      "id": "S-WIKI-K7",
+      "title": "К-7 (серия домов) — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/К-7_(серия_домов)",
+      "type": "encyclopaedia",
+      "review_level": "search_result",
+      "accessed": "2026-12-22",
+      "used_for": "K-7: frame-panel 5-storey Khrushchevka"
+    },
+    {
+      "id": "S-WIKI-1510",
+      "title": "1-510 — Википедия",
+      "url": "https://ru.wikipedia.org/wiki/1-510",
+      "type": "encyclopaedia",
+      "review_level": "search_result",
+      "accessed": "2026-12-22",
+      "used_for": "1-510: block 5-storey, 400 mm slag-expanded-clay blocks"
+    },
+    {
+      "id": "S-PNP-K7",
+      "title": "Хрущёвка как музей / «Шестьдесят один год назад…»",
+      "url": "https://www.pnp.ru/regions/2015/12/11/khrushhyovka-kak-muzey.html",
+      "type": "news",
+      "review_level": "snippet_only",
+      "accessed": "2026-12-22",
+      "used_for": "K-7: frame panels, hinged concrete wall panels, 16 cm foam-glass insulation"
+    },
+    {
+      "id": "S-COMMONS-P44",
+      "title": "Wikimedia Commons — Category:P-44 in Moscow",
+      "url": "https://commons.wikimedia.org/wiki/Category:P-44_in_Moscow",
+      "type": "media category (reference only)",
+      "review_level": "page_fetched",
+      "accessed": "2026-12-22",
+      "used_for": "Confirmed category exists (HTTP 200), 23 subcategories of address-level photos; NO images copied"
+    },
+    {
+      "id": "S-WIKIDATA-P44",
+      "title": "Wikidata Q16684149 — P 44",
+      "url": "https://www.wikidata.org/wiki/Q16684149",
+      "type": "knowledge base",
+      "review_level": "search_result",
+      "accessed": "2026-12-22",
+      "used_for": "P 44 = housing series, inception 1978; pointer for D13 join"
+    },
+    {
+      "id": "S-AGENT-018",
+      "title": "018 — Procedural Building Engine audit",
+      "url": "local:docs/agent-reports/018-building-audit.md",
+      "type": "internal audit",
+      "review_level": "full_text_read",
+      "accessed": "2026-12-22",
+      "used_for": "V1 current-state evidence: one facade sheet for all styles, no ground floor, no balconies, flat empty roofs; establishes the gap this feature synthesis addresses"
+    },
+    {
+      "id": "S-D13-PENDING",
+      "title": "D13 Wikimedia references (expected: data/reference/wikimedia_refs.json, docs/data/WIKIMEDIA_REFERENCES.md)",
+      "url": "local:data/reference/wikimedia_refs.json (absent at authoring)",
+      "type": "pending peer output",
+      "review_level": "not_available",
+      "accessed": "2026-12-22",
+      "used_for": "NOT CITED — files absent when D15 wrote this; re-check required"
+    },
+    {
+      "id": "S-D14-PENDING",
+      "title": "D14 imagery references (expected: data/reference/imagery_refs.json, docs/data/STREET_IMAGERY_SOURCES.md)",
+      "url": "local:data/reference/imagery_refs.json (absent at authoring)",
+      "type": "pending peer output",
+      "review_level": "not_available",
+      "accessed": "2026-12-22",
+      "used_for": "NOT CITED — files absent when D15 wrote this; re-check required"
+    }
+  ],
+  "correction_note": "No data is fabricated. All numbers are from the D15 scan of the PBF or data/processed/stats.json; all traits are labelled documented / period_typical_inference / osm_pattern_only / unknown. Corrections welcome via task-15 review."
+}

@@ -1,0 +1,936 @@
+{
+  "schema": "bike-moscow-source-register-v2",
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-22T14:14:20Z",
+  "phase": "0A",
+  "agent": "d19-licences",
+  "task_id": "task-19",
+  "title": "BIKE MOSCOW 2.0 — source terms, attribution and redistribution register",
+  "scope": "Phase 0A licence/attribution audit of the ten sources named in MASTER_GOAL_V2.md §6B and the additional-source checklist: OSM, SRTM, Overture, Moscow Open Data, Wikidata, Wikimedia Commons, Mapillary, KartaView, PastVu, Copernicus DEM. Read-only audit; no source ingestion and no files outside the two D19 deliverables were written. Evidence fetched 2026-12-22 (Europe/Moscow).",
+  "disclaimer": "This is an evidence-based licence-compliance assessment, not legal advice. Terms can change; re-check the linked primary URLs and the access date before relying on a verdict. Quotes are excerpts (some HTML/PDF whitespace normalised); the URL is the authority.",
+  "evidence_snapshot_utc": "2026-12-22T14:14:20Z",
+  "evidence_method": "Primary terms pages fetched 2026-12-22 via web_fetch and curl; PDF licence text extracted with pypdf; KartaView terms text extracted from the site JS bundle; local hashes from data/enrichment/input_integrity.json. HTTP 403/404 outcomes are recorded as such rather than hidden.",
+  "summary": {
+    "sources_total": 10,
+    "by_status": {
+      "integrated": 2,
+      "evaluated_not_ingested": 3,
+      "reference_only": 5
+    },
+    "integrated_cleared": [
+      "openstreetmap",
+      "srtm"
+    ],
+    "evaluated_not_ingested_cleared_conditionally": [
+      "overture",
+      "moscow_open_data",
+      "copernicus_dem"
+    ],
+    "reference_only": [
+      "wikidata",
+      "wikimedia_commons",
+      "mapillary",
+      "kartaview",
+      "pastvu"
+    ],
+    "attribution_required_when_used_count": 7,
+    "attribution_required_when_used": [
+      "openstreetmap",
+      "overture",
+      "moscow_open_data",
+      "wikimedia_commons",
+      "mapillary",
+      "kartaview",
+      "copernicus_dem"
+    ],
+    "share_alike_when_used_count": 5,
+    "share_alike_when_used": [
+      "openstreetmap",
+      "overture",
+      "mapillary",
+      "kartaview",
+      "wikimedia_commons"
+    ],
+    "open_licence_or_public_domain_verified_count": 9,
+    "no_open_licence_for_images": [
+      "pastvu"
+    ],
+    "blocking_issues_for_current_release": 0,
+    "documentation_defects_found": 4,
+    "evidence_records": 35,
+    "unique_evidence_urls": 30,
+    "licence_texts_checked": [
+      "OSM copyright page",
+      "ODbL 1.0 URL",
+      "OSMF Attribution Guidelines",
+      "Tilezen attribution",
+      "AWS Terrain Tiles registry",
+      "Tilezen data sources",
+      "Overture STAC collection",
+      "Overture buildings guide",
+      "Overture attribution page",
+      "Moscow locale JSON + MOSCOW_OPEN_DATA.md",
+      "Wikidata copyright raw",
+      "Commons Licensing",
+      "Commons Reuse guide",
+      "Mapillary Terms 2024-02-15",
+      "KartaView Terms (JS bundle)",
+      "PastVu rules 17.11.2025",
+      "Copernicus DEM page",
+      "Copernicus DEM licence PDF issue 2025-02-21"
+    ]
+  },
+  "key_findings": [
+    "The only integrated sources (OSM, SRTM) are cleared: ODbL 1.0 with attribution + share-alike for OSM; public domain with USGS courtesy credit for SRTM. Runtime attribution exists (© OpenStreetMap contributors · ODbL · SRTM/NASA), but the USGS credit and the OSM copyright link are missing from shared docs text.",
+    "Overture buildings is ODbL 1.0 (not CDLA-Permissive-2.0). The current DATA_SOURCES.md row is wrong for that theme and must be fixed if/when Overture is ingested (it is not ingested).",
+    "Moscow Open Data is portal-wide CC BY 4.0, with no per-dataset licence field; no integrated layer yet, so no runtime attribution is due.",
+    "Wikidata structured data is CC0 1.0 (other namespaces CC BY-SA 3.0); Wikimedia Commons is per-file licence only. Both remain reference-only; no data or images shipped.",
+    "Mapillary (CC BY-SA 4.0 default, per-image variations, Terms 2024-02-15), KartaView (CC BY-SA 4.0, © Grab and KartaView Contributors), and PastVu (no open licence; personal non-commercial only) are reference-only; no images copied. PastVu images require rightsholder permission before any reuse.",
+    "Copernicus DEM GLO-30 is free but not public domain; use requires the exact source/adapted notice, liability statement and no-endorsement. Not ingested; SRTM remains the only integrated elevation."
+  ],
+  "verdict_legend": {
+    "cleared_integrated": "Licence verified and data already integrated; obligations recorded.",
+    "cleared_conditional_not_ingested": "Licence compatible in principle, but data is not ingested; conditions and pre-ingest checks listed.",
+    "cleared_reference_only": "Licence allows reuse but current project use is reference only (no data shipped).",
+    "per_file_reference_only": "No blanket licence; each item must be cleared individually; currently reference only.",
+    "per_image_reference_only": "Per-image terms apply; currently reference only.",
+    "cleared_reference_only_sharealike": "Reusable under CC BY-SA 4.0 with attribution; currently reference only.",
+    "no_open_licence_reference_only": "No open licence for the media; do not copy without permission; reference only."
+  },
+  "sources": [
+    {
+      "id": "openstreetmap",
+      "name": "OpenStreetMap — BBBike Moscow city extract",
+      "group": "geodata",
+      "status": "integrated",
+      "status_basis": "data/raw/Moscow.osm.pbf (sha256 518ee6f0…d293c9; 85,994,364 bytes; PBF header timestamp 2026-12-19T00:00:00Z) → tools/geo/build_world.py → active world tiles, terrain, search index; see data/enrichment/input_integrity.json.",
+      "licence_short": "ODbL 1.0",
+      "licence_name": "Open Database License (ODbL) 1.0",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "verdict": "CLEARED_INTEGRATED — ODbL 1.0; attribution, licence notice and share-alike for a Derivative Database apply. Currently integrated and attributed.",
+      "licence_verdict_code": "cleared_integrated",
+      "version_or_date": "BBBike Moscow city extract; OSM header timestamp 2026-12-19T00:00:00Z (osmosis_replication_timestamp); retrieved 2026-12-22 per DATA_SOURCES.md and public/world/attribution.txt; no explicit version string; PBF SHA-256 518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9.",
+      "urls": {
+        "canonical": "https://www.openstreetmap.org/copyright",
+        "source": "https://download.bbbike.org/osm/bbbike/Moscow/",
+        "source_file": "https://download.bbbike.org/osm/bbbike/Moscow/Moscow.osm.pbf",
+        "attribution_guidelines": "https://osmfoundation.org/wiki/Licence/Attribution_Guidelines",
+        "odbl_text": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "permitted_use": [
+        "Copy, distribute, transmit and adapt the data (commercial and non-commercial).",
+        "Use the data to build the app, tiles, terrain-derived data, search index and derived statistics, subject to ODbL 1.0 conditions."
+      ],
+      "attribution": {
+        "required": true,
+        "notice": "© OpenStreetMap contributors",
+        "with_licence_statement": "Data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+        "where_required": "Any public use/view of the map or produced work, without requiring interaction; for computer games: splash/startup, in-game view, gameplay, credits, menu or another suitable location; licence link must remain discoverable.",
+        "existing_exposure": "public/world/attribution.txt; src/config.ts WORLD_ATTRIBUTION = \"© OpenStreetMap contributors · ODbL · SRTM/NASA\"; src/ui/ui.ts loader, cover-credit, About and map-foot show \"© OpenStreetMap contributors\"; src/ui/ui.ts About mentions ODbL.",
+        "verification_note": "Attribution exists in runtime UI strings and public/world/attribution.txt. The licence URL (openstreetmap.org/copyright) is written in attribution.txt; inspected UI strings name ODbL but do not contain a link."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "If you alter or build upon the OSM data, distribute the result only under the same licence (share-alike).",
+          "A Derivative Database (our derived world tiles/terrain grid/search index) must be made available on ODbL terms; attribution must be given to OpenStreetMap and contributors.",
+          "A Produced Work (e.g. rendered image/visual output) needs attribution but does not force the Produced Work itself under ODbL.",
+          "Keep the notice and the licence URL with any substantial copy of the data; indicate modifications."
+        ]
+      },
+      "current_use": "Integrated: buildings, roads, footpaths, water, green areas, trees seeds, metro/POI names; source for landmark positions via OSM footprints/Nominatim geocoding. Pipeline tools/geo/build_world.py.",
+      "obligations": [
+        "Display \"© OpenStreetMap contributors\" and make clear data is under ODbL 1.0 where the map/data is publicly used.",
+        "Retain the ODbL notice with exports (tiles/terrain/search/overview).",
+        "Offer the derived database under ODbL 1.0 and keep it accessible to recipients.",
+        "Do not imply OSM endorsement; do not claim the data is surveyed."
+      ],
+      "blockers": [],
+      "evidence": [
+        {
+          "url": "https://www.openstreetmap.org/copyright",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "OSM official copyright page: ODbL 1.0; copy/distribute/adapt allowed with credit; share-alike on altered/built-upon data.",
+          "quote": "OpenStreetMap is open data, licensed under the Open Data Commons Open Database License (ODbL) by the OpenStreetMap Foundation (OSMF). … If you alter or build upon our data, you may distribute the result only under the same license."
+        },
+        {
+          "url": "https://osmfoundation.org/wiki/Licence/Attribution_Guidelines",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "OSMF Attribution Guideline adopted 2021-06-25 (page last edited 2026-09-10): required credited forms and placement for interactive maps and games.",
+          "quote": "The historical forms of attribution “© OpenStreetMap contributors” or “© OpenStreetMap” are acceptable. … For video or computer games, attribution can be provided either by a splash screen on application startup, in the game view, during gameplay, on the credits page, in the menu, or in another suitable location."
+        },
+        {
+          "url": "https://opendatacommons.org/licenses/odbl/1-0/",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "ODbL 1.0 legal text (licence URL).",
+          "quote": "Open Database License (ODbL) v1.0"
+        },
+        {
+          "url": "data/enrichment/input_integrity.json",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Local raw-input verification: PBF SHA-256, size and OSM header timestamp.",
+          "quote": "sha256 518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9; 85994364 bytes; timestamp_utc 2026-12-19T00:00:00Z; generator https://download.BBBike.org"
+        }
+      ]
+    },
+    {
+      "id": "srtm",
+      "name": "NASA SRTM 1-arc-second elevation — tile N55E037 (AWS elevation-tiles-prod / Tilezen Skadi)",
+      "group": "elevation",
+      "status": "integrated",
+      "status_basis": "data/raw/N55E037.hgt.gz (sha256 63c60939…688aba; 4,975,519 bytes; HGT 3601×3601, 25,934,402 bytes decompressed) → terrain.json via tools/geo/build_world.py. See data/enrichment/input_integrity.json.",
+      "licence_short": "Public domain (NASA/NGA SRTM; USGS distribution); Tilezen pack attribution",
+      "licence_name": "SRTM public-domain data (US Government; NASA/NGA, distributed by USGS)",
+      "licence_url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+      "verdict": "CLEARED_INTEGRATED — public domain; no licence restrictions; credit is requested by USGS and required for Tilezen terrain tiles. Attribution wording needs a small correction/addition in docs (USGS credit).",
+      "licence_verdict_code": "cleared_integrated",
+      "version_or_date": "SRTM 1 arc-second, HGT tile N55E037 (3601×3601 samples); gzip header mtime 2016-04-27; downloaded 2026-12-22 from https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz; SHA-256 63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba.",
+      "urls": {
+        "source_file": "https://s3.amazonaws.com/elevation-tiles-prod/skadi/N55/N55E037.hgt.gz",
+        "tilezen_attribution": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+        "tilezen_sources": "https://github.com/tilezen/joerd/blob/master/docs/data-sources.md",
+        "aws_registry": "https://registry.opendata.aws/terrain-tiles/",
+        "nasa_earthdata_catalog": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-srtmgl1-003"
+      },
+      "permitted_use": [
+        "Any use, reproduction, modification and redistribution (public domain); no permission needed.",
+        "Credit \"SRTM data courtesy of the U.S. Geological Survey\" (requested by USGS; part of Tilezen required attribution list)."
+      ],
+      "attribution": {
+        "required": false,
+        "requested_credit": "SRTM data courtesy of the U.S. Geological Survey",
+        "recommended_combined": "Elevation: NASA SRTM 1-arcsecond tile N55E037 (public domain), via AWS Open Data Terrain Tiles / Tilezen (Mapzen); \"SRTM data courtesy of the U.S. Geological Survey\".",
+        "tilezen_required_line": "United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
+        "where": "public/world/attribution.txt, runtime credits (currently \"SRTM/NASA\"), docs/DATA_SOURCES.md, ASSET_LICENSES.md.",
+        "existing_exposure": "public/world/attribution.txt:7-8 says \"Elevation: NASA SRTM 1-arcsecond tile N55E037 (public domain), via the AWS elevation-tiles-prod / Tilezen packaging.\" src/config.ts / src/ui/ui.ts show \"SRTM/NASA\". No USGS courtesy credit and no link to Tilezen attribution are present in repo text."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "Public domain — no licence restriction.",
+          "USGS requests proper credit when redistributed; Tilezen attribution documentation frames \"SRTM data courtesy of the U.S. Geological Survey\" as required attribution for the terrain-tile source data.",
+          "Preserve provenance (tile name, SHA-256, URL) and do not imply USGS/NASA endorsement."
+        ]
+      },
+      "current_use": "Integrated: terrain height field (resampled terrain grid) via tools/geo/build_world.py / tools/geo/terrain.py.",
+      "obligations": [
+        "Add the USGS courtesy credit and Tilezen attribution link to DATA_SOURCES.md / ASSET_LICENSES.md and public attribution text.",
+        "Do not call SRTM a survey-grade measurement; 1 arc-second ≈ 30 m nominal; it is elevation only."
+      ],
+      "blockers": [],
+      "evidence": [
+        {
+          "url": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Tilezen/Mapzen attribution doc: required attribution list; SRTM public-domain statement and requested USGS credit.",
+          "quote": "SRTM is a public domain dataset released as follows, circa 2000 by NASA/NGA with several updates including in 2014, now distributed by USGS … SRTM data courtesy of the U.S. Geological Survey … required list: United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey."
+        },
+        {
+          "url": "https://registry.opendata.aws/terrain-tiles/",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "AWS Open Data Registry Terrain Tiles entry: managed by Mapzen; licence points to Tilezen attribution doc.",
+          "quote": "License https://github.com/tilezen/joerd/blob/master/docs/attribution.md … Managed By Mapzen, a Linux Foundation project"
+        },
+        {
+          "url": "https://github.com/tilezen/joerd/blob/master/docs/data-sources.md",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Tilezen data sources doc: SRTM is the 1 arc-second (~30 m) source for mid/high zoom land.",
+          "quote": "SRTM globally except high latitudes, 30 meters (90 meters nominal quality) in land areas"
+        },
+        {
+          "url": "data/enrichment/input_integrity.json",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Local raw-input verification: 3601² HGT, SHA-256, gzip metadata.",
+          "quote": "hgt_side 3601; sha256 63c6093906e5a4a40f113b1c31fb3d3acb7734abae0034f03f7e7d70d8688aba; header_mtime_utc 2016-04-27T00:41:54Z"
+        },
+        {
+          "url": "https://www.earthdata.nasa.gov/data/catalog/lpcloud-srtmgl1-003",
+          "accessed_at": "2026-12-22",
+          "http_status": 403,
+          "finding": "NASA Earthdata SRTMGL1 v003 product page (search index identified it); direct scripted fetch returned HTTP 403 CloudFront on 2026-12-22, so product identity was not re-verified from this page.",
+          "quote": "HTTP 403 (CloudFront block) to both curl and web_fetch on 2026-12-22."
+        }
+      ]
+    },
+    {
+      "id": "overture",
+      "name": "Overture Maps — buildings theme, release 2026-12-16.0",
+      "group": "geodata",
+      "status": "evaluated_not_ingested",
+      "status_basis": "docs/data/OVERTURE.md §2, §5: buildings theme evaluated for a possible conditional post-v1 building-height enrichment; no Overture data ingested (DECISIONS.md D-010). STAC collection and buildings guide re-checked 2026-12-22.",
+      "licence_short": "ODbL 1.0 (buildings theme)",
+      "licence_name": "Open Database License 1.0 (Overture buildings theme)",
+      "licence_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "verdict": "CLEARED_WITH_CONDITIONS (not ingested) — buildings theme is ODbL 1.0, not CDLA-Permissive-2.0. If ever ingested: attribution + source credits + ODbL share-alike. Current DATA_SOURCES.md row is wrong for this theme and must be corrected before ingest.",
+      "licence_verdict_code": "cleared_conditional_not_ingested",
+      "version_or_date": "Release 2026-12-16.0; building collection schema 2.1.0; OSM cut-off for buildings 2026-12-04 (OVERTURE.md); STAC collection fetched 2026-12-22 confirms license ODbL-1.0.",
+      "urls": {
+        "canonical": "https://overturemaps.org",
+        "docs": "https://docs.overturemaps.org/",
+        "attribution": "https://docs.overturemaps.org/attribution/",
+        "buildings_guide": "https://docs.overturemaps.org/guides/buildings/",
+        "stac_collection": "https://stac.overturemaps.org/2026-12-16.0/buildings/building/collection.json",
+        "odbl_text": "https://opendatacommons.org/licenses/odbl/1-0/"
+      },
+      "permitted_use": [
+        "Reuse, distribute and adapt under ODbL 1.0 (including commercial use) with attribution and share-alike.",
+        "Not currently ingested; evaluation only."
+      ],
+      "attribution": {
+        "required": true,
+        "notice": "© OpenStreetMap contributors, Overture Maps Foundation",
+        "theme_licence_line": "License for theme: ODbL © OpenStreetMap contributors. Available under the Open Database License.",
+        "source_credits_if_ingested": [
+          "Esri Community Maps contributors — CC BY 4.0",
+          "Global ML Building Footprints — Microsoft, ODbL",
+          "Google Open Buildings — CC BY 4.0",
+          "USGS 3D Elevation Program",
+          "Qian Shi et al. (Zenodo, 22 July 2023, doi:10.5281/zenodo.8174931) — CC BY 4.0",
+          "Work derived from BTN 2024 ign.es — CC BY 4.0",
+          "Contains information licensed under the Open Government Licence – Vancouver from the City of Vancouver, BC, Canada",
+          "Per-feature sources[] records dataset, source licence, record id, update time (OVERTURE.md)"
+        ],
+        "where": "Runtime About/Data attribution and public/world/attribution.txt only if data is ingested; not currently required because none is used.",
+        "existing_exposure": "No Overture data in release. docs/data/OVERTURE.md has the correct ODbL finding. DATA_SOURCES.md row still says \"CDLA-Permissive-2.0 per dataset\"."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "ODbL 1.0 share-alike if Overture buildings are combined with our OSM-derived database; additional source credits must be carried.",
+          "Attribution line plus the buildings-theme source credits from the attribution page.",
+          "Do not rely on the CDLA-Permissive-2.0 claim (that is the places theme)."
+        ]
+      },
+      "current_use": "Evaluated only; no geometry ingested. Post-v1 optional path only (OVERTURE.md verdict), currently paused with graphics.",
+      "obligations": [
+        "Correct the Overture row in DATA_SOURCES.md from \"CDLA-Permissive-2.0 per dataset\" to ODbL 1.0 for the buildings theme before any ingest.",
+        "If ingest happens: carry the full attribution and source credits, offer derived DB under ODbL, record release + per-feature provenance."
+      ],
+      "blockers": [
+        "Documentation inconsistency (DATA_SOURCES.md vs docs/data/OVERTURE.md and STAC license). Not a release blocker while Overture is not ingested."
+      ],
+      "evidence": [
+        {
+          "url": "https://stac.overturemaps.org/2026-12-16.0/buildings/building/collection.json",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "STAC building collection JSON field license = ODbL-1.0 (schema 2.1.0); 2026-12-16.0 release.",
+          "quote": "id building, license ODbL-1.0"
+        },
+        {
+          "url": "https://docs.overturemaps.org/guides/buildings/",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Overture buildings guide states the buildings theme is ODbL because it includes OSM data; compatible source licences required.",
+          "quote": "Because it includes OpenStreetMap data, the buildings theme is published under the ODbL license. This requires that any other source included in the theme also be provided under ODbL or a compatible license, such as CC BY 4.0"
+        },
+        {
+          "url": "https://docs.overturemaps.org/attribution/",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Overture attribution page: general OSM+Overture credit, Buildings theme licence and source credits.",
+          "quote": "© OpenStreetMap contributors, Overture Maps Foundation … Buildings — License for theme: ODbL © OpenStreetMap contributors. Available under the Open Database License. Esri Community Maps contributors … CC BY 4.0 … Global ML Building Footprints … ODbL … Google Open Buildings … CC BY 4.0 …"
+        },
+        {
+          "url": "docs/data/OVERTURE.md",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Existing repo evaluation: building height coverage ~1%, verdict GO conditional (post-v1) / NO-GO for v1 ingestion; explicitly flags wrong DATA_SOURCES licence row.",
+          "quote": "STAC collection confirms license: ODbL-1.0 … DATA_SOURCES.md row says \"CDLA-Permissive-2.0 per dataset\". That is not correct for the buildings theme … must become ODbL-1.0 when/if Overture buildings are ingested."
+        }
+      ]
+    },
+    {
+      "id": "moscow_open_data",
+      "name": "Moscow Open Data portal (data.mos.ru) — open datasets",
+      "group": "city_open_data",
+      "status": "evaluated_not_ingested",
+      "status_basis": "docs/data/MOSCOW_OPEN_DATA.md + V2 audit; D08 public sample fetch exists (data/enrichment/mos_open_fetch.json, data/raw/mos_open/) and D09 produced an area-level preview (data/enrichment/mos_open_layer_preview.json; status PREVIEW_ONLY — not wired into tiles, loader or any active data version). As of snapshot no Moscow Open Data layer is in the active v1 world tiles.",
+      "licence_short": "CC BY 4.0 (portal-wide)",
+      "licence_name": "Creative Commons Attribution 4.0 International (portal-wide footer licence)",
+      "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+      "verdict": "CLEARED_WITH_CONDITIONS (not ingested) — portal-wide CC BY 4.0; attribution, licence link and change indication required; no per-dataset licence field found; verify dataset-level terms/version before ingest. No share-alike.",
+      "licence_verdict_code": "cleared_conditional_not_ingested",
+      "version_or_date": "No dataset version pinned because nothing is integrated. Portal footer licence statement and locale payload fetched 2026-12-22. For any ingest record dataset id, versionNum, releaseNum and release.openDate (MOSCOW_OPEN_DATA.md:92).",
+      "urls": {
+        "canonical": "https://data.mos.ru",
+        "catalogue": "https://data.mos.ru/opendata",
+        "terms": "https://data.mos.ru/terms",
+        "locale_payload": "https://data.mos.ru/assets/locale/ru-RU.json",
+        "cc_by": "https://creativecommons.org/licenses/by/4.0/",
+        "cc_by_ru": "https://creativecommons.org/licenses/by/4.0/deed.ru",
+        "api": "https://apidata.mos.ru/v1"
+      },
+      "permitted_use": [
+        "Reuse, redistribution and adaptation, including commercial, under CC BY 4.0.",
+        "Attribution to the portal/dataset, link to the licence, indicate if changes were made; do not imply endorsement.",
+        "Public sample was downloaded by D08 subject to the same terms."
+      ],
+      "attribution": {
+        "required": true,
+        "notice": "Данные: Портал открытых данных Правительства Москвы, data.mos.ru, набор «…» (ссылка на набор), CC BY 4.0",
+        "with_licence_link": "https://creativecommons.org/licenses/by/4.0/deed.ru",
+        "where": "Runtime data attribution/About and DATA_SOURCES.md only if a dataset is actually ingested; state modifications.",
+        "existing_exposure": "No Moscow Open Data attribution in runtime (nothing integrated). docs/data/MOSCOW_OPEN_DATA.md §1 has the wording and the portal footer evidence."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "CC BY 4.0: credit the source, provide a link to the licence, indicate changes, do not suggest endorsement.",
+          "No share-alike.",
+          "Portal-wide basis only: check per-dataset terms and capture version/release metadata before ingest."
+        ]
+      },
+      "current_use": "Evaluated (D07), public sample fetched (D08), and an area-level preview built by D09 (PREVIEW_ONLY, not wired into tiles/loader/rendering). Not integrated in the active world tiles at this snapshot.",
+      "obligations": [
+        "Add an explicit Moscow Open Data row (incl. CC BY 4.0 attribution template) to DATA_SOURCES.md if/once any layer is ingested.",
+        "Record dataset id + versionNum/releaseNum/release.openDate + dataset URL per batch; exclude personal data and restricted datasets."
+      ],
+      "blockers": [
+        "No per-dataset licence field; portal-wide terms are the only licence basis. Not a blocker for the current release because no data is integrated."
+      ],
+      "evidence": [
+        {
+          "url": "https://data.mos.ru/assets/locale/ru-RU.json",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Moscow portal locale payload confirms footer licence strings.",
+          "quote": "FOOTER.LICENCE = Все материалы сайта доступны по лицензии; FOOTER.LICENCE_LAST = при условии ссылки на первоисточник"
+        },
+        {
+          "url": "docs/data/MOSCOW_OPEN_DATA.md",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Repo evaluation records portal-wide CC BY 4.0 footer statement, no dataset-level licence field, attribution wording, and version fields to capture.",
+          "quote": "Portal-wide licence: Creative Commons Attribution 4.0 (CC BY 4.0). Every dataset page footer states: «Все материалы сайта доступны по лицензии Creative Commons Attribution 4.0. при условии ссылки на первоисточник.» … No per-dataset licence field exists in the dataset detail JSON."
+        },
+        {
+          "url": "https://data.mos.ru/terms",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Portal terms page responds HTTP 200 but is a JS shell; the licence basis could not be read directly from it.",
+          "quote": "Page returned HTTP 200, JS-rendered shell; terms text not extractable without JS execution."
+        },
+        {
+          "url": "https://creativecommons.org/licenses/by/4.0/",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "CC BY 4.0 deed (licence URL).",
+          "quote": "Creative Commons Attribution 4.0 International"
+        },
+        {
+          "url": "data/enrichment/mos_open_fetch.json",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "D08 public-sample fetch artifact exists; status complete-with-caveats; not an active-world integration.",
+          "quote": "status complete-with-caveats; raw_root data/raw/mos_open"
+        }
+      ]
+    },
+    {
+      "id": "wikidata",
+      "name": "Wikidata — structured statements (landmark coordinate cross-check)",
+      "group": "reference",
+      "status": "reference_only",
+      "status_basis": "DATA_SOURCES.md:11 (not ingested; coordinates used for orientation only, hand-curated); input_integrity source inventory. No Wikidata dump/query result is stored in repo.",
+      "licence_short": "CC0 1.0 (structured data); CC BY-SA 3.0 for other namespaces",
+      "licence_name": "Creative Commons CC0 1.0 Universal (structured data in main/Property/Lexeme/EntitySchema namespaces)",
+      "licence_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "verdict": "CLEARED (reference-only now) — structured data is CC0 1.0; no attribution legally required. Other namespaces are CC BY-SA 3.0. Cite Wikidata as a courtesy; do not import page text without its licence.",
+      "licence_verdict_code": "cleared_reference_only",
+      "version_or_date": "Live pages accessed 2026-12-22; Wikidata:Copyright current revision id 1523614187 (page header). No Wikidata dataset version is pinned because no dump/query output is stored. The project use is hand-curated landmark coordinates only.",
+      "urls": {
+        "canonical": "https://www.wikidata.org/",
+        "copyright": "https://www.wikidata.org/wiki/Wikidata:Copyright",
+        "copyright_raw": "https://www.wikidata.org/w/index.php?title=Wikidata:Copyright&action=raw",
+        "cc0": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      "permitted_use": [
+        "Copy, modify, distribute and use structured data (main, Property, Lexeme, EntitySchema namespaces) including commercially; CC0 1.0.",
+        "Currently only an orientation/coordinate cross-check reference; no bulk statements imported."
+      ],
+      "attribution": {
+        "required": false,
+        "recommended": "Wikidata (CC0 1.0) — https://www.wikidata.org",
+        "where": "About/data credits if Wikidata statements are later imported; not currently required for the present reference-only use.",
+        "existing_exposure": "No Wikidata attribution in runtime because no Wikidata data is shipped."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "CC0 structured data may be redistributed without conditions.",
+          "Text in other namespaces is CC BY-SA 3.0 and needs attribution/share-alike if copied.",
+          "Do not imply Wikimedia/Wikidata endorsement."
+        ]
+      },
+      "current_use": "Reference-only: landmark coordinate cross-check; hand-curated orientation. No Wikidata dataset file in repo.",
+      "obligations": [
+        "Keep a source note/citation when a Wikidata ID or coordinate is used, and do not copy non-CC0 page text."
+      ],
+      "blockers": [],
+      "evidence": [
+        {
+          "url": "https://www.wikidata.org/w/index.php?title=Wikidata:Copyright&action=raw",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Wikidata copyright page (raw wikitext) defines CC0 for structured data and CC BY-SA for other namespaces.",
+          "quote": "All structured data from the main, Property, Lexeme, and EntitySchema namespaces is available under the Creative Commons CC0 License; text in the other namespaces is available under the Creative Commons Attribution-ShareAlike License"
+        },
+        {
+          "url": "https://www.wikidata.org/wiki/Wikidata:Copyright",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Live copyright page; the old Wikidata:Copyrights title redirects here; page revision 1523614187.",
+          "quote": "Title: Wikidata:Copyright (redirected from Wikidata:Copyrights)"
+        },
+        {
+          "url": "DATA_SOURCES.md",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Current project statement of use (landmark coordinate cross-check only).",
+          "quote": "Wikidata … not ingested … CC0 … Landmark coordinate cross-check … Coordinates used for orientation only, hand-curated"
+        }
+      ]
+    },
+    {
+      "id": "wikimedia_commons",
+      "name": "Wikimedia Commons — architectural reference images (incl. Category:P-44 in Moscow)",
+      "group": "reference",
+      "status": "reference_only",
+      "status_basis": "DATA_SOURCES.md:12 (Reference only; no images or models copied), input_integrity inventory. D13 reference-index collection pending at this snapshot; no image files copied into repo.",
+      "licence_short": "Per file (free licences only; e.g. CC BY, CC BY-SA, CC0/public domain)",
+      "licence_name": "No blanket licence — each file page states its licence",
+      "licence_url": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+      "verdict": "PER_FILE_ONLY — Commons hosts only free-licensed media, but each file has its own licence and attribution requirements; no blanket project licence. Reference-only; no images copied. Review each file page before any reuse.",
+      "licence_verdict_code": "per_file_reference_only",
+      "version_or_date": "Live pages accessed 2026-12-22; no fixed dataset version. Each file page and its revision date must be recorded at time of reference/use.",
+      "urls": {
+        "canonical": "https://commons.wikimedia.org/",
+        "licensing": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+        "reuse_guide": "https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia",
+        "example_category": "https://commons.wikimedia.org/wiki/Category:P-44_in_Moscow"
+      },
+      "permitted_use": [
+        "Reference/study only under the current project plan; each image licence must be checked and its conditions followed before any copy or reuse.",
+        "Free licences include CC BY / CC BY-SA / CC0 / public domain; non-commercial only media is not accepted by Commons."
+      ],
+      "attribution": {
+        "required": "per_file",
+        "what": "Original creator (not necessarily uploader), source page link, the specific licence name/link, and an indication of modifications; follow the file page instructions. Some licences require share-alike.",
+        "where": "Alongside any reused image/derived asset, plus source register if it becomes part of the release."
+      },
+      "redistribution": {
+        "allowed": "per_file",
+        "conditions": [
+          "Only if the file licence permits it; CC BY-SA requires attribution + share-alike; CC BY requires attribution; public-domain/CC0 have no copyright condition.",
+          "Do not copy images into textures/models or redistribute images without rights.",
+          "Wikimedia Foundation gives no warranty of licence correctness — verify each file yourself."
+        ]
+      },
+      "current_use": "Reference only. No images, models or textures copied. Intended use: permitted architectural references for residential series/landmarks (D13).",
+      "obligations": [
+        "Clear every individual file licence/author/source before copying anything.",
+        "Keep a per-file reference index (D13 deliverable) with creator, licence, file page URL and access date; mark uninspected images.",
+        "Do not treat Commons metadata as a blanket licence."
+      ],
+      "blockers": [
+        "No blanket permission; per-file clearance required before any image reuse. No current release blocker (no copies)."
+      ],
+      "evidence": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/Commons:Licensing",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Commons:Licensing: only free content; licence must be indicated on the file description page; NC-only licences not accepted.",
+          "quote": "Wikimedia Commons only accepts free content … The license that applies to an image or media file must be indicated clearly on the file description page using a copyright tag. … Media licensed exclusively under non-commercial only licenses … are not accepted either."
+        },
+        {
+          "url": "https://commons.wikimedia.org/w/index.php?title=Commons:Reusing_content_outside_Wikimedia&action=raw",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Commons reuse guide: content owned by individual creators; attribution/licence details vary per file; verify each licence.",
+          "quote": "The Wikimedia Foundation owns almost none of the content on Wikimedia sites—the content is owned, instead, by the individual creators of it. … each may have different requirements for crediting a photographer, linking a license, etc."
+        },
+        {
+          "url": "DATA_SOURCES.md",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Current project statement: Commons not ingested; Reference only; no images or models copied.",
+          "quote": "Wikimedia Commons | https://commons.wikimedia.org | not ingested | varies | Reference only | No images or models copied"
+        }
+      ]
+    },
+    {
+      "id": "mapillary",
+      "name": "Mapillary — street-level imagery references",
+      "group": "street_imagery",
+      "status": "reference_only",
+      "status_basis": "Only named as an investigation target in MASTER_GOAL_V2 §6B.4. D14 imagery-reference evaluation is in progress; no image files or metadata captured into repo as of this snapshot. No image copied by D19.",
+      "licence_short": "User Content: CC BY-SA 4.0 by default (unless indicated otherwise); Mapillary service Terms of Use",
+      "licence_name": "Creative Commons Attribution-ShareAlike 4.0 International (user content default) + Mapillary Terms of Use (effective 2024-02-15)",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "verdict": "REFERENCE_ONLY / PER_IMAGE — user imagery is CC BY-SA 4.0 unless the image indicates otherwise (some datasets CC BY-NC-SA). No images copied. Any use requires per-image licence check, attribution (incl. Mapillary logo/link per Terms) and share-alike. No scraping; use published interfaces only.",
+      "licence_verdict_code": "per_image_reference_only",
+      "version_or_date": "Mapillary Terms of Use effective 2024-02-15 (page accessed 2026-12-22). Each image has its own capture date, creator and licence; record per image.",
+      "urls": {
+        "canonical": "https://www.mapillary.com/",
+        "terms": "https://www.mapillary.com/terms",
+        "cc_by_sa": "https://creativecommons.org/licenses/by-sa/4.0/"
+      },
+      "permitted_use": [
+        "Reference/study only; no images, tiles, derived features or metadata dump imported into the release.",
+        "If ever reused: per-image licence + creator attribution + share-alike; Mapillary logo and link per Terms; commercial use subject to Terms section 12."
+      ],
+      "attribution": {
+        "required": true,
+        "notice": "Creator + CC BY-SA 4.0 + link to image/source + Mapillary logo and link (Terms §11) for downloaded images or API-derived data.",
+        "terms_quote": "If you are downloading individual images and serving them from your own servers, you must attribute the image(s) by visibly displaying the Mapillary logo and linking back to the Mapillary homepage or corresponding Mapillary image page.",
+        "where": "Not applicable yet (no images shipped); would be adjacent to each reused image and in data credits."
+      },
+      "redistribution": {
+        "allowed": "per_image_cc_by_sa",
+        "conditions": [
+          "CC BY-SA 4.0: attribution, licence link, indicate changes, share-alike on adaptations.",
+          "Some content is offered under different terms (e.g. CC BY-NC-SA) — check per image.",
+          "Terms prohibit scraping/data mining not approved by Mapillary and access outside published interfaces; API/developer terms apply.",
+          "Commercial purposes only under Terms §12 additional conditions."
+        ]
+      },
+      "current_use": "Reference-only; no images or derived data used. D14 evaluation pending.",
+      "obligations": [
+        "Do not scrape or bulk-download; use only official interfaces/API and honour per-image licence.",
+        "If an image is referenced, record image URL, creator, capture date, licence and access date; if copied, add Mapillary logo + link and comply with CC BY-SA."
+      ],
+      "blockers": [
+        "No blanket reuse clearance; per-image permission/licence and API terms required before any image use. No current release blocker (nothing copied)."
+      ],
+      "evidence": [
+        {
+          "url": "https://www.mapillary.com/terms",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Mapillary Terms of Use, effective 2024-02-15: user content CC BY-SA unless otherwise indicated; attribution via logo+link; scrapers prohibited; commercial use additional terms.",
+          "quote": "Your use of any User Content provided by other users is subject to the Creative Commons Share Alike (CC BY-SA) license, unless we indicate otherwise. … Use any data mining, robots or similar data gathering or extraction methods not approved by Mapillary designed to scrape or extract data from the Mapillary Services … prohibited."
+        },
+        {
+          "url": "https://www.mapillary.com/terms",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Terms §11–12: attribution requirements and commercial-use conditions.",
+          "quote": "If you are downloading individual images and serving them from your own servers, you must attribute the image(s) by visibly displaying the Mapillary logo and linking back to the Mapillary homepage or corresponding Mapillary image page."
+        },
+        {
+          "url": "https://www.mapillary.com/terms",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Terms link the CC BY-SA licence to version 4.0.",
+          "quote": "http://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ]
+    },
+    {
+      "id": "kartaview",
+      "name": "KartaView — street-level imagery references",
+      "group": "street_imagery",
+      "status": "reference_only",
+      "status_basis": "Only named as an investigation target in MASTER_GOAL_V2 §6B.4. D14 evaluation in progress; no images/metadata captured into repo as of this snapshot. No image copied by D19.",
+      "licence_short": "CC BY-SA 4.0 (street images and 3D spatial data); code MIT",
+      "licence_name": "Creative Commons Attribution-ShareAlike 4.0 International (street images and 3D spatial data)",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "verdict": "REFERENCE_ONLY — KartaView street images and 3D data are CC BY-SA 4.0; attribution © Grab and KartaView Contributors required; reuse/adaptation allowed with share-alike. No images copied now.",
+      "licence_verdict_code": "cleared_reference_only_sharealike",
+      "version_or_date": "KartaView Terms of Use effective 2019-12-13, last modified 2025-06-17 (accessed 2026-12-22). Per-image capture dates vary.",
+      "urls": {
+        "canonical": "https://kartaview.org/",
+        "terms": "https://kartaview.org/terms",
+        "cc_by_sa": "https://creativecommons.org/licenses/by-sa/4.0/legalcode"
+      },
+      "permitted_use": [
+        "Reference/study only currently; no image copied.",
+        "If reused: copy, distribute, transmit and adapt under CC BY-SA 4.0 with credit © Grab and KartaView Contributors and share-alike."
+      ],
+      "attribution": {
+        "required": true,
+        "notice": "© Grab and KartaView Contributors",
+        "with_licence": "CC BY-SA 4.0 — https://creativecommons.org/licenses/by-sa/4.0/",
+        "where": "Adjacent to any reused image/data; data credits. Not applicable yet (nothing copied)."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "CC BY-SA 4.0: attribution to © Grab and KartaView Contributors, link to licence, indicate changes, share-alike.",
+          "The licence text is published in KartaView Terms Open Source License section; code is MIT (separate)."
+        ]
+      },
+      "current_use": "Reference-only; no images or derived data used. D14 evaluation pending.",
+      "obligations": [
+        "Record contributor, image id/URL, capture date and licence per reference.",
+        "If copied: credit line and CC BY-SA 4.0 compliance (incl. share-alike)."
+      ],
+      "blockers": [],
+      "evidence": [
+        {
+          "url": "https://kartaview.org/terms",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "KartaView Terms of Use (JS-rendered page; text extracted from its served main JS bundle, 2026-12-22): effective 2019-12-13, last modified 2025-06-17; CC BY-SA 4.0 on street images and 3D data; required credit.",
+          "quote": "by licensing the street images made available on KartaView and 3D spatial data under Creative Commons Attribution-ShareAlike 4.0 International (CC-By-SA License) … We require that you use the credit © Grab and KartaView Contributors."
+        },
+        {
+          "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "CC BY-SA 4.0 legal code (linked from KartaView terms).",
+          "quote": "Attribution-ShareAlike 4.0 International Public License"
+        }
+      ]
+    },
+    {
+      "id": "pastvu",
+      "name": "PastVu — historical photograph references",
+      "group": "street_imagery",
+      "status": "reference_only",
+      "status_basis": "Only named as an investigation target in MASTER_GOAL_V2 §6B.4. D14 evaluation in progress; no images or metadata captured into repo as of this snapshot. No image copied by D19.",
+      "licence_short": "No open licence for user images — personal non-commercial use; commercial use only with rightsholder permission",
+      "licence_name": "PastVu site rules (ed. 2025-11-17) — user images remain under their authors; no blanket open licence",
+      "licence_url": "https://docs.pastvu.com/rules",
+      "verdict": "NOT_CLEARED_FOR_REUSE — user images may be used by site users for personal, non-commercial purposes only; any commercial use needs the rightsholder’s permission. Do not copy images into the project; reference by link only. The documentation site’s own CC-BY 4.0 applies to the docs text only, not the photographs.",
+      "licence_verdict_code": "no_open_licence_reference_only",
+      "version_or_date": "Rules edition 17.11.2025 (https://pastvu.com/news/160), accessed 2026-12-22. Each image has its own author/rightsholder and date.",
+      "urls": {
+        "canonical": "https://pastvu.com/",
+        "rules": "https://docs.pastvu.com/rules",
+        "rules_changelog": "https://pastvu.com/news/160"
+      },
+      "permitted_use": [
+        "Reference by link for research; personal non-commercial viewing only.",
+        "Commercial use / copying / redistribution only with permission of the rightsholder of the specific image.",
+        "Do not bulk-download or scrape; D14 evaluation pending."
+      ],
+      "attribution": {
+        "required": "rightsholder_permission_before_reuse",
+        "notice": "Cite image author and source page URL where shown; when referencing, link the PastVu photo page.",
+        "where": "Reference index; no images in release."
+      },
+      "redistribution": {
+        "allowed": false,
+        "conditions": [
+          "No blanket permission. Site rules allow personal non-commercial use; commercial use requires the rightsholder’s permission for the specific image.",
+          "Do not redistribute images or derived copies without rights.",
+          "Only the docs site text is CC-BY 4.0; that does not cover the images."
+        ]
+      },
+      "current_use": "Reference-only; no images copied. D14 evaluation pending.",
+      "obligations": [
+        "Do not copy images/assets; keep link + author + date metadata only.",
+        "If a use is intended, seek permission from the specific rightsholder first."
+      ],
+      "blockers": [
+        "No open licence for images → cannot ingest/copy without permission. Not a blocker to current release (nothing used)."
+      ],
+      "evidence": [
+        {
+          "url": "https://docs.pastvu.com/rules",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "PastVu rules (ed. 17.11.2025) §1.15–1.16: personal non-commercial use only; commercial use only with rightsholder permission.",
+          "quote": "Пользователь, размещая свои материалы на сайте, безвозмездно разрешает их дальнейшее использование пользователями сайта в личных целях, не связанное с извлечением коммерческой выгоды … Любое использование опубликованных пользователем материалов в коммерческих целях возможно только на основании соответствующего разрешения правообладателя конкретного изображения."
+        },
+        {
+          "url": "https://docs.pastvu.com/rules",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Rules footer: docs site itself is CC-BY 4.0 (does not license images).",
+          "quote": "Материал этого сайта доступен по лицензии CC-BY 4.0"
+        },
+        {
+          "url": "https://pastvu.com/terms",
+          "accessed_at": "2026-12-22",
+          "http_status": 404,
+          "finding": "Tried https://pastvu.com/terms — 404; rules live at docs.pastvu.com/rules.",
+          "quote": "HTTP 404"
+        }
+      ]
+    },
+    {
+      "id": "copernicus_dem",
+      "name": "Copernicus DEM GLO-30 (COP-DEM-GLO-30-F) — elevation evaluation",
+      "group": "elevation",
+      "status": "evaluated_not_ingested",
+      "status_basis": "Named in MASTER_GOAL_V2 §6B.5 as an elevation/satellite source to inspect against SRTM. D16 evaluated it: docs/data/ELEVATION_IMAGERY_V2.md + data/enrichment/landscape_sources.json (GO conditional, not ingested). No Copernicus file found in data/raw (only Moscow.osm.pbf + N55E037.hgt.gz as of snapshot); not ingested.",
+      "licence_short": "Copernicus DEM GLO-30 free licence (not public domain)",
+      "licence_name": "Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open (ESA/Copernicus; licence issue 2025-02-21)",
+      "licence_url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+      "verdict": "CLEARED_WITH_CONDITIONS (not ingested) — free of charge worldwide, unlimited in time: reproduction, distribution, communication and adaptation allowed, with source notice, adapted notice, liability statement and no-endorsement. No share-alike. Not public domain.",
+      "licence_verdict_code": "cleared_conditional_not_ingested",
+      "version_or_date": "Copernicus DEM GLO-30 (COP-DEM-GLO-30-F, Global 30 m Full, Free & Open; 1 arc-second ≈ 30 m DGED/DTED); licence issue date 2025-02-21 (PDF fetched 2026-12-22); DOI 10.5270/ESA-c5d3d65; product handbook i6.1. Not ingested.",
+      "urls": {
+        "collection": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+        "licence_pdf": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+        "doi": "https://doi.org/10.5270/ESA-c5d3d65"
+      },
+      "permitted_use": [
+        "Reproduction, distribution, communication to the public, adaptation, modification and combination with other data.",
+        "Free of charge, worldwide, unlimited in time, non-exclusive; not a transfer of IP rights."
+      ],
+      "attribution": {
+        "required": true,
+        "source_notice": "© DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+        "adapted_notice": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+        "liability_notice": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30",
+        "no_endorsement": "Do not imply the user’s activities are officially endorsed by the Provider, Licensor or Copernicus programme entities.",
+        "where": "Runtime About/data credits + DATA_SOURCES.md/ASSET_LICENSES.md only if used."
+      },
+      "redistribution": {
+        "allowed": true,
+        "conditions": [
+          "Carry the source notice (or adapted notice if modified) and the liability statement.",
+          "Ensure subsequent users are bound by the same obligations.",
+          "No endorsement claim; no trademark use beyond the allowed context.",
+          "If any use is made, add a Copernicus DEM row to the data/asset licence docs."
+        ]
+      },
+      "current_use": "Evaluated only (D16); no Copernicus data in data/raw or active terrain. SRTM remains the only integrated elevation source.",
+      "obligations": [
+        "Do not ingest until D16 confirms value and full attribution text is included in the release.",
+        "Do not describe it as public domain."
+      ],
+      "blockers": [],
+      "evidence": [
+        {
+          "url": "https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Copernicus Data Space page: GLO-30/GLO-90 free licence; user obligation notices; DOI.",
+          "quote": "The GLO-30 and GLO-90 datasets are available worldwide with a free license. … User Obligations … © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved"
+        },
+        {
+          "url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "ESA/Copernicus licence PDF (issue 2025-02-21), annex Licence for Copernicus DEM instance COP-DEM-GLO-30-F Global 30m Full, Free & Open: right of use, user obligations, liability.",
+          "quote": "Article 4 Right of Use: (a) reproduction; (b) distribution; (c) communication to the General Public; (d) adaptation, modification and combination with other data and information. Article 6 User Obligations (a)-(e) …"
+        },
+        {
+          "url": "data/raw listing",
+          "accessed_at": "2026-12-22",
+          "http_status": 200,
+          "finding": "Raw inputs at snapshot are only Moscow.osm.pbf and N55E037.hgt.gz; no Copernicus DEM data was downloaded.",
+          "quote": "data/raw contains only Moscow.osm.pbf and N55E037.hgt.gz"
+        }
+      ]
+    }
+  ],
+  "required_doc_changes": [
+    {
+      "file": "DATA_SOURCES.md",
+      "priority": "required_before_ingest",
+      "lines": "9",
+      "issue": "Overture Maps licence says CDLA-Permissive-2.0 per dataset — wrong for the buildings theme (places theme is CDLA).",
+      "change": "Replace with: Buildings theme: ODbL 1.0 (STAC collection license ODbL-1.0, release 2026-12-16.0); attribution © OpenStreetMap contributors, Overture Maps Foundation + source credits (docs/data/OVERTURE.md §2). Evaluated only, not ingested. Keep CDLA-Permissive-2.0 only for the places theme if mentioned."
+    },
+    {
+      "file": "DATA_SOURCES.md",
+      "priority": "required",
+      "lines": "7-8, 18",
+      "issue": "SRTM credit omits the USGS courtesy credit and Tilezen attribution link; OSM copyright / OSMF attribution guideline links are absent.",
+      "change": "Add: SRTM data courtesy of the U.S. Geological Survey. Terrain tile source/attribution: https://github.com/tilezen/joerd/blob/master/docs/attribution.md (AWS Open Data Terrain Tiles, Mapzen/Tilezen).",
+      "replace_line_18": "Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright. SRTM elevation is public domain (NASA/USGS); SRTM data courtesy of the U.S. Geological Survey; tile packaging via AWS Open Data Terrain Tiles / Tilezen (https://github.com/tilezen/joerd/blob/master/docs/attribution.md). ODbL-derived world tiles are offered under ODbL 1.0. Application code is original."
+    },
+    {
+      "file": "DATA_SOURCES.md",
+      "priority": "required",
+      "lines": "11-12",
+      "issue": "Wikidata row says CC0 without the namespace caveat; Commons row varies has no per-file/attribution guidance.",
+      "change": "Wikidata: CC0 1.0 for structured data (main/Property/Lexeme/EntitySchema namespaces); other namespaces CC BY-SA 3.0; reference-only. Commons: Per-file free licence (verify each file page); attribution + share-alike per licence; reference only — no images copied."
+    },
+    {
+      "file": "DATA_SOURCES.md",
+      "priority": "required",
+      "lines": "after line 12",
+      "issue": "Missing rows for the three street/historical imagery services and Copernicus DEM, which MASTER §6B requires to be recorded as evaluated/reference-only/unavailable.",
+      "change": "Add rows: Mapillary (reference-only; User Content CC BY-SA 4.0 unless indicated; Mapillary Terms 2024-02-15; no images copied; no scraping); KartaView (reference-only; CC BY-SA 4.0, credit © Grab and KartaView Contributors, Terms last modified 2025-06-17); PastVu (reference-only; no open licence for images; personal non-commercial only, commercial needs rightsholder permission, rules 17.11.2025); Copernicus DEM GLO-30 (evaluated, not ingested; free licence with attribution notices; licence issue 2025-02-21). See docs/data/SOURCE_REGISTER_V2.md."
+    },
+    {
+      "file": "DATA_SOURCES.md",
+      "priority": "required",
+      "lines": "1-4, 17-19",
+      "issue": "No pointer to the licences register or evidence snapshot date; ODbL share-alike obligation on derived database not stated in the source table.",
+      "change": "Add: Licence verdicts and evidence: docs/data/SOURCE_REGISTER_V2.md + data/enrichment/source_register.json (snapshot 2026-12-22). The OSM-derived world tiles/terrain/search database are a Derivative Database and offered under ODbL 1.0; derived data may be redistributed only under ODbL. No proprietary tiles/imagery/paid APIs are used. State that the Moscow Open Data licence is portal-wide CC BY 4.0 (attribution, licence link, changes indicated) and no share-alike."
+    },
+    {
+      "file": "ASSET_LICENSES.md",
+      "priority": "required",
+      "lines": "6-7",
+      "issue": "OSM bullet is too short to be a compliant notice (no licence link, no available-under wording); SRTM bullet has no USGS credit / Tilezen link.",
+      "change": "OSM: Map data © OpenStreetMap contributors, available under the Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright. The derived world tile/terrain/search database is offered under ODbL 1.0 (share-alike). SRTM: Elevation: NASA SRTM 1-arcsecond N55E037, public domain; SRTM data courtesy of the U.S. Geological Survey; tile source AWS Open Data Terrain Tiles / Tilezen — https://github.com/tilezen/joerd/blob/master/docs/attribution.md."
+    },
+    {
+      "file": "ASSET_LICENSES.md",
+      "priority": "required",
+      "lines": "3, 11",
+      "issue": "No explicit statement that no Wikimedia Commons / Mapillary / KartaView / PastVu images and no Overture / Moscow Open Data / Copernicus DEM data are shipped; no conditions recorded if that changes.",
+      "change": "Add: No Wikimedia Commons, Mapillary, KartaView or PastVu images/models are shipped — reference only; no rights conveyed. No Overture/Moscow Open Data/Copernicus DEM data is ingested. If added: Overture buildings are ODbL 1.0 with © OpenStreetMap contributors, Overture Maps Foundation + source credits; Moscow Open Data is CC BY 4.0 with portal/dataset attribution + licence link; Copernicus DEM GLO-30 uses the free licence with its source/adapted/liability notices. See docs/data/SOURCE_REGISTER_V2.md."
+    },
+    {
+      "file": "public/world/attribution.txt",
+      "priority": "should_update",
+      "lines": "4-8",
+      "issue": "Same SRTM credit gap as DATA_SOURCES; interactive attribution lacks an explicit licence URL although UI has ODbL text.",
+      "change": "Add SRTM data courtesy of the U.S. Geological Survey; Tilezen attribution link; keep https://www.openstreetmap.org/copyright. Consider making the ODbL label link to the copyright page in the About panel."
+    },
+    {
+      "file": "README.md",
+      "priority": "should_update",
+      "lines": "attribution section",
+      "issue": "If the README has a licence/credits section, align it with SOURCE_REGISTER_V2 and DATA_SOURCES.md.",
+      "change": "Point to docs/data/SOURCE_REGISTER_V2.md; ensure the visible attribution includes © OpenStreetMap contributors, ODbL 1.0 link and the USGS SRTM credit."
+    }
+  ],
+  "adjacent_sources_notes": [
+    {
+      "source": "ГИС ЖКХ / Дом.МинЖКХ housing registries",
+      "from": "D04 (docs/data/HOUSING_REGISTRIES_V2.md + data/enrichment/housing_sources.json)",
+      "note": "Not part of the ten-source audit. D04 reports: ГИС ЖКХ open-data page links to https://data.gov.ru/information-usage (reuse incl. commercial, source link required), no per-dataset licence field; Дом.МинЖКХ has no accessible terms → rejected. Do not cite this register as independent verification of that finding."
+    },
+    {
+      "source": "Copernicus Sentinel-2 imagery",
+      "from": "D16 (docs/data/ELEVATION_IMAGERY_V2.md + data/enrichment/landscape_sources.json)",
+      "note": "Not part of the ten-source audit. D16 reports CDSE Terms = free, full, open + Legal Notice; attribution wording for modified Sentinel data is to be confirmed. No Sentinel data ingested."
+    }
+  ],
+  "attribution_baseline": {
+    "runtime_current": [
+      "© OpenStreetMap contributors · ODbL · SRTM/NASA (src/config.ts WORLD_ATTRIBUTION; src/ui/ui.ts loader, cover-credit, map-foot)",
+      "public/world/attribution.txt full notice"
+    ],
+    "recommended_minimum": [
+      "© OpenStreetMap contributors — data available under the Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+      "Elevation: NASA SRTM 1-arcsecond N55E037 (public domain; SRTM data courtesy of the U.S. Geological Survey) via AWS Open Data Terrain Tiles / Tilezen — https://github.com/tilezen/joerd/blob/master/docs/attribution.md"
+    ],
+    "future_if_used": [
+      "Overture buildings: © OpenStreetMap contributors, Overture Maps Foundation + source credits from https://docs.overturemaps.org/attribution/",
+      "Moscow Open Data: Данные: Портал открытых данных Правительства Москвы, data.mos.ru, набор «…», CC BY 4.0",
+      "Copernicus DEM: © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. + produced using… if modified + liability sentence",
+      "KartaView: © Grab and KartaView Contributors, CC BY-SA 4.0",
+      "Wikimedia/Mapillary: per-file/per-image attribution (author, licence link, source)."
+    ]
+  },
+  "unresolved_and_limits": [
+    "NASA Earthdata SRTM product page was blocked (HTTP 403) from this environment; SRTM product identity rests on the file name/format, Tilezen docs and existing repo evidence. SRTM public-domain status is stated in Tilezen’s attribution doc; USGS/NASA pages were not directly retrievable.",
+    "Moscow Open Data relies on portal-wide footer terms (recorded in docs/data/MOSCOW_OPEN_DATA.md) because data.mos.ru/terms is a JS shell and no per-dataset licence field exists; re-check per dataset at ingest.",
+    "Mapillary licences vary per image (CC BY-NC-SA possible) and some content may have different terms; only per-image inspection can clear a specific image. API/developer terms were not reviewed in full.",
+    "KartaView terms text was extracted from the JS bundle served for /terms because the page is JS-rendered; the effective text matches the live site at fetch time but has no static permalink to a versioned terms file.",
+    "Wikimedia Commons is per-file; no image was copied and no per-file licences are asserted here. D13 reference index was not present at snapshot.",
+    "No Overture, Moscow Open Data or Copernicus data was ingested; their verdicts are conditional and do not claim integration. D16 elevation evaluation is complete (docs/data/ELEVATION_IMAGERY_V2.md); D14 imagery evaluation was still in progress at snapshot; D13 reference index was not present — re-check their files before the gate.",
+    "No legal counsel review was performed; attribution/link positioning should be re-checked in the UI before release."
+  ]
+}

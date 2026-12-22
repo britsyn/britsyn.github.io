@@ -1,0 +1,1087 @@
+{
+  "schema": "mkad-coverage/1",
+  "generated": "2026-12-22T14:05:28Z",
+  "task": "mkad-boundary — actual MKAD boundary + tile-extent coverage audit (Phase 0A)",
+  "boundary_source": {
+    "dataset": "OpenStreetMap — relation 2094222 «Московская кольцевая автомобильная дорога» (route=road)",
+    "url": "https://www.openstreetmap.org/relation/2094222",
+    "relation_tags": {
+      "name": "Московская кольцевая автомобильная дорога",
+      "short_name": "МКАД",
+      "route": "road",
+      "type": "route",
+      "distance": "108.9",
+      "start_date": "1962-11-05",
+      "wikidata": "Q925808",
+      "wikipedia": "ru:Московская кольцевая автомобильная дорога"
+    },
+    "licence": "ODbL-1.0 (© OpenStreetMap contributors)",
+    "extract": "data/raw/Moscow.osm.pbf",
+    "extract_sha256": "518ee6f002a93324cbbc4e457eae3a77f2bd9b0904de2c647cfa0a81d1d293c9",
+    "member_ways": 629,
+    "member_way_nodes": 2667,
+    "method": "polygonize(unary_union(member carriageway LineStrings)); interior face = inner carriageway edge; outer envelope = union of interior face + annular corridor face",
+    "definition": "primary polygon = interior face inside the inner edge of the MKAD carriageways (conservative region within MKAD); outer envelope = boundary at the outer carriageway edge"
+  },
+  "boundary": {
+    "primary_feature_id": "mkad-interior",
+    "envelope_feature_id": "mkad-outer-envelope",
+    "area_km2": 865.125,
+    "area_km2_unsimplified": 865.149,
+    "outer_envelope_area_km2": 867.912,
+    "carriageway_corridor_area_km2": 2.763,
+    "perimeter_km": 108.22,
+    "perimeter_km_unsimplified": 108.23,
+    "bbox_wgs84": {
+      "minLon": 37.369157,
+      "minLat": 55.572061,
+      "maxLon": 37.843065,
+      "maxLat": 55.910925
+    },
+    "bbox_world_m": [
+      -15526.8,
+      -17249.1,
+      14126.6,
+      20430.8
+    ],
+    "simplification": {
+      "tolerance_m": 5.0,
+      "vertex_count": 161,
+      "area_delta_km2": 0.0241,
+      "symmetric_diff_km2": 0.14,
+      "symmetric_diff_pct": 0.0162,
+      "hausdorff_m": 4.85
+    },
+    "validation": {
+      "valid_shapely": true,
+      "validity_reason": "Valid Geometry",
+      "exterior_ring_simple": true,
+      "ring_closed": true,
+      "interior_rings": 0,
+      "vertex_count": 161,
+      "orientation": "CCW",
+      "self_intersections": 0,
+      "simplify_tolerance_m": 5.0,
+      "simplify_area_delta_km2": 0.0241,
+      "simplify_symmetric_diff_km2": 0.14,
+      "simplify_symmetric_diff_pct": 0.0162,
+      "hausdorff_m": 4.85
+    },
+    "validation_outer_envelope": {
+      "valid_shapely": true,
+      "validity_reason": "Valid Geometry",
+      "exterior_ring_simple": true,
+      "ring_closed": true,
+      "interior_rings": 0,
+      "vertex_count": 160,
+      "orientation": "CCW",
+      "self_intersections": 0
+    },
+    "sample_point_checks": {
+      "kremlin": true,
+      "msu": true,
+      "vdnkh": true,
+      "zelenograd_outside": false,
+      "south_of_mkad_outside": false,
+      "north_of_mkad_outside": false
+    },
+    "relation_distance_tag_km": 108.9,
+    "note": "OSM relation 102269 (Москва administrative boundary) includes New Moscow and Zelenograd and is NOT an MKAD polygon; not used."
+  },
+  "tile_extent": {
+    "source": "public/world/manifest.json",
+    "manifest_sha256": "471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3",
+    "manifest_generated": "2026-12-22T11:59:41Z",
+    "bounds_world_m": {
+      "minX": -19456,
+      "minZ": -18432,
+      "maxX": 17408,
+      "maxZ": 21504
+    },
+    "tile_range": {
+      "minTx": -19,
+      "maxTx": 16,
+      "minTz": -18,
+      "maxTz": 20
+    },
+    "tile_size_m": 1024,
+    "tiles_expected": 1404,
+    "tiles_present": 1404,
+    "missing_tiles": [],
+    "area_km2": 1472.2,
+    "tile_union_equals_bbox_rect": true
+  },
+  "coverage": {
+    "mkad_area_km2": 865.125,
+    "covered_by_tiles_area_km2": 865.125,
+    "uncovered_area_km2": 0.0,
+    "covered_pct_of_mkad": 100.0,
+    "uncovered_pct_of_mkad": 0.0,
+    "mkad_area_inside_extent_km2": 865.125,
+    "mkad_area_outside_extent_km2": 0.0,
+    "extent_area_inside_mkad_km2": 865.13,
+    "extent_area_outside_mkad_km2": 607.08,
+    "extent_pct_inside_mkad": 58.76,
+    "extent_pct_outside_mkad": 41.24,
+    "mkad_bounds_margin_to_extent_m": {
+      "north_m": 1182.9,
+      "south_m": 1073.2,
+      "west_m": 3929.2,
+      "east_m": 3281.4
+    },
+    "tiles_fully_inside": 759,
+    "tiles_partial": 129,
+    "tiles_outside": 516,
+    "tiles_intersecting": 888,
+    "uncovered_interior": [],
+    "uncovered_interior_note": "empty list = every point of the MKAD interior polygon lies inside the existing tile extent",
+    "partial_tiles": [
+      {
+        "tx": -16,
+        "tz": -4,
+        "inside_km2": 0.033,
+        "inside_fraction": 0.0319
+      },
+      {
+        "tx": -16,
+        "tz": -3,
+        "inside_km2": 0.123,
+        "inside_fraction": 0.1172
+      },
+      {
+        "tx": -16,
+        "tz": -2,
+        "inside_km2": 0.139,
+        "inside_fraction": 0.1323
+      },
+      {
+        "tx": -16,
+        "tz": -1,
+        "inside_km2": 0.154,
+        "inside_fraction": 0.1468
+      },
+      {
+        "tx": -16,
+        "tz": 0,
+        "inside_km2": 0.162,
+        "inside_fraction": 0.1544
+      },
+      {
+        "tx": -16,
+        "tz": 1,
+        "inside_km2": 0.039,
+        "inside_fraction": 0.0372
+      },
+      {
+        "tx": -15,
+        "tz": -6,
+        "inside_km2": 0.065,
+        "inside_fraction": 0.0624
+      },
+      {
+        "tx": -15,
+        "tz": -5,
+        "inside_km2": 0.515,
+        "inside_fraction": 0.4912
+      },
+      {
+        "tx": -15,
+        "tz": -4,
+        "inside_km2": 0.99,
+        "inside_fraction": 0.9444
+      },
+      {
+        "tx": -15,
+        "tz": 1,
+        "inside_km2": 1.015,
+        "inside_fraction": 0.9684
+      },
+      {
+        "tx": -15,
+        "tz": 2,
+        "inside_km2": 0.758,
+        "inside_fraction": 0.7226
+      },
+      {
+        "tx": -15,
+        "tz": 3,
+        "inside_km2": 0.458,
+        "inside_fraction": 0.4367
+      },
+      {
+        "tx": -15,
+        "tz": 4,
+        "inside_km2": 0.151,
+        "inside_fraction": 0.1441
+      },
+      {
+        "tx": -14,
+        "tz": -12,
+        "inside_km2": 0.285,
+        "inside_fraction": 0.2714
+      },
+      {
+        "tx": -14,
+        "tz": -11,
+        "inside_km2": 0.654,
+        "inside_fraction": 0.6241
+      },
+      {
+        "tx": -14,
+        "tz": -10,
+        "inside_km2": 0.702,
+        "inside_fraction": 0.6696
+      },
+      {
+        "tx": -14,
+        "tz": -9,
+        "inside_km2": 0.548,
+        "inside_fraction": 0.5224
+      },
+      {
+        "tx": -14,
+        "tz": -8,
+        "inside_km2": 0.704,
+        "inside_fraction": 0.6714
+      },
+      {
+        "tx": -14,
+        "tz": -7,
+        "inside_km2": 0.885,
+        "inside_fraction": 0.8444
+      },
+      {
+        "tx": -14,
+        "tz": -6,
+        "inside_km2": 1.036,
+        "inside_fraction": 0.9877
+      },
+      {
+        "tx": -14,
+        "tz": 4,
+        "inside_km2": 1.046,
+        "inside_fraction": 0.9979
+      },
+      {
+        "tx": -14,
+        "tz": 5,
+        "inside_km2": 0.619,
+        "inside_fraction": 0.5904
+      },
+      {
+        "tx": -14,
+        "tz": 6,
+        "inside_km2": 0.032,
+        "inside_fraction": 0.03
+      },
+      {
+        "tx": -13,
+        "tz": -13,
+        "inside_km2": 0.508,
+        "inside_fraction": 0.4846
+      },
+      {
+        "tx": -13,
+        "tz": 6,
+        "inside_km2": 0.85,
+        "inside_fraction": 0.8108
+      },
+      {
+        "tx": -13,
+        "tz": 7,
+        "inside_km2": 0.365,
+        "inside_fraction": 0.3483
+      },
+      {
+        "tx": -13,
+        "tz": 8,
+        "inside_km2": 0.053,
+        "inside_fraction": 0.0503
+      },
+      {
+        "tx": -12,
+        "tz": -14,
+        "inside_km2": 0.157,
+        "inside_fraction": 0.1495
+      },
+      {
+        "tx": -12,
+        "tz": -13,
+        "inside_km2": 1.028,
+        "inside_fraction": 0.9801
+      },
+      {
+        "tx": -12,
+        "tz": 8,
+        "inside_km2": 0.991,
+        "inside_fraction": 0.9451
+      },
+      {
+        "tx": -12,
+        "tz": 9,
+        "inside_km2": 0.602,
+        "inside_fraction": 0.5745
+      },
+      {
+        "tx": -12,
+        "tz": 10,
+        "inside_km2": 0.123,
+        "inside_fraction": 0.1176
+      },
+      {
+        "tx": -11,
+        "tz": -14,
+        "inside_km2": 0.659,
+        "inside_fraction": 0.6281
+      },
+      {
+        "tx": -11,
+        "tz": 10,
+        "inside_km2": 0.999,
+        "inside_fraction": 0.9532
+      },
+      {
+        "tx": -11,
+        "tz": 11,
+        "inside_km2": 0.428,
+        "inside_fraction": 0.4078
+      },
+      {
+        "tx": -11,
+        "tz": 12,
+        "inside_km2": 0.004,
+        "inside_fraction": 0.0042
+      },
+      {
+        "tx": -10,
+        "tz": -14,
+        "inside_km2": 0.835,
+        "inside_fraction": 0.7963
+      },
+      {
+        "tx": -10,
+        "tz": 12,
+        "inside_km2": 0.778,
+        "inside_fraction": 0.7419
+      },
+      {
+        "tx": -10,
+        "tz": 13,
+        "inside_km2": 0.14,
+        "inside_fraction": 0.1331
+      },
+      {
+        "tx": -9,
+        "tz": -15,
+        "inside_km2": 0.147,
+        "inside_fraction": 0.1403
+      },
+      {
+        "tx": -9,
+        "tz": -14,
+        "inside_km2": 1.038,
+        "inside_fraction": 0.9899
+      },
+      {
+        "tx": -9,
+        "tz": 13,
+        "inside_km2": 1.003,
+        "inside_fraction": 0.9567
+      },
+      {
+        "tx": -9,
+        "tz": 14,
+        "inside_km2": 0.454,
+        "inside_fraction": 0.4334
+      },
+      {
+        "tx": -9,
+        "tz": 15,
+        "inside_km2": 0.009,
+        "inside_fraction": 0.0084
+      },
+      {
+        "tx": -8,
+        "tz": -16,
+        "inside_km2": 0.005,
+        "inside_fraction": 0.0047
+      },
+      {
+        "tx": -8,
+        "tz": -15,
+        "inside_km2": 0.73,
+        "inside_fraction": 0.6963
+      },
+      {
+        "tx": -8,
+        "tz": 15,
+        "inside_km2": 0.806,
+        "inside_fraction": 0.7686
+      },
+      {
+        "tx": -8,
+        "tz": 16,
+        "inside_km2": 0.161,
+        "inside_fraction": 0.1535
+      },
+      {
+        "tx": -7,
+        "tz": -16,
+        "inside_km2": 0.5,
+        "inside_fraction": 0.4766
+      },
+      {
+        "tx": -7,
+        "tz": 16,
+        "inside_km2": 1.013,
+        "inside_fraction": 0.966
+      },
+      {
+        "tx": -7,
+        "tz": 17,
+        "inside_km2": 0.271,
+        "inside_fraction": 0.2588
+      },
+      {
+        "tx": -6,
+        "tz": -17,
+        "inside_km2": 0.208,
+        "inside_fraction": 0.1985
+      },
+      {
+        "tx": -6,
+        "tz": -16,
+        "inside_km2": 1.037,
+        "inside_fraction": 0.9888
+      },
+      {
+        "tx": -6,
+        "tz": 17,
+        "inside_km2": 0.818,
+        "inside_fraction": 0.7802
+      },
+      {
+        "tx": -5,
+        "tz": -17,
+        "inside_km2": 0.518,
+        "inside_fraction": 0.4937
+      },
+      {
+        "tx": -5,
+        "tz": 18,
+        "inside_km2": 0.215,
+        "inside_fraction": 0.2051
+      },
+      {
+        "tx": -4,
+        "tz": -17,
+        "inside_km2": 0.714,
+        "inside_fraction": 0.6811
+      },
+      {
+        "tx": -4,
+        "tz": 18,
+        "inside_km2": 0.66,
+        "inside_fraction": 0.6299
+      },
+      {
+        "tx": -3,
+        "tz": -17,
+        "inside_km2": 0.86,
+        "inside_fraction": 0.8204
+      },
+      {
+        "tx": -3,
+        "tz": 18,
+        "inside_km2": 1.018,
+        "inside_fraction": 0.9707
+      },
+      {
+        "tx": -3,
+        "tz": 19,
+        "inside_km2": 0.088,
+        "inside_fraction": 0.084
+      },
+      {
+        "tx": -2,
+        "tz": -17,
+        "inside_km2": 0.612,
+        "inside_fraction": 0.5834
+      },
+      {
+        "tx": -2,
+        "tz": 19,
+        "inside_km2": 0.458,
+        "inside_fraction": 0.4367
+      },
+      {
+        "tx": -1,
+        "tz": -17,
+        "inside_km2": 0.125,
+        "inside_fraction": 0.1195
+      },
+      {
+        "tx": -1,
+        "tz": -16,
+        "inside_km2": 1.029,
+        "inside_fraction": 0.9814
+      },
+      {
+        "tx": -1,
+        "tz": 19,
+        "inside_km2": 0.616,
+        "inside_fraction": 0.5877
+      },
+      {
+        "tx": 0,
+        "tz": -16,
+        "inside_km2": 0.719,
+        "inside_fraction": 0.6859
+      },
+      {
+        "tx": 0,
+        "tz": 19,
+        "inside_km2": 0.726,
+        "inside_fraction": 0.6921
+      },
+      {
+        "tx": 1,
+        "tz": -16,
+        "inside_km2": 0.41,
+        "inside_fraction": 0.3912
+      },
+      {
+        "tx": 1,
+        "tz": 19,
+        "inside_km2": 0.835,
+        "inside_fraction": 0.7966
+      },
+      {
+        "tx": 2,
+        "tz": -16,
+        "inside_km2": 0.217,
+        "inside_fraction": 0.2066
+      },
+      {
+        "tx": 2,
+        "tz": 19,
+        "inside_km2": 0.944,
+        "inside_fraction": 0.9007
+      },
+      {
+        "tx": 3,
+        "tz": -16,
+        "inside_km2": 0.125,
+        "inside_fraction": 0.1191
+      },
+      {
+        "tx": 3,
+        "tz": 19,
+        "inside_km2": 0.926,
+        "inside_fraction": 0.8834
+      },
+      {
+        "tx": 4,
+        "tz": -16,
+        "inside_km2": 0.062,
+        "inside_fraction": 0.0595
+      },
+      {
+        "tx": 4,
+        "tz": 19,
+        "inside_km2": 0.417,
+        "inside_fraction": 0.3979
+      },
+      {
+        "tx": 5,
+        "tz": -15,
+        "inside_km2": 0.729,
+        "inside_fraction": 0.6949
+      },
+      {
+        "tx": 5,
+        "tz": 18,
+        "inside_km2": 0.772,
+        "inside_fraction": 0.7358
+      },
+      {
+        "tx": 5,
+        "tz": 19,
+        "inside_km2": 0.004,
+        "inside_fraction": 0.0036
+      },
+      {
+        "tx": 6,
+        "tz": -15,
+        "inside_km2": 0.052,
+        "inside_fraction": 0.0495
+      },
+      {
+        "tx": 6,
+        "tz": -14,
+        "inside_km2": 0.835,
+        "inside_fraction": 0.7964
+      },
+      {
+        "tx": 6,
+        "tz": 17,
+        "inside_km2": 0.979,
+        "inside_fraction": 0.9337
+      },
+      {
+        "tx": 6,
+        "tz": 18,
+        "inside_km2": 0.127,
+        "inside_fraction": 0.1214
+      },
+      {
+        "tx": 7,
+        "tz": -14,
+        "inside_km2": 0.095,
+        "inside_fraction": 0.0903
+      },
+      {
+        "tx": 7,
+        "tz": -13,
+        "inside_km2": 0.901,
+        "inside_fraction": 0.8588
+      },
+      {
+        "tx": 7,
+        "tz": 16,
+        "inside_km2": 1.046,
+        "inside_fraction": 0.9974
+      },
+      {
+        "tx": 7,
+        "tz": 17,
+        "inside_km2": 0.331,
+        "inside_fraction": 0.316
+      },
+      {
+        "tx": 8,
+        "tz": -13,
+        "inside_km2": 0.139,
+        "inside_fraction": 0.1322
+      },
+      {
+        "tx": 8,
+        "tz": -12,
+        "inside_km2": 0.946,
+        "inside_fraction": 0.9023
+      },
+      {
+        "tx": 8,
+        "tz": 16,
+        "inside_km2": 0.529,
+        "inside_fraction": 0.5044
+      },
+      {
+        "tx": 9,
+        "tz": -12,
+        "inside_km2": 0.191,
+        "inside_fraction": 0.1821
+      },
+      {
+        "tx": 9,
+        "tz": -11,
+        "inside_km2": 0.983,
+        "inside_fraction": 0.9378
+      },
+      {
+        "tx": 9,
+        "tz": 15,
+        "inside_km2": 0.563,
+        "inside_fraction": 0.537
+      },
+      {
+        "tx": 9,
+        "tz": 16,
+        "inside_km2": 0.0,
+        "inside_fraction": 0.0003
+      },
+      {
+        "tx": 10,
+        "tz": -11,
+        "inside_km2": 0.252,
+        "inside_fraction": 0.24
+      },
+      {
+        "tx": 10,
+        "tz": -10,
+        "inside_km2": 1.012,
+        "inside_fraction": 0.9653
+      },
+      {
+        "tx": 10,
+        "tz": 14,
+        "inside_km2": 0.597,
+        "inside_fraction": 0.569
+      },
+      {
+        "tx": 10,
+        "tz": 15,
+        "inside_km2": 0.001,
+        "inside_fraction": 0.0012
+      },
+      {
+        "tx": 11,
+        "tz": -10,
+        "inside_km2": 0.321,
+        "inside_fraction": 0.3059
+      },
+      {
+        "tx": 11,
+        "tz": -9,
+        "inside_km2": 1.033,
+        "inside_fraction": 0.9848
+      },
+      {
+        "tx": 11,
+        "tz": 12,
+        "inside_km2": 1.046,
+        "inside_fraction": 0.9975
+      },
+      {
+        "tx": 11,
+        "tz": 13,
+        "inside_km2": 0.53,
+        "inside_fraction": 0.5056
+      },
+      {
+        "tx": 11,
+        "tz": 14,
+        "inside_km2": 0.003,
+        "inside_fraction": 0.0032
+      },
+      {
+        "tx": 12,
+        "tz": -9,
+        "inside_km2": 0.398,
+        "inside_fraction": 0.3797
+      },
+      {
+        "tx": 12,
+        "tz": -8,
+        "inside_km2": 1.044,
+        "inside_fraction": 0.9955
+      },
+      {
+        "tx": 12,
+        "tz": 6,
+        "inside_km2": 1.014,
+        "inside_fraction": 0.9672
+      },
+      {
+        "tx": 12,
+        "tz": 7,
+        "inside_km2": 1.038,
+        "inside_fraction": 0.99
+      },
+      {
+        "tx": 12,
+        "tz": 11,
+        "inside_km2": 1.022,
+        "inside_fraction": 0.975
+      },
+      {
+        "tx": 12,
+        "tz": 12,
+        "inside_km2": 0.384,
+        "inside_fraction": 0.3662
+      },
+      {
+        "tx": 13,
+        "tz": -8,
+        "inside_km2": 0.262,
+        "inside_fraction": 0.2503
+      },
+      {
+        "tx": 13,
+        "tz": -7,
+        "inside_km2": 0.533,
+        "inside_fraction": 0.5087
+      },
+      {
+        "tx": 13,
+        "tz": -6,
+        "inside_km2": 0.6,
+        "inside_fraction": 0.5718
+      },
+      {
+        "tx": 13,
+        "tz": -5,
+        "inside_km2": 0.655,
+        "inside_fraction": 0.625
+      },
+      {
+        "tx": 13,
+        "tz": -4,
+        "inside_km2": 0.72,
+        "inside_fraction": 0.6869
+      },
+      {
+        "tx": 13,
+        "tz": -3,
+        "inside_km2": 0.785,
+        "inside_fraction": 0.7488
+      },
+      {
+        "tx": 13,
+        "tz": -2,
+        "inside_km2": 0.824,
+        "inside_fraction": 0.7855
+      },
+      {
+        "tx": 13,
+        "tz": -1,
+        "inside_km2": 0.797,
+        "inside_fraction": 0.7598
+      },
+      {
+        "tx": 13,
+        "tz": 0,
+        "inside_km2": 0.767,
+        "inside_fraction": 0.7311
+      },
+      {
+        "tx": 13,
+        "tz": 1,
+        "inside_km2": 0.731,
+        "inside_fraction": 0.6972
+      },
+      {
+        "tx": 13,
+        "tz": 2,
+        "inside_km2": 0.671,
+        "inside_fraction": 0.6397
+      },
+      {
+        "tx": 13,
+        "tz": 3,
+        "inside_km2": 0.598,
+        "inside_fraction": 0.5699
+      },
+      {
+        "tx": 13,
+        "tz": 4,
+        "inside_km2": 0.49,
+        "inside_fraction": 0.4676
+      },
+      {
+        "tx": 13,
+        "tz": 5,
+        "inside_km2": 0.211,
+        "inside_fraction": 0.2011
+      },
+      {
+        "tx": 13,
+        "tz": 6,
+        "inside_km2": 0.006,
+        "inside_fraction": 0.0053
+      },
+      {
+        "tx": 13,
+        "tz": 7,
+        "inside_km2": 0.043,
+        "inside_fraction": 0.0409
+      },
+      {
+        "tx": 13,
+        "tz": 8,
+        "inside_km2": 0.254,
+        "inside_fraction": 0.2423
+      },
+      {
+        "tx": 13,
+        "tz": 9,
+        "inside_km2": 0.471,
+        "inside_fraction": 0.4492
+      },
+      {
+        "tx": 13,
+        "tz": 10,
+        "inside_km2": 0.575,
+        "inside_fraction": 0.5485
+      },
+      {
+        "tx": 13,
+        "tz": 11,
+        "inside_km2": 0.217,
+        "inside_fraction": 0.207
+      }
+    ],
+    "content_gaps": {
+      "note": "diagnostic only: tiles intersecting the MKAD interior whose manifest feature counts are zero; they are geometrically covered but carry no building data (expected in parks/forests/water)",
+      "tiles_intersecting_with_zero_buildings": [
+        {
+          "tx": -16,
+          "tz": 1,
+          "roads": 57,
+          "water": 1,
+          "green": 9,
+          "trees": 250
+        },
+        {
+          "tx": -15,
+          "tz": 1,
+          "roads": 110,
+          "water": 0,
+          "green": 7,
+          "trees": 250
+        },
+        {
+          "tx": -4,
+          "tz": 13,
+          "roads": 158,
+          "water": 1,
+          "green": 38,
+          "trees": 250
+        },
+        {
+          "tx": -4,
+          "tz": 14,
+          "roads": 121,
+          "water": 0,
+          "green": 12,
+          "trees": 250
+        },
+        {
+          "tx": 6,
+          "tz": -10,
+          "roads": 50,
+          "water": 4,
+          "green": 10,
+          "trees": 245
+        },
+        {
+          "tx": 7,
+          "tz": -13,
+          "roads": 59,
+          "water": 1,
+          "green": 24,
+          "trees": 250
+        },
+        {
+          "tx": 7,
+          "tz": -12,
+          "roads": 38,
+          "water": 2,
+          "green": 10,
+          "trees": 245
+        },
+        {
+          "tx": 7,
+          "tz": -11,
+          "roads": 41,
+          "water": 0,
+          "green": 3,
+          "trees": 250
+        },
+        {
+          "tx": 8,
+          "tz": -12,
+          "roads": 32,
+          "water": 1,
+          "green": 12,
+          "trees": 250
+        },
+        {
+          "tx": 8,
+          "tz": -11,
+          "roads": 33,
+          "water": 0,
+          "green": 7,
+          "trees": 250
+        },
+        {
+          "tx": 8,
+          "tz": -10,
+          "roads": 28,
+          "water": 0,
+          "green": 11,
+          "trees": 250
+        },
+        {
+          "tx": 9,
+          "tz": -11,
+          "roads": 27,
+          "water": 0,
+          "green": 10,
+          "trees": 250
+        },
+        {
+          "tx": 9,
+          "tz": -10,
+          "roads": 13,
+          "water": 1,
+          "green": 9,
+          "trees": 250
+        },
+        {
+          "tx": 9,
+          "tz": -9,
+          "roads": 42,
+          "water": 0,
+          "green": 8,
+          "trees": 250
+        },
+        {
+          "tx": 10,
+          "tz": -11,
+          "roads": 17,
+          "water": 0,
+          "green": 5,
+          "trees": 250
+        },
+        {
+          "tx": 10,
+          "tz": -10,
+          "roads": 14,
+          "water": 0,
+          "green": 3,
+          "trees": 250
+        },
+        {
+          "tx": 10,
+          "tz": -9,
+          "roads": 5,
+          "water": 1,
+          "green": 4,
+          "trees": 250
+        },
+        {
+          "tx": 10,
+          "tz": 2,
+          "roads": 78,
+          "water": 1,
+          "green": 28,
+          "trees": 250
+        },
+        {
+          "tx": 11,
+          "tz": -3,
+          "roads": 103,
+          "water": 1,
+          "green": 11,
+          "trees": 196
+        }
+      ],
+      "tiles_intersecting_with_zero_buildings_count": 19,
+      "tiles_intersecting_with_zero_buildings_area_km2": 17.73,
+      "tiles_intersecting_with_zero_buildings_pct_of_mkad": 2.05,
+      "tiles_intersecting_with_zero_roads": [],
+      "tiles_intersecting_with_zero_features": []
+    }
+  },
+  "verdict": {
+    "tile_extent_covers_mkad_interior": true,
+    "uncovered_interior_found": false,
+    "all_expected_tiles_present": true
+  },
+  "outputs": {
+    "geojson": "data/enrichment/mkad_boundary.geojson",
+    "geojson_sha256": "9f18b21d19782b747191ed0598fc57fac97925832ca324abac7381c1eb0d1bb3",
+    "geojson_bytes": 9101
+  }
+}

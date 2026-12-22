@@ -1,0 +1,418 @@
+{
+  "build": {
+    "indexHtmlSha256": "9e3c1cf4c637fb8f5ef6f82267175f99f7138b67051b11b2ac261187c888cb85",
+    "indexHtmlBytes": 814,
+    "js": "assets/index-CGB0d1Ed.js",
+    "jsBytes": 821724,
+    "jsSha256": "8c56617a6a110216278a169eb75412a6db9945ac98990ff8c40e5d3ba3aa8ee6"
+  },
+  "schemaVersion": 1,
+  "kind": "bike-moscow-gpu-benchmark",
+  "startedAt": "2026-12-22T13:31:46.657Z",
+  "measuredAt": "2026-12-22T13:34:01.696Z",
+  "environment": {
+    "host": "MacBook-Air-Artem.local",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "logicalCpus": 8,
+    "memoryGB": 8,
+    "node": "v24.8.0",
+    "chrome": "158.0.8127.37",
+    "headless": true
+  },
+  "scenarios": [
+    {
+      "id": "desktop-default",
+      "url": "http://127.0.0.1:4173/",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1,
+      "device": "desktop",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "vendor": "Google Inc. (Apple)",
+      "coarse": false,
+      "coverMs": 3732,
+      "firstFrameMs": 4755,
+      "rideMs": 7819,
+      "paints": {
+        "first-paint": 1400,
+        "first-contentful-paint": 1892
+      },
+      "samples": [
+        {
+          "frames": 600,
+          "elapsedMs": 10015.2,
+          "meanFps": 59.91,
+          "p5Fps": 59.88,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 33.4
+        },
+        {
+          "frames": 601,
+          "elapsedMs": 10012.9,
+          "meanFps": 60.02,
+          "p5Fps": 59.88,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8
+        },
+        {
+          "frames": 601,
+          "elapsedMs": 10013.2,
+          "meanFps": 60.02,
+          "p5Fps": 59.88,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8
+        }
+      ],
+      "avgMeanFps": 59.98,
+      "minMeanFps": 59.91,
+      "moveSample": {
+        "frames": 282,
+        "elapsedMs": 5016.1,
+        "meanFps": 56.22,
+        "p5Fps": 59.52,
+        "p95FrameMs": 16.8,
+        "worstFrameMs": 200.1
+      },
+      "afterMove": {
+        "phase": "ride",
+        "view": "first",
+        "x": 302.2545018200373,
+        "z": 332.37378276537845,
+        "lat": 55.75281089488791,
+        "lon": 37.62213052005897,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 7.418355090905858,
+        "speedKmh": 26.70607832726109,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 60.00393468424168,
+        "audioMuted": false,
+        "loadedTiles": 25
+      },
+      "afterStats": {
+        "loaded": 25,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 12317,
+        "trees": 4056,
+        "triangles": 1049451,
+        "landmarks": 9,
+        "fps": 60.00393468424168,
+        "rendererCalls": 490,
+        "rendererTriangles": 1698716,
+        "pixelRatio": 1,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 90,
+        "pedestrians": 120
+      },
+      "afterState": {
+        "phase": "ride",
+        "view": "first",
+        "x": 216.51216885977271,
+        "z": 230.19004942257337,
+        "lat": 55.753729854010274,
+        "lon": 37.62076021769201,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 0.0006768206503472735,
+        "speedKmh": 0.002436554341250185,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 60.00393468424168,
+        "audioMuted": false,
+        "loadedTiles": 25
+      },
+      "finalStats": {
+        "loaded": 25,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 12317,
+        "trees": 4056,
+        "triangles": 1049451,
+        "landmarks": 9,
+        "fps": 60.00393468424168,
+        "rendererCalls": 457,
+        "rendererTriangles": 1562274,
+        "pixelRatio": 1,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 90,
+        "pedestrians": 120
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "desktop-low",
+      "url": "http://127.0.0.1:4173/?quality=low",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "dpr": 1,
+      "device": "desktop",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "vendor": "Google Inc. (Apple)",
+      "coarse": false,
+      "coverMs": 2015,
+      "firstFrameMs": 3282,
+      "rideMs": 7230,
+      "paints": {
+        "first-paint": 1892,
+        "first-contentful-paint": 1892
+      },
+      "samples": [
+        {
+          "frames": 601,
+          "elapsedMs": 10009.8,
+          "meanFps": 60.04,
+          "p5Fps": 59.52,
+          "p95FrameMs": 16.8,
+          "worstFrameMs": 16.8
+        },
+        {
+          "frames": 601,
+          "elapsedMs": 10012.4,
+          "meanFps": 60.03,
+          "p5Fps": 59.88,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8
+        },
+        {
+          "frames": 601,
+          "elapsedMs": 10012.4,
+          "meanFps": 60.03,
+          "p5Fps": 59.52,
+          "p95FrameMs": 16.8,
+          "worstFrameMs": 16.8
+        }
+      ],
+      "avgMeanFps": 60.03,
+      "minMeanFps": 60.03,
+      "moveSample": {
+        "frames": 279,
+        "elapsedMs": 5004.9,
+        "meanFps": 55.75,
+        "p5Fps": 59.88,
+        "p95FrameMs": 16.7,
+        "worstFrameMs": 200
+      },
+      "afterMove": {
+        "phase": "ride",
+        "view": "first",
+        "x": 302.33330500873075,
+        "z": 332.46769674860974,
+        "lat": 55.75281005030033,
+        "lon": 37.622131779462485,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 7.398043925863305,
+        "speedKmh": 26.6329581331079,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 60,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "afterStats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 369197,
+        "landmarks": 7,
+        "fps": 60,
+        "rendererCalls": 188,
+        "rendererTriangles": 867501,
+        "pixelRatio": 1,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "afterState": {
+        "phase": "ride",
+        "view": "first",
+        "x": 216.51204579099203,
+        "z": 230.18990275491177,
+        "lat": 55.75372985532929,
+        "lon": 37.62076021572517,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 0.0006727644988035793,
+        "speedKmh": 0.0024219521956928857,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 60,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "finalStats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 369197,
+        "landmarks": 7,
+        "fps": 60,
+        "rendererCalls": 158,
+        "rendererTriangles": 724593,
+        "pixelRatio": 1,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "pageErrors": []
+    },
+    {
+      "id": "mobile-emulated",
+      "url": "http://127.0.0.1:4173/",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "dpr": 2,
+      "device": "mobile",
+      "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+      "vendor": "Google Inc. (Apple)",
+      "coarse": true,
+      "coverMs": 2082,
+      "firstFrameMs": 3425,
+      "rideMs": 7311,
+      "paints": {
+        "first-paint": 1304,
+        "first-contentful-paint": 1708
+      },
+      "samples": [
+        {
+          "frames": 601,
+          "elapsedMs": 10003.1,
+          "meanFps": 60.08,
+          "p5Fps": 59.88,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8
+        },
+        {
+          "frames": 601,
+          "elapsedMs": 10011.4,
+          "meanFps": 60.03,
+          "p5Fps": 59.88,
+          "p95FrameMs": 16.7,
+          "worstFrameMs": 16.8
+        },
+        {
+          "frames": 601,
+          "elapsedMs": 10012.4,
+          "meanFps": 60.03,
+          "p5Fps": 59.52,
+          "p95FrameMs": 16.8,
+          "worstFrameMs": 16.8
+        }
+      ],
+      "avgMeanFps": 60.05,
+      "minMeanFps": 60.03,
+      "moveSample": {
+        "frames": 265,
+        "elapsedMs": 5002.1,
+        "meanFps": 52.98,
+        "p5Fps": 59.52,
+        "p95FrameMs": 16.8,
+        "worstFrameMs": 416.6
+      },
+      "afterMove": {
+        "phase": "ride",
+        "view": "first",
+        "x": 302.333632958497,
+        "z": 332.4680875839236,
+        "lat": 55.75281004678547,
+        "lon": 37.62213178470366,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 7.397920649980373,
+        "speedKmh": 26.632514339929344,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 60.00393468424168,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "afterStats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 369197,
+        "landmarks": 7,
+        "fps": 60.00393468424168,
+        "rendererCalls": 133,
+        "rendererTriangles": 631441,
+        "pixelRatio": 1,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "afterState": {
+        "phase": "ride",
+        "view": "first",
+        "x": 216.51190826978745,
+        "z": 230.18973886352296,
+        "lat": 55.7537298568032,
+        "lon": 37.620760213527355,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 0.0006727607714586679,
+        "speedKmh": 0.0024219387772512046,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 60.00393468424168,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "finalStats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 369197,
+        "landmarks": 7,
+        "fps": 60.00983767830792,
+        "rendererCalls": 122,
+        "rendererTriangles": 610501,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "pageErrors": []
+    }
+  ],
+  "notes": [
+    "Hardware WebGL exposed via ANGLE Metal (Apple M2). No --use-angle=swiftshader flags.",
+    "3 x 10s rAF windows after 1.2s settle following landing; mobile-emulated scenario hasTouch/isMobile (sets COARSE/LOW_QUALITY automatically).",
+    "Not a real phone test. Limits: DPR cap 1 in low quality."
+  ]
+}

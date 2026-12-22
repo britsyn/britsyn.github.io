@@ -1,0 +1,944 @@
+{
+  "schema": "bike-moscow-landmark-references/v1",
+  "category": "transport",
+  "task": "task-30",
+  "owner": "lm03-transport",
+  "generatedAt": "2026-12-22",
+  "timezone": "Europe/Moscow",
+  "phase": "Phase 0A — data research only. Graphics are frozen; no app or tile files were changed.",
+  "purpose": "Candidate list of 12–15 individually recognisable Moscow transport landmarks for a later (post-gate) landmark layer: railway terminals, river terminals, and metro stations selected for their architectural entrances.",
+  "scope": {
+    "area": "Moscow, within MKAD (all sites are inside the Garden Ring or on the Khimki Reservoir / Nagatino riverfront)",
+    "candidates": 15,
+    "reserveCandidates": 7,
+    "included": "8 railway terminals, 2 river terminals, 5 metro stations with notable entrance architecture",
+    "excluded": "bus stations, tram depots, monorail, aerial cable car, metro-only technical structures; checked as reserve only where noted"
+  },
+  "conventions": {
+    "coordinates": "WGS84 (EPSG:4326) decimal degrees, lat/lon order. lat/lon is a representative point taken from the cited Wikipedia infobox or Wikidata P625. OSM feature IDs (relation/node/way) locate the real geometry; OSM station-node coordinates differ from the representative point for large stations.",
+    "height": "approxHeightM is the highest published or explicitly attributed approximate architectural point above ground, in metres. null = no published height found and deliberately not estimated. depthM is the published underground hall depth for metro stations.",
+    "heightConfidence": "high = government/Wikipedia-published figure; medium = one published figure or heritage text; low = only a third-party 3D model estimate; not_published = underground station with no published above-ground vestibule height; not_found = no height source found.",
+    "presence": "present = represented by a curated entry in LANDMARKS in src/data/landmarks.ts; missing = not represented there. OSM base data and the OSM-derived search index are tracked separately and do not count as curated landmarks.",
+    "dates": "Opening year of the railway/station is given first; rebuilding campaigns are added after a semicolon when relevant."
+  },
+  "method": [
+    "Read MASTER_GOAL_V2.md §0, §1, §2, §6 (Phase 0A) and inspected src/data/landmarks.ts, src/data/places.ts, public/world/search.json and docs/data/.",
+    "Scanned data/raw/Moscow.osm.pbf with pyosmium for railway=station, public_transport=station, railway=subway_entrance, waterway/river terminals, building=train_station and names containing вокзал/речной; 3,949 records retained; 1,233 subway_entrance nodes found.",
+    "Matched English Wikipedia titles to Wikidata QIDs via pageprops, then read raw wikitext infoboxes for dates, architects, depths and descriptions; read Wikidata coordinates/inception/P84 through Wikidata Query Service.",
+    "Collected height evidence from Moscow government sources, an architecture reference and (only where nothing better existed) 3DCheck volunteer models. Figures are reported with basis and confidence; absent figures stay null.",
+    "Checked curated-landmark presence against src/data/landmarks.ts (17 LANDMARKS, 13 START_PLACES); compared OSM node/relation IDs against the PBF scan. No imagery was copied; no network asset was ingested."
+  ],
+  "counts": {
+    "candidates": 15,
+    "byType": {
+      "railway_terminal": 8,
+      "river_terminal": 2,
+      "metro_station": 5
+    },
+    "numericHeight": 9,
+    "nullHeight": 6,
+    "present": 0,
+    "missing": 15,
+    "curatedLandmarksInApp": 17
+  },
+  "presenceSummary": "0 of 15 candidates appear in the curated LANDMARKS list (src/data/landmarks.ts, 17 entries). All 15 are 'missing' as curated landmark candidates. Their OSM base features exist and several names resolve in the OSM-derived search index public/world/search.json, but that is plain base-map data, not a curated landmark.",
+  "fieldGuide": {
+    "id": "slug",
+    "ru": "Russian name",
+    "en": "English name",
+    "type": "railway_terminal | river_terminal | metro_station",
+    "lat": "decimal degrees WGS84 (representative point)",
+    "lon": "decimal degrees WGS84",
+    "coordSource": "where lat/lon came from",
+    "approxHeightM": "number or null; see conventions.height",
+    "heightConfidence": "high | medium | low | not_published | not_found",
+    "heightNote": "basis and caveats for the height",
+    "depthM": "metro only; published hall depth",
+    "date": "opening / present-building date string",
+    "openedYear": "opening year",
+    "architect": "architect(s) as cited",
+    "significance": "why recognisable / what to model",
+    "wikidata": "QID",
+    "wikidataUrl": "Wikidata item URL",
+    "osm": "OSM relation/node/way IDs and a link",
+    "presence": "missing (all candidates)",
+    "presenceNote": "presence basis",
+    "sources": "URLs used for this candidate"
+  },
+  "candidates": [
+    {
+      "id": "leningradsky",
+      "ru": "Ленинградский вокзал",
+      "en": "Leningradsky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.776261,
+      "lon": 37.655328,
+      "coordSource": "Wikidata Q1344454",
+      "approxHeightM": 21.8,
+      "heightConfidence": "medium",
+      "heightNote": "Heritage passport text: main building parapet 19.83 m; bell tower with spire 21.81 m. A 3DCheck volunteer model computes 25 m. Use the 21.81 m tower as the silhouette height.",
+      "date": "1844–1851",
+      "openedYear": 1851,
+      "architect": "Konstantin Thon",
+      "significance": "Moscow's oldest railway terminus; Thon's Italianate facade and clock tower are the western anchor of Komsomolskaya Square.",
+      "wikidata": "Q1344454",
+      "osm": {
+        "relation": 1736667,
+        "stationNode": 26999673,
+        "url": "https://www.openstreetmap.org/relation/1736667"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Leningradsky_railway_station",
+        "https://www.wikidata.org/wiki/Q1344454",
+        "https://www.openstreetmap.org/relation/1736667",
+        "https://www.mos.ru/dkn/documents/view/23475221/",
+        "https://3dcheck.zkir.ru/regions/RU-MOW/R1736667"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1344454",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "yaroslavsky",
+      "ru": "Ярославский вокзал",
+      "en": "Yaroslavsky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.776,
+      "lon": 37.658,
+      "coordSource": "English Wikipedia infobox ({{coord}})",
+      "approxHeightM": 12,
+      "heightConfidence": "low",
+      "heightNote": "Only a third-party 3DCheck model figure (12 m for an 86 m-long building) was found; no official height. Treat as a low-confidence main-hall estimate, not a measured height.",
+      "date": "1862; present building 1902–1904",
+      "openedYear": 1862,
+      "architect": "Fyodor Shekhtel (1902–1904); Lev Kekushev (1910 expansion)",
+      "significance": "Shekhtel's Russian Revival 'fairy-tale' terminal with tent roofs, one of the three stations framing Komsomolskaya Square.",
+      "wikidata": "Q55658542",
+      "osm": {
+        "relation": 1397947,
+        "stationNode": 473887668,
+        "url": "https://www.openstreetmap.org/relation/1397947"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Yaroslavsky_railway_station",
+        "https://www.wikidata.org/wiki/Q55658542",
+        "https://www.openstreetmap.org/relation/1397947",
+        "https://3dcheck.zkir.ru/regions/train_station/R1397947"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q55658542",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "kazansky",
+      "ru": "Казанский вокзал",
+      "en": "Kazansky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.773333,
+      "lon": 37.656389,
+      "coordSource": "English Wikipedia infobox ({{coord}})",
+      "approxHeightM": 73,
+      "heightConfidence": "high",
+      "heightNote": "Main tower is 73 m (mos.ru, 2023); 3DCheck independently computes 75 m. Tower head is the vertical accent of Komsomolskaya Square.",
+      "date": "1864; present building 1913–1940",
+      "openedYear": 1864,
+      "architect": "Alexey Shchusev",
+      "significance": "Shchusev's Byzantine/Art Nouveau palace with a tiered clock tower modelled on the Söyembikä Tower; the most vertical silhouette on Komsomolskaya Square.",
+      "wikidata": "Q1432585",
+      "osm": {
+        "relation": 1309225,
+        "stationNode": 85698866,
+        "url": "https://www.openstreetmap.org/relation/1309225"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Kazansky_railway_station",
+        "https://www.wikidata.org/wiki/Q1432585",
+        "https://www.openstreetmap.org/relation/1309225",
+        "https://www.mos.ru/news/item/118454073/",
+        "https://3dcheck.zkir.ru/regions/RU-MOW/R1309225"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1432585",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "kursky",
+      "ru": "Курский вокзал",
+      "en": "Kursky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.7575,
+      "lon": 37.660556,
+      "coordSource": "English Wikipedia infobox ({{coord}})",
+      "approxHeightM": 15,
+      "heightConfidence": "medium",
+      "heightNote": "Vesti.ru describes the 1972 building as 15 m high with a 9 m projecting canopy. This is the modern block, not the 1896 volume.",
+      "date": "1896; rebuilt 1938, 1972",
+      "openedYear": 1896,
+      "architect": "Georgy Voloshinov (original building, Wikidata P84)",
+      "significance": "1896 terminal with a 1972 glass facade and folded roof; a major hub linked to three metro lines on Kurskaya Square.",
+      "wikidata": "Q577854",
+      "osm": {
+        "relation": 1395483,
+        "stationNode": 61088523,
+        "url": "https://www.openstreetmap.org/relation/1395483"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Kursky_railway_station",
+        "https://www.wikidata.org/wiki/Q577854",
+        "https://www.openstreetmap.org/relation/1395483",
+        "https://www.vesti.ru/article/2188066"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q577854",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "belorussky",
+      "ru": "Белорусский вокзал",
+      "en": "Belorussky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.776375,
+      "lon": 37.581757,
+      "coordSource": "Wikidata Q1367269",
+      "approxHeightM": 27,
+      "heightConfidence": "low",
+      "heightNote": "3DCheck model computes 27 m (103 m length) and flags a conflicting 9 m OSM height. No official height found; use with caution.",
+      "date": "1870; rebuilt 1907–1912",
+      "openedYear": 1870,
+      "architect": "Ivan Strukov",
+      "significance": "Neoclassical terminal on Tverskaya Zastava Square and the Aeroexpress gateway to Sheremetyevo; one of Moscow's ten main stations.",
+      "wikidata": "Q1367269",
+      "osm": {
+        "relation": 1440812,
+        "stationNode": 2687590616,
+        "url": "https://www.openstreetmap.org/relation/1440812"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Belorussky_railway_station",
+        "https://www.wikidata.org/wiki/Q1367269",
+        "https://www.openstreetmap.org/relation/1440812",
+        "http://www.3dcheck.zkir.ru/regions/train_station/R1440812"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1367269",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "paveletsky",
+      "ru": "Павелецкий вокзал",
+      "en": "Paveletsky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.72983,
+      "lon": 37.63959,
+      "coordSource": "Wikidata Q1394233",
+      "approxHeightM": 12,
+      "heightConfidence": "low",
+      "heightNote": "3DCheck model computes 12 m (110 m length); no official height found. Low-confidence massing estimate only.",
+      "date": "1900; rebuilt 1980",
+      "openedYear": 1900,
+      "architect": "Alexander Krasovsky",
+      "significance": "Krasovsky's 1900 building on Paveletskaya Square, extensively rebuilt in 1980; links to Domodedovo Aeroexpress and the Lenin funeral-train exhibit.",
+      "wikidata": "Q1394233",
+      "osm": {
+        "relation": 7253185,
+        "stationNode": 1705951317,
+        "url": "https://www.openstreetmap.org/relation/7253185"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Paveletsky_railway_station",
+        "https://www.wikidata.org/wiki/Q1394233",
+        "https://www.openstreetmap.org/relation/7253185",
+        "https://3dcheck.zkir.ru/regions/train_station/R7253185"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1394233",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "kiyevsky",
+      "ru": "Киевский вокзал",
+      "en": "Kiyevsky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.743056,
+      "lon": 37.567222,
+      "coordSource": "English Wikipedia infobox ({{coord}})",
+      "approxHeightM": 51,
+      "heightConfidence": "high",
+      "heightNote": "51 m clock tower (Wikipedia, forma.spb.ru); 3DCheck gives ~20 m for the main block. The tower is the skyline height.",
+      "date": "1899; present building 1914–1918",
+      "openedYear": 1899,
+      "architect": "Ivan Rerberg; engineer Vladimir Shukhov",
+      "significance": "The only Moscow terminal with a Moskva River frontage; Rerberg's Byzantine Revival building with its 51 m clock tower and Vnukovo Aeroexpress.",
+      "wikidata": "Q666886",
+      "osm": {
+        "relation": 2261797,
+        "stationNode": 2687602339,
+        "url": "https://www.openstreetmap.org/relation/2261797"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Kiyevsky_railway_station",
+        "https://www.wikidata.org/wiki/Q666886",
+        "https://www.openstreetmap.org/relation/2261797",
+        "https://www.forma.spb.ru/architect_gallery/displayimage-topn--583-3709.html",
+        "http://www.3dcheck.zkir.ru/regions/neoclassicism/R2261797"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q666886",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "rizhsky",
+      "ru": "Рижский вокзал",
+      "en": "Rizhsky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.792778,
+      "lon": 37.6325,
+      "coordSource": "Wikidata Q1473982",
+      "approxHeightM": null,
+      "heightConfidence": "not_found",
+      "heightNote": "No reliable published building height found; 3DCheck has no entry for the terminal. Left null rather than estimated.",
+      "date": "1901",
+      "openedYear": 1901,
+      "architect": "Stanislav Brzhozovsky (Wikidata P84)",
+      "significance": "1901 terminal on Rizhskaya Square and home of the Moscow Railway Museum; a compact historic building beside the Rizhskaya metro hub.",
+      "wikidata": "Q1473982",
+      "osm": {
+        "relation": 15686538,
+        "stationNode": 146573247,
+        "url": "https://www.openstreetmap.org/relation/15686538"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Moscow_Rizhsky_railway_station",
+        "https://www.wikidata.org/wiki/Q1473982",
+        "https://www.openstreetmap.org/relation/15686538"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1473982",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "north-river-terminal",
+      "ru": "Северный речной вокзал",
+      "en": "Northern River Terminal",
+      "type": "river_terminal",
+      "lat": 55.850676,
+      "lon": 37.467392,
+      "coordSource": "Wikidata Q4412417",
+      "approxHeightM": 75,
+      "heightConfidence": "high",
+      "heightNote": "Building with raised spire reaches 75 m; the steel spire is 27 m (um.mos.ru). Wikipedia infobox also gives 75 m.",
+      "date": "1937",
+      "openedYear": 1937,
+      "architect": "Alexei Rukhlyadev, Vladimir Krinsky",
+      "significance": "Stalinist 'ship' building on the Khimki Reservoir with a distant 27 m movable spire; the northern gateway to the Moscow Canal.",
+      "wikidata": "Q4412417",
+      "osm": {
+        "relation": 3570365,
+        "url": "https://www.openstreetmap.org/relation/3570365"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/North_River_Terminal",
+        "https://www.wikidata.org/wiki/Q4412417",
+        "https://www.openstreetmap.org/relation/3570365",
+        "https://um.mos.ru/houses/severnyy-rechnoy-vokzal/"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q4412417",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "south-river-terminal",
+      "ru": "Южный речной вокзал",
+      "en": "Southern River Terminal",
+      "type": "river_terminal",
+      "lat": 55.689488,
+      "lon": 37.675237,
+      "coordSource": "Wikidata Q4534176",
+      "approxHeightM": 14,
+      "heightConfidence": "medium",
+      "heightNote": "The spire is 14 m (mos.ru); the full building height is not published. 14 m is the top-of-spire height only.",
+      "date": "1985",
+      "openedYear": 1985,
+      "architect": "not stated in sources consulted",
+      "significance": "Soviet Modernist river terminal on Prospekt Andropova with a 14 m spire and five sculptures representing the seas.",
+      "wikidata": "Q4534176",
+      "osm": {
+        "node": 249719606,
+        "way": 66587749,
+        "url": "https://www.openstreetmap.org/node/249719606"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/South_River_Terminal",
+        "https://www.wikidata.org/wiki/Q4534176",
+        "https://www.openstreetmap.org/node/249719606",
+        "https://www.mos.ru/news/item/117435073/"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q4534176",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "komsomolskaya-koltsevaya",
+      "ru": "Комсомольская (Кольцевая линия)",
+      "en": "Komsomolskaya metro station (Koltsevaya line)",
+      "type": "metro_station",
+      "lat": 55.776486,
+      "lon": 37.656169,
+      "coordSource": "Wikidata Q1200275",
+      "approxHeightM": null,
+      "depthM": 37,
+      "heightConfidence": "not_published",
+      "heightNote": "Underground hall, 37 m deep. Its big vestibule has an octagonal dome, cupola and spire, but no published height was found; null, not estimated.",
+      "date": "1952",
+      "openedYear": 1952,
+      "architect": "Alexey Shchusev; Pavel Korin (mosaics)",
+      "significance": "Shchusev's only metro station: a palace-like hall with 68 octagonal marble-clad columns and military-history mosaics; grand domed vestibule among the railway terminals.",
+      "wikidata": "Q1200275",
+      "osm": {
+        "node": 297148038,
+        "url": "https://www.openstreetmap.org/node/297148038"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Komsomolskaya_(Koltsevaya_line)",
+        "https://www.wikidata.org/wiki/Q1200275",
+        "https://www.openstreetmap.org/node/297148038"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1200275",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "mayakovskaya",
+      "ru": "Маяковская",
+      "en": "Mayakovskaya metro station",
+      "type": "metro_station",
+      "lat": 55.768983,
+      "lon": 37.596956,
+      "coordSource": "Wikidata Q1190921",
+      "approxHeightM": null,
+      "depthM": 33,
+      "heightConfidence": "not_published",
+      "heightNote": "Underground hall 33 m deep; the surface vestibules are integrated into buildings (2005 northern vestibule; concert-hall southern vestibule). No published above-ground height.",
+      "date": "1938",
+      "openedYear": 1938,
+      "architect": "Alexey Dushkin; Alexander Deyneka (mosaics)",
+      "significance": "Art Deco deep-column station with stainless-steel columns and 35 ceiling mosaics; its 1939 World's Fair replica made it an international icon.",
+      "wikidata": "Q1190921",
+      "osm": {
+        "node": 291687455,
+        "url": "https://www.openstreetmap.org/node/291687455"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Mayakovskaya_(Moscow_Metro)",
+        "https://www.wikidata.org/wiki/Q1190921",
+        "https://www.openstreetmap.org/node/291687455"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1190921",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "kropotkinskaya",
+      "ru": "Кропоткинская",
+      "en": "Kropotkinskaya metro station",
+      "type": "metro_station",
+      "lat": 55.7453,
+      "lon": 37.6037,
+      "coordSource": "Wikidata Q1341676",
+      "approxHeightM": null,
+      "depthM": 13,
+      "heightConfidence": "not_published",
+      "heightNote": "Shallow column station, 13 m deep. Its U-shaped entrance ensemble on Gogolevsky Boulevard (two pavilions joined by a central arch) has no published height; null, not estimated.",
+      "date": "1935",
+      "openedYear": 1935,
+      "architect": "Alexey Dushkin, Samuil Kravets, Yakov Likhtenberg",
+      "significance": "1935 station with flared white-marble columns said to echo the Temple of Amun at Karnak; U-shaped twin-pavilion entrance with central arch.",
+      "wikidata": "Q1341676",
+      "osm": {
+        "node": 278692957,
+        "url": "https://www.openstreetmap.org/node/278692957"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kropotkinskaya",
+        "https://www.wikidata.org/wiki/Q1341676",
+        "https://www.openstreetmap.org/node/278692957"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1341676",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "novoslobodskaya",
+      "ru": "Новослободская",
+      "en": "Novoslobodskaya metro station",
+      "type": "metro_station",
+      "lat": 55.779517,
+      "lon": 37.601167,
+      "coordSource": "Wikidata Q1200389",
+      "approxHeightM": null,
+      "depthM": 40,
+      "heightConfidence": "not_published",
+      "heightNote": "Deep pylon station, 40 m deep. The three-storey temple-like vestibule on Novoslobodskaya Street has a six-column portico but no published height; null, not estimated.",
+      "date": "1952",
+      "openedYear": 1952,
+      "architect": "Alexey Dushkin, Alexander Strelkov",
+      "significance": "Famous for stained-glass panels and brass fittings; the massive three-storey, six-column portico entrance reads as an ancient temple at street level.",
+      "wikidata": "Q1200389",
+      "osm": {
+        "node": 297366493,
+        "url": "https://www.openstreetmap.org/node/297366493"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Novoslobodskaya",
+        "https://www.wikidata.org/wiki/Q1200389",
+        "https://www.openstreetmap.org/node/297366493"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q1200389",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    },
+    {
+      "id": "kiyevskaya-koltsevaya",
+      "ru": "Киевская (Кольцевая линия)",
+      "en": "Kiyevskaya metro station (Koltsevaya line)",
+      "type": "metro_station",
+      "lat": 55.743583,
+      "lon": 37.566488,
+      "coordSource": "Wikidata Q205385",
+      "approxHeightM": null,
+      "depthM": 53,
+      "heightConfidence": "not_published",
+      "heightNote": "Deep pylon station, 53 m deep; the shared entrance is built into Kiyevsky railway station, so there is no separate standalone above-ground height. A Guimard-style Paris Metro entrance (2006) tops one exit.",
+      "date": "1954",
+      "openedYear": 1954,
+      "architect": "Evgeny Katonin, Vadim Skugarev",
+      "significance": "Koltsevaya line station with white-marble pylons and mosaics by A. V. Myzin; entrance integrated into Kiyevsky terminal and a Hector Guimard-style entrance replica.",
+      "wikidata": "Q205385",
+      "osm": {
+        "node": 309745114,
+        "url": "https://www.openstreetmap.org/node/309745114"
+      },
+      "sources": [
+        "https://en.wikipedia.org/wiki/Kiyevskaya_(Koltsevaya_line)",
+        "https://www.wikidata.org/wiki/Q205385",
+        "https://www.openstreetmap.org/node/309745114"
+      ],
+      "wikidataUrl": "https://www.wikidata.org/wiki/Q205385",
+      "presence": "missing",
+      "presenceNote": "Not in the 17 curated LANDMARKS in src/data/landmarks.ts; OSM base feature exists (see osm) and the name may appear in the OSM-derived search index public/world/search.json."
+    }
+  ],
+  "reserveCandidates": [
+    {
+      "id": "arbatskaya-ap",
+      "ru": "Арбатская (Арбатско-Покровская линия)",
+      "en": "Arbatskaya metro station (Arbatsko-Pokrovskaya line)",
+      "type": "metro_station",
+      "lat": 55.752095,
+      "lon": 37.606978,
+      "wikidata": "Q2604365",
+      "osm": {
+        "node": 242546476
+      },
+      "depthM": 41,
+      "note": "1953; deep 41 m pylon station with a 250 m platform; reserve if a sixth metro entrance is wanted."
+    },
+    {
+      "id": "kiyevskaya-ap",
+      "ru": "Киевская (Арбатско-Покровская линия)",
+      "en": "Kiyevskaya metro station (Arbatsko-Pokrovskaya line)",
+      "type": "metro_station",
+      "lat": 55.744301,
+      "lon": 37.565375,
+      "wikidata": "Q3196497",
+      "osm": {
+        "node": 4927798806
+      },
+      "note": "1953; shares the Kiyevsky terminal entrance cluster."
+    },
+    {
+      "id": "elektrozavodskaya",
+      "ru": "Электрозаводская",
+      "en": "Elektrozavodskaya metro station",
+      "type": "metro_station",
+      "lat": 55.781713,
+      "lon": 37.703788,
+      "wikidata": "Q1327563",
+      "osm": {
+        "node": 242546355
+      },
+      "note": "1944; Arbatsko-Pokrovskaya line; reserve candidate for a sixth metro entrance."
+    },
+    {
+      "id": "sokolniki",
+      "ru": "Сокольники",
+      "en": "Sokolniki metro station",
+      "type": "metro_station",
+      "lat": 55.788817,
+      "lon": 37.680253,
+      "wikidata": "Q1190787",
+      "osm": {
+        "node": 267334996
+      },
+      "note": "1935; original 1935 entrance pavilion by Taranov/Bykova; reserve for park-side entrance."
+    },
+    {
+      "id": "komsomolskaya-sokolnicheskaya",
+      "ru": "Комсомольская (Сокольническая линия)",
+      "en": "Komsomolskaya metro station (Sokolnicheskaya line)",
+      "type": "metro_station",
+      "lat": 55.775208,
+      "lon": 37.656034,
+      "wikidata": "Q1147948",
+      "osm": {
+        "node": 267335088
+      },
+      "note": "1935; paired with the 1952 Koltsevaya hall at the same hub."
+    },
+    {
+      "id": "vostochny",
+      "ru": "Восточный вокзал",
+      "en": "Vostochny Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.80278,
+      "lon": 37.74639,
+      "wikidata": "Q105494916",
+      "osm": {
+        "relation": 18154818
+      },
+      "note": "Modern eastern railway terminal; reserve candidate (QID/OSM recorded, not developed here)."
+    },
+    {
+      "id": "savyolovsky",
+      "ru": "Савёловский вокзал",
+      "en": "Savyolovsky Railway Terminal",
+      "type": "railway_terminal",
+      "lat": 55.794167,
+      "lon": 37.588056,
+      "wikidata": "Q1850497",
+      "osm": {
+        "relation": 1519141
+      },
+      "note": "1902; smaller terminal beside Savyolovskaya metro; reserve."
+    }
+  ],
+  "sourceRegister": [
+    {
+      "url": "http://www.3dcheck.zkir.ru/regions/neoclassicism/R2261797",
+      "kind": "third_party_3d_model",
+      "note": "Volunteer 3D-building QA index (3DCheck); computed approximate height only, flagged low confidence; not an official measurement."
+    },
+    {
+      "url": "http://www.3dcheck.zkir.ru/regions/train_station/R1440812",
+      "kind": "third_party_3d_model",
+      "note": "Volunteer 3D-building QA index (3DCheck); computed approximate height only, flagged low confidence; not an official measurement."
+    },
+    {
+      "url": "https://3dcheck.zkir.ru/regions/RU-MOW/R1309225",
+      "kind": "third_party_3d_model",
+      "note": "Volunteer 3D-building QA index (3DCheck); computed approximate height only, flagged low confidence; not an official measurement."
+    },
+    {
+      "url": "https://3dcheck.zkir.ru/regions/RU-MOW/R1736667",
+      "kind": "third_party_3d_model",
+      "note": "Volunteer 3D-building QA index (3DCheck); computed approximate height only, flagged low confidence; not an official measurement."
+    },
+    {
+      "url": "https://3dcheck.zkir.ru/regions/train_station/R1397947",
+      "kind": "third_party_3d_model",
+      "note": "Volunteer 3D-building QA index (3DCheck); computed approximate height only, flagged low confidence; not an official measurement."
+    },
+    {
+      "url": "https://3dcheck.zkir.ru/regions/train_station/R7253185",
+      "kind": "third_party_3d_model",
+      "note": "Volunteer 3D-building QA index (3DCheck); computed approximate height only, flagged low confidence; not an official measurement."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Kiyevskaya_(Koltsevaya_line)",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Komsomolskaya_(Koltsevaya_line)",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Kropotkinskaya",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Mayakovskaya_(Moscow_Metro)",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Belorussky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Kazansky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Kiyevsky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Kursky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Leningradsky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Paveletsky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Rizhsky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Moscow_Yaroslavsky_railway_station",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/North_River_Terminal",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Novoslobodskaya",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/South_River_Terminal",
+      "kind": "wikipedia",
+      "note": "Wikipedia article text and infobox; raw wikitext fetched 2026-12-22. Used for dates, architects, descriptions, depths."
+    },
+    {
+      "url": "https://um.mos.ru/houses/severnyy-rechnoy-vokzal/",
+      "kind": "moscow_government_heritage",
+      "note": "Moscow government 'Discover Moscow' heritage page; published 75 m / 27 m spire figures."
+    },
+    {
+      "url": "https://www.forma.spb.ru/architect_gallery/displayimage-topn--583-3709.html",
+      "kind": "architecture_reference",
+      "note": "Architecture gallery article quoting the 51 m clock tower; corroborates the Wikipedia figure."
+    },
+    {
+      "url": "https://www.mos.ru/dkn/documents/view/23475221/",
+      "kind": "moscow_government",
+      "note": "Moscow city government publication; published tower/spire height facts. The DKN document page is JS-rendered, its numeric text was matched via the search index."
+    },
+    {
+      "url": "https://www.mos.ru/news/item/117435073/",
+      "kind": "moscow_government",
+      "note": "Moscow city government publication; published tower/spire height facts. The DKN document page is JS-rendered, its numeric text was matched via the search index."
+    },
+    {
+      "url": "https://www.mos.ru/news/item/118454073/",
+      "kind": "moscow_government",
+      "note": "Moscow city government publication; published tower/spire height facts. The DKN document page is JS-rendered, its numeric text was matched via the search index."
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/249719606",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/278692957",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/291687455",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/297148038",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/297366493",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/309745114",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/1309225",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/1395483",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/1397947",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/1440812",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/15686538",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/1736667",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/2261797",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/3570365",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/7253185",
+      "kind": "openstreetmap",
+      "note": "OpenStreetMap feature, ID read from local data/raw/Moscow.osm.pbf scan (2026-12-22). Link points to the public OSM element for geometry and tags."
+    },
+    {
+      "url": "https://www.vesti.ru/article/2188066",
+      "kind": "news_media",
+      "note": "News report; quote for the 1972 Kursky building (15 m, 9 m canopy)."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1190921",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1200275",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1200389",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1341676",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1344454",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1367269",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1394233",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1432585",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q1473982",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q205385",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q4412417",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q4534176",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q55658542",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q577854",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q666886",
+      "kind": "wikidata",
+      "note": "Wikidata item (QID matched via English Wikipedia pageprops). Coordinates, inception and P84 architect via Wikidata Query Service, 2026-12-22."
+    }
+  ],
+  "limitations": [
+    "No field survey, no photogrammetry and no image rights were assessed. All geometry and height facts are desk research from the sources listed.",
+    "Identity coordinates are Wikipedia/Wikidata points; for large termini they can sit tens to a few hundred metres from a given entrance. Use the OSM relation/node for footprint placement, and verify the exact facade-facing point before modelling an entrance.",
+    "Only 9 of 15 candidates have a numeric height. Five metro stations are underground; their architectural entrance pavilions have no published height, so approxHeightM is null rather than invented. Rizhsky has no height source at all.",
+    "Yaroslavsky (12 m), Belorussky (27 m), Paveletsky (12 m) rely on a volunteer 3DCheck computed model and are marked low confidence; 3DCheck itself flags an OSM-height conflict for Belorussky (9 m vs 27 m).",
+    "Kursky's 15 m is the 1972 block; the 1896 volume and the 73 m Kazansky tower / 51 m Kiyevsky tower are not comparable masses. Do not use one height number as a uniform extrusion height for all candidates.",
+    "Dates and architects come mostly from English Wikipedia; Russian-language heritage documents may give different reopening/restoration dates. Recorded date strings keep 'opening first; present building' when both matter.",
+    "The mos.ru DKN document page for the Leningradsky parapet/spire figures is JS-rendered; the numeric text was matched through the search index, so the page should be re-checked in a browser before an exact model contract is derived from it."
+  ],
+  "verification": {
+    "checkedAt": "2026-12-22",
+    "jsonParse": "ok",
+    "candidateCount": 15,
+    "requiredFieldsPresentForAll": true,
+    "duplicateIds": 0,
+    "coordinatesInMoscowBounds": true,
+    "wikidataQids": "15/15 primary candidates matched through English Wikipedia pageprops (15 QIDs); 7/7 reserve QIDs recorded",
+    "osmIdsVerifiedAgainstPbfScan": "24/24 OSM relation/node/way IDs for the 15 primary candidates found in data/raw/Moscow.osm.pbf scan (3,949 retained transport records)",
+    "curatedPresenceChecked": "src/data/landmarks.ts: 17 LANDMARKS + 13 START_PLACES; 0 transport candidates present -> presence = missing for all 15",
+    "searchIndexNameHits": "10/15 Russian-or-English names literally found in public/world/search.json (substring check, base-map only)",
+    "heightCounts": "9 numeric approxHeightM (7 rail, 2 river); 6 null (5 metro, 1 rail) with heightNote",
+    "scanCounts": {
+      "records": 3949,
+      "nodes": 2745,
+      "ways": 591,
+      "relations": 613,
+      "subwayEntranceNodes": 1233,
+      "railwayStationNodes": 327,
+      "trainStationBuildingWays": 193
+    },
+    "notes": "All checks were run locally on the written JSON; see docs/data/LANDMARK_REFERENCES_TRANSPORT.md §Verification for commands and observed outputs."
+  }
+}

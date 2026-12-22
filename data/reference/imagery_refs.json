@@ -1,0 +1,1757 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-22",
+  "task": "task-14 / D14 — street and historical imagery source evaluation (Phase 0A)",
+  "purpose": "Record-level, link-out reference register for permitted Moscow architectural imagery. Metadata and links only; no image content stored, copied or redistributed.",
+  "image_content_copied": false,
+  "image_content_inspected": false,
+  "scope_note": "D14 reference evaluation only. No image or derived texture was integrated into public/world, src/ or any shipped asset; graphics remain frozen under Phase 0A.",
+  "summary": {
+    "sources_evaluated": 3,
+    "sources_usable_as_reference": [
+      "kartaview",
+      "pastvu"
+    ],
+    "sources_conditional": [
+      "mapillary"
+    ],
+    "records": 24,
+    "records_by_source": {
+      "pastvu": 14,
+      "kartaview": 10,
+      "mapillary": 0
+    },
+    "coverage_samples_by_source": {
+      "kartaview": 10,
+      "pastvu": 11
+    },
+    "coverage_tiles_sampled": 8,
+    "requests_estimate": {
+      "kartaview_api": 26,
+      "pastvu_api": 40,
+      "mapillary_api": 1
+    },
+    "kartaview_photos_returned_total": 54,
+    "top_finding": "PastVu has the richest and deepest historical architectural coverage of sampled Moscow locations (>=30 photos within 400-450 m at all 11 probe points, years 1856-2000) but grants no blanket image licence. KartaView is keyless and CC BY-SA 4.0, but coverage is sparse and recent (2016-2022; 1-13 photos within 300 m at 10 probe points). Mapillary API requires a registered OAuth token that was not available; no Mapillary census was possible. Do not scrape any of the three."
+  },
+  "sources": [
+    {
+      "id": "kartaview",
+      "name": "KartaView (formerly OpenStreetCam)",
+      "operator": "GrabTaxi Holdings Pte. Ltd. (Grab)",
+      "homepage": "https://kartaview.org/",
+      "api_docs": [
+        "https://kartaview.org/doc",
+        "https://kartaview.org/doc/photos",
+        "https://kartaview.org/doc/sequences",
+        "https://kartaview.org/doc/maptiles-coverage",
+        "https://kartaview.org/doc/authentication"
+      ],
+      "terms_url": "https://kartaview.org/terms",
+      "terms_effective": "2019-12-13",
+      "terms_last_modified": "2025-06-17",
+      "public_access": true,
+      "authentication": "Anonymous public read endpoints work without a key (verified). OAuth access token (Google or OSM) only for uploads, profile and higher rate limits.",
+      "api": {
+        "base": "https://api.kartaview.org/2.0",
+        "used_endpoints": [
+          "GET /photo/?lat=&lng=&radius=&zoomLevel=16&join=sequence&itemsPerPage=50&orderBy=id&orderDirection=desc",
+          "GET /photo/{photoId}",
+          "GET /sequence/tiles/{x}/{y}/{z}.json"
+        ],
+        "other_documented": [
+          "GET /sequence/{sequenceId}",
+          "GET /sequence/?sequenceId=",
+          "GET /sequence/tiles/{x}/{y}/{z}.png / .topojson / .canvas"
+        ],
+        "auth_header_for_protected": "Access-Token",
+        "anonymous_rate_limit": "FAQ: most endpoints publicly accessible; 100 requests/hour anonymous vs 1,000/hour with an access token.",
+        "observed_rate_limit_headers": null,
+        "note": "Documentation uses api.kartaview.org; legacy api.openstreetcam.org is not needed. Coverage .topojson requests returned HTTP 400; .json worked and was used."
+      },
+      "licence": {
+        "name": "CC BY-SA 4.0",
+        "applies_to": "street images made available on KartaView and 3D spatial data",
+        "attribution": "© Grab and KartaView Contributors",
+        "evidence": "KartaView Terms of Use section 4: \"by licensing the street images made available on KartaView and 3D spatial data under Creative Commons Attribution-ShareAlike 4.0 International ... We require that you use the credit \"© Grab and KartaView Contributors\".\" Code is MIT.",
+        "commercial_use": "Allowed under CC BY-SA 4.0 with attribution and share-alike for adaptations.",
+        "caveat": "The project does not need to reuse the imagery; reference-only use avoids share-alike obligations. If imagery were ever adapted, CC BY-SA would attach to the adaptation."
+      },
+      "terms_review": {
+        "scraping_checked": true,
+        "finding": "No explicit anti-scraping clause was found in the rendered Terms page. We still used only the documented public API, at low volume, without bulk download. Do not bulk-harvest.",
+        "url": "https://kartaview.org/terms"
+      },
+      "coverage": {
+        "method": "Anonymous nearby-photo API query at 10 architectural reference probes (radius 250-300 m, max 50 per page, ordered newest id first) plus 8 sampled z14/z15 coverage tiles.",
+        "photo_samples": [
+          {
+            "probe_id": "red_square",
+            "lat": 55.7539,
+            "lon": 37.6208,
+            "radius_m": 250,
+            "photos_returned": 5,
+            "has_more": false,
+            "earliest_capture": "2020-07-01",
+            "latest_capture": "2021-01-15",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "tverskaya",
+            "lat": 55.7642,
+            "lon": 37.6065,
+            "radius_m": 300,
+            "photos_returned": 10,
+            "has_more": false,
+            "earliest_capture": "2020-06-21",
+            "latest_capture": "2022-03-14",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "kotelnicheskaya",
+            "lat": 55.748,
+            "lon": 37.647,
+            "radius_m": 300,
+            "photos_returned": 13,
+            "has_more": false,
+            "earliest_capture": "2016-09-28",
+            "latest_capture": "2022-03-14",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "khamovniki",
+            "lat": 55.727,
+            "lon": 37.585,
+            "radius_m": 300,
+            "photos_returned": 5,
+            "has_more": false,
+            "earliest_capture": "2018-02-18",
+            "latest_capture": "2020-07-09",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "cheryomushki",
+            "lat": 55.664,
+            "lon": 37.552,
+            "radius_m": 300,
+            "photos_returned": 3,
+            "has_more": false,
+            "earliest_capture": "2016-09-27",
+            "latest_capture": "2020-09-12",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "yasenevo",
+            "lat": 55.606,
+            "lon": 37.533,
+            "radius_m": 300,
+            "photos_returned": 3,
+            "has_more": false,
+            "earliest_capture": "2018-04-08",
+            "latest_capture": "2020-06-13",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "moscow_city",
+            "lat": 55.7495,
+            "lon": 37.539,
+            "radius_m": 300,
+            "photos_returned": 1,
+            "has_more": false,
+            "earliest_capture": "2020-06-27",
+            "latest_capture": "2020-06-27",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "msu",
+            "lat": 55.701,
+            "lon": 37.53,
+            "radius_m": 300,
+            "photos_returned": 2,
+            "has_more": false,
+            "earliest_capture": "2016-09-27",
+            "latest_capture": "2016-09-27",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "vdnkh",
+            "lat": 55.826,
+            "lon": 37.637,
+            "radius_m": 300,
+            "photos_returned": 10,
+            "has_more": false,
+            "earliest_capture": "2019-11-19",
+            "latest_capture": "2020-08-02",
+            "interpretation": "exhausted (hasMoreData=false)"
+          },
+          {
+            "probe_id": "gorky_park",
+            "lat": 55.729,
+            "lon": 37.601,
+            "radius_m": 300,
+            "photos_returned": 2,
+            "has_more": false,
+            "earliest_capture": "2019-05-02",
+            "latest_capture": "2020-06-27",
+            "interpretation": "exhausted (hasMoreData=false)"
+          }
+        ],
+        "coverage_tiles": [
+          {
+            "probe_label": "center",
+            "zoom": 15,
+            "x": 19808,
+            "y": 10243,
+            "lines": 78,
+            "track_points": 203,
+            "matched_lines": 78,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/19808/10243/15.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "center",
+            "zoom": 14,
+            "x": 9904,
+            "y": 5121,
+            "lines": 464,
+            "track_points": 1274,
+            "matched_lines": 464,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/9904/5121/14.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "cheryomushki",
+            "zoom": 14,
+            "x": 9901,
+            "y": 5129,
+            "lines": 10,
+            "track_points": 26,
+            "matched_lines": 10,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/9901/5129/14.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "yasenevo",
+            "zoom": 14,
+            "x": 9900,
+            "y": 5133,
+            "lines": 87,
+            "track_points": 210,
+            "matched_lines": 87,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/9900/5133/14.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "vdnkh",
+            "zoom": 14,
+            "x": 9904,
+            "y": 5115,
+            "lines": 339,
+            "track_points": 1062,
+            "matched_lines": 339,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/9904/5115/14.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "msu",
+            "zoom": 14,
+            "x": 9900,
+            "y": 5126,
+            "lines": 95,
+            "track_points": 219,
+            "matched_lines": 95,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/9900/5126/14.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "gorky",
+            "zoom": 15,
+            "x": 19806,
+            "y": 10247,
+            "lines": 29,
+            "track_points": 100,
+            "matched_lines": 29,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/19806/10247/15.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          },
+          {
+            "probe_label": "tverskaya",
+            "zoom": 15,
+            "x": 19807,
+            "y": 10242,
+            "lines": 97,
+            "track_points": 226,
+            "matched_lines": 97,
+            "url": "https://api.kartaview.org/2.0/sequence/tiles/19807/10242/15.json",
+            "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+          }
+        ],
+        "assessment": "Sparse. Only 54 photos were returned across 10 probes (range 1-13 per probe, 250-300 m radius); captures are 2016-2022, mostly 2020-2022. Coverage lines exist across central Moscow and the VDNKh corridor (centre z14 tile: 464 lines / 1,274 track points), but outer residential districts are thin (Cheryomushki z14: 10 lines; Yasenevo z14: 87 lines; MSU z14: 95 lines). One Moscow-City probe returned 1 photo. Not sufficient as a systematic building-level reference; useful for spot checks and central street context."
+      },
+      "verdict": "REFERENCE_ONLY — usable now, keyless. Keep links/metadata; do not copy images into textures. Sparse and recent; best for central Moscow / VDNKh spot checks.",
+      "blockers": [
+        "No per-photo public web page URL was identified; use documented API record URL plus map viewer link.",
+        "Some sequence.address values are stale/wrong for the photo location (e.g. Tverskaya photo carrying a Yauzskaya Street sequence address); never geocode from sequence.address alone."
+      ]
+    },
+    {
+      "id": "pastvu",
+      "name": "PastVu — retrospective of human habitat",
+      "operator": "PastVu (non-commercial private project; founded 2009 by Ilya Varlamov and Alexey Duk)",
+      "homepage": "https://pastvu.com/",
+      "api_docs": [
+        "https://docs.pastvu.com/dev/api"
+      ],
+      "terms_url": "https://docs.pastvu.com/en/rules",
+      "terms_revision": "2025-11-17",
+      "public_access": true,
+      "authentication": "None documented or needed for read methods used; anonymous GETs to https://api.pastvu.com/api2 succeeded. A request without a User-Agent was rejected with HTTP 403; a descriptive User-Agent works. No API key or registration was used.",
+      "api": {
+        "base": "https://api.pastvu.com/api2",
+        "transport": "GET with method= and URL-encoded JSON params (or POST JSON). Errors may come with HTTP 200 and a top-level code — check body.",
+        "used_methods": [
+          "photo.giveNearestPhotos",
+          "photo.giveForPage"
+        ],
+        "documented_methods": [
+          "photo.giveForPage",
+          "photo.giveNearestPhotos",
+          "photo.getByBounds",
+          "comment.giveForObj"
+        ],
+        "giveNearestPhotos_params": "geo=[lat, lon] (per parameter table), distance 1..1000000 m, limit 1..30 (default 30), skip 0..999, year/year2 filters. NOTE: the docs example shows geo in [lat, lon] order while getByBounds GeoJSON is [lon, lat].",
+        "rate_limit_documented": "No numeric rate limit stated on the API page read. Requests were issued sequentially with 0.4-0.8 s spacing; about 58 HTTP requests total (including retries and detail calls).",
+        "api_status": "Working on 2026-12-22. The docs say the old https://pastvu.com/api2 is deprecated in favour of https://api.pastvu.com/api2."
+      },
+      "licence": {
+        "name": "No blanket image licence",
+        "evidence": "Rules 1.15-1.16: users permit free personal, non-commercial use of posted materials; \"Any use of materials published by the user for commercial purposes is only possible with appropriate permission from the copyright holder of the specific image.\"",
+        "applies_to": "Each uploaded historical photo/painting remains the rights of its author/copyright holder. The CC-BY 4.0 notice on docs.pastvu.com covers documentation only, not the photos.",
+        "attribution": "Creator display name (as shown on the photo page) + cid link https://pastvu.com/p/<cid>. Source field records the original source when provided.",
+        "commercial_use": "Not permitted without permission from the specific rights holder.",
+        "download": "The first giveForPage response included can.download='login'; later detail responses omitted the can object. Downloads are gated behind a logged-in account and none were made."
+      },
+      "terms_review": {
+        "scraping_checked": true,
+        "finding": "Rules are written for site users; API is published. We used only the documented API, limited fields/records, no image download. PastVu is non-commercial; any reuse requires the per-image rights-holder permission."
+      },
+      "coverage": {
+        "method": "photo.giveNearestPhotos at 11 architectural reference probes (radius 400-450 m, limit 30 = API cap), then photo.giveForPage for 14 selected records. All queries succeeded after one transient connection reset (Moscow City probe retried successfully).",
+        "photo_samples": [
+          {
+            "probe_id": "red_square",
+            "lat": 55.7539,
+            "lon": 37.6208,
+            "radius_m": 400,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1856,
+            "latest_year": 1997,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "tverskaya",
+            "lat": 55.7642,
+            "lon": 37.6065,
+            "radius_m": 400,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1907,
+            "latest_year": 2000,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "kotelnicheskaya",
+            "lat": 55.748,
+            "lon": 37.647,
+            "radius_m": 400,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1881,
+            "latest_year": 1999,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "khamovniki",
+            "lat": 55.727,
+            "lon": 37.585,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1935,
+            "latest_year": 1998,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "cheryomushki",
+            "lat": 55.664,
+            "lon": 37.552,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1963,
+            "latest_year": 1998,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "yasenevo",
+            "lat": 55.606,
+            "lon": 37.533,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1979,
+            "latest_year": 2000,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "moscow_city",
+            "lat": 55.7495,
+            "lon": 37.539,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1962,
+            "latest_year": 2000,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "msu",
+            "lat": 55.701,
+            "lon": 37.53,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1949,
+            "latest_year": 2000,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "vdnkh",
+            "lat": 55.826,
+            "lon": 37.637,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1954,
+            "latest_year": 1994,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "gorky_park",
+            "lat": 55.729,
+            "lon": 37.601,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1922,
+            "latest_year": 1995,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          },
+          {
+            "probe_id": "kutuzovsky",
+            "lat": 55.74,
+            "lon": 37.56,
+            "radius_m": 450,
+            "photos_returned": 30,
+            "limit_cap_hit": true,
+            "earliest_year": 1915,
+            "latest_year": 1998,
+            "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+          }
+        ],
+        "assessment": "Very strong historical coverage: every one of the 11 probes returned the maximum 30 records, i.e. at least 30 photos within 400-450 m; observed dating spans 1856-2000 across the probes. District probes cover Khrushchyovka (Cheryomushki, 1963-1998), late-Soviet panel fabric (Yasenevo, 1979-2000), Stalinist landmarks (MSU 1949-2000; Kotelnicheskaya 1881-1999), historic centre (Tverskaya 1907-2000; Red Square 1856-1997), VDNKh (1954-1994), Gorky Park (1922-1995), Kutuzovsky (1915-1998), Moscow City (1962-2000, mostly pre-construction)."
+      },
+      "verdict": "REFERENCE_ONLY — recommended primary historical reference (metadata + link). No image copies, no redistribution. Per-image permission needed for any reuse beyond personal non-commercial viewing.",
+      "blockers": [
+        "Per-image licence/rights holder is not a structured field; must be confirmed from the photo page/source for any reuse.",
+        "Coverage ends at year 2000 by site design; not current street view."
+      ]
+    },
+    {
+      "id": "mapillary",
+      "name": "Mapillary",
+      "operator": "Meta Platforms Ireland Limited",
+      "homepage": "https://www.mapillary.com/",
+      "api_docs": [
+        "https://www.mapillary.com/developer/api-documentation"
+      ],
+      "terms_url": "https://www.mapillary.com/terms",
+      "terms_effective": "2024-02-15",
+      "public_access": "Public map website loads (HTTP 200) but the photo page exposed no metadata without login; API requires a token.",
+      "authentication": "All Graph API (graph.mapillary.com) and tile (tiles.mapillary.com) requests require a client or user access token (Authorization: OAuth <token> or access_token=). A developer client_id is obtained by registering an app at https://www.mapillary.com/dashboard/developers.",
+      "api": {
+        "graph_base": "https://graph.mapillary.com",
+        "images_endpoint": "GET https://graph.mapillary.com/images?bbox=minx,miny,maxx,maxy&fields=id,captured_at,geometry,compass_angle,camera_type,is_pano,creator,...&access_token=...",
+        "tiles": "https://tiles.mapillary.com/maps/vtp/mly1_public/2/{z}/{x}/{y} (coverage), mly_map_feature_point, mly_map_feature_traffic_sign",
+        "documented_rate_limits": "entity APIs 60,000/min per app; search/bbox APIs 10,000/min per app; tiles 50,000/day. bbox returns up to 5000 images (default 2000) nearest bbox centre first.",
+        "probe_without_token": {
+          "url": "https://graph.mapillary.com/images?fields=id&bbox=37.6,55.7,37.7,55.8&limit=1",
+          "http_status": 200,
+          "body": "{\"error\":{\"message\":\"Invalid OAuth 2.0 Access Token\",\"type\":\"MLYApiException\",\"code\":190,\"error_data\":{},\"fbtrace_id\":\"AgLnIh9GTeJmGoF_LYORJen\"}}",
+          "conclusion": "No anonymous programmatic access; no token was present in the environment."
+        }
+      },
+      "licence": {
+        "name": "CC BY-SA 4.0 (User Content), unless indicated otherwise (some datasets CC BY-NC-SA)",
+        "evidence": "Terms of Use section 3(b): \"Your use of any User Content provided by other users is subject to the Creative Commons Share Alike (CC BY-SA) license, unless we indicate otherwise.\"",
+        "attribution": "Developer Terms section 11: visibly display the Mapillary logo and link back to mapillary.com or the image page when using images/data.",
+        "commercial_use": "Subject to additional Terms section 12; not reviewed for this non-commercial reference evaluation."
+      },
+      "terms_review": {
+        "scraping_checked": true,
+        "finding": "Terms prohibit \"data mining, robots or similar data gathering or extraction methods not approved by Mapillary designed to scrape or extract data from the Mapillary Services\" and require access through the published interfaces; developer apps must register for a client_id (section 11). Do not scrape the website.",
+        "quote": "Your use of any User Content provided by other users is subject to the Creative Commons Share Alike (CC BY-SA) license, unless we indicate otherwise. ... You must register any application you intend to use with our Developer Tools with us to obtain a client_id."
+      },
+      "coverage": {
+        "method": "No Mapillary API census was possible (no token). Indirect public evidence: Global Streetscapes (NUS Urban Analytics Lab) cities688.csv lists Moscow img_count = 198,350 sampled street-view images (city_id 1643318494). This is a third-party sampled count, not a current Mapillary total.",
+        "global_streetscapes": {
+          "dataset": "NUS-UAL/global-streetscapes",
+          "url": "https://huggingface.co/datasets/NUS-UAL/global-streetscapes",
+          "licence": "CC BY-SA 4.0",
+          "cities_csv": "https://huggingface.co/datasets/NUS-UAL/global-streetscapes/resolve/main/cities688.csv",
+          "moscow_img_count": 198350,
+          "moscow_city_id": 1643318494,
+          "caveat": "Sampled image count from a research dataset (covering 688 cities), not a Mapillary coverage census and not a licence check on individual images."
+        },
+        "assessment": "Likely the deepest modern street-level coverage of Moscow of the three, but this is an inference from the Global Streetscapes count. No record-level Mapillary metadata was collected; coverage by district is unmeasured."
+      },
+      "verdict": "CONDITIONAL / HOLD — strongest apparent coverage and CC BY-SA 4.0 terms, but blocked on a registered Mapillary access token. No scraping. Next step: register a free developer app, store the token only in an environment variable, then run small bbox/image-entity queries within documented limits and record metadata only.",
+      "blockers": [
+        "No Mapillary access token available in this session; Graph API returns OAuth code 190.",
+        "Mapillary photo page loads without record metadata without login.",
+        "Per-image creator/licence and district coverage remain unverified."
+      ],
+      "candidate_links_unverified": [
+        {
+          "mapillary_pkey": "255923762987787",
+          "url": "https://www.mapillary.com/app/?pKey=255923762987787&focus=photo",
+          "from": "search-index snippet of NUS-UAL/global-streetscapes viewer row 99 (Moscow, 55.762155, 37.624172, 2020-08-04)",
+          "verification": "NOT verified via Mapillary API or dataset row API; treat as an unverified lead only"
+        }
+      ]
+    }
+  ],
+  "supporting_sources": [
+    {
+      "id": "global_streetscapes",
+      "name": "Global Streetscapes (NUS Urban Analytics Lab)",
+      "url": "https://huggingface.co/datasets/NUS-UAL/global-streetscapes",
+      "licence": "CC BY-SA 4.0",
+      "use": "Indirect Moscow image-count evidence for Mapillary only; no images downloaded."
+    }
+  ],
+  "excluded_sources": [
+    {
+      "id": "yandex_panoramas",
+      "reason": "Explicitly excluded by MASTER_GOAL_V2 section 6.4 (\"Do not harvest Yandex Panoramas\")",
+      "attempted": false
+    },
+    {
+      "id": "google_street_view",
+      "reason": "Explicitly excluded by MASTER_GOAL_V2 section 6.4 (\"or Google Street View\")",
+      "attempted": false
+    }
+  ],
+  "coverage_samples": {
+    "kartaview": [
+      {
+        "probe_id": "red_square",
+        "lat": 55.7539,
+        "lon": 37.6208,
+        "radius_m": 250,
+        "photos_returned": 5,
+        "has_more": false,
+        "earliest_capture": "2020-07-01",
+        "latest_capture": "2021-01-15",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "tverskaya",
+        "lat": 55.7642,
+        "lon": 37.6065,
+        "radius_m": 300,
+        "photos_returned": 10,
+        "has_more": false,
+        "earliest_capture": "2020-06-21",
+        "latest_capture": "2022-03-14",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "kotelnicheskaya",
+        "lat": 55.748,
+        "lon": 37.647,
+        "radius_m": 300,
+        "photos_returned": 13,
+        "has_more": false,
+        "earliest_capture": "2016-09-28",
+        "latest_capture": "2022-03-14",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "khamovniki",
+        "lat": 55.727,
+        "lon": 37.585,
+        "radius_m": 300,
+        "photos_returned": 5,
+        "has_more": false,
+        "earliest_capture": "2018-02-18",
+        "latest_capture": "2020-07-09",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "cheryomushki",
+        "lat": 55.664,
+        "lon": 37.552,
+        "radius_m": 300,
+        "photos_returned": 3,
+        "has_more": false,
+        "earliest_capture": "2016-09-27",
+        "latest_capture": "2020-09-12",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "yasenevo",
+        "lat": 55.606,
+        "lon": 37.533,
+        "radius_m": 300,
+        "photos_returned": 3,
+        "has_more": false,
+        "earliest_capture": "2018-04-08",
+        "latest_capture": "2020-06-13",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "moscow_city",
+        "lat": 55.7495,
+        "lon": 37.539,
+        "radius_m": 300,
+        "photos_returned": 1,
+        "has_more": false,
+        "earliest_capture": "2020-06-27",
+        "latest_capture": "2020-06-27",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "msu",
+        "lat": 55.701,
+        "lon": 37.53,
+        "radius_m": 300,
+        "photos_returned": 2,
+        "has_more": false,
+        "earliest_capture": "2016-09-27",
+        "latest_capture": "2016-09-27",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "vdnkh",
+        "lat": 55.826,
+        "lon": 37.637,
+        "radius_m": 300,
+        "photos_returned": 10,
+        "has_more": false,
+        "earliest_capture": "2019-11-19",
+        "latest_capture": "2020-08-02",
+        "interpretation": "exhausted (hasMoreData=false)"
+      },
+      {
+        "probe_id": "gorky_park",
+        "lat": 55.729,
+        "lon": 37.601,
+        "radius_m": 300,
+        "photos_returned": 2,
+        "has_more": false,
+        "earliest_capture": "2019-05-02",
+        "latest_capture": "2020-06-27",
+        "interpretation": "exhausted (hasMoreData=false)"
+      }
+    ],
+    "pastvu": [
+      {
+        "probe_id": "red_square",
+        "lat": 55.7539,
+        "lon": 37.6208,
+        "radius_m": 400,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1856,
+        "latest_year": 1997,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "tverskaya",
+        "lat": 55.7642,
+        "lon": 37.6065,
+        "radius_m": 400,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1907,
+        "latest_year": 2000,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "kotelnicheskaya",
+        "lat": 55.748,
+        "lon": 37.647,
+        "radius_m": 400,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1881,
+        "latest_year": 1999,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "khamovniki",
+        "lat": 55.727,
+        "lon": 37.585,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1935,
+        "latest_year": 1998,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "cheryomushki",
+        "lat": 55.664,
+        "lon": 37.552,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1963,
+        "latest_year": 1998,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "yasenevo",
+        "lat": 55.606,
+        "lon": 37.533,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1979,
+        "latest_year": 2000,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "moscow_city",
+        "lat": 55.7495,
+        "lon": 37.539,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1962,
+        "latest_year": 2000,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "msu",
+        "lat": 55.701,
+        "lon": 37.53,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1949,
+        "latest_year": 2000,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "vdnkh",
+        "lat": 55.826,
+        "lon": 37.637,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1954,
+        "latest_year": 1994,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "gorky_park",
+        "lat": 55.729,
+        "lon": 37.601,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1922,
+        "latest_year": 1995,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      },
+      {
+        "probe_id": "kutuzovsky",
+        "lat": 55.74,
+        "lon": 37.56,
+        "radius_m": 450,
+        "photos_returned": 30,
+        "limit_cap_hit": true,
+        "earliest_year": 1915,
+        "latest_year": 1998,
+        "interpretation": "30 = API limit; means >=30 photos within radius, not a total"
+      }
+    ]
+  },
+  "coverage_tiles_kartaview": [
+    {
+      "probe_label": "center",
+      "zoom": 15,
+      "x": 19808,
+      "y": 10243,
+      "lines": 78,
+      "track_points": 203,
+      "matched_lines": 78,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/19808/10243/15.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "center",
+      "zoom": 14,
+      "x": 9904,
+      "y": 5121,
+      "lines": 464,
+      "track_points": 1274,
+      "matched_lines": 464,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/9904/5121/14.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "cheryomushki",
+      "zoom": 14,
+      "x": 9901,
+      "y": 5129,
+      "lines": 10,
+      "track_points": 26,
+      "matched_lines": 10,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/9901/5129/14.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "yasenevo",
+      "zoom": 14,
+      "x": 9900,
+      "y": 5133,
+      "lines": 87,
+      "track_points": 210,
+      "matched_lines": 87,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/9900/5133/14.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "vdnkh",
+      "zoom": 14,
+      "x": 9904,
+      "y": 5115,
+      "lines": 339,
+      "track_points": 1062,
+      "matched_lines": 339,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/9904/5115/14.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "msu",
+      "zoom": 14,
+      "x": 9900,
+      "y": 5126,
+      "lines": 95,
+      "track_points": 219,
+      "matched_lines": 95,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/9900/5126/14.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "gorky",
+      "zoom": 15,
+      "x": 19806,
+      "y": 10247,
+      "lines": 29,
+      "track_points": 100,
+      "matched_lines": 29,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/19806/10247/15.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    },
+    {
+      "probe_label": "tverskaya",
+      "zoom": 15,
+      "x": 19807,
+      "y": 10242,
+      "lines": 97,
+      "track_points": 226,
+      "matched_lines": 97,
+      "url": "https://api.kartaview.org/2.0/sequence/tiles/19807/10242/15.json",
+      "note": "KartaView coverage vector lines intersecting this slippy tile (sampled, not a city total)"
+    }
+  ],
+  "records": [
+    {
+      "ref_id": "pastvu:645384",
+      "source": "pastvu",
+      "record_id": "645384",
+      "cid": 645384,
+      "url": "https://pastvu.com/p/645384",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A645384%7D",
+      "title_ru": "Панорама улицы Горького. Дома 39, 41, 43, церковь Дмитрия Солунского",
+      "year": 1933,
+      "year2": 1933,
+      "year_label": "1933",
+      "location": {
+        "lat": 55.764161,
+        "lon": 37.606488
+      },
+      "view_direction": "sw",
+      "creator": {
+        "display_name": "Юрий Людников",
+        "login": "mchpv"
+      },
+      "source_credit": "#645380 , #645382",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Tverskoy District"
+      ],
+      "first_published": "2017-08-18",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "Юрий Людников — PastVu, photo 645384, https://pastvu.com/p/645384",
+      "topic": "historic_centre",
+      "architectural_use": "Tverskaya (then Gorky Street) facade panorama: pre-revolutionary commercial/residential street wall; useful for facade rhythm and historic centre character.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1525430",
+      "source": "pastvu",
+      "record_id": "1525430",
+      "cid": 1525430,
+      "url": "https://pastvu.com/p/1525430",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1525430%7D",
+      "title_ru": "У высотки на Котельнической набережной",
+      "year": 1953,
+      "year2": 1953,
+      "year_label": "1953",
+      "location": {
+        "lat": 55.74824,
+        "lon": 37.646249
+      },
+      "view_direction": "w",
+      "creator": {
+        "display_name": "Barsukov",
+        "login": "Barsukov"
+      },
+      "source_credit": "https://meshok.net/item/231640534",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Tagansky District"
+      ],
+      "first_published": "2022-02-20",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "Barsukov — PastVu, photo 1525430, https://pastvu.com/p/1525430",
+      "topic": "seven_sisters_stalinist",
+      "architectural_use": "Kotelnicheskaya Embankment high-rise; Stalinist residential skyscraper context.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1104789",
+      "source": "pastvu",
+      "record_id": "1104789",
+      "cid": 1104789,
+      "url": "https://pastvu.com/p/1104789",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1104789%7D",
+      "title_ru": "Главное здание МГУ",
+      "year": 1960,
+      "year2": 1960,
+      "year_label": "1960",
+      "location": {
+        "lat": 55.701362,
+        "lon": 37.530415
+      },
+      "view_direction": "ne",
+      "creator": {
+        "display_name": "oitru",
+        "login": "oitru"
+      },
+      "source_credit": "скан негатива из личного собрания",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Western AO",
+        "Ramenki District",
+        "Moscow State University"
+      ],
+      "first_published": "2020-04-21",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "oitru — PastVu, photo 1104789, https://pastvu.com/p/1104789",
+      "topic": "stalinist_landmark",
+      "architectural_use": "MSU main building; Stalinist tiered silhouette and spire reference.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:65304",
+      "source": "pastvu",
+      "record_id": "65304",
+      "cid": 65304,
+      "url": "https://pastvu.com/p/65304",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A65304%7D",
+      "title_ru": "Новые Черемушки, 30-й квартал",
+      "year": 1963,
+      "year2": 1963,
+      "year_label": "1963",
+      "location": {
+        "lat": 55.663711,
+        "lon": 37.554054
+      },
+      "view_direction": "e",
+      "creator": {
+        "display_name": "ag84",
+        "login": "ag84"
+      },
+      "source_credit": null,
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "South-Western AO",
+        "Cheryomushki"
+      ],
+      "first_published": "2012-01-31",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "ag84 — PastVu, photo 65304, https://pastvu.com/p/65304",
+      "topic": "khrushchyovka_district",
+      "architectural_use": "Novye Cheryomushki 30th quarter, 1963; early Khrushchyovka district fabric.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:479007",
+      "source": "pastvu",
+      "record_id": "479007",
+      "cid": 479007,
+      "url": "https://pastvu.com/p/479007",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A479007%7D",
+      "title_ru": "Центральный павильон",
+      "year": 1963,
+      "year2": 1963,
+      "year_label": "1963",
+      "location": {
+        "lat": 55.826099,
+        "lon": 37.636858
+      },
+      "view_direction": "nw",
+      "creator": {
+        "display_name": "mr.Burns",
+        "login": "mr.Burns"
+      },
+      "source_credit": "еnglishrussia.com",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "North-Eastern AO",
+        "Ostankinsky District",
+        "VDNKh"
+      ],
+      "first_published": "2016-07-29",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "mr.Burns — PastVu, photo 479007, https://pastvu.com/p/479007",
+      "topic": "vdnkh_landmark",
+      "architectural_use": "VDNKh Central Pavilion, 1963; Soviet pavilion architecture.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:4577",
+      "source": "pastvu",
+      "record_id": "4577",
+      "cid": 4577,
+      "url": "https://pastvu.com/p/4577",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A4577%7D",
+      "title_ru": "1-я Фрунзенская улица",
+      "year": 1966,
+      "year2": 1966,
+      "year_label": "1966",
+      "location": {
+        "lat": 55.727265,
+        "lon": 37.585324
+      },
+      "view_direction": "se",
+      "creator": {
+        "display_name": "aznazn",
+        "login": "aznazn"
+      },
+      "source_credit": "кадр из фильма «Три тополя на Плющихе», киностудия имени Горького, 1967 год",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Khamovniki District"
+      ],
+      "first_published": "2009-07-10",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "aznazn — PastVu, photo 4577, https://pastvu.com/p/4577",
+      "topic": "khrushchyovka_street",
+      "architectural_use": "1st Frunzenskaya Street, 1966; Khamovniki residential street.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:855420",
+      "source": "pastvu",
+      "record_id": "855420",
+      "cid": 855420,
+      "url": "https://pastvu.com/p/855420",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A855420%7D",
+      "title_ru": "ГУМ",
+      "year": 1970,
+      "year2": 1979,
+      "year_label": "1970—1979",
+      "location": {
+        "lat": 55.753891,
+        "lon": 37.620883
+      },
+      "view_direction": "n",
+      "creator": {
+        "display_name": "Alx52",
+        "login": "Alx52"
+      },
+      "source_credit": "Домашний архив",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Tverskoy District",
+        "Red Square"
+      ],
+      "first_published": "2018-12-06",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "Alx52 — PastVu, photo 855420, https://pastvu.com/p/855420",
+      "topic": "gum_landmark",
+      "architectural_use": "GUM facade; long arcade and red-brick landmark reference.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:2177939",
+      "source": "pastvu",
+      "record_id": "2177939",
+      "cid": 2177939,
+      "url": "https://pastvu.com/p/2177939",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A2177939%7D",
+      "title_ru": "Улица Наметкина",
+      "year": 1972,
+      "year2": 1974,
+      "year_label": "1972—1974",
+      "location": {
+        "lat": 55.663881,
+        "lon": 37.550302
+      },
+      "view_direction": "se",
+      "creator": {
+        "display_name": "QBkitsune",
+        "login": "QBkitsune"
+      },
+      "source_credit": "семейный архив",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "South-Western AO",
+        "Cheryomushki"
+      ],
+      "first_published": "2024-09-15",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "QBkitsune — PastVu, photo 2177939, https://pastvu.com/p/2177939",
+      "topic": "khrushchyovka_street",
+      "architectural_use": "Nametkina Street, 1972; Cheryomushki district street.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:854374",
+      "source": "pastvu",
+      "record_id": "854374",
+      "cid": 854374,
+      "url": "https://pastvu.com/p/854374",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A854374%7D",
+      "title_ru": "Кремль, Спасская башня",
+      "year": 1976,
+      "year2": 1978,
+      "year_label": "1976—1978",
+      "location": {
+        "lat": 55.753974,
+        "lon": 37.620834
+      },
+      "view_direction": "s",
+      "creator": {
+        "display_name": "BAN51",
+        "login": "BAN51"
+      },
+      "source_credit": "Личный фотоархив",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Tverskoy District",
+        "Red Square"
+      ],
+      "first_published": "2018-12-04",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "BAN51 — PastVu, photo 854374, https://pastvu.com/p/854374",
+      "topic": "kremlin_landmark",
+      "architectural_use": "Kremlin Spasskaya Tower; landmark silhouette and clock-tower reference.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1751537",
+      "source": "pastvu",
+      "record_id": "1751537",
+      "cid": 1751537,
+      "url": "https://pastvu.com/p/1751537",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1751537%7D",
+      "title_ru": "Тарусская улица, дом № 14, корпус 1",
+      "year": 1983,
+      "year2": 1984,
+      "year_label": "1983—1984",
+      "location": {
+        "lat": 55.605584,
+        "lon": 37.533201
+      },
+      "view_direction": "w",
+      "creator": {
+        "display_name": "mave13",
+        "login": "mave13"
+      },
+      "source_credit": "kazakov.pp.ru (ныне ссылка недоступна)",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "South-Western AO",
+        "Yasenevo"
+      ],
+      "first_published": "2023-02-21",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "mave13 — PastVu, photo 1751537, https://pastvu.com/p/1751537",
+      "topic": "brezhnevka_facade",
+      "architectural_use": "Yasenevo, Tarusskaya St. 14k1, 1983; late-Soviet panel residential facade context.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1752860",
+      "source": "pastvu",
+      "record_id": "1752860",
+      "cid": 1752860,
+      "url": "https://pastvu.com/p/1752860",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1752860%7D",
+      "title_ru": "Тарусская улица у Новоясеневского проспекта",
+      "year": 1983,
+      "year2": 1984,
+      "year_label": "1983—1984",
+      "location": {
+        "lat": 55.6059,
+        "lon": 37.533024
+      },
+      "view_direction": "w",
+      "creator": {
+        "display_name": "mave13",
+        "login": "mave13"
+      },
+      "source_credit": "kazakov.pp.ru (ныне ссылка недоступна)",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "South-Western AO",
+        "Yasenevo"
+      ],
+      "first_published": "2023-02-22",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "mave13 — PastVu, photo 1752860, https://pastvu.com/p/1752860",
+      "topic": "brezhnevka_street",
+      "architectural_use": "Yasenevo, Tarusskaya St. near Novoyasenevsky Prospekt, 1983; street wall.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1997181",
+      "source": "pastvu",
+      "record_id": "1997181",
+      "cid": 1997181,
+      "url": "https://pastvu.com/p/1997181",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1997181%7D",
+      "title_ru": "Новый жилой дом в Ясеневе. Фрагмент фасада",
+      "year": 1983,
+      "year2": 1983,
+      "year_label": "1983",
+      "location": {
+        "lat": 55.605691,
+        "lon": 37.530805
+      },
+      "view_direction": "sw",
+      "creator": {
+        "display_name": "Robokop",
+        "login": "Robokop"
+      },
+      "source_credit": "Журнал \"Строительство и архитектура Москвы\". Март 1984 года. Выпуск №3",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "South-Western AO",
+        "Yasenevo"
+      ],
+      "first_published": "2024-01-14",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "Robokop — PastVu, photo 1997181, https://pastvu.com/p/1997181",
+      "topic": "brezhnevka_facade_detail",
+      "architectural_use": "Yasenevo new residential building, facade fragment, 1983.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1268706",
+      "source": "pastvu",
+      "record_id": "1268706",
+      "cid": 1268706,
+      "url": "https://pastvu.com/p/1268706",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1268706%7D",
+      "title_ru": "Котлован Делового центра на Пресне",
+      "year": 1997,
+      "year2": 1998,
+      "year_label": "1997—1998",
+      "location": {
+        "lat": 55.749494,
+        "lon": 37.539354
+      },
+      "view_direction": "se",
+      "creator": {
+        "display_name": "ТrаvеIеrCar",
+        "login": "VIT64"
+      },
+      "source_credit": "Книга \"Москва в лесах\" Записки строителя. изд. \"Голос\" Москва 1999 год. В.Ресин.",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Presnensky District"
+      ],
+      "first_published": "2021-01-29",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "ТrаvеIеrCar — PastVu, photo 1268706, https://pastvu.com/p/1268706",
+      "topic": "moscow_city_modern",
+      "architectural_use": "Moscow-City excavation, 1997; pre-construction context for the modern district.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "pastvu:1008769",
+      "source": "pastvu",
+      "record_id": "1008769",
+      "cid": 1008769,
+      "url": "https://pastvu.com/p/1008769",
+      "api_record_url": "https://api.pastvu.com/api2?method=photo.giveForPage&params=%7B%22cid%22%3A1008769%7D",
+      "title_ru": "Строительство ядра ММДЦ \"Москва-Сити\"",
+      "year": 2000,
+      "year2": 2000,
+      "year_label": "2000",
+      "location": {
+        "lat": 55.749071,
+        "lon": 37.53937
+      },
+      "view_direction": "se",
+      "creator": {
+        "display_name": "ashley4",
+        "login": "ashley4"
+      },
+      "source_credit": "https://freelance.ru/arxi5/",
+      "regions_en": [
+        "Russia",
+        "Moscow",
+        "Central AO",
+        "Presnensky District"
+      ],
+      "first_published": "2019-11-29",
+      "licence": "No blanket licence. Per-image rights remain with the author/copyright holder; PastVu Rules 1.15-1.16 allow personal non-commercial use and require the specific rights holder permission for commercial use.",
+      "licence_url": "https://docs.pastvu.com/en/rules",
+      "attribution_text": "ashley4 — PastVu, photo 1008769, https://pastvu.com/p/1008769",
+      "topic": "moscow_city_modern",
+      "architectural_use": "Moscow-City core construction, 2000; modern business district context (construction stage).",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:9656795",
+      "source": "kartaview",
+      "record_id": "9656795",
+      "url": "https://api.kartaview.org/2.0/photo/9656795",
+      "viewer_map_url": "https://kartaview.org/map/@55.701918,37.529499,18z",
+      "captured_at": "2016-09-27 11:05:58.000",
+      "capture_date": "2016-09-27",
+      "location": {
+        "lat": 55.701918,
+        "lon": 37.529499
+      },
+      "heading_deg": 3.09,
+      "projection": "PLANE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "24349",
+        "index": 1,
+        "creator_user_id": "53",
+        "count_active_photos": 959,
+        "address_recorded": "улица Академика Хохлова, Ленинские горы, Раменки, Толстопальцево, Russia, RU"
+      },
+      "visibility": "public",
+      "quality_level": "0",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "msu_stalinist",
+      "architectural_use": "MSU campus, Akademika Khokhlova Street; Stalinist university ensemble.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:1063375158",
+      "source": "kartaview",
+      "record_id": "1063375158",
+      "url": "https://api.kartaview.org/2.0/photo/1063375158",
+      "viewer_map_url": "https://kartaview.org/map/@55.729087,37.600956,18z",
+      "captured_at": "2019-05-02 18:17:49.000",
+      "capture_date": "2019-05-02",
+      "location": {
+        "lat": 55.729087,
+        "lon": 37.600956
+      },
+      "heading_deg": 249.3,
+      "projection": "SPHERE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "2946406",
+        "index": 253,
+        "creator_user_id": "38722",
+        "count_active_photos": 2191,
+        "address_recorded": "Russia, Moscow, Москва, округ Якиманка, 119049, Улица Крымский Вал 9"
+      },
+      "visibility": "public",
+      "quality_level": "0",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "gorky_park",
+      "architectural_use": "Gorky Park, Krymsky Val; park edge and embankment context.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:978908450",
+      "source": "kartaview",
+      "record_id": "978908450",
+      "url": "https://api.kartaview.org/2.0/photo/978908450",
+      "viewer_map_url": "https://kartaview.org/map/@55.605997,37.531962,18z",
+      "captured_at": "2020-06-13 17:31:49.000",
+      "capture_date": "2020-06-13",
+      "location": {
+        "lat": 55.605997,
+        "lon": 37.531962
+      },
+      "heading_deg": 283.72,
+      "projection": "SPHERE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "2738754",
+        "index": 203,
+        "creator_user_id": "175",
+        "count_active_photos": 329,
+        "address_recorded": null
+      },
+      "visibility": "public",
+      "quality_level": "0",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "yasenevo_residential",
+      "architectural_use": "Yasenevo, Tarusskaya Street area; late-Soviet residential district.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:979277642",
+      "source": "kartaview",
+      "record_id": "979277642",
+      "url": "https://api.kartaview.org/2.0/photo/979277642",
+      "viewer_map_url": "https://kartaview.org/map/@55.749794,37.538721,18z",
+      "captured_at": "2020-06-27 09:43:37.000",
+      "capture_date": "2020-06-27",
+      "location": {
+        "lat": 55.749794,
+        "lon": 37.538721
+      },
+      "heading_deg": 230.77,
+      "projection": "SPHERE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "2739654",
+        "index": 292,
+        "creator_user_id": "37238",
+        "count_active_photos": 422,
+        "address_recorded": null
+      },
+      "visibility": "public",
+      "quality_level": "0",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "moscow_city_modern",
+      "architectural_use": "Moscow City area; modern high-rise district.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:978306546",
+      "source": "kartaview",
+      "record_id": "978306546",
+      "url": "https://api.kartaview.org/2.0/photo/978306546",
+      "viewer_map_url": "https://kartaview.org/map/@55.727656,37.583056,18z",
+      "captured_at": "2020-07-09 11:01:56.000",
+      "capture_date": "2020-07-09",
+      "location": {
+        "lat": 55.727656,
+        "lon": 37.583056
+      },
+      "heading_deg": 36.68,
+      "projection": "PLANE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "2738046",
+        "index": 44,
+        "creator_user_id": "12797",
+        "count_active_photos": 132,
+        "address_recorded": "Russia, Moscow, Москва, округ Хамовники, 119146, Комсомольский Проспект 36"
+      },
+      "visibility": "public",
+      "quality_level": "0",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "khamovniki_residential",
+      "architectural_use": "Komsomolsky Prospekt 36, Khamovniki; Soviet residential street.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:1311957661",
+      "source": "kartaview",
+      "record_id": "1311957661",
+      "url": "https://api.kartaview.org/2.0/photo/1311957661",
+      "viewer_map_url": "https://kartaview.org/map/@55.825988,37.637235,18z",
+      "captured_at": "2020-07-11 08:44:28.000",
+      "capture_date": "2020-07-11",
+      "location": {
+        "lat": 55.825988,
+        "lon": 37.637235
+      },
+      "heading_deg": 199.88,
+      "projection": "SPHERE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "3614493",
+        "index": 374,
+        "creator_user_id": "37238",
+        "count_active_photos": 500,
+        "address_recorded": "Russia, Moscow, Москва, округ Останкинский, 129223, Ботаническая Улица 4с4"
+      },
+      "visibility": "public",
+      "quality_level": "1",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "vdnkh_landmark",
+      "architectural_use": "VDNKh main entrance area; Soviet pavilion ensemble.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:1312204677",
+      "source": "kartaview",
+      "record_id": "1312204677",
+      "url": "https://api.kartaview.org/2.0/photo/1312204677",
+      "viewer_map_url": "https://kartaview.org/map/@55.665106,37.549325,18z",
+      "captured_at": "2020-09-12 10:14:00.000",
+      "capture_date": "2020-09-12",
+      "location": {
+        "lat": 55.665106,
+        "lon": 37.549325
+      },
+      "heading_deg": 30.56,
+      "projection": "PLANE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "3615161",
+        "index": 438,
+        "creator_user_id": "37238",
+        "count_active_photos": 500,
+        "address_recorded": "Russia, Moscow, Москва, округ Теплый Стан, 117321, Профсоюзная Улица"
+      },
+      "visibility": "public",
+      "quality_level": "1",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "cheryomushki_residential",
+      "architectural_use": "Profsoyuznaya Street area, Cheryomushki; residential district.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:1312303469",
+      "source": "kartaview",
+      "record_id": "1312303469",
+      "url": "https://api.kartaview.org/2.0/photo/1312303469",
+      "viewer_map_url": "https://kartaview.org/map/@55.75422,37.621311,18z",
+      "captured_at": "2021-01-15 10:50:20.000",
+      "capture_date": "2021-01-15",
+      "location": {
+        "lat": 55.75422,
+        "lon": 37.621311
+      },
+      "heading_deg": 318.0,
+      "projection": "PLANE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "3616869",
+        "index": 195,
+        "creator_user_id": "37238",
+        "count_active_photos": 500,
+        "address_recorded": "Russia, Moscow, Москва, округ Тверской, 109012, Красная Площадь 5"
+      },
+      "visibility": "public",
+      "quality_level": "2",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "red_square_kremlin",
+      "architectural_use": "Red Square / Kremlin surroundings; central Moscow street context.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:1312416997",
+      "source": "kartaview",
+      "record_id": "1312416997",
+      "url": "https://api.kartaview.org/2.0/photo/1312416997",
+      "viewer_map_url": "https://kartaview.org/map/@55.764338,37.606262,18z",
+      "captured_at": "2021-04-12 06:58:28.000",
+      "capture_date": "2021-04-12",
+      "location": {
+        "lat": 55.764338,
+        "lon": 37.606262
+      },
+      "heading_deg": 257.58,
+      "projection": "SPHERE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "3617153",
+        "index": 21,
+        "creator_user_id": "37238",
+        "count_active_photos": 500,
+        "address_recorded": "Russia, Moscow, Москва, округ Тверской, 125375, Большой Путинковский Переулок 5"
+      },
+      "visibility": "public",
+      "quality_level": "1",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "tverskaya_centre",
+      "architectural_use": "Tverskaya Street; central commercial street wall and signage.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    },
+    {
+      "ref_id": "kartaview:1450513913",
+      "source": "kartaview",
+      "record_id": "1450513913",
+      "url": "https://api.kartaview.org/2.0/photo/1450513913",
+      "viewer_map_url": "https://kartaview.org/map/@55.747862,37.646434,18z",
+      "captured_at": "2022-03-14 14:18:48.000",
+      "capture_date": "2022-03-14",
+      "location": {
+        "lat": 55.747862,
+        "lon": 37.646434
+      },
+      "heading_deg": 331.99,
+      "projection": "PLANE",
+      "field_of_view_deg": 0.0,
+      "sequence": {
+        "id": "4737641",
+        "index": 9,
+        "creator_user_id": "59005",
+        "count_active_photos": 351,
+        "address_recorded": "Russia, Moscow, Москва, округ Таганский, 109240, Яузская Улица"
+      },
+      "visibility": "public",
+      "quality_level": "1",
+      "auto_img_processing_result": "BLURRED",
+      "licence": "CC BY-SA 4.0 (KartaView Terms section 4: street images and 3D spatial data).",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+      "attribution_text": "© Grab and KartaView Contributors — https://kartaview.org/",
+      "topic": "kotelnicheskaya_stalinist",
+      "architectural_use": "Kotelnicheskaya Embankment / Yauzskaya Street; Seven Sisters context.",
+      "notes": "Sequence address is the captured sequence metadata, not a geocoded building match; treat as a lead only.",
+      "inspection": "metadata_only_uninspected",
+      "image_copied": false
+    }
+  ],
+  "method_and_ethics": [
+    "Only documented public read APIs were called; no scraping, no auth bypass, no uploads, no paid access, no bulk download.",
+    "No image bytes were downloaded, stored or copied. Records were built from metadata JSON returned by the APIs. All images remain uninspected (metadata-only).",
+    "KartaView: 10 nearby-photo probes + 8 coverage-tile JSON fetches; ~26 API HTTP requests including an initial probe and 6 failed .topojson attempts.",
+    "PastVu: 11 nearby-photo probes + 14 photo.giveForPage detail fetches; ~40 API HTTP requests including retries (one transient connection reset, 11 403s before setting User-Agent, and one empty-order probe).",
+    "Mapillary: 1 unauthenticated Graph API probe (OAuth error 190) and a few public page loads; no data harvested.",
+    "Creator attribution uses public display name / public numeric user id only; no profile pages were requested.",
+    "All counts are API returns for the stated probe geometry, not citywide totals. PastVu 30 = limit cap (>=30), KartaView counts are complete for the stated radius when hasMoreData=false."
+  ],
+  "limitations": [
+    "KartaView coverage is sparse and 2016-2022; 54 photos across 10 probes.",
+    "PastVu has no per-image structured licence; reuse needs the specific rights holder permission; site is non-commercial.",
+    "Mapillary coverage is indirect (Global Streetscapes count) and unverified at record level; token missing.",
+    "Images were not visually reviewed; topics/architectural_use notes are derived from titles and coordinates only.",
+    "Coverage tiles sample only 8 tiles; they are not a citywide coverage statistic.",
+    "Query results are a 2026-12-22 snapshot and can change."
+  ],
+  "reproduction": {
+    "kartaview_nearby": "curl 'https://api.kartaview.org/2.0/photo/?lat=55.7539&lng=37.6208&radius=250&zoomLevel=16&join=sequence&itemsPerPage=50&orderBy=id&orderDirection=desc'",
+    "kartaview_tile": "curl 'https://api.kartaview.org/2.0/sequence/tiles/19808/10243/15.json'",
+    "pastvu_nearest": "curl --get 'https://api.pastvu.com/api2' --data-urlencode 'method=photo.giveNearestPhotos' --data-urlencode 'params={\"geo\":[55.7539,37.6208],\"limit\":30,\"distance\":400}' -H 'User-Agent: <descriptive UA>'",
+    "pastvu_page": "curl --get 'https://api.pastvu.com/api2' --data-urlencode 'method=photo.giveForPage' --data-urlencode 'params={\"cid\":645384}'",
+    "mapillary_requires_token": "curl 'https://graph.mapillary.com/images?fields=id,captured_at,geometry&bbox=37.60,55.74,37.65,55.77&limit=5&access_token=$MAPILLARY_TOKEN'"
+  }
+}

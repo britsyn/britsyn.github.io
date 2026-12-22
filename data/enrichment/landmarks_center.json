@@ -1,0 +1,825 @@
+{
+  "schema": "bike-moscow.landmark-candidates.v1",
+  "generated_at_utc": "2026-12-22T14:20:54Z",
+  "agent": "lm01-center",
+  "task_id": "task-28",
+  "phase": "0A",
+  "scope": "Public-source candidate list: 15 individually recognisable landmarks of the historic centre of Moscow. Data only; graphics frozen.",
+  "status": "CANDIDATE — not field-surveyed; no source/geometry edits made by this task.",
+  "coordinate_order": [
+    "lat",
+    "lon"
+  ],
+  "coordinate_datum": "WGS84 (EPSG:4326), decimal degrees; coordinates are Wikidata P625 points (centres/POIs), not building entrances.",
+  "counts": {
+    "candidates": 15,
+    "present_in_landmarks_ts": 6,
+    "missing_from_landmarks_ts": 9,
+    "present_in_start_places": 4,
+    "missing_from_landmarks_ts_but_present_in_start_places": 2,
+    "reserve_candidates": 10,
+    "source_landmarks_ts_landmarks": 17,
+    "source_start_places": 13
+  },
+  "legends": {
+    "present_in_landmarks_ts": "true only if an item with the same identity exists in LANDMARKS[] in src/data/landmarks.ts (checked 2026-12-22, 17 entries, lines 7–23).",
+    "present_in_start_places": "true if a same-identity entry exists in START_PLACES[] (13 entries, lines 28–40). A start place is not a curated landmark.",
+    "height_kind": "reported = stated in a reviewed source; range / range-conflict = source range or conflicting source figures; derived = OSM building:levels × 3.3 m + 2 m roof allowance, NOT measured; not-found = no height found; not-applicable = open space/park.",
+    "family": "proposed renderer/asset family for grouping; not an existing code key.",
+    "existing_coord_delta_m": "haversine distance (m) between the current src/data/landmarks.ts coordinate and the Wikidata P625 coordinate, rounded to 0.1 m; comparison only, not a placement requirement."
+  },
+  "source_register": [
+    {
+      "id": "wikidata",
+      "name": "Wikidata structured data (wbgetentities + SPARQL)",
+      "url": "https://query.wikidata.org/",
+      "accessed": "2026-12-22",
+      "licence": "CC0 1.0 (structured data)",
+      "used_for": "QIDs, P625 coordinates, P2048 heights, P571 inception, P84 architect, P402 OSM ids, P856 official sites"
+    },
+    {
+      "id": "ruwiki",
+      "name": "Russian Wikipedia article text / infoboxes (action=raw)",
+      "url": "https://ru.wikipedia.org/",
+      "accessed": "2026-12-22",
+      "licence": "CC BY-SA 4.0 (text; attribution required for reuse)",
+      "used_for": "height figures, architect/date, description of recognisability"
+    },
+    {
+      "id": "enwiki",
+      "name": "English Wikipedia article text / infoboxes (API batch)",
+      "url": "https://en.wikipedia.org/",
+      "accessed": "2026-12-22",
+      "licence": "CC BY-SA 4.0 (text; attribution required for reuse)",
+      "used_for": "cross-check of heights (St Basil 47.5 m, Christ the Saviour 103.4 m), article identity"
+    },
+    {
+      "id": "osm",
+      "name": "OpenStreetMap local extract: data/raw/Moscow.osm.pbf (BBBike, header timestamp 2026-12-19T00:00:00Z; 85,994,364 bytes; sha256 518ee6f0…d293c9)",
+      "url": "https://www.openstreetmap.org/",
+      "accessed": "2026-12-22",
+      "licence": "OdbL 1.0, © OpenStreetMap contributors",
+      "used_for": "OSM object ids, building:levels, height tags, architect/start_date tags (raw, not field-surveyed)"
+    },
+    {
+      "id": "landmarks_ts",
+      "name": "src/data/landmarks.ts (current repo, 17 LANDMARKS / 13 START_PLACES / 16 EXCLUSION_CIRCLES)",
+      "url": "src/data/landmarks.ts",
+      "accessed": "2026-12-22",
+      "licence": "project source",
+      "used_for": "present/missing status, existing ids, coordinate comparison"
+    }
+  ],
+  "coordinate_check_existing": [
+    {
+      "candidate_id": "center-01-st-basil",
+      "candidate_en": "Saint Basil's Cathedral",
+      "source": "LANDMARKS",
+      "existing_id": "st-basil",
+      "existing_lat": 55.75247,
+      "existing_lon": 37.62316,
+      "wikidata_lat": 55.7525,
+      "wikidata_lon": 37.6230556,
+      "delta_m": 7.3
+    },
+    {
+      "candidate_id": "center-02-kremlin",
+      "candidate_en": "Moscow Kremlin",
+      "source": "LANDMARKS",
+      "existing_id": "kremlin",
+      "existing_lat": 55.75162,
+      "existing_lon": 37.61812,
+      "wikidata_lat": 55.7516667,
+      "wikidata_lon": 37.6177778,
+      "delta_m": 22
+    },
+    {
+      "candidate_id": "center-04-red-square",
+      "candidate_en": "Red Square",
+      "source": "START_PLACES",
+      "existing_id": "red-square",
+      "existing_lat": 55.75373,
+      "existing_lon": 37.62076,
+      "wikidata_lat": 55.7541667,
+      "wikidata_lon": 37.62,
+      "delta_m": 68
+    },
+    {
+      "candidate_id": "center-05-gum",
+      "candidate_en": "GUM",
+      "source": "LANDMARKS",
+      "existing_id": "gum",
+      "existing_lat": 55.7547,
+      "existing_lon": 37.62144,
+      "wikidata_lat": 55.7547222,
+      "wikidata_lon": 37.6215,
+      "delta_m": 4.5
+    },
+    {
+      "candidate_id": "center-06-historical-museum",
+      "candidate_en": "State Historical Museum",
+      "source": "LANDMARKS",
+      "existing_id": "history-museum",
+      "existing_lat": 55.75532,
+      "existing_lon": 37.61788,
+      "wikidata_lat": 55.755,
+      "wikidata_lon": 37.6180556,
+      "delta_m": 37.2
+    },
+    {
+      "candidate_id": "center-10-christ-saviour",
+      "candidate_en": "Cathedral of Christ the Saviour",
+      "source": "LANDMARKS",
+      "existing_id": "christ-saviour",
+      "existing_lat": 55.74452,
+      "existing_lon": 37.60551,
+      "wikidata_lat": 55.7444444,
+      "wikidata_lon": 37.6055556,
+      "delta_m": 8.9
+    },
+    {
+      "candidate_id": "center-11-bolshoi",
+      "candidate_en": "Bolshoi Theatre",
+      "source": "LANDMARKS",
+      "existing_id": "bolshoi",
+      "existing_lat": 55.76013,
+      "existing_lon": 37.61861,
+      "wikidata_lat": 55.7602778,
+      "wikidata_lon": 37.6186111,
+      "delta_m": 16.4
+    },
+    {
+      "candidate_id": "center-12-zaryadye",
+      "candidate_en": "Zaryadye Park",
+      "source": "START_PLACES",
+      "existing_id": "zaryadye",
+      "existing_lat": 55.75121,
+      "existing_lon": 37.62895,
+      "wikidata_lat": 55.751,
+      "wikidata_lon": 37.629,
+      "delta_m": 23.6
+    }
+  ],
+  "landmarks": [
+    {
+      "rank": 1,
+      "id": "center-01-st-basil",
+      "name_ru": "Собор Василия Блаженного (Храм Василия Блаженного, Покровский собор)",
+      "name_en": "Saint Basil's Cathedral",
+      "type": "cathedral",
+      "family": "religious",
+      "lat": 55.7525,
+      "lon": 37.6230556,
+      "height_m_approx": null,
+      "height_kind": "range-conflict",
+      "height_text": "47.5 m (official saintbasil.ru figure cited by en.wikipedia infobox) vs >60 m (ru.wikipedia prose) vs 67 m (OSM height tag) — unresolved 47.5–67 m range; review before modelling",
+      "height_note": "The 47.5 m is the official SaintBasil.ru “height_max” figure; ru.wikipedia says the building is “more than 60 m” and OSM tags height=67 m.",
+      "architect": "Postnik Yakovlev (17th-c. attribution, disputed; Barma also named in tradition)",
+      "date": "1555–1561",
+      "why_recognisable": "Nine chapels crowned by patterned, multicoloured onion domes around a central tent tower — the most distinctive silhouette on Red Square and a symbol of Moscow.",
+      "wikidata_id": "Q129846",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 3224486
+        }
+      ],
+      "present_in_landmarks_ts": true,
+      "existing_landmark_id": "st-basil",
+      "existing_landmark_kind": "saintBasil",
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Present in LANDMARKS and in EXCLUSION_CIRCLES (r=62 m). Two OSM relations in the extract carry Q129846 (3224486 and 3030568); 3224486 is used. Height conflict is the main open question.",
+      "existing_coord_delta_m": 7.3,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q129846",
+        "https://ru.wikipedia.org/wiki/Храм_Василия_Блаженного",
+        "https://en.wikipedia.org/wiki/Saint_Basil's_Cathedral",
+        "https://www.openstreetmap.org/relation/3224486"
+      ]
+    },
+    {
+      "rank": 2,
+      "id": "center-02-kremlin",
+      "name_ru": "Московский Кремль",
+      "name_en": "Moscow Kremlin",
+      "type": "fortress ensemble",
+      "family": "kremlin-ensemble",
+      "lat": 55.7516667,
+      "lon": 37.6177778,
+      "height_m_approx": null,
+      "height_kind": "range",
+      "height_text": "walls 5–19 m; towers up to 80 m (ru.wikipedia infobox). Tower examples in OSM: Troitskaya 80 m, Spasskaya 71 m, Nikolskaya 70.4 m, Vodovzvodnaya 61.25 m, Borovitskaya 54 m, Taynitskaya 38.4 m, Kutafya 13.5 m",
+      "height_note": "Ensemble, not a single object: give the wall/tower range rather than one height.",
+      "architect": "Walls and towers 1485–1495 (Pietro Antonio Solari, Aloisio da Milano, Antonio Gilardi and others); ensemble developed 14th–19th c.",
+      "date": "current walls/towers 1485–1495; ensemble 14th–19th c.",
+      "why_recognisable": "Red-brick crenellated walls with swallowtail merlons, 20 towers, cathedrals and palaces on Borovitsky Hill; the Spasskaya clock tower and the Kremlin wall define Moscow’s skyline.",
+      "wikidata_id": "Q133274",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 1360641
+        }
+      ],
+      "present_in_landmarks_ts": true,
+      "existing_landmark_id": "kremlin",
+      "existing_landmark_kind": "kremlin",
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Present as “kremlin”; KREMLIN_HULL in src/data/landmarks.ts is the convex hull of OSM relation 1360641. Existing coordinate is the ensemble centre (~22 m from the Wikidata point). Exclusion is by hull, not by a circle.",
+      "existing_coord_delta_m": 22,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q133274",
+        "https://ru.wikipedia.org/wiki/Московский_Кремль",
+        "https://en.wikipedia.org/wiki/Kremlin",
+        "https://www.openstreetmap.org/relation/1360641"
+      ]
+    },
+    {
+      "rank": 3,
+      "id": "center-03-spasskaya",
+      "name_ru": "Спасская башня",
+      "name_en": "Spasskaya Tower",
+      "type": "kremlin gate tower",
+      "family": "kremlin-tower",
+      "lat": 55.7525,
+      "lon": 37.6214,
+      "height_m_approx": 71,
+      "height_kind": "reported",
+      "height_text": "71 m with the star; 67.3 m masonry height (ru.wikipedia infobox); OSM height=71 m; Wikidata P2048=71 m",
+      "height_note": null,
+      "architect": "Pietro Antonio Solari (1491); upper tiers and clock by Christopher Galloway (1624–1625)",
+      "date": "1491; upper tiers 1624–1625",
+      "why_recognisable": "Red-brick gate tower with white clock face, green tented roof and ruby star — the ceremonial gate to the Kremlin and the tower that anchors the Red Square vista.",
+      "wikidata_id": "Q2416732",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 1360656
+        },
+        {
+          "type": "node",
+          "id": 2203001685
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "No standalone LANDMARKS entry. The kremlin model already includes a Spasskaya-like clock tower (QA report 038-landmark-spotcheck; research/qa/landmarks/kremlin.png), so adding it is only for a distinct tower/clock target. OSM has both relation 1360656 and a gate node 2203001685.",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q2416732",
+        "https://ru.wikipedia.org/wiki/Спасская_башня",
+        "https://en.wikipedia.org/wiki/Spasskaya_Tower",
+        "https://www.openstreetmap.org/relation/1360656",
+        "https://www.openstreetmap.org/node/2203001685"
+      ]
+    },
+    {
+      "rank": 4,
+      "id": "center-04-red-square",
+      "name_ru": "Красная площадь",
+      "name_en": "Red Square",
+      "type": "public square / ensemble",
+      "family": "red-square-ensemble",
+      "lat": 55.7541667,
+      "lon": 37.62,
+      "height_m_approx": null,
+      "height_kind": "not-applicable",
+      "height_text": "n/a — open public space",
+      "height_note": "No building height applies.",
+      "architect": "n/a — public space; emerged in the late 15th c. (Wikidata inception 1500)",
+      "date": "late 15th c. onward; UNESCO ensemble (with the Kremlin) since 1990",
+      "why_recognisable": "The cobbled central square enclosed by the Kremlin wall, Saint Basil’s, GUM, the Historical Museum and Lenin’s Mausoleum; the primary orientation space of historic Moscow.",
+      "wikidata_id": "Q41116",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 1577673
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": true,
+      "existing_start_place_id": "red-square",
+      "notes": "Not a LANDMARK; exists only as START_PLACES “red-square”. Its start coordinate is 68.0 m from the Wikidata centroid — the largest delta in this candidate set; expected for a large area. Consider it as an ensemble/place anchor rather than a mesh target.",
+      "existing_coord_delta_m": 68,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q41116",
+        "https://ru.wikipedia.org/wiki/Красная_площадь",
+        "https://en.wikipedia.org/wiki/Red_Square",
+        "https://www.openstreetmap.org/relation/1577673"
+      ]
+    },
+    {
+      "rank": 5,
+      "id": "center-05-gum",
+      "name_ru": "ГУМ (Главный универсальный магазин)",
+      "name_en": "GUM",
+      "type": "department store / shopping arcade",
+      "family": "commerce",
+      "lat": 55.7547222,
+      "lon": 37.6215,
+      "height_m_approx": 15,
+      "height_kind": "derived",
+      "height_text": "≈15 m derived from OSM building:levels=4 (4 × 3.3 m + 2 m roof allowance); no published overall height found",
+      "height_note": "Derived only, not surveyed. The long Red Square façade (116 sazhen ≈ 247 m) and the glass roof dominate the read; height is secondary.",
+      "architect": "Alexander Pomerantsev (architect); 1890–1893",
+      "date": "built 1890–1893; opened 2 December 1893",
+      "why_recognisable": "Long Russian-revival shopping arcade occupying the whole east side of Red Square, with repeated arched bays, ornate parapets and three parallel glass-roofed galleries.",
+      "wikidata_id": "Q549498",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 3330565
+        }
+      ],
+      "present_in_landmarks_ts": true,
+      "existing_landmark_id": "gum",
+      "existing_landmark_kind": "gum",
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Present as “gum”. QA report 038 recorded the v1 facade heading rotated by 180°; that is a rendering issue, not a data issue. OSM building:levels=4 (4 rows of shop windows + glazed roof).",
+      "existing_coord_delta_m": 4.5,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q549498",
+        "https://ru.wikipedia.org/wiki/ГУМ",
+        "https://en.wikipedia.org/wiki/GUM_(department_store)",
+        "https://www.openstreetmap.org/relation/3330565"
+      ]
+    },
+    {
+      "rank": 6,
+      "id": "center-06-historical-museum",
+      "name_ru": "Государственный исторический музей",
+      "name_en": "State Historical Museum",
+      "type": "museum",
+      "family": "museum",
+      "lat": 55.755,
+      "lon": 37.6180556,
+      "height_m_approx": 12,
+      "height_kind": "derived",
+      "height_text": "≈12 m derived from OSM building:levels=3 (3 × 3.3 m + 2 m roof allowance); does not include the twin tent towers; no published overall height found",
+      "height_note": "Derived only, not surveyed. Twin tent towers and gables rise above the main cornice.",
+      "architect": "Vladimir Sherwood (architect) and Anatoly Semyonov (engineer)",
+      "date": "built 1875–1883; opened 1883; museum founded 1872",
+      "why_recognisable": "Red-brick Russian-revival palace with two tented towers and stepped gables; terminates Red Square on the north and frames the approach from Manezhnaya Square.",
+      "wikidata_id": "Q1140429",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 5963922
+        }
+      ],
+      "present_in_landmarks_ts": true,
+      "existing_landmark_id": "history-museum",
+      "existing_landmark_kind": "historicalMuseum",
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Existing coordinate is 37.2 m from the Wikidata point — the largest delta among present landmarks; still consistent with a point on a large building, but not geometry-verified. OSM building:levels=3.",
+      "existing_coord_delta_m": 37.2,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q1140429",
+        "https://ru.wikipedia.org/wiki/Государственный_исторический_музей",
+        "https://en.wikipedia.org/wiki/State_Historical_Museum",
+        "https://www.openstreetmap.org/relation/5963922"
+      ]
+    },
+    {
+      "rank": 7,
+      "id": "center-07-lenin-mausoleum",
+      "name_ru": "Мавзолей В. И. Ленина",
+      "name_en": "Lenin’s Mausoleum",
+      "type": "mausoleum",
+      "family": "monument",
+      "lat": 55.7536111,
+      "lon": 37.6197222,
+      "height_m_approx": 12,
+      "height_kind": "reported",
+      "height_text": "12 m (ru.wikipedia infobox); Wikidata P2048=12 m",
+      "height_note": null,
+      "architect": "Alexey Shchusev, with Isidor Frantsuz (per ru.wikipedia); stone mausoleum 1929–1930",
+      "date": "first wooden mausoleum 1924; stone version 1929–1930",
+      "why_recognisable": "Low stepped pyramid of dark labradorite and red granite against the Kremlin wall, with a black inscription band and the glass sarcophagus chamber; instantly recognisable on Red Square.",
+      "wikidata_id": "Q191414",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 3272726
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Missing. Compare also the reserve list (Kremlin wall / Grand Kremlin Palace context). OSM relation 3272726; building:architecture=constructivism.",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q191414",
+        "https://ru.wikipedia.org/wiki/Мавзолей_Ленина",
+        "https://en.wikipedia.org/wiki/Lenin's_Mausoleum",
+        "https://www.openstreetmap.org/relation/3272726"
+      ]
+    },
+    {
+      "rank": 8,
+      "id": "center-08-kazan-cathedral",
+      "name_ru": "Казанский собор (Казанский собор на Красной площади)",
+      "name_en": "Kazan Cathedral, Moscow",
+      "type": "church",
+      "family": "religious",
+      "lat": 55.7554056,
+      "lon": 37.6192528,
+      "height_m_approx": 9,
+      "height_kind": "derived",
+      "height_text": "≈9 m derived from OSM building:levels=2 (2 × 3.3 m + 2 m roof allowance); tent roofs and cross not included; no published overall height found",
+      "height_note": "Derived only, not surveyed.",
+      "architect": "Original stone church by Abrosim Maximov (1630s, after the 1625 wooden church); rebuilt 1990–1993 by Oleg Zhurin and Gennady Mokeev",
+      "date": "wooden 1625; stone 1630s (consecrated 1636); demolished 1936; rebuilt 1990–1993",
+      "why_recognisable": "Small red-and-white Russian-pattern church with kokoshnik gables and one green onion dome; sits at the north end of Red Square beside the Historical Museum.",
+      "wikidata_id": "Q1140402",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 7624254
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Missing. OSM building:levels=2. Often missed because it is small and set back beside the Historical Museum.",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q1140402",
+        "https://ru.wikipedia.org/wiki/Казанский_собор_(Москва)",
+        "https://en.wikipedia.org/wiki/Kazan_Cathedral,_Moscow",
+        "https://www.openstreetmap.org/relation/7624254"
+      ]
+    },
+    {
+      "rank": 9,
+      "id": "center-09-resurrection-gate",
+      "name_ru": "Воскресенские (Иверские) ворота",
+      "name_en": "Resurrection Gate (Iberian Gate and Chapel)",
+      "type": "city gate",
+      "family": "fortification",
+      "lat": 55.7556389,
+      "lon": 37.6179722,
+      "height_m_approx": null,
+      "height_kind": "not-found",
+      "height_text": "no height found in reviewed sources (Wikidata, ru.wikipedia infobox, OSM object has no height tag)",
+      "height_note": "Gate with twin arches, two tents and the attached Iberian Chapel.",
+      "architect": "Petrok Maly (1535); rebuilt 1680; recreated 1994–1995 by Oleg Zhurin",
+      "date": "1535; rebuilt 1680; demolished 1931; recreated 1994–1995",
+      "why_recognisable": "Two-arched red gate with tented roofs and the adjoining Iberian Chapel, marking the main pedestrian gateway from Manezhnaya Square onto Red Square.",
+      "wikidata_id": "Q200705",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 1932724
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Missing. English Wikipedia title is “Iberian Gate and Chapel” (Resurrection Gate redirects there); OSM relation 1932724. Start of Tverskaya Street.",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q200705",
+        "https://ru.wikipedia.org/wiki/Воскресенские_ворота",
+        "https://en.wikipedia.org/wiki/Iberian_Gate_and_Chapel",
+        "https://www.openstreetmap.org/relation/1932724"
+      ]
+    },
+    {
+      "rank": 10,
+      "id": "center-10-christ-saviour",
+      "name_ru": "Храм Христа Спасителя",
+      "name_en": "Cathedral of Christ the Saviour",
+      "type": "cathedral",
+      "family": "religious",
+      "lat": 55.7444444,
+      "lon": 37.6055556,
+      "height_m_approx": 103.4,
+      "height_kind": "reported",
+      "height_text": "103.4 m to the top of the cross (en.wikipedia infobox); 103.5 m (ru.wikipedia prose and infobox)",
+      "height_note": null,
+      "architect": "Konstantin Thon (original 1839–1883; demolished 1931); rebuilt 1994–1999 to his design by Alexey Denisov, Zurab Tsereteli, Mikhail Posokhin and others; consecrated 2000",
+      "date": "original 1839–1883; demolished 1931; rebuilt 1994–1999; consecrated 2000",
+      "why_recognisable": "Monumental white Russian–Byzantine cathedral with a 103 m gilded central dome and four gold onion domes; dominates the Volkhonka embankment and the Patriarshy Bridge view.",
+      "wikidata_id": "Q194474",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 7314898
+        }
+      ],
+      "present_in_landmarks_ts": true,
+      "existing_landmark_id": "christ-saviour",
+      "existing_landmark_kind": "christSaviour",
+      "present_in_start_places": true,
+      "existing_start_place_id": "christ-saviour",
+      "notes": "Present as LANDMARKS “christ-saviour” and START_PLACES “christ-saviour”. Note Wikidata Q135271 is a different (older/other) Christ the Saviour item abroad — use Q194474 for the Moscow cathedral. QA report 038 says the viewpoint crops the dome.",
+      "existing_coord_delta_m": 8.9,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q194474",
+        "https://ru.wikipedia.org/wiki/Храм_Христа_Спасителя",
+        "https://en.wikipedia.org/wiki/Cathedral_of_Christ_the_Saviour",
+        "https://www.openstreetmap.org/relation/7314898"
+      ]
+    },
+    {
+      "rank": 11,
+      "id": "center-11-bolshoi",
+      "name_ru": "Большой театр",
+      "name_en": "Bolshoi Theatre",
+      "type": "theatre (opera and ballet)",
+      "family": "theatre",
+      "lat": 55.7602778,
+      "lon": 37.6186111,
+      "height_m_approx": 37,
+      "height_kind": "reported",
+      "height_text": "≈37 m (ru.wikipedia prose: the mid-19th-c. rebuild reduced the height from 41 m to 37 m)",
+      "height_note": null,
+      "architect": "Osip Bove (1821–1825); after the 1853 fire Albert Kavos rebuilt it 1853–1856",
+      "date": "founded 1776; Bove building opened 1825; Kavos rebuild 1856; restoration 2005–2011",
+      "why_recognisable": "White classical theatre with an eight-column Corinthian portico, triangular pediment and Apollo’s quadriga over the roof, facing Theatre Square.",
+      "wikidata_id": "Q138908",
+      "osm": [
+        {
+          "type": "node",
+          "id": 6061084593
+        }
+      ],
+      "present_in_landmarks_ts": true,
+      "existing_landmark_id": "bolshoi",
+      "existing_landmark_kind": "bolshoi",
+      "present_in_start_places": true,
+      "existing_start_place_id": "bolshoi",
+      "notes": "Present as LANDMARKS “bolshoi” and START_PLACES “bolshoi”. Only a theatre POI node carries Q138908 in the extract — the building polygon was not matched by QID; verify before using OSM footprint. QA report 038 records the model facade heading inverted (render-only issue).",
+      "existing_coord_delta_m": 16.4,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q138908",
+        "https://ru.wikipedia.org/wiki/Большой_театр",
+        "https://en.wikipedia.org/wiki/Bolshoi_Theatre",
+        "https://www.openstreetmap.org/node/6061084593"
+      ]
+    },
+    {
+      "rank": 12,
+      "id": "center-12-zaryadye",
+      "name_ru": "Парк «Зарядье»",
+      "name_en": "Zaryadye Park",
+      "type": "public park / landscape ensemble",
+      "family": "park",
+      "lat": 55.751,
+      "lon": 37.629,
+      "height_m_approx": null,
+      "height_kind": "not-applicable",
+      "height_text": "n/a — park; no overall building height. Concert Hall (2018) and the cantilevered “floating bridge” are the key built structures",
+      "height_note": "Not a height-bearing object; the bridge geometry is the landmark element.",
+      "architect": "Diller Scofidio + Renfro (lead) with Hargreaves Associates and Citymakers; built 2014–2017",
+      "date": "2014–2017; opened 2017; Concert Hall 2018",
+      "why_recognisable": "13 ha contemporary park on the old Zaryadye slope, with four landscape zones, the glass Concert Hall and a cantilevered “floating bridge” over the Moskva River — the newest large-scale landmark of the centre.",
+      "wikidata_id": "Q19908995",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 1555621
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": true,
+      "existing_start_place_id": "zaryadye",
+      "notes": "Not in LANDMARKS; only START_PLACES “zaryadye” (23.6 m from the Wikidata point). Per AGENTS.md, v1 ownership of Zaryadye Park is in src/world/parks.ts (not audited here); a separate landmark record would need coordination to avoid double geometry.",
+      "existing_coord_delta_m": 23.6,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q19908995",
+        "https://ru.wikipedia.org/wiki/Зарядье_(парк)",
+        "https://en.wikipedia.org/wiki/Zaryadye_Park",
+        "https://www.openstreetmap.org/relation/1555621"
+      ]
+    },
+    {
+      "rank": 13,
+      "id": "center-13-tretyakov",
+      "name_ru": "Государственная Третьяковская галерея",
+      "name_en": "State Tretyakov Gallery",
+      "type": "art museum",
+      "family": "museum",
+      "lat": 55.741389,
+      "lon": 37.620864,
+      "height_m_approx": 15,
+      "height_kind": "derived",
+      "height_text": "≈15 m derived from OSM building:levels=4 (4 × 3.3 m + 2 m roof allowance); facade gables not included; no published overall height found",
+      "height_note": "Derived only, not surveyed.",
+      "architect": "Viktor Vasnetsov (facade design, 1902–1904); museum founded 1856",
+      "date": "founded 1856; facade 1902–1904; building 1906",
+      "why_recognisable": "The ornate Russian-revival “terem” façade by Viktor Vasnetsov on Lavrushinsky Lane, the public face of Russia’s best-known art gallery.",
+      "wikidata_id": "Q183334",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 1907261
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Missing. OSM building:levels=4; building:architecture=pseudo-russian. Sits in Zamoskvorechye, ~1.2 km south of Red Square — at the edge of the “historic centre” scope.",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q183334",
+        "https://ru.wikipedia.org/wiki/Третьяковская_галерея",
+        "https://en.wikipedia.org/wiki/Tretyakov_Gallery",
+        "https://www.openstreetmap.org/relation/1907261"
+      ]
+    },
+    {
+      "rank": 14,
+      "id": "center-14-pashkov-house",
+      "name_ru": "Дом Пашкова (Пашков дом)",
+      "name_en": "Pashkov House",
+      "type": "historic mansion / library",
+      "family": "historic-mansion",
+      "lat": 55.74956207,
+      "lon": 37.60796937,
+      "height_m_approx": 12,
+      "height_kind": "derived",
+      "height_text": "≈12 m derived from OSM building:levels=3 (3 × 3.3 m + 2 m roof allowance); rotunda/belvedere not included; no published overall height found",
+      "height_note": "Derived only, not surveyed.",
+      "architect": "Vasily Bazhenov",
+      "date": "1784–1786",
+      "why_recognisable": "Crisp white neoclassical mansion on a hill above the Kremlin with columned porticoes and a belvedere; one of Moscow’s best-loved Enlightenment silhouettes.",
+      "wikidata_id": "Q949402",
+      "osm": [
+        {
+          "type": "relation",
+          "id": 5969167
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "Missing. OSM building:levels=3. Now part of the Russian State Library complex (Q1048694); do not confuse the two entries.",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q949402",
+        "https://ru.wikipedia.org/wiki/Дом_Пашкова",
+        "https://en.wikipedia.org/wiki/Pashkov_House",
+        "https://www.openstreetmap.org/relation/5969167"
+      ]
+    },
+    {
+      "rank": 15,
+      "id": "center-15-kitay-gorod-wall",
+      "name_ru": "Китайгородская стена (фрагмент в Зарядье)",
+      "name_en": "Kitay-gorod Wall (Zaryadye fragment)",
+      "type": "fortification wall (fragment)",
+      "family": "fortification",
+      "lat": 55.751301,
+      "lon": 37.632544,
+      "height_m_approx": 6,
+      "height_kind": "reported",
+      "height_text": "original wall >6 m (ru.wikipedia), length 2,567 m; surviving fragments vary. Point is the Zaryadye fragment (Wikidata Q117462694)",
+      "height_note": "The 6 m figure is the original wall height from ru.wikipedia, not a survey of the surviving fragment.",
+      "architect": "Petrok Maly (leader of construction), under Elena Glinskaya",
+      "date": "1535–1538; mostly demolished in the 1930s; fragments and reconstructions remain",
+      "why_recognisable": "Low red-brick remnants of the 16th-century Kitay-gorod defensive wall, notably the free-standing fragment in Zaryadye; they anchor the name and outline of the Kitay-Gorod district east of Red Square.",
+      "wikidata_id": "Q117462694",
+      "osm": [
+        {
+          "type": "way",
+          "id": 35552032
+        }
+      ],
+      "present_in_landmarks_ts": false,
+      "existing_landmark_id": null,
+      "existing_landmark_kind": null,
+      "present_in_start_places": false,
+      "existing_start_place_id": null,
+      "notes": "the PBF has 11 “Китайгородская стена” ways",
+      "existing_coord_delta_m": null,
+      "source_urls": [
+        "https://www.wikidata.org/wiki/Q117462694",
+        "https://ru.wikipedia.org/wiki/Китайгородская_стена",
+        "https://www.openstreetmap.org/way/35552032"
+      ]
+    }
+  ],
+  "reserve_candidates": [
+    {
+      "name_ru": "Колокольня Ивана Великого",
+      "name_en": "Ivan the Great Bell Tower",
+      "note": "81 m white bell tower inside the Kremlin (ru.wikipedia; Wikidata P2048=81 m); tallest Kremlin structure, visible above the walls. 1505–1508, Bon Fryazin; upper tier 1600.",
+      "wikidata_id": "Q957441",
+      "osm": "relation/1359281",
+      "height_m_approx": 81,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Манеж",
+      "name_en": "Moscow Manege",
+      "note": "1817, Osip Bove / Augustin de Betancourt; 166 × 44 m hall; ru.wikipedia says 20 m high, OSM height=24 m; OSM relation 3062892. Adjacent to the Kremlin and Alexander Garden.",
+      "wikidata_id": "Q1889165",
+      "osm": "relation/3062892",
+      "height_m_approx": 20,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Большой Кремлёвский дворец",
+      "name_en": "Grand Kremlin Palace",
+      "note": "1838–1849, Konstantin Thon; 47 m, 125 m long (ru.wikipedia); OSM relation 225033; within the Kremlin hull.",
+      "wikidata_id": "Q1370087",
+      "osm": "relation/225033",
+      "height_m_approx": 47,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "ЦУМ",
+      "name_en": "TsUM",
+      "note": "1908, Roman Klein; neo-gothic department store at Petrovka/Teatralnaya Ploshchad; OSM building:levels=7 (height derived only); OSM relation 2669485.",
+      "wikidata_id": "Q2020019",
+      "osm": "relation/2669485",
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Метрополь",
+      "name_en": "Hotel Metropol",
+      "note": "1899–1905; William Walcot, Lev Kekushev, Nikolai Shevyakov and others; Art Nouveau hotel facing Teatralny Proyezd; OSM building:levels=5 (height derived only); OSM relation 85761. Wikidata lists two coordinate values (55.758333,37.621389 and 55.758768,37.621203) — use the former for now.",
+      "wikidata_id": "Q2034313",
+      "osm": "relation/85761",
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Успенский собор",
+      "name_en": "Dormition Cathedral",
+      "note": "1475–1479, Aristotile Fioravanti; the Kremlin’s principal cathedral; OSM relation 3028585, Wikidata Q748910.",
+      "wikidata_id": "Q748910",
+      "osm": "relation/3028585",
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Оружейная палата",
+      "name_en": "Kremlin Armoury",
+      "note": "1806 / 1851, Konstantin Thon; museum on the Kremlin’s southwestern side; OSM relation 1359335; Wikidata Q1304121.",
+      "wikidata_id": "Q1304121",
+      "osm": "relation/1359335",
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Третьяковский проезд",
+      "name_en": "Tretyakovsky Proyezd",
+      "note": "Drawn by Alexander Kaminsky for the Tretyakov brothers (1870s); short ornate lane between Kitay-Gorod and Theatre Square; OSM way 30639327 and Wikidata Q4462722.",
+      "wikidata_id": "Q4462722",
+      "osm": "way/30639327",
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Государственный музей изобразительных искусств имени А. С. Пушкина",
+      "name_en": "Pushkin Museum of Fine Arts",
+      "note": "1898–1912, Roman Klein; Volkhonka; OSM relation 2421978; Wikidata Q4872.",
+      "wikidata_id": "Q4872",
+      "osm": "relation/2421978",
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    },
+    {
+      "name_ru": "Здание органов госбезопасности на Лубянке",
+      "name_en": "Lubyanka Building",
+      "note": "Historic Lubyanka Square building (former insurance society; rebuilt for the Soviet security services). Wikidata P84 lists Alexander Ivanov and Alexey Shchusev; Q646334; no OSM object matched by QID in the local extract.",
+      "wikidata_id": "Q646334",
+      "osm": null,
+      "height_m_approx": null,
+      "present_in_landmarks_ts": false
+    }
+  ],
+  "gaps_and_caveats": [
+    "9 of 15 candidates are not in LANDMARKS: Spasskaya Tower, Red Square, Lenin’s Mausoleum, Kazan Cathedral, Resurrection Gate, Zaryadye Park, Tretyakov Gallery, Pashkov House, Kitay-gorod Wall.",
+    "Red Square and Zaryadye Park exist only as START_PLACES entries (not LANDMARKS); both are large-area/open-space anchors rather than mesh targets.",
+    "Spasskaya Tower is already represented inside the kremlin model (QA report 038 screenshot) but has no standalone record or exclusion circle; treat as a distinct tower/clock target only if the kremlin model is not reused.",
+    "Height evidence is uneven. St Basil’s has conflicting values (47.5 vs >60 vs 67 m). Five buildings use an explicitly labelled derived estimate from OSM building:levels (GUM, Historical Museum, Kazan Cathedral, Tretyakov Gallery, Pashkov House); Resurrection Gate has no height found; Red Square and Zaryadye are not applicable.",
+    "OSM object ids come from the 2026-12-19 BBBike extract; two Saint Basil relations and two Spasskaya objects share the same QID. Bolshoi has only a POI node for Q138908 — no building polygon matched by the QID scan.",
+    "Coordinates are Wikidata points (centres/POIs). Existing landmark coordinates differ from them by 4.5–37.2 m (present landmarks) and 68.0 m (Red Square start point). These are identity checks, not an accuracy audit of the render placement.",
+    "No field/visual verification was performed in this task: graphics are frozen during Phase 0A. No source or geometry files were modified."
+  ]
+}

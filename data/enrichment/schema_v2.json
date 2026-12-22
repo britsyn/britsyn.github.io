@@ -1,0 +1,1031 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:bike-moscow:schema:enrichment:v2.0.0",
+  "title": "BIKE MOSCOW 2.0 building enrichment schema v2",
+  "description": "Versioned per-building enrichment profile and per-tile export layout for BIKE MOSCOW 2.0 Phase 0A (D18). Design artifact only: no export data exists yet. Defines ProfileDocument, TileDocument and ManifestDocument. Companion: docs/data/ENRICHMENT_SCHEMA_V2.md.",
+  "schemaVersion": "2.0.0",
+  "dataVersionPattern": "YYYY-MM-DD.N",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ProfileDocument"
+    },
+    {
+      "$ref": "#/$defs/TileDocument"
+    },
+    {
+      "$ref": "#/$defs/ManifestDocument"
+    }
+  ],
+  "$defs": {
+    "EvidenceClass": {
+      "type": "string",
+      "enum": [
+        "measured",
+        "source-reported",
+        "derived",
+        "inferred",
+        "fictional"
+      ],
+      "description": "Evidence class of a value. Factual profile fields may use only measured, source-reported or derived. inferred is reserved for proposals; fictional is reserved for decorative values and is not allowed in an enrichment profile."
+    },
+    "Confidence": {
+      "type": "string",
+      "enum": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "SourceId": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]{1,31}$",
+      "description": "Key in the source register (data/enrichment/source_register.json, D19). Recommended keys: osm, overture, mos_open, gosuslugi, mingkh, wikidata, wikimedia, series_catalogue, arch_features, manual_review. Source versions and dates live in the export manifest."
+    },
+    "SourceList": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/SourceId"
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "description": "Source tags for every non-null factual field of this record (union of prov[*].s)."
+    },
+    "TileKey": {
+      "type": "string",
+      "pattern": "^-?[0-9]+_-?[0-9]+$",
+      "examples": [
+        "-2_2"
+      ]
+    },
+    "Sha256": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "IsoDate": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "IsoDateTime": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "MethodCode": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.:+-]{2,63}$",
+      "description": "Stable extraction/derivation method code, e.g. osm.tag:height, osm.start_date.decade_start, derive.archetype.start_date, d11.series.resolve, d05.addr.normalize."
+    },
+    "DataVersion": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}\\.[0-9]+$",
+      "examples": [
+        "2026-12-22.1"
+      ]
+    },
+    "SchemaVersion": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "examples": [
+        "2.0.0"
+      ]
+    },
+    "BuildingId": {
+      "description": "Stable building id. OSM building area: the v1 seed key 'bld:{w|r}:{osm_id}:{ring}'. w = way (ring is always 0); r = relation, ring is the 0-based outer-ring index in osmium's deterministic outer_rings() order; required only when the relation has more than one outer ring. Reserved future forms: 'ovt:<GERS uuid>' for an Overture-only building; 'ext:<source>:<id>' for another approved source. Geometry hashes are never ids.",
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^bld:(w|r):[0-9]+:[0-9]+$"
+        },
+        {
+          "type": "string",
+          "pattern": "^ovt:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "type": "string",
+          "pattern": "^ext:[a-z][a-z0-9_-]*:[A-Za-z0-9_.:~-]+$"
+        }
+      ]
+    },
+    "GeomHash": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{12}$",
+      "description": "Alignment fingerprint (not identity): first 12 hex chars of SHA-256 of the v1 tile record's outer ring p, formatted one coordinate pair per line as 'x.y,z.y' (one decimal, comma separated, newline joined), UTF-8. Used by the exporter/validator to confirm items[i] still corresponds to base.buildings[i]. Example: tile -2_2 building[143] -> fdc0d93c7649."
+    },
+    "AlternativeEvidence": {
+      "type": "object",
+      "required": [
+        "s",
+        "id",
+        "v",
+        "m",
+        "e"
+      ],
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/SourceId"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "d": {
+          "$ref": "#/$defs/IsoDate"
+        },
+        "v": {
+          "description": "Competing value as read (JSON scalar or normalized value)."
+        },
+        "m": {
+          "$ref": "#/$defs/MethodCode"
+        },
+        "e": {
+          "$ref": "#/$defs/EvidenceClass"
+        },
+        "c": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "basis": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "FieldProvenance": {
+      "type": "object",
+      "required": [
+        "s",
+        "id",
+        "d",
+        "m",
+        "e",
+        "c"
+      ],
+      "properties": {
+        "s": {
+          "$ref": "#/$defs/SourceId"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source record id, e.g. 'way/76633316' or 'way/76633316#0', Overture GERS id, or a composite key from the source."
+        },
+        "d": {
+          "$ref": "#/$defs/IsoDate",
+          "description": "Snapshot date of the source record (not the export date)."
+        },
+        "m": {
+          "$ref": "#/$defs/MethodCode"
+        },
+        "e": {
+          "type": "string",
+          "enum": [
+            "measured",
+            "source-reported",
+            "derived"
+          ],
+          "description": "Only factual evidence classes may appear in prov. inferred belongs to proposals, fictional is never a building fact."
+        },
+        "c": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "raw": {
+          "description": "Original value before normalization (verbatim scalar/list/object; optional)."
+        },
+        "basis": {
+          "type": "string",
+          "description": "Short human-readable reason for the confidence grade."
+        },
+        "alt": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AlternativeEvidence"
+          },
+          "description": "Competing evidence considered and not chosen; also used for unresolved conflicts."
+        }
+      }
+    },
+    "Address": {
+      "type": "object",
+      "required": [
+        "quality"
+      ],
+      "properties": {
+        "norm": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Canonical address string from D05 normalizer (data/enrichment/ADDRESS_NORMALIZATION). Illustrative form in docs: 'г. Москва, ул. Остоженка, д. 51, стр. 1'."
+        },
+        "key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "D05 conservative match key. Opaque to this schema; an absent/unparsed address has key null."
+        },
+        "quality": {
+          "type": "string",
+          "enum": [
+            "complete",
+            "partial",
+            "unparsed",
+            "missing"
+          ]
+        },
+        "city": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "street": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Normalized street name (e.g. 'улица Остоженка'), not an abbreviation."
+        },
+        "house": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "corpus": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "корпус number, normalized digits (without the word)."
+        },
+        "stroenie": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "строение number, normalized."
+        },
+        "litera": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "литера, normalized."
+        },
+        "vladenie": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "владение number, normalized."
+        },
+        "raw": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": "Verbatim OSM addr:* tags that were the input, e.g. {'addr:street':'улица Остоженка','addr:housenumber':'51 с1'}."
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Optional source note that affects address confidence (e.g. an OSM note about a differing address plate)."
+        },
+        "normVersion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "D05 normalizer version used to produce norm/key/components."
+        }
+      }
+    },
+    "ProposalBase": {
+      "type": "object",
+      "required": [
+        "confidence",
+        "rule"
+      ],
+      "properties": {
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Stable rule id from the series/architecture catalogue."
+        },
+        "basis": {
+          "type": "string",
+          "description": "Human-readable evidence basis; no pseudo-facts."
+        }
+      }
+    },
+    "BalconiesProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProposalBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "balcony",
+                "loggia",
+                "mixed",
+                "none",
+                "unknown"
+              ]
+            },
+            "count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "countPerFacade": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "EntrancesProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProposalBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "count"
+          ],
+          "properties": {
+            "count": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "perSection": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "type": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "enum": [
+                "porch",
+                "vestibule",
+                "arch",
+                "mixed",
+                null
+              ]
+            },
+            "sections": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      ]
+    },
+    "GeneratorProposal": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProposalBase"
+        },
+        {
+          "type": "object",
+          "required": [
+            "key"
+          ],
+          "properties": {
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Proposed generator/series-style key, e.g. 'khrushchyovka_panel' or 'series:II-18-01'. Resolved against the series catalogue (D10) and architecture features (D15)."
+            },
+            "variant": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "Proposals": {
+      "type": "object",
+      "required": [
+        "evidence"
+      ],
+      "properties": {
+        "evidence": {
+          "const": "inferred",
+          "description": "Every proposal is inferred, not a surveyed fact. It never populates a factual field or prov entry."
+        },
+        "archetype": {
+          "$ref": "#/$defs/GeneratorProposal"
+        },
+        "balconies": {
+          "$ref": "#/$defs/BalconiesProposal"
+        },
+        "entrances": {
+          "$ref": "#/$defs/EntrancesProposal"
+        },
+        "generator": {
+          "$ref": "#/$defs/GeneratorProposal"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ColourTokens": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([a-z][a-z0-9_ -]*|#[0-9a-f]{6})$"
+          },
+          "minItems": 1,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "One or more canonical facade/roof colour tokens (lower-case labels or #rrggbb). Multi-valued OSM tags are kept as a list; do not silently pick one. Null when absent."
+    },
+    "ProfileBody": {
+      "type": "object",
+      "properties": {
+        "addr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Address"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "year": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1000,
+          "maximum": 2200,
+          "description": "Earliest certain construction year (decade/range start). Never guess; see yearText."
+        },
+        "yearRange": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              },
+              "minItems": 2,
+              "maxItems": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "yearText": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verbatim start_date text (e.g. '1820s', '1829..1831')."
+        },
+        "series": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Exact normalized series designator from D11 (e.g. 'II-18-01'); subseries are never collapsed."
+        },
+        "family": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Canonical series family from D11 (e.g. 'II-18'). Not a period label."
+        },
+        "seriesRaw": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Verbatim design:ref / architecture series evidence."
+        },
+        "archetype": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "pre_revolutionary",
+            "stalinist",
+            "khrushchyovka",
+            "brezhnevka",
+            "late_soviet",
+            "modern_residential",
+            "commercial",
+            "industrial",
+            "religious",
+            "civic",
+            "other",
+            null
+          ],
+          "description": "Derived period/typology class for generation. Null when not supported."
+        },
+        "floors": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 300,
+          "description": "Above-ground storeys as reported. Fractional OSM values (0.5 etc.) are preserved, not rounded."
+        },
+        "floorsRaw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "height": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0,
+          "maximum": 1000,
+          "description": "Height in metres as reported/measured. Null means unknown; renderer fallback is NOT written here."
+        },
+        "heightRaw": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "minHeight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "roofHeight": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "roofLevels": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "material": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Normalized facade/wall material code; broad taxonomy; raw is in prov[basis]/prov.raw."
+        },
+        "colour": {
+          "$ref": "#/$defs/ColourTokens"
+        },
+        "roofShape": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roofMaterial": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "roofColour": {
+          "$ref": "#/$defs/ColourTokens"
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "use": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "OSM building=* use value, normalized lower-case, e.g. 'office', 'apartments', 'yes'. Not the broader architectural archetype."
+        },
+        "flags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_.:-]{0,63}$"
+          },
+          "uniqueItems": true,
+          "description": "QA flags, e.g. 'building_part', 'multi_outer', 'holes', 'osm_relation', 'addr_note', 'reviewed'."
+        },
+        "prov": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "addr",
+              "year",
+              "series",
+              "family",
+              "archetype",
+              "floors",
+              "height",
+              "minHeight",
+              "roofHeight",
+              "roofLevels",
+              "material",
+              "colour",
+              "roofShape",
+              "roofMaterial",
+              "roofColour",
+              "name",
+              "use"
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldProvenance"
+          },
+          "description": "Field name -> provenance. Must contain exactly the non-null factual fields of this record; each prov key must correspond to a non-null field."
+        },
+        "proposals": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Proposals"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "TileRef": {
+      "type": "object",
+      "required": [
+        "tx",
+        "tz",
+        "i"
+      ],
+      "properties": {
+        "tx": {
+          "type": "integer"
+        },
+        "tz": {
+          "type": "integer"
+        },
+        "i": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Index into that v1 tile's buildings array."
+        }
+      }
+    },
+    "ProfileDocument": {
+      "title": "BuildingProfile",
+      "description": "Full offline row of the v2 enrichment master (data/enrichment/profile_v2.jsonl; planned).",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProfileBody"
+        },
+        {
+          "type": "object",
+          "required": [
+            "schema",
+            "v",
+            "bid",
+            "gh",
+            "src",
+            "tile",
+            "prov"
+          ],
+          "properties": {
+            "schema": {
+              "const": "bm-enrichment.profile/2.0"
+            },
+            "v": {
+              "const": 2
+            },
+            "bid": {
+              "$ref": "#/$defs/BuildingId"
+            },
+            "gh": {
+              "$ref": "#/$defs/GeomHash"
+            },
+            "src": {
+              "$ref": "#/$defs/SourceList"
+            },
+            "tile": {
+              "$ref": "#/$defs/TileRef"
+            },
+            "tiles": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/TileKey"
+              },
+              "description": "Optional: every tile this footprint touches."
+            }
+          }
+        }
+      ]
+    },
+    "TileItem": {
+      "title": "TileBuildingItem",
+      "description": "One item per base tile building record; items[i] describes base.buildings[i].",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ProfileBody"
+        },
+        {
+          "type": "object",
+          "required": [
+            "bid",
+            "gh",
+            "src"
+          ],
+          "properties": {
+            "bid": {
+              "$ref": "#/$defs/BuildingId"
+            },
+            "gh": {
+              "$ref": "#/$defs/GeomHash"
+            },
+            "src": {
+              "$ref": "#/$defs/SourceList"
+            }
+          }
+        }
+      ]
+    },
+    "BaseTileRef": {
+      "type": "object",
+      "required": [
+        "v",
+        "sha256",
+        "buildings"
+      ],
+      "properties": {
+        "v": {
+          "const": 1
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256",
+          "description": "SHA-256 of the raw public/world/tiles/<tx>_<tz>.json bytes this export was built against."
+        },
+        "buildings": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "TileDocument": {
+      "title": "TileEnrichmentExport",
+      "description": "Per-tile compact enrichment export (planned path data/enrichment/export/v2/tiles/<tx>_<tz>.json). items is dense and index-aligned with the v1 tile's buildings array.",
+      "type": "object",
+      "required": [
+        "schema",
+        "v",
+        "tx",
+        "tz",
+        "dataVersion",
+        "base",
+        "items"
+      ],
+      "properties": {
+        "schema": {
+          "const": "bm-enrichment.tile/2.0"
+        },
+        "v": {
+          "const": 2
+        },
+        "tx": {
+          "type": "integer"
+        },
+        "tz": {
+          "type": "integer"
+        },
+        "dataVersion": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "base": {
+          "$ref": "#/$defs/BaseTileRef"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TileItem"
+          }
+        }
+      },
+      "x-invariants": [
+        "items.length == base.buildings",
+        "items[i].gh == geomHash(base.buildings[i].p)",
+        "items[i].bid is the stable id of the source building for base.buildings[i]"
+      ]
+    },
+    "SourceVersion": {
+      "type": "object",
+      "required": [
+        "snapshot"
+      ],
+      "properties": {
+        "snapshot": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source snapshot date (YYYY-MM-DD) or timestamp when no date exists."
+        },
+        "url": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "licence": {
+          "type": "string"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "ManifestTileEntry": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "bytes",
+        "buildings"
+      ],
+      "properties": {
+        "sha256": {
+          "$ref": "#/$defs/Sha256"
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "buildings": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "== base tile buildings count (len(items))."
+        },
+        "enriched": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Items with at least one non-null factual field."
+        }
+      }
+    },
+    "ManifestDocument": {
+      "title": "EnrichmentManifest",
+      "description": "Index of a complete staged export (planned path data/enrichment/export/v2/manifest.json; published only after D20 PASS).",
+      "type": "object",
+      "required": [
+        "schema",
+        "v",
+        "schemaVersion",
+        "dataVersion",
+        "generatedAt",
+        "base",
+        "sources",
+        "tiles"
+      ],
+      "properties": {
+        "schema": {
+          "const": "bm-enrichment.manifest/2.0"
+        },
+        "v": {
+          "const": 2
+        },
+        "schemaVersion": {
+          "$ref": "#/$defs/SchemaVersion"
+        },
+        "dataVersion": {
+          "$ref": "#/$defs/DataVersion"
+        },
+        "generatedAt": {
+          "$ref": "#/$defs/IsoDateTime"
+        },
+        "pipeline": {
+          "type": "string"
+        },
+        "base": {
+          "type": "object",
+          "required": [
+            "worldManifestSha256",
+            "tileSize"
+          ],
+          "properties": {
+            "worldManifestSha256": {
+              "$ref": "#/$defs/Sha256"
+            },
+            "tileSize": {
+              "const": 1024
+            },
+            "tileCount": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/SourceVersion"
+          },
+          "minProperties": 1
+        },
+        "tiles": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/ManifestTileEntry"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "Measured export totals only; never hand-filled."
+        },
+        "hash": {
+          "type": "object",
+          "properties": {
+            "algorithm": {
+              "const": "sha256"
+            },
+            "value": {
+              "$ref": "#/$defs/Sha256"
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-rules": [
+    "v1 tile files under public/world/tiles/ are immutable and are never edited by enrichment.",
+    "For a TileDocument: items.length == base.buildings, and items[i] describes base.buildings[i]; items[i].gh == geomHash(base.buildings[i].p).",
+    "For every non-null primary field F (addr, year, series, family, archetype, floors, height, minHeight, roofHeight, roofLevels, material, colour, roofShape, roofMaterial, roofColour, name, use), prov[F] MUST exist. For every key in prov the corresponding field MUST be non-null. Auxiliary fields yearText, yearRange, seriesRaw, floorsRaw and heightRaw inherit the provenance of their primary field and MUST NOT have prov entries.",
+    "prov.*.e is one of measured | source-reported | derived. inferred values exist only inside proposals (which carry proposals.evidence == 'inferred'). fictional values are never exported as building facts.",
+    "When sources conflict, keep the stronger evidence class (measured > source-reported > derived); record the losing value in prov[F].alt; do not average or silently overwrite.",
+    "Null means unknown. The renderer falls back to the v1 tile (h, s) or a deterministic procedural default; that fallback is never written into a factual field.",
+    "bid is stable and is not derived from geometry or output order. gh is only an alignment fingerprint.",
+    "A building spanning tiles keeps one bid; every tile entry for it repeats its facts and prov; join by bid.",
+    "DataVersion pins the whole export. Any schema-affecting change increments schemaVersion (major = breaking, minor = additive, patch = editorial).",
+    "Source ids must resolve in data/enrichment/source_register.json (D19). Source snapshot dates go in prov.d and manifest.sources.",
+    "This file is a schema, not evidence: no count in documentation may be inferred from it."
+  ]
+}
