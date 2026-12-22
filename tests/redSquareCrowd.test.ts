@@ -16,7 +16,7 @@ test('Red Square crowd stands and walks only on the square polygon', () => {
   for (const idle of plan.idles) {
     assert.equal(pointInRing(idle.x, idle.z, RED_SQUARE_POLYGON), true, `idle outside square at ${idle.x},${idle.z}`);
     const d = Math.hypot(idle.x - RED_SQUARE_START[0], idle.z - RED_SQUARE_START[1]);
-    assert.ok(d >= 4.5, 'idle visitor too close to the hero start: ' + d.toFixed(2));
+    assert.ok(d >= 6.4, 'idle visitor too close to the hero start: ' + d.toFixed(2));
   }
   for (const w of plan.walkers) {
     for (const p of w.pts) assert.equal(pointInRing(p[0], p[1], RED_SQUARE_POLYGON), true, `route point outside square: ${p}`);

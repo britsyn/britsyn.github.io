@@ -1,4 +1,6 @@
 import type { RawTile, Vec2 } from '../types';
+import { START_PLACES } from '../data/landmarks';
+import { latLonToWorld } from '../geo/coords';
 
 /**
  * Deterministic Red Square crowd plan (visual-only).
@@ -25,12 +27,13 @@ export const RED_SQUARE_POLYGON: Vec2[] = [
   [303.20, 237.58], [310.73, 241.90], [318.47, 239.28], [316.31, 242.63], [322.28, 253.93],
 ];
 
-/** Curated hero start position (START_PLACES red-square, world x/z). */
-export const RED_SQUARE_START: Vec2 = [171.57, 181.92];
+/** Curated hero start position, derived from START_PLACES red-square (single source of truth). */
+const RED_SQUARE_START_PLACE = START_PLACES.find(p => p.id === 'red-square')!;
+export const RED_SQUARE_START: Vec2 = latLonToWorld(RED_SQUARE_START_PLACE.lat, RED_SQUARE_START_PLACE.lon);
 /** Hero start heading (degrees, 0 = north / -Z): the default camera looks SE down the square. */
-export const RED_SQUARE_START_HEADING_DEG = 128;
+export const RED_SQUARE_START_HEADING_DEG = RED_SQUARE_START_PLACE.heading || 128;
 const START_FORWARD: Vec2 = [Math.sin(RED_SQUARE_START_HEADING_DEG * Math.PI / 180), -Math.cos(RED_SQUARE_START_HEADING_DEG * Math.PI / 180)];
-const START_CLEAR_RADIUS = 5.5;
+const START_CLEAR_RADIUS = 6.5;
 const START_VIEW_LENGTH = 18;
 const START_VIEW_HALF_WIDTH = 3.4;
 
