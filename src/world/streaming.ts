@@ -12,6 +12,7 @@ import { buildStreetLabels, disposeStreetLabels } from './streetLabels';
 import { buildRedSquarePaving } from './redSquare';
 import { buildRedSquareProps, disposeRedSquareProps } from './redSquareProps';
 import { applyLandmarkPhotoMaterials } from '../render/landmarkMaterials';
+import { buildLandmarkFoundation } from './landmarkFoundation';
 import { buildRedSquareNecropolis } from './redSquareNecropolis';
 
 export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; props?: THREE.Group; furnitureStats?: Record<string, number>; }
@@ -20,9 +21,16 @@ export interface WorldStats { loaded: number; pending: number; queued: number; b
 interface QueueTask { key: string; tx: number; tz: number; resolve: (t: LoadedTile | null) => void; }
 
 /**
- * Grounded base Y for a landmark: minimum rendered ground-mesh height sampled over its rotated
- * footprint corners/edge midpoints (fallback 8 m radius) minus 0.08 m, so the base sits just
- * under the lowest surrounding ground and never floats on slopes or bare terrain.
+ * Grounded base Y for a landmark on the rendered ground mesh.
+ *
+ * Small footprints are fitted to the lowest ground under their rotated footprint
+ * (`minH - 0.08`) so no corner floats. Large footprints that straddle big slopes
+ * (the Kremlin hill, the river embankments) must NOT be sunk to their lowest
+ * corner: doing so buried the 700 m Kremlin model ~22 m below Red Square. The
+ * base is therefore clamped to within 0.75 m of the anchor ground at the model
+ * origin (and never above 0.15 m under it); any remaining downhill gap is closed
+ * by the terrain-following foundation skirt in landmarkFoundation.ts (or, for the
+ * Kremlin, by the terrain-conforming wall modules).
  */
 export function landmarkBaseY(
   terrain: TerrainSampler, wx: number, wz: number,
@@ -155,8 +163,23 @@ export class WorldStream {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
         applyLandmarkPhotoMaterials(m);
         const [wx, wz] = latLonToWorld(landmark.lat, landmark.lon);
-        m.position.set(wx - tx * TILE_SIZE, landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, landmark.heading || 0, landmark.scale || 1, m.userData.followTerrain === true), wz - tz * TILE_SIZE);
+        const baseY = landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, landmark.heading || 0, landmark.scale || 1, m.userData.followTerrain === true);
+        // Terrain-following stone plinth for flat-podium models on slopes. The Kremlin
+        // perimeter gets dedicated terrain-conforming walls instead (bike-10).
+        // On Red Square and other flat sites the skirt collapses to zero height.
+        let foundation: THREE.Mesh | null = null;
+        if (landmark.kind !== 'kremlin') {
+          try {
+            foundation = buildLandmarkFoundation(m, {
+              terrain: this.terrain, wx, wz, placeY: baseY,
+              heading: landmark.heading || 0, tileOx: tx * TILE_SIZE, tileOz: tz * TILE_SIZE,
+              name: landmark.id,
+            });
+          } catch (err) { console.warn('landmark foundation failed', landmark.id, err); }
+        }
+        m.position.set(wx - tx * TILE_SIZE, baseY, wz - tz * TILE_SIZE);
         m.rotation.y = landmark.heading || 0; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
+        if (foundation) built.group.add(foundation);
       } catch (err) { console.warn('landmark failed', landmark.id, err); this.errors.push('landmark ' + landmark.id + ': ' + String(err)); }
     }
     const tile: LoadedTile = { key, tx, tz, group: built.group, data, stats: built.stats, loadedAt: performance.now(), furniture, labels, props, furnitureStats: furniture?.userData.streetFurniture };
