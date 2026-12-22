@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, pointInExclusionBox } from '../src/data/landmarks';
+import { latLonToWorld } from '../src/geo/coords';
+
+const gum = LANDMARKS.find(l => l.id === 'gum')!;
+const hist = LANDMARKS.find(l => l.id === 'history-museum')!;
+
+test('GUM landmark long axis aligns with the OSM footprint (42 deg from +x)', () => {
+  // Three.js rotation.y = theta maps local +x to (cos theta, -sin theta) in (x, z).
+  const axisAngleDeg = -gum.heading * 180 / Math.PI;
+  assert.ok(Math.abs(axisAngleDeg - 42) < 0.6, `GUM axis ${axisAngleDeg.toFixed(2)} deg, expected ~42`);
+  // Local +z (detailed shop arcade) maps to (sin theta, cos theta) = SW, facing Red Square.
+  const facadeX = Math.sin(gum.heading), facadeZ = Math.cos(gum.heading);
+  assert.ok(facadeX < -0.6 && facadeZ > 0.6, `GUM facade normal should point SW, got (${facadeX.toFixed(2)}, ${facadeZ.toFixed(2)})`);
+});
+
+test('GUM landmark sits on its OSM footprint (centroid ~237, 143) with facade on the square edge', () => {
+  const [x, z] = latLonToWorld(gum.lat, gum.lon);
+  assert.ok(Math.hypot(x - 237, z - 143) < 3, `GUM centre (${x.toFixed(1)}, ${z.toFixed(1)})`);
+  // SW facade offset from the origin by local +z depth (~20 m): should land near OSM SW line midpoint (222,152).
+  const fx = x + 20 * Math.sin(gum.heading), fz = z + 20 * Math.cos(gum.heading);
+  assert.ok(Math.hypot(fx - 222, fz - 152.5) < 12, `GUM facade midpoint (${fx.toFixed(1)}, ${fz.toFixed(1)})`);
+});
+
+test('Historical Museum front faces Red Square (SE) and sits on its OSM footprint', () => {
+  const frontX = Math.sin(hist.heading), frontZ = Math.cos(hist.heading);
+  assert.ok(frontX > 0.6 && frontZ > 0.5, `front should face SE, got (${frontX.toFixed(2)}, ${frontZ.toFixed(2)})`);
+  const [x, z] = latLonToWorld(hist.lat, hist.lon);
+  assert.ok(x > 45 && x < 70 && z > 55 && z < 85, `history origin (${x.toFixed(1)}, ${z.toFixed(1)})`);
+});
+
+test('GUM exclusion box hides the OSM GUM centroid but not neighbouring buildings', () => {
+  assert.equal(EXCLUSION_BOXES.length >= 2, true);
+  // OSM ГУМ polygon centroid.
+  assert.equal(isLandmarkExcluded(237, 143), true);
+  // Real neighbouring buildings previously erased by the 155 m circle.
+  assert.equal(isLandmarkExcluded(280, 20), false, 'Никольский Пассаж must stay');
+  assert.equal(isLandmarkExcluded(358, 13), false, 'Собор Богоявления must stay');
+  assert.equal(isLandmarkExcluded(350, 112), false, 'neighbouring building must stay');
+  assert.equal(isLandmarkExcluded(313, 66), false, 'neighbouring building must stay');
+  // OSM Lenin Mausoleum, Lobnoye Mesto and Historical Museum stay hidden under their boxes.
+  assert.equal(isLandmarkExcluded(162, 225), true);
+  assert.equal(isLandmarkExcluded(325, 288), true);
+  assert.equal(isLandmarkExcluded(48, 68), true);
+  // Stray 4 m style-5 boxes along the Kremlin wall are excluded.
+  assert.equal(isLandmarkExcluded(106, 185), true);
+  assert.equal(isLandmarkExcluded(210, 274), true);
+  // Real neighbouring buildings that the old History circle erased must stay.
+  assert.equal(isLandmarkExcluded(121, 31), false, 'Казанский собор must stay until north module replaces it');
+  assert.equal(isLandmarkExcluded(49, 13), false, 'Воскресенские ворота must stay until north module replaces them');
+  assert.equal(isLandmarkExcluded(86, 13), false, 'building at (86,13) must stay');
+  // Middle Trading Rows remain OSM-built.
+  assert.equal(isLandmarkExcluded(415, 276), false);
+});
+
+test('exclusion box check is rotation-correct at the GUM footprint corners', () => {
+  const b = EXCLUSION_BOXES[0];
+  assert.equal(pointInExclusionBox(b.cx, b.cz, b), true);
+  const c = Math.cos(b.ang), s = Math.sin(b.ang);
+  assert.equal(pointInExclusionBox(b.cx + (b.halfU - 1) * c, b.cz + (b.halfU - 1) * s, b), true);
+  assert.equal(pointInExclusionBox(b.cx + (b.halfU + 5) * c, b.cz + (b.halfU + 5) * s, b), false);
+});
