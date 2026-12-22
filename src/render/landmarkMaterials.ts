@@ -178,13 +178,52 @@ function specForMaterialName(name: string): Spec | undefined {
   return undefined;
 }
 
+/**
+ * Dedicated-module materials that share the landmark photo maps.
+ * `gum_stucco` (src/world/redSquareGum.ts) uses metre-scaled box UVs with a
+ * 4 m tile, so the aged plaster maps drop straight in (repeat 1/4.2) while
+ * its custom glass/shop/roof canvas textures stay untouched.
+ */
+function modulePhotoMaterialFor(src: THREE.MeshStandardMaterial, name: string): THREE.MeshStandardMaterial | null {
+  if (name !== 'gum_stucco') return null;
+  const tex = loadSet('stucco');
+  const tiled = (t: THREE.Texture): THREE.Texture => {
+    const c = t.clone();
+    c.wrapS = THREE.RepeatWrapping; c.wrapT = THREE.RepeatWrapping;
+    c.repeat.set(1 / 4.2, 1 / 4.2);
+    c.needsUpdate = true;
+    return c;
+  };
+  const mat = new THREE.MeshStandardMaterial({
+    name,
+    color: new THREE.Color(0xe6d5ac),
+    map: tiled(tex.diff),
+    normalMap: tex.nor ? tiled(tex.nor) : null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: tex.arm ? tiled(tex.arm) : null,
+    roughness: 1.0,
+    metalness: 0,
+    side: src.side,
+  });
+  mat.shadowSide = src.shadowSide;
+  mat.dithering = true;
+  return mat;
+}
+
 function photoMaterialFor(src: THREE.Material): THREE.MeshStandardMaterial | null {
   const name = src.name || '';
+if (!(src instanceof THREE.MeshStandardMaterial)) return null;
+  if (name === 'gum_stucco') {
+    const cachedModule = photoMaterials.get(name);
+    if (cachedModule) return cachedModule;
+    const moduleMat = modulePhotoMaterialFor(src, name);
+    if (moduleMat) { photoMaterials.set(name, moduleMat); return moduleMat; }
+    return null;
+  }
   const spec = specForMaterialName(name);
   if (!spec) return null;
   const cached = photoMaterials.get(name);
   if (cached) return cached;
-  if (!(src instanceof THREE.MeshStandardMaterial)) return null;
 
   const tex = loadSet(spec.tex);
   const tint = spec.fixedTint !== undefined
@@ -250,9 +289,9 @@ export function applyLandmarkPhotoMaterials(group: THREE.Group): number {
     if (!mesh.isMesh || !mesh.material || Array.isArray(mesh.material)) return;
     const mat = photoMaterialFor(mesh.material);
     if (!mat) return;
-    const spec = specForMaterialName(mesh.material.name || '');
-    if (!spec) return;
-    if (mesh.geometry && !mesh.geometry.userData.photoUV) {
+    const matName = mesh.material.name || '';
+    const spec = specForMaterialName(matName);
+    if (spec && mesh.geometry && !mesh.geometry.userData.photoUV) {
       applyBoxUVs(mesh.geometry, spec.tile);
       mesh.geometry.userData.photoUV = true;
     }
