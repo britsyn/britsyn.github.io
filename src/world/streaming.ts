@@ -11,6 +11,7 @@ import { buildStreetFurniture, disposeStreetFurniture } from './streetFurniture'
 import { buildStreetLabels, disposeStreetLabels } from './streetLabels';
 import { buildRedSquarePaving } from './redSquare';
 import { buildRedSquareProps, disposeRedSquareProps } from './redSquareProps';
+import { applyLandmarkPhotoMaterials } from '../render/landmarkMaterials';
 
 export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; props?: THREE.Group; furnitureStats?: Record<string, number>; }
 export interface WorldStats { loaded: number; pending: number; queued: number; buildings: number; trees: number; triangles: number; landmarks: number; }
@@ -106,6 +107,7 @@ export class WorldStream {
     for (const landmark of this.landmarksByTile.get(key) || []) {
       try {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
+        applyLandmarkPhotoMaterials(m);
         const [wx, wz] = latLonToWorld(landmark.lat, landmark.lon);
         m.position.set(wx - tx * TILE_SIZE, this.terrain.heightAt(wx, wz) - 0.15, wz - tz * TILE_SIZE);
         m.rotation.y = landmark.heading || 0; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
