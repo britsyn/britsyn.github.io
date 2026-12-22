@@ -32,3 +32,20 @@ Composition after LOD: tree share ≈ 0.57M world tris (9 tiles) / 0.67M (12 til
 - ACES filmic tone mapping + post-FX chain: MSAA 4× HalfFloat render target → subtle UnrealBloom → OutputPass (tone map + sRGB) → display-space grade (contrast 1.045, saturation 1.09, warm/cool split tone, vignette 0.20).
 - Light rig: sun 3.25× sky intensity afternoon (2.9× golden, 1.6× night), hemisphere fill 0.88 with warm ground bounce, ambient 0.08, FogExp2 0.00030 (afternoon).
 - Opening flyover: ~332 m out / 176 m up framing St Basil, Kremlin wall, Red Square, GUM and ~30% sky.
+
+
+## Update after the detail wave — main `dc43be6` (quality=low, 960×600, SwiftShader, 0 console errors)
+
+New high-fidelity models merged since the previous table: Christ the Saviour (~82k tris), Bolshoi (~88k), MSU + Seven Sisters, Kremlin perimeter + Cathedrals + palaces + Faceted Chamber/Patriarch's/Terem, Moscow City (~12k), Middle Rows, Kitay-Gorod (Gostiny Dvor + 2 churches), Zaryadye/Varvarka, VDNKh arch (~19k), Ostankino Tower (~17k), Luzhniki Stadium (~33k), Alexander Garden + memorials, plus tree/shrub LOD, grounding and OSM shopfront/cornice bands.
+
+| view | tiles | trees | world tris | renderer tris | renderer calls |
+|---|---:|---:|---:|---:|---:|
+| cover | 9 | 1465 | 689,569 | 3,138,455 | 363 |
+| Red Square start | 9 | 1465 | 689,569 | 3,090,352 | 341 |
+| Tverskaya (perf sentinel, dense centre) | 14 | 2599 | 1,161,619 | 4,255,826 | 582 |
+| Alexander Garden | 9 | 1738 | 771,319 | 2,929,621 | 257 |
+| VDNKh entrance | 9 | 1879 | 547,415 | 707,004 | 136 |
+| Ostankino | 13 | 3097 | 861,547 | 985,575 | 157 |
+| Luzhniki | 9 | 1759 | 462,640 | 726,885 | 138 |
+
+Compared with the previous snapshot (`b4ff572`): central views grew ~+10% renderer tris / ~+7–13% draw calls because of Kitay-Gorod + Zaryadye/Varvarka + Alexander Garden + the new lane-7 landmarks and shopfront geometry (Tverskaya 3.95M/515 → 4.26M/582); the big off-centre landmark views remain cheap (VDNKh 0.71M/136, Ostankino 0.99M/157, Luzhniki 0.73M/138). Tverskaya stays the low-quality perf sentinel. Every figure is software SwiftShader; hardware-GPU FPS remains NOT MEASURED.
