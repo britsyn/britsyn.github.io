@@ -3,19 +3,24 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TILE_SIZE } from '../config';
 import type { LoadedTile } from './streaming';
 import type { TerrainSampler } from './terrain';
+import type { Vec2 } from '../types';
+import { buildRedSquareCrowd, type IdlePose } from './redSquareCrowd';
 
 /**
- * PedestrianSystem — small, visual-only walkers on central pedestrian routes.
+ * PedestrianSystem — visual-only walkers and standing visitors.
  *
- * Walkers are sampled from loaded tiles whose centre is within ~2.5 km of the
- * city origin (the Kremlin), using the OSM-derived class 8 (pedestrian),
- * 9 (footway) and 11 (path) ways. Selection is a pure function of the loaded
- * tile set, so the same tiles always give the same people regardless of load
- * order. The population is hard-capped at 120 and drawn with three
- * InstancedMeshes (body, arms, legs), i.e. three draw calls.
+ * Two deterministic populations share one set of instanced meshes:
+ *  - street walkers on central OSM pedestrian/footway/path ways (capped at 120);
+ *  - a Red Square crowd of strolling tourists and idle visitors (photo stops,
+ *    queues, groups) placed on the real OSM square polygon and kept out of
+ *    real OSM building footprints (see redSquareCrowd.ts).
+ *
+ * The whole system is drawn with 7 InstancedMeshes (torso, head, hair, arms,
+ * hands, legs, backpacks). No collision or gameplay state is registered.
  */
 
-export const MAX_PEDESTRIANS = 120;
+export const MAX_PEDESTRIANS = 480;
+const MAX_STREET_PEDESTRIANS = 120;
 const CENTER_RADIUS = 2500;
 const PER_TILE_LIMIT = 24;
 const MIN_PATH_LENGTH = 24;
@@ -25,9 +30,9 @@ const LEG_SWING = 0.45;
 const ARM_SWING = 0.27;
 const WALK_PHASE_PER_METRE = 4.2;
 const MAX_DT = 0.1;
-const ARM_X = 0.238;
-const LEG_X = 0.095;
-const SHOULDER_HEIGHT = 1.36;
+const ARM_X = 0.225;
+const LEG_X = 0.088;
+const SHOULDER_HEIGHT = 1.40;
 
 interface PathRec {
   pts: Float32Array;
@@ -47,14 +52,19 @@ interface Candidate {
   tint: number;
 }
 
-interface Walker {
-  path: PathRec;
+interface Person {
+  mode: 'street' | 'walk' | 'idle';
+  path: PathRec | null;
   dist: number;
   seg: number;
   speed: number;
   scale: number;
   phase: number;
-  tint: number;
+  idlePhase: number;
+  pose: IdlePose;
+  seed: number;
+  hasPack: boolean;
+  baseYaw: number;
   x: number;
   y: number;
   z: number;
@@ -70,7 +80,7 @@ function hash32(a: number, b: number, c: number, d: number): number {
   return h >>> 0;
 }
 
-function frac(h: number): number { return h / 4294967296; }
+function frac(h: number): number { return (h >>> 0) / 4294967296; }
 
 function tileCenterDistance(tx: number, tz: number): number {
   return Math.hypot((tx + 0.5) * TILE_SIZE, (tz + 0.5) * TILE_SIZE);
@@ -93,38 +103,112 @@ function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return merged;
 }
 
-function buildBodyGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const coat = new THREE.Color(0x3d5966);
-  const skin = new THREE.Color(0xc69977);
-  const hair = new THREE.Color(0x32261e);
-  const add = (g: THREE.BufferGeometry, c: THREE.Color, y: number): void => {
-    g.translate(0, y, 0); colorize(g, c); parts.push(g);
-  };
-  add(new THREE.BoxGeometry(0.36, 0.56, 0.22), coat, 1.14);
-  add(new THREE.CylinderGeometry(0.05, 0.06, 0.12, 6), skin, 1.45);
-  add(new THREE.SphereGeometry(0.115, 7, 5), skin, 1.55);
-  add(new THREE.SphereGeometry(0.122, 7, 2, 0, Math.PI * 2, 0, Math.PI * 0.36), hair, 1.56);
-  return mergeParts(parts);
+// ---------------------------------------------------------------------------
+// Character geometry: summer visitors. Clothes meshes are baked white so the
+// per-instance colour supplies the item colour; head/hand/hair receive their
+// own per-instance palettes (skin, skin, hair).
+// ---------------------------------------------------------------------------
+
+function buildTorsoGeometry(): THREE.BufferGeometry {
+  const torso = new THREE.CylinderGeometry(0.185, 0.15, 0.58, 8, 1);
+  torso.scale(1, 1, 0.62); torso.translate(0, 1.18, 0);
+  colorize(torso, new THREE.Color(1, 1, 1));
+  const hem = new THREE.CylinderGeometry(0.155, 0.175, 0.14, 8, 1);
+  hem.scale(1, 1, 0.66); hem.translate(0, 0.86, 0);
+  colorize(hem, new THREE.Color(1, 1, 1));
+  return mergeParts([torso, hem]);
+}
+
+function buildHeadGeometry(): THREE.BufferGeometry {
+  const head = new THREE.SphereGeometry(0.105, 8, 6);
+  head.scale(0.9, 1.08, 0.95); head.translate(0, 1.62, 0);
+  colorize(head, new THREE.Color(1, 1, 1));
+  const neck = new THREE.CylinderGeometry(0.05, 0.058, 0.12, 6, 1);
+  neck.translate(0, 1.49, 0);
+  colorize(neck, new THREE.Color(1, 1, 1));
+  const nose = new THREE.ConeGeometry(0.018, 0.05, 4, 1);
+  nose.rotateX(Math.PI / 2); nose.translate(0, 1.615, 0.102);
+  colorize(nose, new THREE.Color(1, 1, 1));
+  return mergeParts([head, neck, nose]);
+}
+
+function buildHairGeometry(): THREE.BufferGeometry {
+  const cap = new THREE.SphereGeometry(0.114, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  cap.scale(0.92, 1.06, 0.98); cap.translate(0, 1.625, -0.004);
+  colorize(cap, new THREE.Color(1, 1, 1));
+  const back = new THREE.BoxGeometry(0.17, 0.13, 0.075);
+  back.translate(0, 1.565, -0.055);
+  colorize(back, new THREE.Color(1, 1, 1));
+  return mergeParts([cap, back]);
 }
 
 function buildArmGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const sleeve = new THREE.BoxGeometry(0.095, 0.58, 0.105);
-  sleeve.translate(0, -0.29, 0); colorize(sleeve, new THREE.Color(0x3d5966)); parts.push(sleeve);
-  const hand = new THREE.BoxGeometry(0.08, 0.1, 0.09);
-  hand.translate(0, -0.62, 0); colorize(hand, new THREE.Color(0xc69977)); parts.push(hand);
-  return mergeParts(parts);
+  const sleeve = new THREE.CylinderGeometry(0.058, 0.044, 0.5, 6, 1);
+  sleeve.translate(0, -0.25, 0);
+  colorize(sleeve, new THREE.Color(1, 1, 1));
+  const shoulder = new THREE.SphereGeometry(0.064, 6, 4);
+  shoulder.translate(0, -0.01, 0);
+  colorize(shoulder, new THREE.Color(1, 1, 1));
+  return mergeParts([sleeve, shoulder]);
+}
+
+function buildHandGeometry(): THREE.BufferGeometry {
+  const hand = new THREE.SphereGeometry(0.048, 6, 4);
+  hand.scale(0.9, 1.15, 0.82); hand.translate(0, -0.53, 0);
+  colorize(hand, new THREE.Color(1, 1, 1));
+  return hand;
 }
 
 function buildLegGeometry(): THREE.BufferGeometry {
-  const parts: THREE.BufferGeometry[] = [];
-  const trouser = new THREE.BoxGeometry(0.14, 0.78, 0.15);
-  trouser.translate(0, -0.39, 0); colorize(trouser, new THREE.Color(0x2c313b)); parts.push(trouser);
-  const shoe = new THREE.BoxGeometry(0.145, 0.08, 0.26);
-  shoe.translate(0, -0.82, 0.04); colorize(shoe, new THREE.Color(0x201d1a)); parts.push(shoe);
-  return mergeParts(parts);
+  const trouser = new THREE.CylinderGeometry(0.074, 0.055, 0.78, 6, 1);
+  trouser.translate(0, -0.39, 0);
+  colorize(trouser, new THREE.Color(1, 1, 1));
+  const shoe = new THREE.BoxGeometry(0.105, 0.075, 0.24);
+  shoe.translate(0, -0.82, 0.045);
+  colorize(shoe, new THREE.Color(0.16, 0.15, 0.14));
+  return mergeParts([trouser, shoe]);
 }
+
+function buildPackGeometry(): THREE.BufferGeometry {
+  const body = new THREE.BoxGeometry(0.27, 0.36, 0.14);
+  body.translate(0, 1.2, -0.155);
+  colorize(body, new THREE.Color(1, 1, 1));
+  const pocket = new THREE.BoxGeometry(0.2, 0.16, 0.055);
+  pocket.translate(0, 1.12, -0.245);
+  colorize(pocket, new THREE.Color(0.86, 0.86, 0.86));
+  const top = new THREE.CylinderGeometry(0.028, 0.028, 0.14, 5, 1);
+  top.rotateZ(Math.PI / 2); top.translate(0, 1.405, -0.15);
+  colorize(top, new THREE.Color(0.8, 0.8, 0.8));
+  return mergeParts([body, pocket, top]);
+}
+
+const TOP_HEX = [
+  '#ecebe5', '#d9cfbc', '#8fb0c7', '#4f6d8a', '#a23b34', '#6f3040', '#4b6c4c',
+  '#77764f', '#d8b85f', '#c78b98', '#2a2b2f', '#7f8388', '#c67c3f', '#3f8b8d',
+  '#9a8bb4', '#6d4c38', '#f2f0ea', '#b94c4c', '#2f5570', '#3d3f45',
+];
+const PANTS_HEX = [
+  '#2f3c52', '#25272b', '#5a5e64', '#b9aa90', '#3f5c7a', '#dcd7cb',
+  '#7e7455', '#28344d', '#3c4c5e', '#4b4238', '#1e2228', '#8b8377',
+];
+const SKIN_HEX = ['#f2c9a6', '#e4b28d', '#cc966f', '#b07c58', '#8a5d42', '#6b4632', '#f6d6ba'];
+const HAIR_HEX = ['#2a201b', '#3b2b20', '#5a3e2a', '#8a6a45', '#c2a26a', '#77756f', '#d8d2c4', '#1a1614', '#6a2f1f'];
+const PACK_HEX = ['#26282c', '#2c3e57', '#7b2e2c', '#56633f', '#8b7a5d', '#2f6f70', '#3c3c46', '#b24a3e'];
+
+function palette(hexes: string[]): THREE.Color[] { return hexes.map(h => new THREE.Color(h)); }
+const TOP_COLORS = palette(TOP_HEX);
+const PANTS_COLORS = palette(PANTS_HEX);
+const SKIN_COLORS = palette(SKIN_HEX);
+const HAIR_COLORS = palette(HAIR_HEX);
+const PACK_COLORS = palette(PACK_HEX);
+
+function hashSeed(seed: number, salt: number): number {
+  return hash32(seed | 0, salt, seed >>> 16, salt * 31);
+}
+
+// ---------------------------------------------------------------------------
+// Paths.
+// ---------------------------------------------------------------------------
 
 /** Build a world-space polyline for one tile-local road, dropping degenerate repeats. */
 function buildPath(tile: LoadedTile, roadIndex: number): PathRec | null {
@@ -145,6 +229,26 @@ function buildPath(tile: LoadedTile, roadIndex: number): PathRec | null {
     raw[n * 2] = ox + lx; raw[n * 2 + 1] = oz + lz;
     lastX = lx; lastZ = lz; n++;
   }
+  return finishPath(raw, n);
+}
+
+function buildWorldPath(points: Vec2[]): PathRec | null {
+  const raw = new Float32Array(points.length * 2);
+  let n = 0; let lastX = 0, lastZ = 0;
+  for (const q of points) {
+    const lx = q[0], lz = q[1];
+    if (!Number.isFinite(lx) || !Number.isFinite(lz)) continue;
+    if (n > 0) {
+      const dx = lx - lastX, dz = lz - lastZ;
+      if (dx * dx + dz * dz < 0.0001) continue;
+    }
+    raw[n * 2] = lx; raw[n * 2 + 1] = lz;
+    lastX = lx; lastZ = lz; n++;
+  }
+  return finishPath(raw, n);
+}
+
+function finishPath(raw: Float32Array, n: number): PathRec | null {
   if (n < 2) return null;
   const pts = raw.subarray(0, n * 2);
   const cum = new Float32Array(n);
@@ -158,25 +262,49 @@ function buildPath(tile: LoadedTile, roadIndex: number): PathRec | null {
   return { pts, cum, n, total };
 }
 
+function locateOnPath(p: Person): void {
+  const path = p.path!;
+  let d = p.dist % path.total; if (d < 0) d += path.total;
+  p.dist = d;
+  const pts = path.pts, cum = path.cum, n = path.n;
+  let seg = p.seg;
+  if (seg > n - 2 || d < cum[seg]) seg = 0;
+  while (seg < n - 2 && d >= cum[seg + 1]) seg++;
+  p.seg = seg;
+  const a = seg * 2;
+  const len = cum[seg + 1] - cum[seg];
+  const t = len > 0 ? (d - cum[seg]) / len : 0;
+  const x0 = pts[a], z0 = pts[a + 1], x1 = pts[a + 2], z1 = pts[a + 3];
+  p.x = x0 + (x1 - x0) * t;
+  p.z = z0 + (z1 - z0) * t;
+  p.yaw = Math.atan2(x1 - x0, z1 - z0);
+}
+
 export class PedestrianSystem {
   readonly root = new THREE.Group();
   private readonly scene: THREE.Scene;
   private readonly terrain: TerrainSampler;
   private readonly material: THREE.MeshLambertMaterial;
   private readonly geometries: THREE.BufferGeometry[] = [];
-  private readonly bodyMesh: THREE.InstancedMesh;
+  private readonly torsoMesh: THREE.InstancedMesh;
+  private readonly headMesh: THREE.InstancedMesh;
+  private readonly hairMesh: THREE.InstancedMesh;
   private readonly armMesh: THREE.InstancedMesh;
+  private readonly handMesh: THREE.InstancedMesh;
   private readonly legMesh: THREE.InstancedMesh;
+  private readonly packMesh: THREE.InstancedMesh;
+  private readonly meshes: THREE.InstancedMesh[] = [];
   private readonly dummy = new THREE.Object3D();
   private readonly scratchColor = new THREE.Color();
   private currentTiles = new Map<string, LoadedTile>();
   private scratchTiles = new Map<string, LoadedTile>();
   private readonly candidateCache = new Map<string, { tile: LoadedTile; list: Candidate[] }>();
-  private walkers: Walker[] = [];
+  private people: Person[] = [];
   private count = 0;
+  private squareCount = 0;
   private enabled = true;
   private disposed = false;
-  private readonly stats = { people: 0, drawCalls: 0 };
+  private readonly stats = { people: 0, squarePeople: 0, drawCalls: 0 };
 
   constructor(scene: THREE.Scene, terrain: TerrainSampler) {
     this.scene = scene;
@@ -185,26 +313,35 @@ export class PedestrianSystem {
     this.root.visible = false;
     this.dummy.rotation.order = 'YXZ';
 
-    const bodyGeo = buildBodyGeometry();
+    const torsoGeo = buildTorsoGeometry();
+    const headGeo = buildHeadGeometry();
+    const hairGeo = buildHairGeometry();
     const armGeo = buildArmGeometry();
+    const handGeo = buildHandGeometry();
     const legGeo = buildLegGeometry();
-    this.geometries.push(bodyGeo, armGeo, legGeo);
+    const packGeo = buildPackGeometry();
+    this.geometries.push(torsoGeo, headGeo, hairGeo, armGeo, handGeo, legGeo, packGeo);
     this.material = new THREE.MeshLambertMaterial({ vertexColors: true });
 
-    this.bodyMesh = new THREE.InstancedMesh(bodyGeo, this.material, MAX_PEDESTRIANS);
-    this.armMesh = new THREE.InstancedMesh(armGeo, this.material, MAX_PEDESTRIANS * 2);
-    this.legMesh = new THREE.InstancedMesh(legGeo, this.material, MAX_PEDESTRIANS * 2);
-    this.bodyMesh.name = 'pedestrians_body';
-    this.armMesh.name = 'pedestrians_arms';
-    this.legMesh.name = 'pedestrians_legs';
-    for (const m of [this.bodyMesh, this.armMesh, this.legMesh]) {
+    const mk = (geo: THREE.BufferGeometry, cap: number, name: string): THREE.InstancedMesh => {
+      const m = new THREE.InstancedMesh(geo, this.material, cap);
+      m.name = name;
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.frustumCulled = false;
       m.castShadow = false;
       m.receiveShadow = false;
       m.count = 0;
       this.root.add(m);
-    }
+      return m;
+    };
+    this.torsoMesh = mk(torsoGeo, MAX_PEDESTRIANS, 'pedestrians_torso');
+    this.headMesh = mk(headGeo, MAX_PEDESTRIANS, 'pedestrians_head');
+    this.hairMesh = mk(hairGeo, MAX_PEDESTRIANS, 'pedestrians_hair');
+    this.armMesh = mk(armGeo, MAX_PEDESTRIANS * 2, 'pedestrians_arms');
+    this.handMesh = mk(handGeo, MAX_PEDESTRIANS * 2, 'pedestrians_hands');
+    this.legMesh = mk(legGeo, MAX_PEDESTRIANS * 2, 'pedestrians_legs');
+    this.packMesh = mk(packGeo, MAX_PEDESTRIANS, 'pedestrians_backpacks');
+    this.meshes.push(this.torsoMesh, this.headMesh, this.hairMesh, this.armMesh, this.handMesh, this.legMesh, this.packMesh);
     scene.add(this.root);
   }
 
@@ -242,10 +379,10 @@ export class PedestrianSystem {
     this.enabled = !!on;
     const visible = this.enabled && this.count > 0;
     this.root.visible = visible;
-    this.stats.drawCalls = visible ? 3 : 0;
+    this.stats.drawCalls = visible ? this.meshes.length : 0;
   }
 
-  getStats(): { people: number; drawCalls: number } {
+  getStats(): { people: number; squarePeople: number; drawCalls: number } {
     return this.stats;
   }
 
@@ -253,31 +390,37 @@ export class PedestrianSystem {
     if (this.disposed || !this.enabled || this.count === 0) return;
     if (!Number.isFinite(dt) || dt <= 0) return;
     const step = Math.min(dt, MAX_DT);
-    const walkers = this.walkers;
+    const people = this.people;
     for (let i = 0; i < this.count; i++) {
-      const w = walkers[i];
-      const path = w.path;
-      let d = w.dist + w.speed * step;
+      const p = people[i];
+      if (p.mode === 'idle') {
+        // Subtle life: slow weight shift and small turn while standing/posing.
+        p.idlePhase += step * (0.55 + frac(hashSeed(p.seed, 9)) * 0.45);
+        p.yaw = p.baseYaw + Math.sin(p.idlePhase * 0.6) * 0.13;
+        continue;
+      }
+      const path = p.path!;
+      let d = p.dist + p.speed * step;
       if (d >= path.total) d %= path.total;
-      w.dist = d;
+      p.dist = d;
       const pts = path.pts, cum = path.cum, n = path.n;
-      let seg = w.seg;
-      if (d < cum[seg]) seg = 0;
+      let seg = p.seg;
+      if (seg > n - 2 || d < cum[seg]) seg = 0;
       while (seg < n - 2 && d >= cum[seg + 1]) seg++;
-      w.seg = seg;
+      p.seg = seg;
       const a = seg * 2;
       const len = cum[seg + 1] - cum[seg];
       const t = len > 0 ? (d - cum[seg]) / len : 0;
       const x0 = pts[a], z0 = pts[a + 1], x1 = pts[a + 2], z1 = pts[a + 3];
-      w.x = x0 + (x1 - x0) * t;
-      w.z = z0 + (z1 - z0) * t;
-      w.y = this.terrain.heightAt(w.x, w.z);
+      p.x = x0 + (x1 - x0) * t;
+      p.z = z0 + (z1 - z0) * t;
+      p.y = this.terrain.heightAt(p.x, p.z);
       const targetYaw = Math.atan2(x1 - x0, z1 - z0);
-      let dy = targetYaw - w.yaw;
+      let dy = targetYaw - p.yaw;
       if (dy > Math.PI) dy -= Math.PI * 2; else if (dy < -Math.PI) dy += Math.PI * 2;
-      w.yaw += dy * Math.min(1, step * 9);
-      w.phase += w.speed * step * WALK_PHASE_PER_METRE;
-      if (w.phase > Math.PI * 2) w.phase -= Math.PI * 2;
+      p.yaw += dy * Math.min(1, step * 9);
+      p.phase += p.speed * step * WALK_PHASE_PER_METRE;
+      if (p.phase > Math.PI * 2) p.phase -= Math.PI * 2;
     }
     this.writeMatrices();
   }
@@ -287,18 +430,17 @@ export class PedestrianSystem {
     this.disposed = true;
     this.enabled = false;
     this.count = 0;
-    this.walkers = [];
+    this.squareCount = 0;
+    this.people = [];
     this.root.removeFromParent();
     this.scene.remove(this.root);
-    this.bodyMesh.count = 0; this.armMesh.count = 0; this.legMesh.count = 0;
-    this.bodyMesh.dispose(); this.armMesh.dispose(); this.legMesh.dispose();
+    for (const m of this.meshes) { m.count = 0; m.dispose(); }
     for (const g of this.geometries) g.dispose();
     this.material.dispose();
     this.currentTiles.clear();
     this.scratchTiles.clear();
     this.candidateCache.clear();
-    this.stats.people = 0;
-    this.stats.drawCalls = 0;
+    this.stats.people = 0; this.stats.squarePeople = 0; this.stats.drawCalls = 0;
   }
 
   private rebuild(): void {
@@ -324,18 +466,19 @@ export class PedestrianSystem {
     const selected: Candidate[] = [];
     let round = 0;
     let added = true;
-    while (added && selected.length < MAX_PEDESTRIANS && round < PER_TILE_LIMIT) {
+    while (added && selected.length < MAX_STREET_PEDESTRIANS && round < PER_TILE_LIMIT) {
       added = false;
-      for (let ti = 0; ti < centerTiles.length && selected.length < MAX_PEDESTRIANS; ti++) {
+      for (let ti = 0; ti < centerTiles.length && selected.length < MAX_STREET_PEDESTRIANS; ti++) {
         const arr = lists[ti];
         if (round < arr.length) { selected.push(arr[round]); added = true; }
       }
       round++;
     }
 
-    const walkers: Walker[] = [];
+    const people: Person[] = [];
     const pathCaches = new Map<LoadedTile, Map<number, PathRec>>();
     for (const c of selected) {
+      if (people.length >= MAX_STREET_PEDESTRIANS) break;
       let cache = pathCaches.get(c.tile);
       if (!cache) { cache = new Map(); pathCaches.set(c.tile, cache); }
       let rec = cache.get(c.road);
@@ -344,22 +487,70 @@ export class PedestrianSystem {
         if (!built) continue;
         rec = built; cache.set(c.road, rec);
       }
-      if (walkers.length >= MAX_PEDESTRIANS) break;
-      walkers.push(this.makeWalker(rec, c));
+      const person: Person = {
+        mode: 'street', path: rec, dist: c.start, seg: 0, speed: c.speed, scale: c.scale,
+        phase: c.phase, idlePhase: 0, pose: 'stand',
+        seed: Math.floor(c.tint * 0xffffffff) >>> 0,
+        hasPack: (hash32(c.tile.tx, c.tile.tz, c.road + 17, 5) & 3) === 0,
+        baseYaw: 0, x: 0, y: 0, z: 0, yaw: 0,
+      };
+      locateOnPath(person);
+      person.y = this.terrain.heightAt(person.x, person.z);
+      people.push(person);
     }
 
-    this.walkers = walkers;
-    this.count = walkers.length;
-    this.bodyMesh.count = this.count;
-    this.armMesh.count = this.count * 2;
-    this.legMesh.count = this.count * 2;
-    if (this.count > 0) {
+    // Red Square crowd: only when the tile containing the square is loaded.
+    this.squareCount = 0;
+    const tile00 = this.currentTiles.get('0_0') || [...this.currentTiles.values()].find(t => t.tx === 0 && t.tz === 0);
+    if (tile00) {
+      const plan = buildRedSquareCrowd(tile00.data);
+      for (const w of plan.walkers) {
+        if (people.length >= MAX_PEDESTRIANS) break;
+        let pts = w.pts;
+        let start = w.start;
+        if (w.dir === -1) {
+          pts = pts.slice().reverse();
+        }
+        const rec = buildWorldPath(pts);
+        if (!rec) continue;
+        if (w.dir === -1) start = rec.total - start;
+        start = ((start % rec.total) + rec.total) % rec.total;
+        const person: Person = {
+          mode: 'walk', path: rec, dist: start, seg: 0, speed: w.speed, scale: w.scale,
+          phase: frac(w.seed) * Math.PI * 2, idlePhase: 0, pose: 'stand',
+          seed: w.seed, hasPack: w.hasPack, baseYaw: 0, x: 0, y: 0, z: 0, yaw: 0,
+        };
+        locateOnPath(person);
+        person.y = this.terrain.heightAt(person.x, person.z);
+        people.push(person); this.squareCount++;
+      }
+      for (const idle of plan.idles) {
+        if (people.length >= MAX_PEDESTRIANS) break;
+        const y = this.terrain.heightAt(idle.x, idle.z);
+        people.push({
+          mode: 'idle', path: null, dist: 0, seg: 0, speed: 0, scale: idle.scale,
+          phase: 0, idlePhase: frac(hashSeed(idle.seed, 3)) * Math.PI * 2, pose: idle.pose,
+          seed: idle.seed, hasPack: idle.hasPack, baseYaw: idle.yaw,
+          x: idle.x, y, z: idle.z, yaw: idle.yaw,
+        });
+        this.squareCount++;
+      }
+    }
+
+    this.people = people;
+    this.count = people.length;
+    const n = this.count;
+    for (const m of this.meshes) m.count = 0;
+    this.torsoMesh.count = n; this.headMesh.count = n; this.hairMesh.count = n; this.packMesh.count = n;
+    this.armMesh.count = n * 2; this.handMesh.count = n * 2; this.legMesh.count = n * 2;
+    if (n > 0) {
       this.writeInstanceColors();
       this.writeMatrices();
     }
-    this.root.visible = this.enabled && this.count > 0;
-    this.stats.people = this.count;
-    this.stats.drawCalls = this.root.visible ? 3 : 0;
+    this.root.visible = this.enabled && n > 0;
+    this.stats.people = n;
+    this.stats.squarePeople = this.squareCount;
+    this.stats.drawCalls = this.root.visible ? this.meshes.length : 0;
   }
 
   /** Deterministic candidates on pedestrian (8), footway (9) and path (11) ways. */
@@ -403,81 +594,107 @@ export class PedestrianSystem {
     return out;
   }
 
-  private makeWalker(path: PathRec, c: Candidate): Walker {
-    const w: Walker = {
-      path, dist: c.start, seg: 0, speed: c.speed, scale: c.scale,
-      phase: c.phase, tint: c.tint, x: 0, y: 0, z: 0, yaw: 0,
-    };
-    const { pts, cum, n } = path;
-    let seg = 0;
-    while (seg < n - 2 && w.dist >= cum[seg + 1]) seg++;
-    w.seg = seg;
-    const a = seg * 2;
-    const len = cum[seg + 1] - cum[seg];
-    const t = len > 0 ? (w.dist - cum[seg]) / len : 0;
-    w.x = pts[a] + (pts[a + 2] - pts[a]) * t;
-    w.z = pts[a + 1] + (pts[a + 3] - pts[a + 1]) * t;
-    w.y = this.terrain.heightAt(w.x, w.z);
-    w.yaw = Math.atan2(pts[a + 2] - pts[a], pts[a + 3] - pts[a + 1]);
-    return w;
-  }
-
   private writeInstanceColors(): void {
     const color = this.scratchColor;
-    for (let i = 0; i < this.count; i++) {
-      const tint = this.walkers[i].tint;
-      const mode = Math.floor(tint * 3) % 3;
-      const bright = 0.86 + ((tint * 9973) % 1) * 0.24;
-      const r = mode === 0 ? 1.04 : mode === 1 ? 0.94 : 1.0;
-      const g = mode === 0 ? 0.98 : mode === 1 ? 0.98 : 1.0;
-      const b = mode === 0 ? 0.9 : mode === 1 ? 1.05 : 1.0;
-      color.setRGB(bright * r, bright * g, bright * b);
-      this.bodyMesh.setColorAt(i, color);
+    const n = this.count;
+    for (let i = 0; i < n; i++) {
+      const p = this.people[i];
+      const seed = p.seed;
+      const top = TOP_COLORS[hashSeed(seed, 1) % TOP_COLORS.length];
+      const pants = PANTS_COLORS[hashSeed(seed, 2) % PANTS_COLORS.length];
+      const skin = SKIN_COLORS[hashSeed(seed, 3) % SKIN_COLORS.length];
+      const hair = HAIR_COLORS[hashSeed(seed, 4) % HAIR_COLORS.length];
+
+      color.copy(top);
+      this.torsoMesh.setColorAt(i, color);
       this.armMesh.setColorAt(i * 2, color);
       this.armMesh.setColorAt(i * 2 + 1, color);
+      color.copy(skin);
+      this.headMesh.setColorAt(i, color);
+      this.handMesh.setColorAt(i * 2, color);
+      this.handMesh.setColorAt(i * 2 + 1, color);
+      color.copy(hair);
+      this.hairMesh.setColorAt(i, color);
+      color.copy(pants);
       this.legMesh.setColorAt(i * 2, color);
       this.legMesh.setColorAt(i * 2 + 1, color);
+      color.copy(PACK_COLORS[hashSeed(seed, 5) % PACK_COLORS.length]);
+      this.packMesh.setColorAt(i, color);
     }
-    if (this.bodyMesh.instanceColor) this.bodyMesh.instanceColor.needsUpdate = true;
-    if (this.armMesh.instanceColor) this.armMesh.instanceColor.needsUpdate = true;
-    if (this.legMesh.instanceColor) this.legMesh.instanceColor.needsUpdate = true;
+    for (const m of this.meshes) if (m.instanceColor) m.instanceColor.needsUpdate = true;
   }
 
   private writeMatrices(): void {
     const dummy = this.dummy;
     for (let i = 0; i < this.count; i++) {
-      const w = this.walkers[i];
-      const s = w.scale;
-      const sw = Math.sin(w.phase);
-      const legAngle = LEG_SWING * sw;
+      const p = this.people[i];
+      const s = p.scale;
+      const walking = p.mode !== 'idle';
+      const sw = Math.sin(p.phase);
+      const legAngle = walking ? LEG_SWING * sw : 0;
       // Lower the hips as the legs spread so both feet stay planted.
-      const rootY = w.y + FOOT_LIFT - HIP_HEIGHT * (1 - Math.cos(legAngle)) * s;
-      const cosYaw = Math.cos(w.yaw), sinYaw = Math.sin(w.yaw);
+      const rootY = p.y + FOOT_LIFT - HIP_HEIGHT * (1 - Math.cos(legAngle)) * s;
+      const cosYaw = Math.cos(p.yaw), sinYaw = Math.sin(p.yaw);
 
-      dummy.position.set(w.x, rootY, w.z);
-      dummy.rotation.set(0, w.yaw, 0);
+      dummy.position.set(p.x, rootY, p.z);
+      dummy.rotation.set(0, p.yaw, 0);
       dummy.scale.setScalar(s);
       dummy.updateMatrix();
-      this.bodyMesh.setMatrixAt(i, dummy.matrix);
+      this.torsoMesh.setMatrixAt(i, dummy.matrix);
+      this.headMesh.setMatrixAt(i, dummy.matrix);
+      this.hairMesh.setMatrixAt(i, dummy.matrix);
+      if (p.hasPack) {
+        this.packMesh.setMatrixAt(i, dummy.matrix);
+      } else {
+        dummy.scale.setScalar(0);
+        dummy.updateMatrix();
+        this.packMesh.setMatrixAt(i, dummy.matrix);
+        dummy.scale.setScalar(s);
+      }
+
+      // Arm poses: paths swing naturally; idles stand, talk, check a phone or
+      // raise both arms for a photo.
+      let armLX: number, armRX: number, armLZ: number, armRZ: number;
+      if (walking) {
+        armLX = -ARM_SWING * sw; armRX = ARM_SWING * sw;
+        armLZ = -0.07; armRZ = 0.07;
+      } else if (p.pose === 'photo') {
+        const bob = Math.sin(p.idlePhase * 1.8) * 0.04;
+        armLX = -2.35 + bob; armRX = -2.35 - bob;
+        armLZ = -0.2; armRZ = 0.2;
+      } else if (p.pose === 'phone') {
+        armLX = 0.03 * Math.sin(p.idlePhase * 0.7);
+        armRX = -1.16 + Math.sin(p.idlePhase * 1.1) * 0.05;
+        armLZ = -0.07; armRZ = -0.06;
+      } else if (p.pose === 'talk') {
+        armLX = 0.04 * Math.sin(p.idlePhase * 0.7);
+        armRX = -0.42 + Math.sin(p.idlePhase * 1.9) * 0.17;
+        armLZ = -0.07; armRZ = 0.10;
+      } else {
+        const sway = Math.sin(p.idlePhase * 0.8);
+        armLX = 0.035 * sway; armRX = -0.035 * sway;
+        armLZ = -0.07; armRZ = 0.07;
+      }
 
       for (let side = 0; side < 2; side++) {
         const lx = (side === 0 ? -LEG_X : LEG_X) * s;
-        dummy.position.set(w.x + lx * cosYaw, rootY + HIP_HEIGHT * s, w.z - lx * sinYaw);
-        dummy.rotation.set(side === 0 ? legAngle : -legAngle, w.yaw, 0);
+        dummy.position.set(p.x + lx * cosYaw, rootY + HIP_HEIGHT * s, p.z - lx * sinYaw);
+        dummy.rotation.set(side === 0 ? legAngle : -legAngle, p.yaw, 0);
+        dummy.scale.setScalar(s);
         dummy.updateMatrix();
         this.legMesh.setMatrixAt(i * 2 + side, dummy.matrix);
       }
 
       for (let side = 0; side < 2; side++) {
         const lx = (side === 0 ? -ARM_X : ARM_X) * s;
-        dummy.position.set(w.x + lx * cosYaw, rootY + SHOULDER_HEIGHT * s, w.z - lx * sinYaw);
-        dummy.rotation.set(side === 0 ? -ARM_SWING * sw : ARM_SWING * sw, w.yaw, 0);
+        dummy.position.set(p.x + lx * cosYaw, rootY + SHOULDER_HEIGHT * s, p.z - lx * sinYaw);
+        dummy.rotation.set(side === 0 ? armLX : armRX, p.yaw, side === 0 ? armLZ : armRZ);
+        dummy.scale.setScalar(s);
         dummy.updateMatrix();
         this.armMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+        this.handMesh.setMatrixAt(i * 2 + side, dummy.matrix);
       }
     }
-    this.bodyMesh.instanceMatrix.needsUpdate = true;
-    this.armMesh.instanceMatrix.needsUpdate = true;
-    this.legMesh.instanceMatrix.needsUpdate = true;
+    for (const m of this.meshes) m.instanceMatrix.needsUpdate = true;
   }
 }
