@@ -14,6 +14,7 @@ import { buildRedSquareProps, disposeRedSquareProps } from './redSquareProps';
 import { applyLandmarkPhotoMaterials } from '../render/landmarkMaterials';
 import { buildLandmarkFoundation } from './landmarkFoundation';
 import { buildRedSquareNecropolis } from './redSquareNecropolis';
+import { buildZaryadyeVarvarka } from './zaryadyeVarvarka';
 
 export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; props?: THREE.Group; furnitureStats?: Record<string, number>; }
 export interface WorldStats { loaded: number; pending: number; queued: number; buildings: number; trees: number; triangles: number; landmarks: number; }
@@ -156,6 +157,7 @@ export class WorldStream {
     if (tx === 0 && tz === 0) {
       try { built.group.add(buildRedSquarePaving(this.terrain, data.water)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
       try { built.group.add(buildRedSquareNecropolis(this.terrain)); } catch (err) { console.warn('red square necropolis failed', err); this.errors.push('red square necropolis: ' + String(err)); }
+      try { built.group.add(buildZaryadyeVarvarka(this.terrain)); } catch (err) { console.warn('zaryadye/varvarka failed', err); this.errors.push('zaryadye/varvarka: ' + String(err)); }
     }
     try { const builtProps = buildRedSquareProps(tx, tz, this.terrain); if (builtProps && builtProps.children.length) { props = builtProps; built.group.add(builtProps); } } catch (err) { console.warn('red square props failed', tx, tz, err); }
     for (const landmark of this.landmarksByTile.get(key) || []) {
