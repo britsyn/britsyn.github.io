@@ -1,5 +1,17 @@
 # PROGRESS — BIKE MOSCOW
 
+## BIKE MOSCOW 2.0 — PHASE 0A DATA GATE PASSED — 2026-12-22 18:14 MSK
+
+- D20 independent verdict: **PASS — 31/31 checks, 0 blocking failures, 0 blocking NOT_RUN** (`docs/data/DATA_GATE.md`, `data/enrichment/d20_gate.json`).
+- Data version `2026-12-22.1`: 1,404 tile sidecars, **198,951 indexed building profiles**, unique stable `bld:` ids, geometry hashes, 948,439 per-field provenance entries; canonical contentHash `sha256:e8ddcde3…b424250`; rebuild ×2 byte-identical; 35 JS + 70 Python tests pass; production build passes.
+- Measured gains: series 19,293 (9.70%), facade colour 27,895 (14.02%), roof shape 37,966 (19.08%), roof colour 23,551, year 31,364 (15.76%), floors 103,474 (52.01%), address 125,167 (62.91%), height 104,268 (52.41%, 3,085 measured + 101,183 levels-derived), material 22,720, archetype 198,951 derived (low confidence).
+- D20 audited 147 profiles (112 stratified + 35 tricky): 0 mismatches; independent checks of 1,404 tiles, 198,951 gh, 948,439 prov fields; 4 systematic findings fixed and re-audited.
+- Phase 1–8 are now unblocked. Next: Phase 1 technical foundation (colliders, spawns, seams, LOD, worker, streaming, visual/robot suites, profiling).
+- Branch `v2-living-moscow`; remote branch pushed by D20; main stays at v1 accepted commit 6d8a1c4.
+
+---
+
+
 ## Current state — 2026-12-22 16:36 MSK (round 5)
 
 **Live:** <https://britsyn.github.io/> — final build `index-CGB0d1Ed.js`, deployed from repo commit `c007275`; live JS matches local `dist/` sha256.

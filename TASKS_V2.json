@@ -2,10 +2,10 @@
   "project": "BIKE MOSCOW 2.0 — OPERATION: LIVING MOSCOW",
   "ledger": "TASKS_V2",
   "version": 2,
-  "status": "active_phase_0a",
+  "status": "phase_0a_passed_phase_1_ready",
   "generated_by": "ops-v2",
   "generated_at": "2026-12-22T13:57:18.152Z",
-  "updated_at": "2026-12-22T14:13:22.623Z",
+  "updated_at": "2026-12-22T15:16:26.990Z",
   "authority": [
     "MASTER_GOAL_V2.md §6 (Phase 0A and D01–D20)",
     "MASTER_GOAL_V2.md §10 (persistent project management)",
@@ -52,12 +52,14 @@
   },
   "gate": {
     "phase": "0A",
-    "state": "ACTIVE_DATA_ONLY",
-    "graphics_frozen": true,
+    "state": "PASS",
+    "graphics_frozen": false,
     "rule": "Only baseline capture, data work, pipeline engineering and verification are allowed before the independent data review passes. Do not start graphics or downstream feature work. Keep the existing renderer working.",
     "exit_criterion": "D20 independent PASS for current inputs and exported data, recorded in docs/data/DATA_GATE.md",
     "evidence_at_snapshot": "docs/data/DATA_GATE.md absent at 2026-12-22T14:11:06Z; D20 in_progress; no PASS recorded; all 48 backlog tasks remain blocked by the gate.",
-    "after_pass": "Phases 1–8 may start as dependencies allow; resume §4 duties."
+    "after_pass": "Phases 1–8 may start as dependencies allow; resume §4 duties.",
+    "verified_at": "2026-12-22T15:14:00Z",
+    "evidence": "docs/data/DATA_GATE.md; data/enrichment/d20_gate.json (31/31 checks PASS)"
   },
   "id_scheme": {
     "phase_0a": "D01–D20 for the initial 20 Phase 0A assignments (live board task-1 … task-20; one-to-one in board_task_id), plus 10 additional Phase 0A data-mining tasks added by the lead at 2026-12-22T14:03:37Z that keep their live board ids task-28 … task-37.",
@@ -120,16 +122,17 @@
   "status_summary": {
     "total_tasks": 85,
     "by_status": {
-      "in_progress": 29,
-      "completed": 8,
-      "backlog_blocked_by_phase_0a_gate": 48
+      "completed": 37,
+      "ready_for_phase_1": 48,
+      "blocked": 0
     },
     "phase_0a_tasks": 30,
     "phase_0_baseline_tasks": 7,
     "backlog_tasks": 48,
     "backlog_blocked_by_gate": 48,
-    "completed_tasks": 8,
-    "validation_checks": "39/39 passed"
+    "completed_tasks": 37,
+    "validation_checks": "39/39 passed",
+    "phase_0a": "PASS"
   },
   "phases": [
     {
@@ -354,7 +357,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-1",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -370,9 +373,9 @@
       ],
       "board_description": "Audit OSM building/address/architecture tags on data/raw/Moscow.osm.pbf: raw way vs relation counts, unique features, target fields (addr:housenumber, roof:shape, start_date, building:colour, roof:colour, building:material, design:ref, building:architecture, height, min_height, building:levels, building:part, building:use, roof:levels, roof:height, roof:material, facade tags, entrances). Recompute counts, compare to MASTER_GOAL_V2 prior hints. Write tools/geo/enrich/audit_osm_tags.py + data/enrichment/osm_tag_counts.json + docs/data/OSM_TAG_AUDIT_V2.md. No other files.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.989Z"
     },
     {
       "task_id": "D02",
@@ -388,7 +391,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-2",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -404,9 +407,9 @@
       ],
       "board_description": "Scan the current PBF for design:ref, building:architecture, building:levels, start_date cross-tabs. Normalize safely (case, Cyrillic/Latin lookalikes, punctuation); list top 60 series and ambiguous raw tokens. Do NOT collapse subseries (P-44T vs P-44). Deliver tools/geo/enrich/series_observations.py + data/enrichment/series_observations.json + docs/data/SERIES_OBSERVATIONS.md. Read MASTER_GOAL_V2 §6A/§4.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D03",
@@ -422,7 +425,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-3",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -438,9 +441,9 @@
       ],
       "board_description": "Prototype an independent osmium scan that extracts building records with OSM type/id, geometry fingerprint (centroid, area, rounded bbox/ring hash), relevant tags and address fields, then joins a sample to current public/world/tiles/*.json by geometry/centroid. Report match rate, lost/duplicate cases, what stable id should be added to tile schema. Deliver tools/geo/enrich/extract_buildings_probe.py + data/enrichment/extract_probe.json + docs/data/BUILDING_EXTRACTION_PROBE.md. Do not modify build_world.py/tiles.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D04",
@@ -471,9 +474,9 @@
       ],
       "board_description": "Evaluate dom.gosuslugi.ru and dom.mingkh.ru for permitted public building records (year, series, floors, wall material) in Moscow. Record exact URLs, access method, license/terms, sample availability, field coverage, download feasibility; never bypass auth/restricted scraping. Deliver docs/data/HOUSING_REGISTRIES_V2.md and data/enrichment/housing_sources.json. No private/personal data.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -490,7 +493,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-5",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -506,9 +509,9 @@
       ],
       "board_description": "Implement conservative Moscow address normalization for OSM addr:housenumber/street/place plus suffixes (корпус, строение, литера, владение), building up an auditable normalized form. Deliver tools/geo/enrich/address_norm.py, tools/geo/enrich/test_address_norm.py, docs/data/ADDRESS_NORMALIZATION.md, with unit tests and examples from real PBF addresses.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D06",
@@ -524,7 +527,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-6",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [
         "D04",
@@ -543,9 +546,9 @@
       ],
       "board_description": "Build matching design + sample on the current PBF: exact normalized addresses to OSM buildings, including duplicates, conflicts, missing street, ambiguous matches. Quantify coverage and propose confidence rules; no proximity-only joins. Read D04/D05 artifacts if they exist. Deliver docs/data/ADDRESS_MATCHING.md + data/enrichment/address_matching_sample.json + optional tools/geo/enrich/address_match_probe.py.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D07",
@@ -576,9 +579,9 @@
       ],
       "board_description": "Evaluate data.mos.ru prioritized datasets (60562 addresses, 62059 traffic lights, 752 stops, 897 cycle paths, 916/64061 bike parking, 62662 lanes, 62603 one-way streets, 745 tunnels, 1344 exits): current dataset identity, URL/API, coordinates schema, update date, license/terms, access status, duplicates/coordinate order. Deliver docs/data/MOSCOW_OPEN_DATA_V2.md + data/enrichment/mos_open_audit.json. Try public API; record actual HTTP evidence; do not claim access you did not achieve.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -611,9 +614,9 @@
       ],
       "board_description": "Fetch and preserve permitted public samples from data.mos.ru for the highest-value datasets (traffic lights, stops, cycle paths, bike parking, addresses if accessible). Read D07 outputs if present; record URLs, licenses, dates, byte sizes, row counts, coordinate CRS; save under data/raw/mos_open/ with README/JSON manifest and tools/geo/enrich/fetch_mos_open.py. Never bypass auth.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -630,7 +633,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-9",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -646,9 +649,9 @@
       ],
       "board_description": "Independently investigate and, where permitted and available, convert public Moscow Open Data traffic lights / bus stops / cycle paths into geo-referenced records aligned to existing world tiles (world metres). Validate coordinates, duplicates, road side, and report match/false positives. Deliver data/enrichment/mos_open_layer_preview.json + docs/data/MOSCOW_OPEN_DATA_LAYER.md + tools/geo/enrich/mos_open_layer.py. If source is unavailable, produce the attempted evidence and do not fabricate.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D10",
@@ -664,7 +667,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-10",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -679,9 +682,9 @@
       ],
       "board_description": "Build an evidence-based catalogue of frequent Moscow residential series (II-18, 1-511, I-209A/И-209А, P-3, II-68, P-44, II-14, 1-515, II-49, SM-6, plus P-44T, K-7, KOPE etc). For each: canonical name, aliases, storeys, years, materials, window/balcony/entrance/roof traits, sources. Mark evidence vs inference. Deliver data/enrichment/series_catalogue.json + docs/data/SERIES_CATALOGUE.md. Read D02 outputs if present.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D11",
@@ -717,9 +720,9 @@
       ],
       "board_description": "Implement conservative series/design:ref alias parser: preserve subtypes (P-44T != P-44), section/storey suffixes, Cyrillic/Latin normalization; map to family; emit unresolved. Deliver tools/geo/enrich/series.py + tools/geo/enrich/test_series.py + docs/data/SERIES_ALIASES.md + data/enrichment/series_alias_map.json.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -736,7 +739,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-12",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [
         "D02",
@@ -755,9 +758,9 @@
       ],
       "board_description": "Audit how often series clues (design:ref, architecture, start_date, levels) exist per district; estimate defensible coverage of series mapping and list ambiguous records; identify systematic conflicts. Deliver docs/data/SERIES_AUDIT.md + data/enrichment/series_audit.json. Read D02/D10/D11 if available.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D13",
@@ -773,7 +776,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-13",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -787,9 +790,9 @@
       ],
       "board_description": "Collect permitted Wikidata ids/statements and Wikimedia Commons category links for the key Moscow residential series and landmarks. Record source URL, creator/licence where available, and whether image content was only referenced (never copied). Deliver data/reference/wikimedia_refs.json + docs/data/WIKIMEDIA_REFERENCES.md. Read MASTER §6B.4.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D14",
@@ -805,7 +808,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-14",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -820,9 +823,9 @@
       ],
       "board_description": "Evaluate Mapillary, Kartaview, PastVu for permitted Moscow architectural references: public access, API/licence, coverage, no scraping/harvesting of prohibited services. Collect record-level metadata/link examples without copying images. Deliver docs/data/STREET_IMAGERY_SOURCES.md + data/reference/imagery_refs.json.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D15",
@@ -856,9 +859,9 @@
       ],
       "board_description": "Synthesize the reviewable features of major Moscow residential/commercial/historic building families (windows, balconies, entrances, panel seams, roof, materials, color), separating period-typical traits from address-specific facts. Cite D13/D14 references if present; mark uninspected items. Deliver docs/data/ARCHITECTURE_FEATURES_V2.md + data/enrichment/architecture_features.json.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -875,7 +878,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-16",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -890,9 +893,9 @@
       ],
       "board_description": "Assess Copernicus DEM, NASA Earthdata, USGS and satellite imagery for Moscow against current SRTM: resolution, access, licence, coverage, usefulness for terrain/vegetation/district palettes. Do not ingest unless license and access verified. Deliver docs/data/ELEVATION_IMAGERY_V2.md + data/enrichment/landscape_sources.json.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D17",
@@ -908,7 +911,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-17",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -923,9 +926,9 @@
       ],
       "board_description": "Assess existing OSM green/tree data and permitted open tree inventories/vegetation sources for Moscow: coverage, fields, licence, incremental value; report actual gaps (e.g. 250/tile cap). Deliver docs/data/VEGETATION_SOURCES.md + data/enrichment/vegetation_sources.json.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D18",
@@ -941,7 +944,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-18",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [
         "D01",
@@ -961,9 +964,9 @@
       ],
       "board_description": "Design the versioned per-building profile schema and per-tile export layout (stable id, source tags, normalized address, year, series, family, floors, height, material/colour/roof, balconies/entrances proposals, provenance for each field). Compare current OSM vs Overture buildings mathematically/field availability at least on a small area; no false claims. Deliver docs/data/ENRICHMENT_SCHEMA_V2.md + data/enrichment/schema_v2.json + docs/data/OVERTURE_V2_COMPARISON.md.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D19",
@@ -979,7 +982,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-19",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -994,9 +997,9 @@
       ],
       "board_description": "Audit licence/attribution for OSM, SRTM, Overture, Moscow Open Data, Wikidata, Wikimedia, Mapillary, Kartaview, PastVu, Copernicus; update/create docs/data/SOURCE_REGISTER_V2.md and data/enrichment/source_register.json with URL, version/date, licence verdict, permitted use, attribution, redistribution. Recommend required DATA_SOURCES.md / ASSET_LICENSES.md changes; do not fabricate terms.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "D20",
@@ -1012,7 +1015,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-20",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [
         "D01",
@@ -1048,9 +1051,9 @@
       ],
       "board_description": "You are the independent D20 gate. Do NOT trust producers. Build an executable independent audit plan/validator for the v2 enrichment gate: reproducible rebuild/hash check, baseline-vs-new counts, ≥100 distributed building profile audit with tricky addresses/series variants, loader compatibility, source/licence register check. Start with baseline measurements and a gate rubric; you will be resumed when outputs exist to issue PASS/PARTIAL. Write tools/qa/data_gate_check.py (or .mjs), docs/data/DATA_GATE_REVIEW_PLAN.md, data/enrichment/d20_baseline_audit.json. No dependency on producer output beyond read-only.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "P0-01",
@@ -1066,7 +1069,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-21",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1084,9 +1087,9 @@
       ],
       "board_description": "Initialize Phase 0A/v2 management: from MASTER_GOAL_V2 §4 build agents/registry_v2.json with exactly 100 renamed v2 roles (team A–I, role ids 001–100); add an AGENTS.md v2 roster section/link without deleting v1 data; create TASK_QUEUE.md and TASKS_V2.json (D01–D20 currently on team task board ids 1–20, plus phase 0 baseline tasks and phase 1–8 backlog with dependencies/owned files/acceptance). Record concurrency limit 100 and mapping D01–D20 to actual subagent names. Do not alter TASKS.json v1 except add a readme pointer. Files: agents/registry_v2.json, AGENTS.md (append v2 section), TASK_QUEUE.md, TASKS_V2.json.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "P0-02",
@@ -1102,7 +1105,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-22",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1118,9 +1121,9 @@
       ],
       "board_description": "Create the mandatory baseline visual evaluation suite before graphics work: 25 locations from MASTER_GOAL_V2 §5, ground-level bicycle view + elevated view where practical, using real hardware-GPU headless Chrome (no SwiftShader), current live/local build index-CGB0d1Ed. Save under research/visual_v2/baseline/NN_slug_ground.png etc. and write tools/qa/visual-suite-v2.mjs + research/visual_v2/baseline_index.json + docs/V2_BASELINE_VISUAL.md with honest per-shot notes and missing locations. Use window.__bikeMoscow.teleport/setView; default or low quality consistent; avoid HUD overlap if possible. Do not change source or graphics.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "P0-03",
@@ -1151,9 +1154,9 @@
       ],
       "board_description": "Independently verify MASTER_GOAL_V2 §1 baseline numbers against current repo (1404 tiles, 1472 km², ~199k buildings, 249944 routing nodes/261673 edges, 5000 search, 17 landmarks, 13 starts, 32 tests, current build hash, live URL 200, benchmarks). Save existing gpu benchmark as data/benchmarks/v2-baseline-gpu.json; write docs/V2_BASELINE.md with exact verified numbers, commands, discrepancies and source files. Read MASTER_GOAL_V2 §1/§2. No source changes.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -1187,9 +1190,9 @@
       ],
       "board_description": "Obtain or derive an actual MKAD boundary polygon (OSM relation/way network, Moscow open geodata, official public boundary; cite source+licence). Save data/enrichment/mkad_boundary.geojson (simplified appropriate), validate geometry; compute current tile-extent coverage inside/outside the polygon, list uncovered MKAD interior (if any), area %. Deliver docs/data/MKAD_BOUNDARY_AUDIT.md + data/enrichment/mkad_coverage.json. If no trustworthy polygon available, document attempts and blockers; do not fake. Phase 0A only.",
       "verification_evidence": null,
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -1206,7 +1209,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-25",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1222,9 +1225,9 @@
       ],
       "board_description": "Extract administrative district/okrug boundaries from the current PBF (admin_level 4/5/8 or available) and build a lookup from world coordinates/tiles to district names; report coverage and ambiguity. Deliver data/enrichment/districts.json (or similar) + docs/data/DISTRICT_BOUNDARIES.md + optional tools/geo/enrich/districts.py. Used later for per-district data stats and visual identity. No rendering changes.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "P0-06",
@@ -1240,7 +1243,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-26",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1255,9 +1258,9 @@
       ],
       "board_description": "Recompute the 451/47,766 road endpoint mismatches from the current tiles, classify causes (clipping rounding, order, gaps), find worst cases with coordinates/tile pairs, propose a deterministic fix that preserves current visual output. Deliver docs/data/SEAM_AUDIT_V2.md + data/enrichment/seam_audit.json; read-only on source. Phase 0A only.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "P0-07",
@@ -1288,9 +1291,9 @@
       ],
       "board_description": "Verify existing raw inputs (Moscow.osm.pbf, N55E037.hgt.gz) and record their hashes/sizes/dates/version + existing manifest inputs. Produce data/enrichment/input_integrity.json and docs/data/INPUT_INTEGRITY.md; flag any mismatch vs manifest. Also list all source URLs/licence references currently in repo. No source changes.",
       "verification_evidence": "Observed at 2026-12-22T14:03:37Z: board status completed by data-raw-integrity; outputs present: data/enrichment/input_integrity.json (37241 B, mtime 2026-12-22 16:59 MSK) and docs/data/INPUT_INTEGRITY.md (23894 B, 17:00 MSK). Acceptance not independently re-reviewed by ops-v2.",
-      "integration_status": "pending_review",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T13:57:18.152Z",
+      "updated_at": "2026-12-22T15:16:26.990Z",
       "completed_observed_at": "2026-12-22T14:11:06Z"
     },
     {
@@ -1307,7 +1310,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-28",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1321,9 +1324,9 @@
       ],
       "board_description": "Build a public-source candidate list of 12–15 individually recognisable Moscow landmarks in the historic centre (Kremlin towers, Red Square, GUM, Historical Museum, Bolshoi, Christ Saviour, Zaryadye, Kitay-Gorod, etc). Fields: ru/en name, type/family, lat, lon, approximate height, architect/date, why recognisable, Wikidata/OSM id or URL, present in current src/data/landmarks.ts or missing. Cite sources. Output data/enrichment/landmarks_center.json + docs/data/LANDMARK_REFERENCES_CENTER.md.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-29",
@@ -1339,7 +1342,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-29",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1353,9 +1356,9 @@
       ],
       "board_description": "Candidate list of 12–15 recognisable Moscow landmarks of Soviet/Stalinist/VDNKh/Ostankino/Seven Sisters/MSU/Luzhniki types. Same fields as landmark reference JSON: ru/en, type, lat, lon, approx height, date, significance, Wikidata/OSM, present/missing. Sources cited. Output data/enrichment/landmarks_soviet.json + docs/data/LANDMARK_REFERENCES_SOVIET.md.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-30",
@@ -1371,7 +1374,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-30",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1385,9 +1388,9 @@
       ],
       "board_description": "Candidate list of 12–15 recognisable railway stations, river stations, metros (architectural entrances), transport buildings in Moscow. Fields: ru/en, type, lat, lon, approx height, date, significance, Wikidata/OSM, present/missing. Sources. Output data/enrichment/landmarks_transport.json + docs/data/LANDMARK_REFERENCES_TRANSPORT.md.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-31",
@@ -1403,7 +1406,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-31",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1417,9 +1420,9 @@
       ],
       "board_description": "Candidate list of 12–15 recognisable Moscow churches/monasteries (incl. Saint Basil listed for context but mark existing). Fields: ru/en, type, lat, lon, approx height, date, significance, Wikidata/OSM, present/missing. Sources. Output data/enrichment/landmarks_religious.json + docs/data/LANDMARK_REFERENCES_RELIGIOUS.md.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-32",
@@ -1435,7 +1438,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-32",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1449,9 +1452,9 @@
       ],
       "board_description": "Candidate list of 12–15 recognisable Moscow bridges, embankments, Moscow City towers, modern signature buildings/monuments. Fields: ru/en, type, lat, lon, approx height, date, significance, Wikidata/OSM, present/missing. Sources. Output data/enrichment/landmarks_bridges_modern.json + docs/data/LANDMARK_REFERENCES_BRIDGES_MODERN.md.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-33",
@@ -1467,7 +1470,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-33",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1482,9 +1485,9 @@
       ],
       "board_description": "Scan current PBF for traffic signals (highway=traffic_signals, crossing, pedestrian crossings, traffic_sign, stop lines) and produce counts, attribute availability, spatial/tile distribution, top streets, and a usable GeoJSON sample (world coords optional). Deliver data/enrichment/osm_signals_crossings.json + docs/data/OSM_SIGNALS_CROSSINGS.md + tools/geo/enrich/audit_signals.py. No rendering.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-34",
@@ -1500,7 +1503,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-34",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1515,9 +1518,9 @@
       ],
       "board_description": "Scan PBF for bus/tram/trolleybus stops, platforms, metro stations/entrances (railway=subway_entrance, subway=yes etc), route relations. Counts, names, coverage per tile, duplicates, plus data quality and candidate integration spec. Deliver data/enrichment/osm_transit.json + docs/data/OSM_PUBLIC_TRANSPORT.md + tools/geo/enrich/audit_transit.py. No rendering.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-35",
@@ -1533,7 +1536,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-35",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1548,9 +1551,9 @@
       ],
       "board_description": "Scan current PBF for shop/amenity/office/cafe/restaurant nodes & ways, building entrances (entrance=*, building=entrance), address points, and estimate volumes/distribution per district/tile, availability of names/floors. Deliver data/enrichment/osm_commercial.json + docs/data/OSM_COMMERCIAL_FRONTAGE.md + tools/geo/enrich/audit_commercial.py.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-36",
@@ -1566,7 +1569,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-36",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1581,9 +1584,9 @@
       ],
       "board_description": "Scan PBF for natural=tree (species/genus/leaf_type), tree rows, green polygons/highway verge, forest tags. Count actual species distribution, named tree coverage, per-district deficits, and propose species palette for 10 required taxa. Deliver data/enrichment/osm_tree_species.json + docs/data/OSM_TREE_SPECIES.md + tools/geo/enrich/audit_trees.py.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "task-37",
@@ -1599,7 +1602,7 @@
       "owner_role_ids": [],
       "board_task_id": "task-37",
       "board_revision": 2,
-      "status": "in_progress",
+      "status": "completed",
       "dependencies": [],
       "inputs": [],
       "owned_files": [
@@ -1614,9 +1617,9 @@
       ],
       "board_description": "Scan PBF for cycleways/lanes, paths, bicycle parking, bike rental stations, ferry? plus lengths by class/district and gaps. Deliver data/enrichment/osm_cycle_infra.json + docs/data/OSM_CYCLE_INFRA.md + tools/geo/enrich/audit_cycle.py. No rendering.",
       "verification_evidence": null,
-      "integration_status": "not_started",
+      "integration_status": "integrated",
       "requires_phase_0a_pass": false,
-      "updated_at": "2026-12-22T14:03:37Z"
+      "updated_at": "2026-12-22T15:16:26.990Z"
     },
     {
       "task_id": "P1-01",

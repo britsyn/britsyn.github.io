@@ -1,6 +1,6 @@
 # DATA GATE — BIKE MOSCOW 2.0 Phase 0A
 
-**Verdict: PASS** (independent D20 gate, 2026-12-22; final recorded run `data/enrichment/d20_gate.json`).
+**Verdict: PASS** — independent D20 gate final run 2026-12-22 18:14 MSK: **31/31 checks PASS**, 0 blocking failures, 0 blocking NOT_RUN; recorded in `data/enrichment/d20_gate.json`.
 
 Reviewer: **d20-independent-gate (D20)** — independent of every producer; read-only recomputation from raw inputs, baseline tiles, export bytes, summary, source register and the 147-profile audit. The gate record is based on `tools/qa/data_gate_check.py` (rubric `D20-RUBRIC-1.0`, contract `D20-GATE-CONTRACT-1.0`, sidecar variant). No blocking failures or unresolved NOT_RUN checks remain.
 
@@ -13,7 +13,7 @@ Reviewer: **d20-independent-gate (D20)** — independent of every producer; read
 | Baseline manifest sha256 | `471470e6fa195a16913016a87b6380c1fae8d94ddf57e6f90051335c0950cad3` (1,404 tiles, 198,951 buildings; baseline tiles untouched) |
 | Baseline hash drift | declared anchor `sha256:31e64f5e…6e67589` (manifest commit 11fc79a) vs current tree `sha256:a5fb48e1…1504c` after search.json/routing.json patches — documented and acknowledged, not hidden |
 | **Data version** | **2026-12-22.1** |
-| Export manifest | `data/enrichment/export/v2/manifest.json` (`bm-enrichment.manifest/2.0`), generated 2026-12-22T14:45:58Z |
+| Export manifest | `data/enrichment/export/v2/manifest.json` (`bm-enrichment.manifest/2.0`), generated 2026-12-22T15:15:03Z |
 | **Content hash** | **sha256:e8ddcde358357dad083470be7dc4d71494b2db2b3dd7bba426860b1a3b424250** (D20 canonical export hash) |
 | Export size | 302,803,819 B (1,404 tile docs) = +207,980,152 B over baseline tile bytes 94,823,667 (3.19×) — 198,951 items; manifest 244,713 B |
 

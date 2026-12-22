@@ -171,11 +171,11 @@ Machine-readable roster: agents/registry.json. Task ledger: TASKS.json and TASKS
 | [TASK_QUEUE.md](TASK_QUEUE.md) | Human-readable operating queue and the D01–D20 → actual subagent mapping. |
 | [agents/registry.json](agents/registry.json) · [TASKS.json](TASKS.json) | v1 roster and ledger, preserved unmodified as history. Not the current queue. |
 
-## Governance snapshot — 2026-12-22
+## Governance snapshot — 2026-12-22 (Phase 0A gate PASSED 18:14 MSK)
 
 - **Roster:** exactly 100 v2 accountability roles, teams A–I, IDs 001–100; names and order match MASTER_GOAL_V2 §4 exactly. Team counts: A 20, B 15, C 15, D 10, E 8, F 8, G 10, H 7, I 7.
 - **Concurrency:** harness-reported subagent limit **100** (live `list_agents`, 2026-12-22T14:11:06Z: running=30, limit=100; 70 slots free). A 100-role accountability roster is not a claim that 100 model sessions run at once. The v1 header's “max 8 concurrent subagents” is superseded.
-- **Phase 0A gate: ACTIVE — NOT PASSED.** `docs/data/DATA_GATE.md` did not exist at snapshot; D20 (`d20-independent-gate`) was in progress. Only baseline capture, data work, pipeline engineering and verification are allowed. Phases 1–8 (48 tasks) are backlog and blocked by D20. Do not start graphics, art, models, materials, lighting or visual redesign.
+- **Phase 0A gate: PASSED — 2026-12-22 18:14 MSK.** D20 independent gate: 31/31 checks PASS, 0 blocking failures. Evidence: docs/data/DATA_GATE.md, data/enrichment/d20_gate.json, d20_profile_audit.json. Phase 1–8 are unblocked; graphics/implementation may begin in dependency order.
 - **Active work at snapshot:** 30 Phase 0A tasks (D01–D20 on `task-1`…`task-20` plus 10 additional data-mining tasks `task-28`…`task-37`) and Phase 0 baseline P0-01…P0-07 (`task-21`…`task-27`) — 29 in_progress, 8 completed (`task-4`, `task-7`, `task-8`, `task-11`, `task-15`, `task-23`, `task-24`, `task-27`), 48 backlog tasks; board total 37.
 - **v1 baseline preserved:** TASKS.json and agents/registry.json were not modified. v1 acceptance record: commit `6d8a1c4`; MASTER_GOAL_V2 adopted in `08cf4c2`.
 - **Additional Phase 0A board work:** 10 data-mining tasks added by the lead after the initial 27-task snapshot (`task-28`…`task-37`: 5 landmark candidate lists + 5 OSM audits) are recorded in TASKS_V2.json and TASK_QUEUE.md; they remain data-only work under the closed gate.

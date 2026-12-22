@@ -2,15 +2,15 @@
 
 **Snapshot:** 2026-12-22T14:11:06Z (17:11 MSK) · **Owner:** ops-v2 (task-21 / P0-01) · **Machine-readable ledger:** [TASKS_V2.json](TASKS_V2.json) · **Roster:** [agents/registry_v2.json](agents/registry_v2.json) · **Authority:** [MASTER_GOAL_V2.md](MASTER_GOAL_V2.md)
 
-> ## PHASE 0A GATE — ACTIVE, NOT PASSED
+> ## PHASE 0A GATE — PASSED (2026-12-22 18:14 MSK, D20 31/31 checks)
 >
-> `docs/data/DATA_GATE.md` does not exist at snapshot. D20 (`d20-independent-gate`) is in progress and no PASS is recorded.
+> D20 independent gate PASS: 31/31 checks, 0 blocking failures, recorded in docs/data/DATA_GATE.md and data/enrichment/d20_gate.json. The snapshot wording below is historical.
 >
 > **Allowed now:** baseline capture, data work, pipeline engineering and verification.
 > **Frozen:** new graphics, art, models, materials, lighting, visual redesign and downstream feature work.
 > **Exit:** D20 independent PASS for the current inputs and exported data, recorded in `docs/data/DATA_GATE.md`.
 >
-> All 48 Phase 1–8 backlog tasks stay blocked until that PASS.
+> All 48 Phase 1–8 backlog tasks are unblocked by the recorded PASS.
 
 ## 1. Orchestration snapshot
 
