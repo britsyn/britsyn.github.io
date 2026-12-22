@@ -54,31 +54,31 @@ interface WaterPreset {
 
 const WATER_PRESETS: Record<WaterPresetName, WaterPreset> = {
   afternoon: {
-    deep: 0x1c4557,
-    shallow: 0x4e8893,
-    sky: 0x6fa3c9,
-    horizon: 0xf0d5ac,
-    sun: 0xffe1a3,
+    deep: 0x1a4052,
+    shallow: 0x4c8291,
+    sky: 0x72a6d4,
+    horizon: 0xcfe0ee,
+    sun: 0xffedc8,
     sunDirection: [-0.86, 0.42, 0.29],
-    glintStrength: 1.35,
+    glintStrength: 0.95,
   },
   golden: {
-    deep: 0x243f52,
-    shallow: 0x7b8e84,
-    sky: 0x6d8fb4,
-    horizon: 0xffc079,
+    deep: 0x1e3d52,
+    shallow: 0x6f8488,
+    sky: 0x6a8cbb,
+    horizon: 0xffb46b,
     sun: 0xffd08a,
     sunDirection: [-0.94, 0.18, 0.30],
-    glintStrength: 1.8,
+    glintStrength: 1.25,
   },
   night: {
-    deep: 0x071a28,
-    shallow: 0x1b3f52,
+    deep: 0x061624,
+    shallow: 0x18394c,
     sky: 0x2c4463,
-    horizon: 0x31435d,
+    horizon: 0x2a3c55,
     sun: 0xbcd2f4,
     sunDirection: [0.42, 0.52, -0.42],
-    glintStrength: 0.55,
+    glintStrength: 0.5,
   },
 };
 
@@ -301,16 +301,40 @@ void main() {
   vec2 wavePos = vWorldPos.xz - waveOrigin;
   vec2 warped = wavePos + riverWarp(wavePos, t);
 
-  // World metres per pixel (max of both screen directions) drives a simple
-  // analytic LOD so small ripples do not shimmer at a distance.
+  // World metres per pixel (max of both screen directions) drives the LOD.
   float footprint = min(max(length(dFdx(vWorldPos.xz)), length(dFdy(vWorldPos.xz))), 8.0);
-  vec3 wave = riverWaves(warped, t, waveScale, footprint);
+
+  // Broad directional swells only: evaluate the analytic wave trains with a
+  // deliberately large LOD footprint so fine coherent trains are filtered out.
+  vec3 wave = riverWaves(warped, t, waveScale, 2.5);
+  vec2 swellGrad = wave.yz;
+
+  // Choppy irregular ripples from two advected value-noise octaves. This breaks
+  // the long parallel sine crests that produced corrugated stripe bands at
+  // grazing angles on the embankment, while keeping broad swell shape.
+  vec2 n1 = wavePos * 0.085 + vec2(t * 0.055, -t * 0.032);
+  vec2 n2 = wavePos * 0.21 + vec2(-t * 0.09, t * 0.062);
+  float e = 0.25;
+  float h0 = riverNoise(n1) + 0.55 * riverNoise(n2);
+  float hx = riverNoise(n1 + vec2(e, 0.0)) + 0.55 * riverNoise(n2 + vec2(e, 0.0));
+  float hz = riverNoise(n1 + vec2(0.0, e)) + 0.55 * riverNoise(n2 + vec2(0.0, e));
+  vec2 ngrad = vec2(hx - h0, hz - h0) / e;
+  vec2 chopGrad = ngrad * 0.15;
+
+  // Footprint LOD: fetch of fine chop calms at distance / grazing angles.
+  float fineFade = 1.0 / (1.0 + footprint * 0.9);
+  vec2 grad = (chopGrad * 2.8 * mix(0.4, 1.0, fineFade) + swellGrad * 0.85) * (waveHeight * normalStrength);
+  // Clamp slope so grazing highlights stay natural instead of banding.
+  float glen = length(grad);
+  if (glen > 0.20) grad *= 0.20 / glen;
 
   vec3 toCamera = cameraPosition - vWorldPos;
   float dist = length(toCamera);
   vec3 V = toCamera / max(dist, 0.0001);
 
-  vec2 grad = wave.yz * (waveHeight * normalStrength);
+  // Extra distance damping of the normal at very grazing angles.
+  float grazingCalm = 1.0 / (1.0 + dist * 0.0025);
+  grad *= grazingCalm;
   vec3 N = normalize(vec3(-grad.x, 1.0, -grad.y));
 
   float NdotV = clamp(dot(N, V), 0.0, 1.0);
