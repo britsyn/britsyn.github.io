@@ -26,6 +26,7 @@ import { createChristSaviour } from './christSaviour';
 import { createManege, MANEGE_APPROX_HEIGHT } from './moscowManege';
 import { createMsu, MSU_APPROX_HEIGHT } from './msu';
 import { createSevenSisters, SEVEN_SISTERS_APPROX_HEIGHT } from './sevenSisters';
+import { getActiveTerrain } from './terrain';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -446,15 +447,15 @@ export function addGoldFinial(b: Builder, x: number, y0: number, z: number, size
 
 // ---------------------------------------------------------------- shared details
 
-function addTree(b: Builder, x: number, z: number, s = 1, tint = 0): void {
-  addCyl(b, C.roofBrown, 0.16 * s, 0.24 * s, 1.7 * s, x, 0, z, 5);
+function addTree(b: Builder, x: number, z: number, s = 1, tint = 0, y0 = 0): void {
+  addCyl(b, C.roofBrown, 0.16 * s, 0.24 * s, 1.7 * s, x, y0, z, 5);
   const leaf = tint % 3 === 0 ? C.leaf : tint % 3 === 1 ? C.leafDark : C.leafLight;
   const g = new THREE.IcosahedronGeometry(1.75 * s, 0);
   g.scale(1, 1.2, 1);
-  g.translate(x, 2.9 * s, z);
+  g.translate(x, y0 + 2.9 * s, z);
   b.add(g, leaf);
   const g2 = new THREE.IcosahedronGeometry(1.1 * s, 0);
-  g2.translate(x + 0.5 * s, 2.0 * s, z - 0.3 * s);
+  g2.translate(x + 0.5 * s, y0 + 2.0 * s, z - 0.3 * s);
   b.add(g2, tint % 2 === 0 ? C.leafDark : C.leaf);
 }
 
@@ -2390,6 +2391,52 @@ function addKremlinClock(b: Builder, cx: number, cy: number, cz: number, yaw: nu
   b.add(pin, C.gold);
 }
 
+
+/**
+ * Subdivide an XZ ground geometry and conform every vertex to the active terrain.
+ * Used for the Kremlin interior plaza / lawns so the legacy interior floor and gardens
+ * step down the Borovitsky hill with the terrain-following walls instead of hovering on
+ * the south/river slope. `ground(x,z)` returns local y (metres) for raw V-frame x/z.
+ */
+function conformTerrainMesh(srcGeo: THREE.BufferGeometry, ground: (x: number, z: number) => number, lift: number, maxEdge = 24): THREE.BufferGeometry {
+  const src = srcGeo.index ? srcGeo.toNonIndexed() : srcGeo;
+  const p = src.getAttribute('position');
+  const outPos: number[] = [];
+  const outNorm: number[] = [];
+  const groundPt = (b: number[], A: number[], B: number[], Cc: number[]) => {
+    const x = (A[0] * b[0] + B[0] * b[1] + Cc[0] * b[2]);
+    const z = (A[1] * b[0] + B[1] * b[1] + Cc[1] * b[2]);
+    return [x, ground(x, z) + lift, z] as [number, number, number];
+  };
+  const addTri = (p0: number[], p1: number[], p2: number[]) => {
+    // Orient every triangle so its normal points up (+Y).
+    const ny = (p1[2] - p0[2]) * (p2[0] - p0[0]) - (p1[0] - p0[0]) * (p2[2] - p0[2]);
+    if (ny < 0) { const t = p1; p1 = p2; p2 = t; }
+    outPos.push(p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], p2[0], p2[1], p2[2]);
+    outNorm.push(0, 1, 0, 0, 1, 0, 0, 1, 0);
+  };
+  for (let i = 0; i < p.count; i += 3) {
+    const A = [p.getX(i), p.getZ(i)], B = [p.getX(i + 1), p.getZ(i + 1)], Cc = [p.getX(i + 2), p.getZ(i + 2)];
+    const e = Math.max(Math.hypot(B[0] - A[0], B[1] - A[1]), Math.hypot(Cc[0] - B[0], Cc[1] - B[1]), Math.hypot(A[0] - Cc[0], A[1] - Cc[1]));
+    const n = Math.max(1, Math.ceil(e / maxEdge));
+    const P = (ii: number, jj: number): [number, number, number] => groundPt([(n - ii - jj) / n, ii / n, jj / n], A, B, Cc);
+    for (let ii = 0; ii < n; ii++) {
+      for (let jj = 0; jj < n - ii; jj++) {
+        addTri(P(ii, jj), P(ii + 1, jj), P(ii, jj + 1));
+        if (ii + jj + 2 <= n) addTri(P(ii + 1, jj), P(ii + 1, jj + 1), P(ii, jj + 1));
+      }
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(outPos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(normToFloat(outNorm), 3));
+  g.computeBoundingSphere();
+  if (src !== srcGeo) src.dispose();
+  srcGeo.dispose();
+  return g;
+}
+function normToFloat(a: number[]): Float32Array { return new Float32Array(a); }
+
 function buildKremlin(b: Builder, rng: Rng): void {
   // Real OSM relation 1360641 perimeter (simplified to 17 corners), local metres from the landmark origin.
   const V: Array<[number, number]> = [
@@ -2399,14 +2446,23 @@ function buildKremlin(b: Builder, rng: Rng): void {
     [-244.1, -100.1], [-207.6, -111.8],
   ];
 
-  // Paved interior footprint (shape follows the wall polygon).
+  // Terrain datum shared with redSquareKremlin / kremlinPerimeter: the landmark's raw
+  // V-frame maps to world as (V + SHIFT), and local y=0 is terrain at the landmark anchor.
+  // Sampling the active SRTM terrain here lets the interior plaza, lawns and legacy trees
+  // step down the 23 m Borovitsky hill toward the Moskva River instead of hovering.
+  const kTerrain = getActiveTerrain();
+  const K_E: [number, number] = [34.602224, 465.351411];
+  const K_SHIFT_X = 50.750, K_SHIFT_Z = 465.691;
+  const kBaseT = kTerrain ? kTerrain.heightAt(K_E[0], K_E[1]) : 0;
+  const kGround = (vx: number, vz: number): number => (kTerrain ? kTerrain.heightAt(vx + K_SHIFT_X, vz + K_SHIFT_Z) - kBaseT : 0);
+
+  // Paved interior footprint (shape follows the wall polygon), conformed to terrain.
   const baseShape = new THREE.Shape();
   V.forEach(([x, z], i) => { if (i === 0) baseShape.moveTo(x, -z); else baseShape.lineTo(x, -z); });
   baseShape.closePath();
-  const baseGeo = new THREE.ShapeGeometry(baseShape, 1);
-  baseGeo.rotateX(-PI / 2);
-  baseGeo.translate(0, 0.055, 0);
-  b.add(baseGeo, C.plaza);
+  const baseGeoFlat = new THREE.ShapeGeometry(baseShape, 1);
+  baseGeoFlat.rotateX(-PI / 2);
+  b.add(conformTerrainMesh(baseGeoFlat, kGround, 0.055, 26), C.plaza);
 
   // South / west / north perimeter wall (river side, Alexander Garden, north-west) and the
   // 12 remaining towers (Troitskaya, Kutafya, Borovitskaya, Vodovzvodnaya, Srednyaya
@@ -2476,25 +2532,26 @@ function buildKremlin(b: Builder, rng: Rng): void {
   for (let i = 0; i < 9; i++) for (const yy of [4.5, 11.5]) addWindow(b, C.whiteWarm, C.window, 3.6, 3.3, -145 + i * 8.8, yy, -229.0);
   for (let i = 0; i < 9; i++) addBox(b, C.white, 0.8, 19.0, 0.4, -149.4 + i * 8.8, 0.8, -229.85);
 
-  // Green lawns and trees inside the walls.
+  // Green lawns and legacy trees inside the walls, all terrain-conformed.
   const lawn = (rx: number, rz: number, x: number, z: number, mat: Mat): void => {
-    const g = new THREE.CircleGeometry(1, 26);
-    g.scale(rx, rz, 1);
+    const g = new THREE.CircleGeometry(1, 28);
     g.rotateX(-PI / 2);
-    g.translate(x, 0.17, z);
-    b.add(g, mat);
+    g.scale(rx, 1, rz);
+    g.translate(x, 0, z);
+    b.add(conformTerrainMesh(g, kGround, 0.17, 22), mat);
   };
   lawn(38, 135, -255, 45, C.grassDark);
   lawn(58, 46, 25, 322, C.grass);
   lawn(88, 44, -102, -335, C.grassDark);
   lawn(46, 40, -88, 258, C.grass);
-  for (let i = 0; i < 11; i++) addTree(b, -252 + (i % 2) * 5, -105 + i * 31, 0.95, i);
-  for (let i = 0; i < 7; i++) addTree(b, -65 + i * 26, 322, 1.05, i + 2);
-  for (let i = 0; i < 7; i++) addTree(b, -160 + i * 30, -334, 0.95, i + 1);
-  for (let i = 0; i < 4; i++) addTree(b, -100 + i * 13, 258, 0.8, i);
-  addTree(b, 42, 142, 1.0, 5);
-  addTree(b, 44, 95, 0.9, 6);
-  addTree(b, 74, 138, 0.9, 7);
+  const kTree = (x: number, z: number, s: number, tint: number): void => addTree(b, x, z, s, tint, kGround(x, z) + 0.02);
+  for (let i = 0; i < 11; i++) kTree(-252 + (i % 2) * 5, -105 + i * 31, 0.95, i);
+  for (let i = 0; i < 7; i++) kTree(-65 + i * 26, 322, 1.05, i + 2);
+  for (let i = 0; i < 7; i++) kTree(-160 + i * 30, -334, 0.95, i + 1);
+  for (let i = 0; i < 4; i++) kTree(-100 + i * 13, 258, 0.8, i);
+  kTree(42, 142, 1.0, 5);
+  kTree(44, 95, 0.9, 6);
+  kTree(74, 138, 0.9, 7);
 }
 
 // ---------------------------------------------------------------- dispatcher
