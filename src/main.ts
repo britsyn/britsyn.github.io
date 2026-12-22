@@ -13,6 +13,7 @@ import { CoverFlyover } from './gameplay/flyover';
 import { LandingTransition } from './gameplay/landing';
 import { createBikeRig, type BikeRig } from './world/bikeModel';
 import { AtmosphereController, type AtmospherePresetName } from './render/atmosphere';
+import { PostFX } from './render/postfx';
 import { updateTileGeometryTime } from './world/tileGeometry';
 import { setFacadeAnisotropy } from './render/facadeMaterials';
 import { CityAudio } from './audio/audio';
@@ -32,6 +33,8 @@ const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)
 const urlParams = new URLSearchParams(location.search);
 const initialView: ViewMode = urlParams.get('view') === 'third' ? 'third' : 'first';
 const LOW_QUALITY = urlParams.get('quality') === 'low' || COARSE;
+const POSTFX_PARAM = urlParams.get('postfx');
+const POSTFX_ENABLED = POSTFX_PARAM === '1' ? true : POSTFX_PARAM === '0' ? false : !LOW_QUALITY;
 const ui = new GameUI(uiRoot, {
   onBeginAt: (req) => { void beginAt(req); },
   onToggleView: () => toggleView(),
@@ -51,7 +54,7 @@ let phase: Phase = 'boot';
 let view: ViewMode = initialView;
 let renderer: THREE.WebGLRenderer; let scene: THREE.Scene; let terrain: TerrainSampler;
 let collision: CollisionWorld; let world: WorldStream; let atmosphere: AtmosphereController | null = null;
-let bikeRig: BikeRig | null = null; let audio: CityAudio | null = null; let audioStarted = false; let audioMuted = false;
+let bikeRig: BikeRig | null = null; let audio: CityAudio | null = null; let postfx: PostFX | null = null; let audioStarted = false; let audioMuted = false;
 let traffic: TrafficSystem | null = null; let pedestrians: PedestrianSystem | null = null; let lastLifeSync = 0;
 const input = new Input(canvas);
 const rideCamera = new RideCamera(); const camera = rideCamera.camera;
@@ -209,6 +212,7 @@ function maybeAdaptQuality(now: number): void {
 function resize(): void {
   renderer.setPixelRatio(currentPixelRatio); renderer.setSize(window.innerWidth, window.innerHeight, false);
   camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+  postfx?.setSize(window.innerWidth, window.innerHeight, currentPixelRatio);
 }
 
 function frame(now: number): void {
@@ -244,7 +248,7 @@ function frame(now: number): void {
   if (now - lastLifeSync > 650) { lastLifeSync = now; const ts = [...world.tiles.values()]; traffic?.syncTiles(ts); pedestrians?.syncTiles(ts); }
   if (atmosphere) atmosphere.update(dt, camera);
   updateTileGeometryTime(now / 1000);
-  renderer.render(scene, camera);
+  if (postfx) postfx.render(); else renderer.render(scene, camera);
   framesThisSecond++; if (now - fpsMark >= 1000) { fps = framesThisSecond * 1000 / (now - fpsMark); framesThisSecond = 0; fpsMark = now; maybeAdaptQuality(now); }
 }
 
@@ -302,12 +306,13 @@ async function init(): Promise<void> {
     atmosphere = new AtmosphereController(scene, renderer);
     if (LOW_QUALITY) { renderer.shadowMap.enabled = false; atmosphere.sun.castShadow = false; }
     const t = urlParams.get('time') as AtmospherePresetName | null; if (t === 'golden' || t === 'night') { atmosphere.applyPreset(t); atmosphereAppliedTime = t; ui.setTimeLabel(t); }
+    if (POSTFX_ENABLED) { try { postfx = new PostFX(renderer, scene, camera); postfx.setSize(window.innerWidth, window.innerHeight, currentPixelRatio); } catch (err) { console.warn('postfx init', err); postfx = null; } }
     bikeRig = createBikeRig(); bikeRig.root.visible = false; scene.add(bikeRig.root);
     try { traffic = new TrafficSystem(scene, terrain, { maxCars: LOW_QUALITY ? 42 : 90 }); pedestrians = new PedestrianSystem(scene, terrain); } catch (err) { console.warn('ambient life init', err); }
     input.onFirstInteraction = () => ensureAudio();
     input.onAction(handleAction);
     window.addEventListener('resize', resize); document.addEventListener('visibilitychange', () => { if (!document.hidden) lastFrameAt = performance.now(); });
-    window.addEventListener('pagehide', () => { audio?.dispose(); });
+    window.addEventListener('pagehide', () => { audio?.dispose(); postfx?.dispose(); });
     flyover.update(0, camera, terrain);
     ui.showCover(); phase = 'cover';
     fpsMark = performance.now(); framesThisSecond = 0; qualityAdaptAt = performance.now() + 6000;
