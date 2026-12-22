@@ -361,6 +361,186 @@ export function setFacadeAnisotropy(max: number): void {
   });
 }
 
+// ---------------------------------------------------------------- ground-floor shopfronts & trim
+
+function makeCanvasWH(w: number, h: number): { c: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const ctx = c.getContext('2d');
+  return ctx ? { c, ctx } : null;
+}
+
+/**
+ * Build an 8 m x 4 m ground-floor shopfront band (3 bays, 64 px/m).
+ * kind 0 = historic/classic (awnings, warm vitrines, green/burgundy signs),
+ * kind 1 = modern glass shopfronts (cool wide glazing, dark frames),
+ * kind 2 = soviet/industrial (concrete piers, simple signs, shutters).
+ * Returns diffuse + emissive canvases (canvas y = top of band is y=0).
+ */
+function shopfrontCanvases(kind: number): { diff: HTMLCanvasElement; emis: HTMLCanvasElement } | null {
+  const a = makeCanvasWH(512, 256), b = makeCanvasWH(512, 256);
+  if (!a || !b) return null;
+  const ctx = a.ctx, ex = b.ctx;
+  const rng = mulberry32(0x5a0f00 + kind * 131);
+  const W = 512, H = 256;
+  const yM = (m: number) => H - m * 64; // metres above ground -> canvas y
+  // Emissive canvas starts black.
+  ex.fillStyle = '#000'; ex.fillRect(0, 0, W, H);
+  // Base wall colour between the glazed bays.
+  ctx.fillStyle = kind === 1 ? '#8f9498' : kind === 2 ? '#a6a198' : '#c9bfa8';
+  ctx.fillRect(0, 0, W, H);
+  // Grime / stone grain.
+  for (let k = 0; k < 900; k++) {
+    const x = rng() * W, y = rng() * H, w = 2 + rng() * 10, h = 1 + rng() * 4;
+    ctx.fillStyle = rng() > 0.5 ? 'rgba(255,250,240,0.06)' : 'rgba(40,36,30,0.06)';
+    ctx.fillRect(x, y, w, h);
+  }
+  // Granite plinth 0..0.45 m.
+  ctx.fillStyle = '#413f3b'; ctx.fillRect(0, yM(0.45), W, H - yM(0.45));
+  ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(0, yM(0.45), W, 2);
+  // Top cornice 3.72..4.0 m.
+  ctx.fillStyle = '#e2dbc9'; ctx.fillRect(0, 0, W, yM(3.72));
+  ctx.fillStyle = 'rgba(50,45,38,0.28)'; ctx.fillRect(0, yM(3.72), W, 3);
+  ctx.fillStyle = 'rgba(255,252,244,0.35)'; ctx.fillRect(0, 1, W, 2);
+  // Sign band 3.10..3.70 m.
+  const signColors = kind === 1 ? ['#2f363b', '#3d4448', '#283236']
+    : kind === 2 ? ['#5c5850', '#4f5b52', '#6a4a45']
+    : ['#3c4c3a', '#5a2d2c', '#33404f', '#4a3b2c'];
+  ctx.fillStyle = kind === 1 ? '#343a3e' : kind === 2 ? '#5e5b53' : '#3d4637';
+  ctx.fillRect(0, yM(3.70), W, yM(3.08) - yM(3.70));
+  ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(0, yM(3.70), W, 2);
+  ctx.fillStyle = 'rgba(20,18,16,0.35)'; ctx.fillRect(0, yM(3.08) - 2, W, 2);
+
+  const bayW = 170, gap = 1;
+  for (let bay = 0; bay < 3; bay++) {
+    const x0 = bay * bayW + 4, w = bayW - 8;
+    const isDoor = bay === 1;
+    // Sign panel + lettering blocks.
+    const sc = signColors[Math.floor(rng() * signColors.length)];
+    ctx.fillStyle = sc; ctx.fillRect(x0 + 14, yM(3.62), w - 28, yM(3.16) - yM(3.62));
+    ctx.fillStyle = 'rgba(255,255,255,0.1)'; ctx.fillRect(x0 + 14, yM(3.62), w - 28, 2);
+    const letters = 3 + Math.floor(rng() * 4);
+    for (let l = 0; l < letters; l++) {
+      const lx = x0 + 26 + l * ((w - 52) / letters), lw = 10 + rng() * 12;
+      ctx.fillStyle = kind === 1 ? 'rgba(230,235,235,0.85)' : 'rgba(238,222,170,0.88)';
+      ctx.fillRect(lx, yM(3.50), lw, 9);
+    }
+    // Glazed bay / door.
+    const gy0 = yM(3.02), gh = yM(0.50) - yM(3.02);
+    const gx = x0, gw = w;
+    // Stone/bronze surround.
+    ctx.fillStyle = kind === 2 ? '#6f6b62' : '#3a352d';
+    ctx.fillRect(gx - 3, gy0 - 3, gw + 6, gh + 7);
+    // Glass gradient: sky tint top -> dark interior bottom.
+    const grad = ctx.createLinearGradient(0, gy0, 0, gy0 + gh);
+    if (kind === 1) { grad.addColorStop(0, '#a9c2d2'); grad.addColorStop(0.5, '#60798a'); grad.addColorStop(1, '#2f3d47'); }
+    else if (kind === 2) { grad.addColorStop(0, '#8c9ba3'); grad.addColorStop(0.55, '#4d5b62'); grad.addColorStop(1, '#232b30'); }
+    else { grad.addColorStop(0, '#98a8ad'); grad.addColorStop(0.5, '#5a6668'); grad.addColorStop(1, '#2a2e2c'); }
+    ctx.fillStyle = grad; ctx.fillRect(gx, gy0, gw, gh);
+    // Diagonal sky reflection.
+    ctx.save(); ctx.beginPath(); ctx.rect(gx, gy0, gw, gh); ctx.clip();
+    ctx.fillStyle = 'rgba(235,246,252,0.16)';
+    ctx.beginPath(); ctx.moveTo(gx, gy0 + gh * 0.85); ctx.lineTo(gx + gw * 0.85, gy0); ctx.lineTo(gx + gw, gy0); ctx.lineTo(gx + gw * 0.25, gy0 + gh); ctx.closePath(); ctx.fill();
+    // Interior display shapes + lights (warm classic, cool modern).
+    const lit = kind === 2 ? rng() < 0.35 : rng() < 0.8;
+    if (lit) {
+      for (let k = 0; k < 4; k++) {
+        const dx = gx + 8 + rng() * (gw - 30), dy = gy0 + gh * 0.35 + rng() * gh * 0.4;
+        const dw = 10 + rng() * 24, dh = 8 + rng() * 26;
+        const warm = kind === 1 ? 'rgba(226,240,248,0.62)' : 'rgba(255,214,142,0.72)';
+        ctx.fillStyle = warm; ctx.fillRect(dx, dy, dw, dh);
+        ex.fillStyle = kind === 1 ? 'rgba(190,220,240,0.65)' : 'rgba(255,196,110,0.72)';
+        ex.fillRect(dx, dy, dw, dh);
+      }
+      // warm floor glow
+      const g2 = ctx.createLinearGradient(0, gy0 + gh * 0.62, 0, gy0 + gh);
+      g2.addColorStop(0, 'rgba(255,200,120,0)');
+      g2.addColorStop(1, kind === 1 ? 'rgba(190,220,240,0.28)' : 'rgba(255,200,120,0.32)');
+      ctx.fillStyle = g2; ctx.fillRect(gx, gy0 + gh * 0.62, gw, gh * 0.38);
+      ex.fillStyle = kind === 1 ? 'rgba(160,200,230,0.25)' : 'rgba(255,180,90,0.28)';
+      ex.fillRect(gx, gy0 + gh * 0.62, gw, gh * 0.38);
+    }
+    // Kind 2 shutters / closed bays.
+    if (kind === 2 && !isDoor && rng() < 0.4) {
+      ctx.fillStyle = '#7a756a'; ctx.fillRect(gx, gy0, gw, gh);
+      ctx.strokeStyle = 'rgba(40,38,34,0.35)'; ctx.lineWidth = 2;
+      for (let yy = gy0 + 4; yy < gy0 + gh; yy += 9) { ctx.beginPath(); ctx.moveTo(gx, yy); ctx.lineTo(gx + gw, yy); ctx.stroke(); }
+      ex.fillStyle = '#000'; ex.fillRect(gx, gy0, gw, gh);
+    }
+    // Frames / mullions / door.
+    ctx.strokeStyle = kind === 1 ? '#262b2e' : kind === 0 ? '#332d24' : '#4e4a42';
+    ctx.lineWidth = 5; ctx.strokeRect(gx, gy0, gw, gh);
+    if (isDoor) {
+      // Recessed double door: dark bronze, glazing strip, handle, transom.
+      ctx.fillStyle = kind === 1 ? '#2c3338' : '#2b241d';
+      ctx.fillRect(gx + gw * 0.18, gy0 + 8, gw * 0.64, gh - 8);
+      ctx.fillStyle = 'rgba(150,180,195,0.35)';
+      ctx.fillRect(gx + gw * 0.23, gy0 + 16, gw * 0.54, gh * 0.45);
+      ctx.fillStyle = 'rgba(220,222,220,0.5)';
+      ctx.fillRect(gx + gw * 0.5 - 1, gy0 + 20, 2, gh - 26);
+      ctx.fillStyle = '#c7b071'; ctx.fillRect(gx + gw * 0.45, gy0 + gh * 0.55, 4, 16);
+      ctx.fillRect(gx + gw * 0.54, gy0 + gh * 0.55, 4, 16);
+      ctx.fillStyle = '#211c16'; ctx.fillRect(gx + gw * 0.18, gy0 + gh * 0.78, gw * 0.64, gh * 0.22);
+      ex.fillStyle = 'rgba(255,196,110,0.35)'; ex.fillRect(gx + gw * 0.23, gy0 + 16, gw * 0.54, gh * 0.2);
+    } else {
+      // Shop window mullions.
+      ctx.lineWidth = 4;
+      const split = rng() < 0.5 ? 0.5 : 0.34;
+      ctx.beginPath(); ctx.moveTo(gx + gw * split, gy0); ctx.lineTo(gx + gw * split, gy0 + gh); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(gx, gy0 + gh * 0.3); ctx.lineTo(gx + gw, gy0 + gh * 0.3); ctx.stroke();
+    }
+    // Kind 0 awning over some bays.
+    if (kind === 0 && rng() < 0.65) {
+      const ay = yM(2.98), ah = 20;
+      const cols = rng() < 0.5 ? ['#7d3a31', '#e6dcc2'] : ['#355a49', '#e6dcc2'];
+      for (let s = 0; s < 8; s++) {
+        ctx.fillStyle = cols[s % 2];
+        ctx.beginPath();
+        const ax0 = gx - 4 + (gw + 8) * (s / 8), ax1 = gx - 4 + (gw + 8) * ((s + 1) / 8);
+        ctx.moveTo(ax0, ay); ctx.lineTo(ax1, ay); ctx.lineTo(ax1 + 3, ay + ah); ctx.lineTo(ax0 + 3, ay + ah); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = 'rgba(20,16,12,0.30)'; ctx.fillRect(gx - 4, ay + ah, gw + 14, 4);
+    }
+  }
+  return { diff: a.c, emis: b.c };
+}
+
+const shopMats = new Map<number, THREE.MeshStandardMaterial>();
+export function getShopfrontMaterial(kind = 0): THREE.MeshStandardMaterial {
+  const k = Math.max(0, Math.min(2, kind | 0));
+  let m = shopMats.get(k);
+  if (m) return m;
+  const canv = shopfrontCanvases(k);
+  let map: THREE.CanvasTexture | null = null, emissiveMap: THREE.CanvasTexture | null = null;
+  if (canv) {
+    map = new THREE.CanvasTexture(canv.diff); map.colorSpace = THREE.SRGBColorSpace;
+    map.wrapS = THREE.RepeatWrapping; map.wrapT = THREE.ClampToEdgeWrapping; map.anisotropy = facadeAnisotropy;
+    emissiveMap = new THREE.CanvasTexture(canv.emis); emissiveMap.colorSpace = THREE.SRGBColorSpace;
+    emissiveMap.wrapS = THREE.RepeatWrapping; emissiveMap.wrapT = THREE.ClampToEdgeWrapping; emissiveMap.anisotropy = facadeAnisotropy;
+  }
+  m = new THREE.MeshStandardMaterial({
+    color: map ? 0xffffff : (k === 1 ? 0x6b7a85 : k === 2 ? 0x7e7a72 : 0x8a7f6d),
+    roughness: k === 1 ? 0.42 : 0.58,
+    metalness: k === 1 ? 0.12 : 0.02,
+  });
+  if (map) {
+    m.map = map;
+    if (emissiveMap) { m.emissiveMap = emissiveMap; m.emissive.set(0xffffff); m.emissiveIntensity = 0.32; }
+  }
+  m.name = 'shopfront_' + k;
+  shopMats.set(k, m);
+  return m;
+}
+
+let buildingTrimMat: THREE.MeshStandardMaterial | null = null;
+export function getBuildingTrimMaterial(): THREE.MeshStandardMaterial {
+  if (!buildingTrimMat) {
+    buildingTrimMat = new THREE.MeshStandardMaterial({ color: 0xd8d1c0, roughness: 0.87, metalness: 0 });
+    buildingTrimMat.name = 'building_trim';
+  }
+  return buildingTrimMat;
+}
+
 let roofMat: THREE.MeshStandardMaterial | null = null;
 export function getRoofMaterial(): THREE.MeshStandardMaterial {
   if (!roofMat) {
@@ -376,7 +556,7 @@ export function getRoofMaterial(): THREE.MeshStandardMaterial {
     ctx.putImageData(img, 0, 0);
     const tex = new THREE.CanvasTexture(ctx.canvas);
     tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.anisotropy = facadeAnisotropy;
-    roofMat = new THREE.MeshStandardMaterial({ color: 0x6f6e69, map: tex, roughness: 0.94, metalness: 0.0 });
+    roofMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: tex, vertexColors: true, roughness: 0.94, metalness: 0.0 });
   }
   return roofMat;
 }

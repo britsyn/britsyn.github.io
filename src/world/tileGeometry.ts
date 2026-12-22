@@ -5,6 +5,7 @@ import { groundMeshHeight, type TerrainSampler } from './terrain';
 import {
   GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
   getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
+  getShopfrontMaterial, getBuildingTrimMaterial,
 } from '../render/facadeMaterials';
 import { isLandmarkExcluded, isRedSquarePavingGreen, isRingTouchingKremlinHull, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
@@ -18,6 +19,21 @@ const ROAD_LIFT = 0.065;
 const MARK_LIFT = 0.085;
 
 type RGB = [number, number, number];
+
+/** Per-style roof colour palettes (converted to linear working space). */
+const ROOF_HEX: string[][] = [
+  ['#6e5a4a', '#7b4f3f', '#53695a', '#666a70', '#7f4535', '#5b6460'], // historic
+  ['#5d7870', '#686c70', '#7a6a58', '#576d63', '#6f6152', '#545b60'], // stalin
+  ['#62666b', '#6f6a60', '#5a6066', '#778078', '#6b6158'],             // soviet
+  ['#7c8388', '#8a9094', '#6d767c', '#949a9c', '#676f76'],             // modern
+  ['#7a4d3b', '#6f5748', '#5d5852', '#86553f', '#65605a'],             // industrial
+  ['#668078', '#6e726c', '#7c6c58', '#5d7078'],                         // civic
+  ['#4f7d68', '#5b8a72', '#446e5c', '#6a9b84'],                         // church
+  ['#5c6e7a', '#667c88', '#4e5f6b', '#7b8c94'],                         // glass
+];
+const ROOF_PALETTES: RGB[][] = ROOF_HEX.map(p => p.map(h => { const c = new THREE.Color(h); return [c.r, c.g, c.b] as RGB; }));
+const SHOP_KIND_BY_STYLE = [0, 0, 2, 1, 2, 0, -1, 1]; // historic, stalin, soviet, modern, industrial, civic, church(none), glass
+const SHOP_RADIUS = 1600;
 
 function area2D(poly: Vec2[]): number {
   let a = 0;
@@ -154,14 +170,14 @@ function addCenterDashes(batch: Batch, pts: Vec2[], lift: number, terrain: Terra
   }
 }
 
-function addBox(batch: Batch, cx: number, baseY: number, cz: number, w: number, d: number, h: number): void {
+function addBox(batch: Batch, cx: number, baseY: number, cz: number, w: number, d: number, h: number, color: RGB | null = null): void {
   const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, y0 = baseY, y1 = baseY + h;
   const face = (p0: number[], p1: number[], p2: number[], p3: number[], n: number[]) => {
     const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
     const bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
     const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
     const ordered = (cx * n[0] + cy * n[1] + cz * n[2]) < 0 ? [p0, p3, p2, p1] : [p0, p1, p2, p3];
-    const ids = ordered.map(p => batch.addVertex(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, null));
+    const ids = ordered.map(p => batch.addVertex(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, color));
     batch.addTri(ids[0], ids[1], ids[2]); batch.addTri(ids[0], ids[2], ids[3]);
   };
   face([x0,y0,z0],[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[0,-1,0]);
@@ -272,6 +288,8 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
 
   // Buildings: walls are merged per facade material style, roofs into one separate mesh.
   const wallBatches: Batch[] = Array.from({ length: 8 }, () => new Batch());
+  const shopBatches: Batch[] = [new Batch(), new Batch(), new Batch()];
+  const trimBatch = new Batch();
   const roofBatch = new Batch();
   tile.buildings.forEach((b: RawBuilding, index: number) => {
     const ring = cleanRing(b.p || []); if (ring.length < 3) return;
@@ -282,6 +300,17 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     const bottom = buildingBaseY(terrain, ox, oz, ring, gY), top = gY + h;
     const tint = pickBuildingTint(style, tx, tz, index);
     const uOffset = (hash32(tx * 7 + 13, tz * 11 + 5, index) % 1000) / 125;
+    const hshR = hash32(tx + 101, tz + 53, index);
+    const roofPal = ROOF_PALETTES[style];
+    const roofColor = roofPal[hshR % roofPal.length];
+    const wxC = ox + cx, wzC = oz + cz;
+    const central = Math.abs(wxC) <= SHOP_RADIUS && Math.abs(wzC) <= SHOP_RADIUS;
+    const shopKind = central && h >= 5 ? SHOP_KIND_BY_STYLE[style] : -1;
+    const shopBatch = shopKind >= 0 ? shopBatches[shopKind] : null;
+    const shopBottom = bottom;
+    const shopTop = Math.min(top, gY + 4.0);
+    const withShop = !!shopBatch && shopTop - shopBottom > 1.2;
+    const withTrim = central && h >= 6;
     let cum = 0;
     for (let i = 0; i < ring.length; i++) {
       const p = ring[i], q = ring[(i + 1) % ring.length];
@@ -295,6 +324,31 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       const i2 = batch.addVertex(q[0], top, q[1], nx, 0, nz, u1, v1, tint);
       const i3 = batch.addVertex(p[0], top, p[1], nx, 0, nz, u0, v1, tint);
       batch.addTri(i0, i2, i1); batch.addTri(i0, i3, i2);
+      // Ground-floor shopfront band (proud of the facade by 4.5 cm).
+      if (withShop && shopBatch) {
+        const so = 0.045;
+        const spx = p[0] + nx * so, spz = p[1] + nz * so, sqx = q[0] + nx * so, sqz = q[1] + nz * so;
+        const su0 = cum / 8, su1 = (cum + len) / 8;
+        const s0 = shopBatch.addVertex(spx, shopBottom, spz, nx, 0, nz, su0, 0, null);
+        const s1 = shopBatch.addVertex(sqx, shopBottom, sqz, nx, 0, nz, su1, 0, null);
+        const s2 = shopBatch.addVertex(sqx, shopTop, sqz, nx, 0, nz, su1, 1, null);
+        const s3 = shopBatch.addVertex(spx, shopTop, spz, nx, 0, nz, su0, 1, null);
+        shopBatch.addTri(s0, s2, s1); shopBatch.addTri(s0, s3, s2);
+      }
+      // Roof cornice / parapet band breaks the flat-box silhouette (central buildings).
+      if (withTrim) {
+        const off = 0.22;
+        const tc0 = Math.max(bottom, top - 0.42), tc1 = top + 0.26;
+        const opx = p[0] + nx * off, opz = p[1] + nz * off, oqx = q[0] + nx * off, oqz = q[1] + nz * off;
+        const t0 = trimBatch.addVertex(opx, tc0, opz, nx, 0, nz, 0, 0, null);
+        const t1 = trimBatch.addVertex(oqx, tc0, oqz, nx, 0, nz, 0, 0, null);
+        const t2 = trimBatch.addVertex(oqx, tc1, oqz, nx, 0, nz, 0, 0, null);
+        const t3 = trimBatch.addVertex(opx, tc1, opz, nx, 0, nz, 0, 0, null);
+        trimBatch.addTri(t0, t2, t1); trimBatch.addTri(t0, t3, t2);
+        // top lip
+        addUpwardTriYZ(trimBatch, [[opx, opz], [oqx, oqz], [q[0], q[1]]], [tc1, tc1, tc1], null);
+        addUpwardTriYZ(trimBatch, [[opx, opz], [q[0], q[1]], [p[0], p[1]]], [tc1, tc1, tc1], null);
+      }
       cum += len;
     }
     // Flat roof triangulation (allowed to fail silently on pathological footprint rings).
@@ -302,7 +356,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     if (roofTri) for (const f of roofTri.faces) {
       const pts = [ring[f[0]], ring[f[1]], ring[f[2]]] as Vec2[];
       if (!pts[0] || !pts[1] || !pts[2]) continue;
-      addUpwardTriYZ(roofBatch, pts, [top, top, top], null);
+      addUpwardTriYZ(roofBatch, pts, [top, top, top], roofColor);
     }
     // Sparse deterministic rooftop structures on larger buildings: the skyline detail seen in aerial view.
     const minBX = Math.min(...ring.map(p => p[0])), maxBX = Math.max(...ring.map(p => p[0]));
@@ -315,7 +369,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
         const w = Math.min(bboxW * 0.24, 5.5), d = Math.min(bboxD * 0.24, 5.5), bh = 1.6 + ((hsh >>> 8) % 24) / 10;
         const bx = (minBX + maxBX) / 2, bz = (minBZ + maxBZ) / 2;
         const inside = [[bx-w/2,bz-d/2],[bx+w/2,bz-d/2],[bx+w/2,bz+d/2],[bx-w/2,bz+d/2]].every(p => pointInPoly2D(p[0], p[1], ring));
-        if (inside) addBox(roofBatch, bx, top, bz, w, d, bh);
+        if (inside) addBox(roofBatch, bx, top, bz, w, d, bh, [roofColor[0] * 0.82, roofColor[1] * 0.82, roofColor[2] * 0.82]);
       }
     }
     stats.buildingsDrawn++;
@@ -323,7 +377,15 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
   for (let s = 0; s < 8; s++) {
     const m = wallBatches[s].build(getFacadeMaterial(s), true); if (m) { m.name = 'walls_' + s; m.castShadow = true; group.add(m); }
   }
-  const roofMesh = roofBatch.build(getRoofMaterial(), false); if (roofMesh) { roofMesh.name = 'roofs'; roofMesh.castShadow = true; roofMesh.receiveShadow = true; group.add(roofMesh); }
+  for (let k = 0; k < 3; k++) {
+    const m = shopBatches[k].build(getShopfrontMaterial(k), false);
+    if (m) { m.name = 'shops_' + k; m.castShadow = false; m.receiveShadow = true; group.add(m); }
+  }
+  if (!trimBatch.empty()) {
+    const m = trimBatch.build(getBuildingTrimMaterial(), false);
+    if (m) { m.name = 'building_trim'; m.castShadow = false; m.receiveShadow = true; group.add(m); }
+  }
+  const roofMesh = roofBatch.build(getRoofMaterial(), true); if (roofMesh) { roofMesh.name = 'roofs'; roofMesh.castShadow = true; roofMesh.receiveShadow = true; group.add(roofMesh); }
 
   // Trees + understory: 5 high-segment tree species, 2 shrub species, plus deterministic
   // park-fill trees and shrubs on green polygons (denser Gorky/Zaryadye/Vorobyovy parks).
