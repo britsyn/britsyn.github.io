@@ -19,6 +19,37 @@ export interface WorldStats { loaded: number; pending: number; queued: number; b
 
 interface QueueTask { key: string; tx: number; tz: number; resolve: (t: LoadedTile | null) => void; }
 
+/**
+ * Grounded base Y for a landmark: minimum terrain height sampled over its rotated footprint
+ * corners/edge midpoints (fallback 8 m radius) minus 0.38 m. The tile ground mesh sits 0.3 m
+ * below the terrain sampler, so this buries the base slightly below the lowest surrounding
+ * ground and prevents models from floating on slopes or on bare terrain.
+ */
+export function landmarkBaseY(
+  terrain: TerrainSampler, wx: number, wz: number,
+  footprint: number[] | undefined, heading: number, scale = 1,
+): number {
+  let minH = terrain.heightAt(wx, wz);
+  const c = Math.cos(heading), s = Math.sin(heading);
+  const pts: [number, number][] = [];
+  const fw = footprint && footprint[0] > 0 ? footprint[0] * (scale === 1 ? 1 : 1) : 0;
+  const fd = footprint && footprint[1] > 0 ? footprint[1] : 0;
+  if (fw > 0 && fd > 0) {
+    const hw = fw / 2, hd = fd / 2;
+    pts.push([-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd], [0, -hd], [0, hd], [-hw, 0], [hw, 0]);
+  } else {
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4; pts.push([Math.cos(a) * 8, Math.sin(a) * 8]);
+    }
+  }
+  for (const [lx, lz] of pts) {
+    const dx = lx * c + lz * s, dz = -lx * s + lz * c;
+    const hh = terrain.heightAt(wx + dx, wz + dz);
+    if (hh < minH) minH = hh;
+  }
+  return minH - 0.38;
+}
+
 export class WorldStream {
   readonly root = new THREE.Group();
   readonly tiles = new Map<string, LoadedTile>();
@@ -111,7 +142,7 @@ export class WorldStream {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
         applyLandmarkPhotoMaterials(m);
         const [wx, wz] = latLonToWorld(landmark.lat, landmark.lon);
-        m.position.set(wx - tx * TILE_SIZE, this.terrain.heightAt(wx, wz) - 0.15, wz - tz * TILE_SIZE);
+        m.position.set(wx - tx * TILE_SIZE, landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, landmark.heading || 0, landmark.scale || 1), wz - tz * TILE_SIZE);
         m.rotation.y = landmark.heading || 0; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
       } catch (err) { console.warn('landmark failed', landmark.id, err); this.errors.push('landmark ' + landmark.id + ': ' + String(err)); }
     }
