@@ -2431,15 +2431,35 @@ function buildKremlin(b: Builder, rng: Rng): void {
     addOnion(b, C.gold, 2.5, 3.6, gx, 24.2, 215, 12);
   }
 
-  // Senate Palace: ochre block with a green dome.
-  addBox(b, C.ochre, 70, 20, 22, 175, 0, -90);
-  addBox(b, C.whiteWarm, 70.7, 0.55, 22.7, 175, 19.5, -90);
-  addBox(b, C.roofGreen, 70.2, 0.7, 22.2, 175, 20.2, -90);
-  for (let i = 0; i < 7; i++) for (const yy of [5.0, 12.0]) addWindow(b, C.white, C.window, 3.6, 3.4, 158 + i * 9.0, yy, -100.9);
-  addCyl(b, C.white, 8.4, 9.4, 4.5, 175, 20.8, -90, 16);
-  addHemi(b, C.roofGreen, 9.4, 175, 25.3, -90, 16, 6, 0.86);
-  addSphere(b, C.gold, 0.45, 175, 33.4, -90, 8, 6);
-  addCyl(b, C.goldLight, 0.08, 0.2, 3.2, 175, 33.4, -90, 6);
+  // Senate Palace: elongated ochre block along the inside of the east wall
+  // (Spasskaya -> Senatskaya line), rotated to follow the wall so its body no longer
+  // overlaps the Spasskaya tower base and its dome sits NW behind the wall as in reality.
+  {
+    const senX = 141.3, senZ = -137.5, senYaw = 2.381;
+    const sb = {
+      add(geo: THREE.BufferGeometry, mat: THREE.Material) {
+        geo.rotateY(senYaw); geo.translate(senX, 0, senZ); b.add(geo, mat);
+      },
+    } as unknown as Builder;
+    addBox(sb, C.ochre, 92, 20, 21, 0, 0, 0);
+    addBox(sb, C.whiteWarm, 92.7, 0.55, 21.7, 0, 19.5, 0);
+    addBox(sb, C.roofGreen, 92.2, 0.7, 21.2, 0, 20.2, 0);
+    for (let i = 0; i < 10; i++) {
+      for (const yy of [5.0, 12.0]) {
+        addWindow(sb, C.white, C.window, 3.6, 3.4, -40.5 + i * 9.0, yy, 10.6);
+        addWindow(sb, C.white, C.window, 3.6, 3.4, -40.5 + i * 9.0, yy, -10.6, PI);
+      }
+    }
+    for (let i = 0; i <= 10; i++) {
+      addBox(sb, C.white, 0.7, 19.0, 0.4, -45.0 + i * 9.0, 0.6, 10.55);
+      addBox(sb, C.white, 0.7, 19.0, 0.4, -45.0 + i * 9.0, 0.6, -10.55);
+    }
+    addBox(sb, C.whiteWarm, 92.4, 0.7, 21.4, 0, 0, 0);
+    addCyl(sb, C.white, 8.4, 9.4, 4.5, 0, 20.8, 0, 16);
+    addHemi(sb, C.roofGreen, 9.4, 0, 25.3, 0, 16, 6, 0.86);
+    addSphere(sb, C.gold, 0.45, 0, 33.4, 0, 8, 6);
+    addCyl(sb, C.goldLight, 0.08, 0.2, 3.2, 0, 33.4, 0, 6);
+  }
 
   // Arsenal: long ochre building in the north-west corner with a green roof.
   addBox(b, C.ochre, 90, 20, 30, -110, 0, -245);

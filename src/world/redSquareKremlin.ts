@@ -289,9 +289,10 @@ function archShape(w: number, h: number): THREE.Shape {
 function archOpening(gb: GB, M: KremlinMats, w: number, h: number, x: number, y0: number, z: number, frame: THREE.Material = M.stone, yaw = 0): void {
   const fg = new THREE.ExtrudeGeometry(archShape(w + 1.1, h + 0.9), { depth: 0.26, bevelEnabled: false, curveSegments: 6 });
   const pg = new THREE.ExtrudeGeometry(archShape(w, h), { depth: 0.2, bevelEnabled: false, curveSegments: 6 });
+  const nx = Math.sin(yaw), nz = Math.cos(yaw);
   for (const [g, mat, dz] of [[fg, frame, 0.02], [pg, M.glass, 0.22]] as [THREE.BufferGeometry, THREE.Material, number][]) {
     if (yaw) g.rotateY(yaw);
-    g.translate(x, y0, z + dz);
+    g.translate(x + nx * dz, y0, z + nz * dz);
     uvFromPos(g, 1.8, 0.9);
     gb.add(g, mat, 'keep');
   }
@@ -650,8 +651,7 @@ function buildSpasskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: K
   // main gate arches on the Red Square face (+Z local) and the Kremlin side (-Z), plus side arches.
   archOpening(gb, M, 6.2, 10.4, 0, 0, hw, M.stone, 0);
   archOpening(gb, M, 6.2, 10.4, 0, 0, -hw, M.stone, PI);
-  archOpening(gb, M, 5.0, 8.4, hw, 0, 0, M.stone, PI / 2);
-  archOpening(gb, M, 5.0, 8.4, -hw, 0, 0, M.stone, -PI / 2);
+  // (The real tower has only the front and rear gate passages; no side arches.)
   // decorative black/white stone bands across the gate tier
   box(gb, M.brickLight, hw * 2 + 0.2, 0.26, hw * 2 + 0.2, 0, 20.9, 0);
   loopholes(gb, M, hw, 13.2, 2.4, 0.6);
