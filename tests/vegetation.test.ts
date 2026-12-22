@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import * as THREE from 'three';
 import {
   TREE_SPECIES, SHRUB_SPECIES, TREE_SPECIES_COUNT, SHRUB_SPECIES_COUNT,
-  getTreeGeometry, getShrubGeometry, treeSpeciesFor, planVegetation, geometryTriangles,
+  getTreeGeometry, getShrubGeometry, treeSpeciesFor, planVegetation, geometryTriangles, getVegetationLod,
 } from '../src/world/vegetation';
 import { RED_SQUARE_PAVING_WORLD, pointInPoly2D } from '../src/data/landmarks';
 
@@ -30,6 +31,36 @@ test('five tree species and two shrub species expose smooth, coloured, higher-po
     assert.ok(g.getAttribute('color'));
     assert.equal(getShrubGeometry(i), g);
   }
+});
+
+test('low-quality LOD variants cut triangle counts ~60% while keeping tree/shrub silhouettes', () => {
+  let hi = 0, lo = 0;
+  for (let i = 0; i < TREE_SPECIES_COUNT; i++) {
+    const h = getTreeGeometry(i, 'high'), l = getTreeGeometry(i, 'low');
+    const ht = geometryTriangles(h), lt = geometryTriangles(l);
+    hi += ht; lo += lt;
+    assert.ok(lt < ht * 0.62, TREE_SPECIES[i] + ' low ' + lt + ' vs high ' + ht);
+    assert.ok(lt > 40, TREE_SPECIES[i] + ' low LOD too degenerate: ' + lt);
+    assert.ok(l.getAttribute('normal') && l.getAttribute('color'));
+    // Bounding volume stays close so silhouette/scale does not visibly change.
+    const hb = new THREE.Box3().setFromBufferAttribute(h.getAttribute('position') as THREE.BufferAttribute);
+    const lb = new THREE.Box3().setFromBufferAttribute(l.getAttribute('position') as THREE.BufferAttribute);
+    const hh = hb.max.y - hb.min.y, lh = lb.max.y - lb.min.y;
+    const hw = Math.max(hb.max.x - hb.min.x, hb.max.z - hb.min.z);
+    const lw = Math.max(lb.max.x - lb.min.x, lb.max.z - lb.min.z);
+    assert.ok(lh > hh * 0.8, TREE_SPECIES[i] + ' low height ' + lh + ' vs ' + hh);
+    assert.ok(lw > hw * 0.78, TREE_SPECIES[i] + ' low width ' + lw + ' vs ' + hw);
+    assert.notEqual(h, l);
+  }
+  assert.ok(lo < hi * 0.45, 'total low tree tris ' + lo + ' vs high ' + hi);
+  for (let i = 0; i < SHRUB_SPECIES_COUNT; i++) {
+    const ht = geometryTriangles(getShrubGeometry(i, 'high')), lt = geometryTriangles(getShrubGeometry(i, 'low'));
+    assert.ok(lt < ht * 0.5, 'shrub low ' + lt + ' vs ' + ht);
+    assert.ok(lt > 20);
+  }
+  // Default in Node (no window.location) is the high-detail set.
+  assert.equal(getVegetationLod(), 'high');
+  assert.equal(getTreeGeometry(0), getTreeGeometry(0, 'high'));
 });
 
 test('treeSpeciesFor spreads across all five species deterministically', () => {

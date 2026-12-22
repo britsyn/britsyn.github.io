@@ -66,8 +66,27 @@ function finish(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
   return merged;
 }
 
-const treeGeoCache = new Map<number, THREE.BufferGeometry>();
-const shrubGeoCache = new Map<number, THREE.BufferGeometry>();
+export type VegetationLod = 'high' | 'low';
+const treeGeoCache = new Map<string, THREE.BufferGeometry>();
+const shrubGeoCache = new Map<string, THREE.BufferGeometry>();
+
+/**
+ * Mirror main.ts quality detection without a main.ts hook: low quality = explicit
+ * ?quality=low or coarse pointer without an explicit default/high override.
+ * Node tests have no window/location and get the full high-detail meshes.
+ */
+export function getVegetationLod(): VegetationLod {
+  if (typeof location === 'undefined') return 'high';
+  try {
+    const params = new URLSearchParams(location.search);
+    const override = params.get('trees');
+    if (override === 'low' || override === 'high') return override;
+    const p = params.get('quality');
+    if (p === 'low') return 'low';
+    if (p === 'default' || p === 'high') return 'high';
+    return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'low' : 'high';
+  } catch { return 'high'; }
+}
 
 /** Species-weighted deterministic pick (linden dominates Moscow streets, birch 20%, oak 15%, poplar 15%, spruce 15%). */
 export function treeSpeciesFor(tx: number, tz: number, index: number): number {
@@ -79,72 +98,95 @@ export function treeSpeciesFor(tx: number, tz: number, index: number): number {
   return 2; // spruce
 }
 
-export function getTreeGeometry(species: number): THREE.BufferGeometry {
+export function getTreeGeometry(species: number, lod: VegetationLod = 'high'): THREE.BufferGeometry {
   const sp = ((species % TREE_SPECIES_COUNT) + TREE_SPECIES_COUNT) % TREE_SPECIES_COUNT;
-  const cached = treeGeoCache.get(sp); if (cached) return cached;
+  const key = sp + ':' + lod;
+  const cached = treeGeoCache.get(key); if (cached) return cached;
   const parts: THREE.BufferGeometry[] = [];
   const bark: RGB = [0.29, 0.24, 0.17];
+  const low = lod === 'low';
   if (sp === 0) {
-    // Linden: spreading multi-cluster crown, 6 smooth blobs + trunk + 3 limbs.
-    parts.push(paint(cyl(0.17, 0.30, 3.2, 0, 8), bark));
-    for (const [x, y, z, r, sy] of [[0, 5.0, 0, 2.3, 0.9], [1.5, 4.3, 0.5, 1.65, 0.86], [-1.45, 4.35, -0.4, 1.7, 0.88], [0.3, 6.1, -0.5, 1.65, 0.84], [-0.4, 4.0, 1.3, 1.5, 0.8], [0.5, 4.1, -1.5, 1.45, 0.82]] as number[][]) {
-      parts.push(paint(sphere(r, 9, 6, x, y, z, 1, sy, 1), [0.31, 0.46, 0.22], 1, 7.2));
-    }
-    for (const [x, y, z, rx] of [[0.6, 3.5, 0.2, 0.5], [-0.6, 3.3, -0.2, -0.45]] as number[][]) {
-      const b = cyl(0.06, 0.11, 1.5, 0, 5); b.rotateZ(rx); b.translate(x, y, z); parts.push(paint(b, bark));
+    // Linden: spreading multi-cluster crown + trunk limbs. Low LOD keeps the 4 main clusters.
+    parts.push(paint(cyl(0.17, 0.30, 3.2, 0, low ? 6 : 8), bark));
+    if (low) {
+      for (const [x, y, z, r, sy] of [[0, 5.0, 0, 2.35, 0.9], [1.5, 4.35, 0.45, 1.7, 0.86], [-1.45, 4.35, -0.4, 1.7, 0.88], [0.2, 6.0, -0.4, 1.65, 0.84], [0.2, 4.2, 1.35, 1.45, 0.82], [-0.2, 4.2, -1.35, 1.45, 0.82]] as number[][]) {
+        parts.push(paint(sphere(r, 6, 4, x, y, z, 1, sy, 1), [0.31, 0.46, 0.22], 1, 7.2));
+      }
+    } else {
+      for (const [x, y, z, r, sy] of [[0, 5.0, 0, 2.3, 0.9], [1.5, 4.3, 0.5, 1.65, 0.86], [-1.45, 4.35, -0.4, 1.7, 0.88], [0.3, 6.1, -0.5, 1.65, 0.84], [-0.4, 4.0, 1.3, 1.5, 0.8], [0.5, 4.1, -1.5, 1.45, 0.82]] as number[][]) {
+        parts.push(paint(sphere(r, 9, 6, x, y, z, 1, sy, 1), [0.31, 0.46, 0.22], 1, 7.2));
+      }
+      for (const [x, y, z, rx] of [[0.6, 3.5, 0.2, 0.5], [-0.6, 3.3, -0.2, -0.45]] as number[][]) {
+        const b = cyl(0.06, 0.11, 1.5, 0, 5); b.rotateZ(rx); b.translate(x, y, z); parts.push(paint(b, bark));
+      }
     }
   } else if (sp === 1) {
-    // Birch: slender white bark, airy narrow crown with drooping clusters.
-    parts.push(paint(cyl(0.10, 0.17, 5.6, 0, 7), [0.82, 0.81, 0.77]));
-    // dark bark flecks as short bands
-    for (const y of [1.1, 2.0, 2.9, 3.8]) parts.push(paint(cyl(0.125 - y * 0.008, 0.13 - y * 0.008, 0.12, y, 7), [0.22, 0.21, 0.19]));
-    for (const [x, y, z, r] of [[0, 6.8, 0, 1.55], [0.8, 5.9, 0.25, 1.3], [-0.8, 5.8, -0.2, 1.25], [0.15, 7.9, -0.2, 1.15], [0.1, 5.0, 0.4, 1.05]] as number[][]) {
-      parts.push(paint(sphere(r, 8, 5, x, y, z, 0.85, 1.28, 0.85), [0.47, 0.59, 0.28], 1, 8.8));
+    // Birch: slender white bark, airy narrow crown.
+    parts.push(paint(cyl(0.10, 0.17, 5.6, 0, low ? 5 : 7), [0.82, 0.81, 0.77]));
+    if (low) {
+      parts.push(paint(cyl(0.12, 0.125, 0.14, 1.5, 5), [0.22, 0.21, 0.19]));
+      parts.push(paint(cyl(0.11, 0.115, 0.14, 3.1, 5), [0.22, 0.21, 0.19]));
+      for (const [x, y, z, r] of [[0, 6.7, 0, 1.65], [0.75, 5.85, 0.25, 1.35], [-0.75, 5.85, -0.2, 1.3]] as number[][]) {
+        parts.push(paint(sphere(r, 6, 4, x, y, z, 0.85, 1.28, 0.85), [0.47, 0.59, 0.28], 1, 8.8));
+      }
+    } else {
+      for (const y of [1.1, 2.0, 2.9, 3.8]) parts.push(paint(cyl(0.125 - y * 0.008, 0.13 - y * 0.008, 0.12, y, 7), [0.22, 0.21, 0.19]));
+      for (const [x, y, z, r] of [[0, 6.8, 0, 1.55], [0.8, 5.9, 0.25, 1.3], [-0.8, 5.8, -0.2, 1.25], [0.15, 7.9, -0.2, 1.15], [0.1, 5.0, 0.4, 1.05]] as number[][]) {
+        parts.push(paint(sphere(r, 8, 5, x, y, z, 0.85, 1.28, 0.85), [0.47, 0.59, 0.28], 1, 8.8));
+      }
     }
   } else if (sp === 2) {
-    // Spruce: stacked smooth cones, blue-green needles.
-    parts.push(paint(cyl(0.16, 0.24, 1.7, 0, 7), bark));
-    for (const [y0, r, h] of [[1.2, 2.0, 3.0], [2.7, 1.65, 2.8], [4.2, 1.25, 2.6], [5.7, 0.85, 2.5], [7.1, 0.45, 2.1]] as number[][]) {
-      const c = new THREE.ConeGeometry(r, h, 10, 1, false);
+    // Spruce: stacked cones, blue-green needles.
+    parts.push(paint(cyl(0.16, 0.24, 1.7, 0, 6), bark));
+    const tiers = low ? [[1.4, 2.1, 3.4], [3.2, 1.65, 3.2], [5.1, 1.1, 3.2]] : [[1.2, 2.0, 3.0], [2.7, 1.65, 2.8], [4.2, 1.25, 2.6], [5.7, 0.85, 2.5], [7.1, 0.45, 2.1]];
+    for (const [y0, r, h] of tiers as number[][]) {
+      const c = new THREE.ConeGeometry(r, h, low ? 7 : 10, 1, false);
       c.translate(0, y0 + h / 2, 0);
       parts.push(paint(c, [0.18, 0.32, 0.26], 1, 10.5));
     }
   } else if (sp === 3) {
-    // Poplar: tall columnar crown (Moscow's balsam poplars).
-    parts.push(paint(cyl(0.18, 0.30, 4.4, 0, 8), [0.32, 0.26, 0.19]));
-    for (const [y, r, rx, rz] of [[5.2, 1.35, 1.05, 1.05], [6.8, 1.5, 0.95, 0.95], [8.3, 1.35, 0.92, 0.92], [9.7, 1.05, 0.85, 0.85], [10.9, 0.7, 0.8, 0.8]] as number[][]) {
-      parts.push(paint(sphere(r, 8, 6, 0, y, 0, rx * 0.95, 1.35, rz * 0.95), [0.28, 0.44, 0.20], 1, 11.5));
+    // Poplar: tall columnar crown.
+    parts.push(paint(cyl(0.18, 0.30, 4.4, 0, low ? 6 : 8), [0.32, 0.26, 0.19]));
+    const tiers = low ? [[5.5, 1.6, 1.0, 1.0], [7.6, 1.45, 0.95, 0.95], [9.6, 1.0, 0.86, 0.86]] : [[5.2, 1.35, 1.05, 1.05], [6.8, 1.5, 0.95, 0.95], [8.3, 1.35, 0.92, 0.92], [9.7, 1.05, 0.85, 0.85], [10.9, 0.7, 0.8, 0.8]];
+    for (const [y, r, rx, rz] of tiers as number[][]) {
+      parts.push(paint(sphere(r, low ? 6 : 8, low ? 4 : 6, 0, y, 0, rx * 0.95, 1.35, rz * 0.95), [0.28, 0.44, 0.20], 1, 11.5));
     }
   } else {
-    // Oak: broad heavy crown, 7 clusters, thicker trunk.
-    parts.push(paint(cyl(0.30, 0.48, 3.0, 0, 8), [0.26, 0.21, 0.15]));
-    for (const [x, y, z, r] of [[0, 4.8, 0, 2.35], [2.0, 4.3, 0.5, 1.55], [-1.9, 4.35, -0.3, 1.6], [0.3, 6.0, 0.2, 1.6], [-0.9, 4.2, 1.8, 1.45], [1.0, 4.2, -1.8, 1.45], [0.2, 3.6, -0.2, 1.5]] as number[][]) {
-      parts.push(paint(sphere(r, 9, 6, x, y, z, 1, 0.82, 1), [0.22, 0.36, 0.17], 1, 7.0));
+    // Oak: broad heavy crown, thicker trunk.
+    parts.push(paint(cyl(0.30, 0.48, 3.0, 0, low ? 6 : 8), [0.26, 0.21, 0.15]));
+    const tiers = low ? [[0, 4.8, 0, 2.4], [2.0, 4.3, 0.5, 1.6], [-1.9, 4.35, -0.3, 1.65], [0.25, 5.95, 0.15, 1.6], [0.15, 4.2, 1.6, 1.4], [0.15, 4.2, -1.6, 1.4]] : [[0, 4.8, 0, 2.35], [2.0, 4.3, 0.5, 1.55], [-1.9, 4.35, -0.3, 1.6], [0.3, 6.0, 0.2, 1.6], [-0.9, 4.2, 1.8, 1.45], [1.0, 4.2, -1.8, 1.45], [0.2, 3.6, -0.2, 1.5]];
+    for (const [x, y, z, r] of tiers as number[][]) {
+      parts.push(paint(sphere(r, low ? 6 : 9, low ? 4 : 6, x, y, z, 1, 0.82, 1), [0.22, 0.36, 0.17], 1, 7.0));
     }
-    parts.push(paint(cyl(0.12, 0.22, 1.9, 0, 5).rotateZ(0.7).translate(0.8, 3.2, 0.2), [0.26, 0.21, 0.15]));
+    if (!low) parts.push(paint(cyl(0.12, 0.22, 1.9, 0, 5).rotateZ(0.7).translate(0.8, 3.2, 0.2), [0.26, 0.21, 0.15]));
   }
   const merged = finish(parts);
-  treeGeoCache.set(sp, merged);
+  treeGeoCache.set(key, merged);
   return merged;
 }
 
-export function getShrubGeometry(species: number): THREE.BufferGeometry {
+export function getShrubGeometry(species: number, lod: VegetationLod = 'high'): THREE.BufferGeometry {
   const sp = ((species % SHRUB_SPECIES_COUNT) + SHRUB_SPECIES_COUNT) % SHRUB_SPECIES_COUNT;
-  const cached = shrubGeoCache.get(sp); if (cached) return cached;
+  const key = sp + ':' + lod;
+  const cached = shrubGeoCache.get(key); if (cached) return cached;
+  const low = lod === 'low';
   const parts: THREE.BufferGeometry[] = [];
   if (sp === 0) {
-    // Low park bush: three small leaf clusters.
-    for (const [x, y, z, r] of [[0, 0.55, 0, 0.72], [0.55, 0.4, 0.15, 0.52], [-0.5, 0.42, -0.18, 0.56]] as number[][]) {
-      parts.push(paint(sphere(r, 8, 5, x, y, z, 1.05, 0.72, 1.05), [0.25, 0.4, 0.18], 1, 1.2));
+    const clusters = low ? [[0, 0.55, 0, 0.78], [0.45, 0.42, 0.12, 0.55]] : [[0, 0.55, 0, 0.72], [0.55, 0.4, 0.15, 0.52], [-0.5, 0.42, -0.18, 0.56]];
+    for (const [x, y, z, r] of clusters as number[][]) {
+      parts.push(paint(sphere(r, low ? 6 : 8, low ? 4 : 5, x, y, z, 1.05, 0.72, 1.05), [0.25, 0.4, 0.18], 1, 1.2));
     }
   } else {
-    // Juniper / dense evergreen mound.
-    parts.push(paint(sphere(0.62, 9, 6, 0, 0.58, 0, 0.9, 1.15, 0.9), [0.18, 0.31, 0.22], 1, 1.3));
-    parts.push(paint(sphere(0.42, 8, 5, 0.34, 0.38, 0.15, 0.9, 0.9, 0.9), [0.17, 0.3, 0.21], 1, 1.2));
-    parts.push(paint(sphere(0.4, 8, 5, -0.32, 0.36, -0.12, 0.9, 0.9, 0.9), [0.19, 0.32, 0.22], 1, 1.2));
+    if (low) {
+      parts.push(paint(sphere(0.68, 6, 4, 0, 0.58, 0, 0.92, 1.12, 0.92), [0.18, 0.31, 0.22], 1, 1.3));
+    } else {
+      parts.push(paint(sphere(0.62, 9, 6, 0, 0.58, 0, 0.9, 1.15, 0.9), [0.18, 0.31, 0.22], 1, 1.3));
+      parts.push(paint(sphere(0.42, 8, 5, 0.34, 0.38, 0.15, 0.9, 0.9, 0.9), [0.17, 0.3, 0.21], 1, 1.2));
+      parts.push(paint(sphere(0.4, 8, 5, -0.32, 0.36, -0.12, 0.9, 0.9, 0.9), [0.19, 0.32, 0.22], 1, 1.2));
+    }
   }
   const merged = finish(parts);
-  shrubGeoCache.set(sp, merged);
+  shrubGeoCache.set(key, merged);
   return merged;
 }
 

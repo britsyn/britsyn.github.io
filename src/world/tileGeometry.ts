@@ -8,7 +8,7 @@ import {
 } from '../render/facadeMaterials';
 import { isLandmarkExcluded, isRedSquarePavingGreen, isRingTouchingKremlinHull, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
-import { TREE_SPECIES, SHRUB_SPECIES, TREE_SPECIES_COUNT, SHRUB_SPECIES_COUNT, getTreeGeometry, getShrubGeometry, treeSpeciesFor, planVegetation, type VegPlacement } from './vegetation';
+import { TREE_SPECIES, SHRUB_SPECIES, TREE_SPECIES_COUNT, SHRUB_SPECIES_COUNT, getTreeGeometry, getShrubGeometry, treeSpeciesFor, planVegetation, getVegetationLod, type VegPlacement } from './vegetation';
 import { pointInRedSquare, inStBasilApron, inKremlinWallStrip, inGumStrip } from './redSquare';
 
 const GROUND_DROP = 0.3;
@@ -319,6 +319,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
   // Trees + understory: 5 high-segment tree species, 2 shrub species, plus deterministic
   // park-fill trees and shrubs on green polygons (denser Gorky/Zaryadye/Vorobyovy parks).
   {
+    const vegLod = getVegetationLod();
     const planned = planVegetation(tile, tx, tz);
     const allTrees: VegPlacement[] = [];
     (tile.trees || []).forEach((t, i) => {
@@ -330,7 +331,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     const dummy = new THREE.Object3D();
     for (let sp = 0; sp < TREE_SPECIES_COUNT; sp++) {
       const arr = treeGroups[sp]; if (!arr.length) continue;
-      const im = new THREE.InstancedMesh(getTreeGeometry(sp), getTreeMaterial(), arr.length);
+      const im = new THREE.InstancedMesh(getTreeGeometry(sp, vegLod), getTreeMaterial(), arr.length);
       im.name = 'trees_' + TREE_SPECIES[sp]; im.userData.sharedGeometry = true;
       im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       arr.forEach((t, j) => {
@@ -348,7 +349,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     for (const s of planned.shrubs) shrubGroups[s.species % SHRUB_SPECIES_COUNT].push(s);
     for (let sp = 0; sp < SHRUB_SPECIES_COUNT; sp++) {
       const arr = shrubGroups[sp]; if (!arr.length) continue;
-      const im = new THREE.InstancedMesh(getShrubGeometry(sp), getTreeMaterial(), arr.length);
+      const im = new THREE.InstancedMesh(getShrubGeometry(sp, vegLod), getTreeMaterial(), arr.length);
       im.name = 'shrubs_' + SHRUB_SPECIES[sp]; im.userData.sharedGeometry = true;
       im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       arr.forEach((t, j) => {

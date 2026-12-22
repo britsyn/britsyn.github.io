@@ -17,6 +17,22 @@
   - Gorky Park tile `-2_2`: 18 OSM trees → **+52 park trees + 84 shrubs**; Zaryadye tile `0_0`: 210 → +22 trees +84 shrubs (plus existing Red Square planters untouched); Vorobyovy Gory tile `-4_4`: 153 → +38 trees +84 shrubs; Sokolniki/VDNKh/MSU tiles: +22 trees +84 shrubs each.
 - Tree/shrub Y placement follows the existing terrain-contact fix (`terrain.heightAt - 0.3`), so nothing floats or sits above the ground mesh.
 
+## Low-quality / far-LOD tree budget mitigation (coordinator #533)
+
+- `getTreeGeometry(species, lod)` / `getShrubGeometry(species, lod)` now have `high` and `low` variants:
+  - low LOD uses fewer canopy clusters and lower-segment spheres/cones (6×4 / 7-seg vs 9×6 / 10-seg), keeping the same species silhouettes/scale.
+  - triangle counts per geometry (high → low): linden 612→240, oak 682→240, birch 460→168, poplar 432→132, spruce 124→66; shrubs bush 192→72, juniper 218→36. Total five-species high sum 2310 → low 846 (−63%).
+  - `getVegetationLod()` mirrors `main.ts` quality detection (`?quality=low` or coarse pointer without explicit default/high → low; default/high presets keep high-detail trees; debug override `?trees=low|high`).
+- `tileGeometry.ts` instanced tree/shrub meshes pick the variant per tile; draw calls unchanged and still capped at 5 tree + 2 shrub instanced meshes per tile.
+- **Measured before/after on the same build** (base `origin/main ff5e84e` + this LOD commit; quality=low, 1000×640, headless SwiftShader, 0 console errors; `?trees=high` forces the old high-LOD trees for an exact A/B):
+  | view | trees | world tris high→low | renderer tris high→low | calls |
+  |---|---:|---|---|---:|
+  | cover | 1549 | 1,153,836 → 571,786 (−50.4%) | 3,017,478 → 2,685,600 (−11.0%) | 312 → 312 |
+  | Red Square start | 1549 | 1,153,836 → 571,786 (−50.4%) | 3,014,270 → 2,701,542 (−10.4%) | 277 → 277 |
+  | Zaryadye | 1549 | 1,153,836 → 571,786 (−50.4%) | 3,159,483 → 2,795,957 (−11.5%) | 276 → 276 |
+  | Gorky Park | 1975 | 1,409,486 → 671,152 (−52.4%) | 2,791,336 → 2,395,088 (−14.2%) | 208 → 208 |
+  World triangles drop by 0.58 M (9 tiles) / 0.74 M (12 tiles); tree counts and draw calls are unchanged; low-quality screenshots: `research/bike05/v11-{start,zaryadye,gorky}-lowlod.png` (silhouettes remain readable). Default/high presets keep the high-detail trees.
+
 ## Verification
 
 - `npm test`: **104/104 pass**, including 5 new tests in `tests/vegetation.test.ts`:
