@@ -421,9 +421,9 @@ function run() {
   // Same id in both arrays must agree within 25 m (acceptance: known places within 25 m).
   // A START_PLACES entry is a ride/teleport VIEWPOINT, not necessarily the building centroid:
   // for huge footprints (MSU main building is 181x245 m) a centroid start lands inside the model.
-  // Documented exterior viewpoints may sit up to 600 m from the landmark entry.
+  // Documented exterior viewpoints may sit up to 900 m from the landmark entry.
   const START_VIEWPOINT_OFFSET_IDS = new Map([
-    ['msu', 'camera starts SE of the 181x245 m main building so teleport never lands inside it'],
+    ['msu', 'camera starts 650 m NE of the 181x245 m main building: outside the footprint and far enough for the 307 m spire to fit the 72-deg frame'],
   ]);
   const lmById = new Map(lm.map(function (x) { return [x.id, x]; }));
   const spById = new Map(sp.map(function (x) { return [x.id, x]; }));
@@ -432,11 +432,11 @@ function run() {
     const a = lmById.get(id), b = spById.get(id);
     const meters = round(haversine(a.lat, a.lon, b.lat, b.lon), 2);
     const viewpoint = START_VIEWPOINT_OFFSET_IDS.has(id);
-    return { id: id, meters: meters, maxMeters: viewpoint ? 600 : 25, viewpoint: viewpoint };
+    return { id: id, meters: meters, maxMeters: viewpoint ? 900 : 25, viewpoint: viewpoint };
   });
   const maxAgree = agreement.reduce(function (m, x) { return Math.max(m, x.meters); }, 0);
   const agreeOk = shared.length > 0 && agreement.every(function (x) { return x.meters <= x.maxMeters; });
-  addCheck('curated_duplicate_agreement', 'Same-id curated entries agree within 25 m (documented viewpoints <= 600 m)', agreeOk,
+  addCheck('curated_duplicate_agreement', 'Same-id curated entries agree within 25 m (documented viewpoints <= 900 m)', agreeOk,
     shared.length + ' shared ids; max separation ' + round(maxAgree, 2) + ' m; out-of-tolerance = ' +
     agreement.filter(function (x) { return x.meters > x.maxMeters; }).length,
     { pairs: agreement, viewpointOffsets: Array.from(START_VIEWPOINT_OFFSET_IDS.keys()) });
