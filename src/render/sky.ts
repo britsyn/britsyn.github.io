@@ -30,7 +30,6 @@
  * mapping (ACES, AgX, none, ...) is respected without any extra setup.
  */
 import * as THREE from 'three';
-import { COLORS } from '../config';
 
 export interface SkyRig {
   mesh: THREE.Mesh;
@@ -57,49 +56,47 @@ interface SkyPreset {
   starVisibility: number;
 }
 
-const hex = (cssColor: string): number => Number.parseInt(cssColor.replace('#', ''), 16);
-
 const SKY_PRESETS: Record<SkyPresetName, SkyPreset> = {
   afternoon: {
-    zenith: hex(COLORS.skyTop),
-    horizon: hex(COLORS.skyHorizon),
-    haze: hex(COLORS.fog),
-    sun: hex(COLORS.sun),
-    cloud: 0xfff4e2,
-    cloudShadow: 0xb3c5d6,
+    zenith: 0x2d6db5,
+    horizon: 0xcfe0ee,
+    haze: 0xdbe6ee,
+    sun: 0xffedc8,
+    cloud: 0xffffff,
+    cloudShadow: 0x9db3cb,
     sunDirection: new THREE.Vector3(-0.86, 0.42, 0.29).normalize(),
     sunIntensity: 1.0,
-    cloudCoverage: 0.47,
+    cloudCoverage: 0.42,
     cloudSpeed: 0.007,
-    hazeStrength: 0.55,
+    hazeStrength: 0.32,
     starVisibility: 0.0,
   },
   golden: {
-    zenith: 0x3f6b9c,
-    horizon: 0xffc079,
-    haze: 0xe8c6a8,
+    zenith: 0x2f5a91,
+    horizon: 0xffb46b,
+    haze: 0xf2c79a,
     sun: 0xffd08a,
-    cloud: 0xffddba,
-    cloudShadow: 0xb08a86,
+    cloud: 0xffdcb8,
+    cloudShadow: 0x997d8a,
     sunDirection: new THREE.Vector3(-0.94, 0.18, 0.30).normalize(),
     sunIntensity: 1.25,
-    cloudCoverage: 0.50,
+    cloudCoverage: 0.46,
     cloudSpeed: 0.006,
-    hazeStrength: 0.50,
+    hazeStrength: 0.40,
     starVisibility: 0.0,
   },
   night: {
-    zenith: 0x081a30,
-    horizon: 0x31435d,
-    haze: 0x3b4c63,
+    zenith: 0x07162b,
+    horizon: 0x2a3c55,
+    haze: 0x27384e,
     sun: 0xbcd2f4,
-    cloud: 0x9bb0ca,
+    cloud: 0x8fa3bd,
     cloudShadow: 0x15263c,
     sunDirection: new THREE.Vector3(0.42, 0.52, -0.42).normalize(),
     sunIntensity: 0.45,
-    cloudCoverage: 0.36,
+    cloudCoverage: 0.30,
     cloudSpeed: 0.004,
-    hazeStrength: 0.42,
+    hazeStrength: 0.35,
     starVisibility: 1.0,
   },
 };
@@ -153,7 +150,8 @@ float valueNoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-float fbm(vec2 p) {
+// 4-octave value-noise FBM with rotation (cloud mass shapes).
+float fbm4(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
   mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
@@ -163,6 +161,12 @@ float fbm(vec2 p) {
     amp *= 0.5;
   }
   return sum;
+}
+
+// 2-octave detail / secondary sample (cheap).
+float fbm2(vec2 p) {
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  return 0.6667 * valueNoise(p) + 0.3333 * valueNoise(rot * p * 2.11 + vec2(5.3, 1.7));
 }
 
 float starField(vec3 dir) {
@@ -181,40 +185,57 @@ float starField(vec3 dir) {
 void main() {
   vec3 dir = normalize(vSkyDirection);
   float h = dir.y;
-
-  // Horizon peach -> zenith blue, with a little extra blue overhead.
   float up = max(h, 0.0);
-  float zenithMix = pow(smoothstep(0.0, 1.0, up), 0.55);
+
+  // Rayleigh-like gradient: pale warm band at the horizon into saturated blue zenith.
+  float zenithMix = pow(clamp(up, 0.0, 1.0), 0.42);
   vec3 sky = mix(horizonColor, zenithColor, zenithMix);
 
-  // Soft atmospheric haze band hugging the horizon.
-  float haze = exp(-up * 6.5) * hazeStrength;
+  // Subtle brightening of the sky dome toward the sun's azimuth near the horizon.
+  float sunDot = max(dot(dir, sunDirection), 0.0);
+  float sunUp = smoothstep(-0.02, 0.06, h);
+  vec2 dirAz = dir.xz / max(length(dir.xz), 1e-4);
+  vec2 sunAz = sunDirection.xz / max(length(sunDirection.xz), 1e-4);
+  float az = pow(max(dot(dirAz, sunAz), 0.0), 3.0) * (1.0 - smoothstep(0.0, 0.55, h));
+  sky = mix(sky, sunColor, az * 0.16 * sunIntensity * sunUp);
+
+  // Horizon haze band (aerial perspective base).
+  float haze = exp(-up * 7.5) * hazeStrength;
   sky = mix(sky, hazeColor, clamp(haze, 0.0, 1.0));
 
-  // Low afternoon sun: wide warm scattering + tight glow + disc.
-  float sunDot = max(dot(dir, sunDirection), 0.0);
-  float sunUp = smoothstep(-0.015, 0.05, h);
-  float glowWide = pow(sunDot, 5.0) * 0.16;
-  float glowMid = pow(sunDot, 28.0) * 0.22;
-  float glowTight = pow(sunDot, 180.0) * 0.50;
+  // Low sun: broad Mie glow, bright core and disc.
+  float glowWide = pow(sunDot, 8.0) * 0.10;
+  float glowMid = pow(sunDot, 40.0) * 0.18;
+  float glowTight = pow(sunDot, 240.0) * 0.45;
   sky += sunColor * (glowWide + glowMid + glowTight) * sunIntensity * sunUp;
-  float sunDisc = smoothstep(0.99975, 0.99992, sunDot) * sunUp;
-  sky += sunColor * sunDisc * (2.4 * sunIntensity + 0.5);
+  float sunDisc = smoothstep(0.99972, 0.99992, sunDot) * sunUp;
+  sky += sunColor * sunDisc * (2.6 * sunIntensity + 0.5);
 
-  // FBM cloud wisps on a flat layer projected onto the dome.
+  // Cumulus cloud deck: billowy mass shape + fine detail + fake directional self-shadow.
   float cloudAlpha = 0.0;
   if (h > 0.002) {
     vec2 wind = vec2(time * cloudSpeed, time * cloudSpeed * 0.35);
-    vec2 plane = dir.xz / (h + 0.16);
+    vec2 plane = dir.xz / (h + 0.10);
     plane = plane * cloudScale + wind;
-    float shape = fbm(plane) * 0.82 + valueNoise(plane * 5.3 + vec2(7.3, 1.9) + wind * 2.0) * 0.18;
+    float base = fbm4(plane);
+    float detail = fbm2(plane * 3.3 + vec2(3.1, 7.7) + wind * 1.5);
+    float shape = base * 0.80 + detail * 0.20;
     float threshold = 1.0 - cloudCoverage;
-    float density = smoothstep(threshold, threshold + 0.24, shape);
-    float horizonFade = smoothstep(0.0, 0.18, h);
-    cloudAlpha = density * horizonFade * 0.82;
+    float density = smoothstep(threshold, threshold + 0.15, shape);
 
-    vec3 cloudTint = mix(cloudShadow, cloudColor, smoothstep(0.15, 0.95, density));
-    cloudTint += sunColor * pow(sunDot, 12.0) * 0.35 * sunIntensity;
+    // Sample the cloud shape offset toward the sun to estimate sunlit vs shaded side.
+    vec2 sunStep = sunAz * 0.16;
+    float shapeSun = fbm2((plane + sunStep) * 1.15 + vec2(11.3, 4.9));
+    float lit = clamp(0.58 + (shape - shapeSun) * 1.9 + detail * 0.22, 0.0, 1.0);
+
+    vec3 cloudTint = mix(cloudShadow, cloudColor, smoothstep(0.18, 0.92, lit));
+    cloudTint *= 0.86 + 0.20 * lit;
+    // Silver lining where thin cloud edges catch the sun.
+    float rim = density * (1.0 - density) * 4.0;
+    cloudTint += sunColor * rim * (0.12 + 0.42 * pow(sunDot, 6.0)) * sunIntensity;
+
+    float horizonFade = smoothstep(0.0, 0.20, h);
+    cloudAlpha = density * horizonFade * 0.94;
     sky = mix(sky, cloudTint, cloudAlpha);
   }
 
