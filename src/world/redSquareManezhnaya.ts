@@ -103,16 +103,19 @@ interface Mats { stucco: THREE.Material; granite: THREE.Material; roof: THREE.Ma
 let mats: Mats | null = null;
 function M(): Mats {
   if (mats) return mats;
-  const std = (o: THREE.MeshStandardMaterialParameters) => new THREE.MeshStandardMaterial(o);
+  const std = (name: string, o: THREE.MeshStandardMaterialParameters) => { const m = new THREE.MeshStandardMaterial(o); m.name = name; return m; };
+  // Names lm_stalin / lm_granite / lm_window(Warm) opt into @bike-11's photo-PBR landmark pass
+  // (applyLandmarkPhotoMaterials swaps them for Poly Haven stucco/granite/glass with metre box UVs).
+  // Roof, gold, steel and the dome glass keep these custom procedural materials.
   mats = {
-    stucco: std({ map: stuccoTex(), color: 0xd6cfbf, roughness: 0.88, metalness: 0.0 }),
-    granite: std({ map: graniteTex(), color: 0x9a8f83, roughness: 0.72, metalness: 0.04 }),
-    roof: std({ color: 0x4f5559, roughness: 0.9, metalness: 0.0 }),
-    glass: std({ color: 0x24323b, roughness: 0.28, metalness: 0.25 }),
-    domeGlass: std({ color: 0x6e95ad, roughness: 0.18, metalness: 0.42 }),
-    warm: std({ color: 0xf0d49a, emissive: 0xd29a45, emissiveIntensity: 0.35, roughness: 0.5 }),
-    gold: std({ color: 0xc89a3c, roughness: 0.35, metalness: 0.65 }),
-    steel: std({ color: 0x8f979c, roughness: 0.4, metalness: 0.55 }),
+    stucco: std('lm_stalin', { map: stuccoTex(), color: 0xd6cfbf, roughness: 0.88, metalness: 0.0 }),
+    granite: std('lm_granite', { map: graniteTex(), color: 0x9a8f83, roughness: 0.72, metalness: 0.04 }),
+    roof: std('manezh_roof', { color: 0x4f5559, roughness: 0.9, metalness: 0.0 }),
+    glass: std('lm_window', { color: 0x24323b, roughness: 0.28, metalness: 0.25 }),
+    domeGlass: std('manezh_dome_glass', { color: 0x6e95ad, roughness: 0.18, metalness: 0.42 }),
+    warm: std('lm_windowWarm', { color: 0xf0d49a, emissive: 0xd29a45, emissiveIntensity: 0.35, roughness: 0.5 }),
+    gold: std('manezh_gold', { color: 0xc89a3c, roughness: 0.35, metalness: 0.65 }),
+    steel: std('manezh_steel', { color: 0x8f979c, roughness: 0.4, metalness: 0.55 }),
   };
   return mats;
 }
