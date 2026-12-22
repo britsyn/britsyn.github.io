@@ -41,6 +41,13 @@ import { getSharedWaterMaterial } from '../world/tileGeometry';
 
 export type AtmospherePresetName = 'afternoon' | 'golden' | 'night';
 
+export interface AtmosphereOptions {
+  /** Build a sky-derived PMREM IBL environment (default true; off for low quality). */
+  environment?: boolean;
+  /** Double shadow-map resolution and widen shadow frustum to 150 m for the high preset. */
+  highShadow?: boolean;
+}
+
 /** Order used by cycle(): afternoon -> golden -> night -> afternoon. */
 const PRESET_ORDER: readonly AtmospherePresetName[] = ['afternoon', 'golden', 'night'];
 
@@ -64,6 +71,8 @@ interface AtmospherePreset {
   shadowMapSize: 512 | 1024 | 2048;
   shadowBias: number;
   shadowNormalBias: number;
+  /** Scale of the sky-derived IBL environment (scene.environmentIntensity). */
+  envIntensity: number;
 }
 
 const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
@@ -79,6 +88,7 @@ const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
     shadowMapSize: 2048,
     shadowBias: -0.0003,
     shadowNormalBias: 0.25,
+    envIntensity: 0.36,
   },
   golden: {
     sunLightScale: 2.9, // sky sunIntensity 1.25 -> 3.6
@@ -92,6 +102,7 @@ const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
     shadowMapSize: 1024,
     shadowBias: -0.0007,
     shadowNormalBias: 0.4,
+    envIntensity: 0.30,
   },
   night: {
     sunLightScale: 1.6, // sky sunIntensity 0.45 -> 0.72
@@ -105,6 +116,7 @@ const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
     shadowMapSize: 512,
     shadowBias: -0.0011,
     shadowNormalBias: 0.6,
+    envIntensity: 0.16,
   },
 };
 
@@ -135,7 +147,16 @@ export class AtmosphereController {
   private focusY = 0;
   private disposed = false;
 
-  constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
+  /** Sky-derived PMREM environment (PBR ambient/specular IBL); null when disabled. */
+  private environmentRT: THREE.WebGLRenderTarget | null = null;
+  private environmentEnabled: boolean;
+  private readonly highShadow: boolean;
+  private readonly shadowExtent: number;
+
+  constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer, options: AtmosphereOptions = {}) {
+    this.environmentEnabled = options.environment !== false;
+    this.highShadow = !!options.highShadow;
+    this.shadowExtent = this.highShadow ? 150 : SHADOW_EXTENT;
     this.scene = scene;
     this.renderer = renderer;
     this.previousFog = scene.fog ?? null;
@@ -150,10 +171,10 @@ export class AtmosphereController {
     this.sun.name = 'BikeMoscowSun';
     this.sun.castShadow = true;
     const shadowCamera = this.sun.shadow.camera;
-    shadowCamera.left = -SHADOW_EXTENT;
-    shadowCamera.right = SHADOW_EXTENT;
-    shadowCamera.top = SHADOW_EXTENT;
-    shadowCamera.bottom = -SHADOW_EXTENT;
+    shadowCamera.left = -this.shadowExtent;
+    shadowCamera.right = this.shadowExtent;
+    shadowCamera.top = this.shadowExtent;
+    shadowCamera.bottom = -this.shadowExtent;
     shadowCamera.near = SHADOW_NEAR;
     shadowCamera.far = SHADOW_FAR;
     shadowCamera.updateProjectionMatrix();
@@ -214,7 +235,8 @@ export class AtmosphereController {
     this.renderer.toneMappingExposure = p.exposure;
 
     const shadow = this.sun.shadow;
-    shadow.mapSize.set(p.shadowMapSize, p.shadowMapSize);
+    const shadowRes = Math.min(4096, p.shadowMapSize * (this.highShadow ? 2 : 1));
+    shadow.mapSize.set(shadowRes, shadowRes);
     // A changed mapSize only takes effect when the old target is released.
     if (shadow.map) {
       shadow.map.dispose();
@@ -226,6 +248,39 @@ export class AtmosphereController {
     this.renderer.shadowMap.needsUpdate = true;
 
     this.placeSun();
+    if (this.environmentEnabled) this.refreshEnvironment(name);
+  }
+
+  /**
+   * Build a PMREM environment map from the current sky rig so PBR materials
+   * (landmarks, facades, glass, gold) pick up coherent sky-coloured diffuse fill
+   * and specular reflections instead of relying on ambient/hemisphere only.
+   * One-off cost per preset change; skipped on low quality.
+   */
+  private refreshEnvironment(name: AtmospherePresetName): void {
+    if (this.disposed) return;
+    let envScene: THREE.Scene | null = null;
+    let rig: SkyRig | null = null;
+    let pmrem: THREE.PMREMGenerator | null = null;
+    try {
+      envScene = new THREE.Scene();
+      rig = createSky(envScene, this.renderer);
+      rig.setPreset?.(name);
+      if (rig.uniforms.time) rig.uniforms.time.value = 0;
+      pmrem = new THREE.PMREMGenerator(this.renderer);
+      const rt = pmrem.fromScene(envScene, 0.04, 0.1, 5000);
+      const old = this.environmentRT;
+      this.environmentRT = rt;
+      this.scene.environment = rt.texture;
+      this.scene.environmentIntensity = PRESETS[name].envIntensity;
+      if (old) old.dispose();
+    } catch (err) {
+      console.warn('environment map failed', err);
+      this.environmentEnabled = false;
+    } finally {
+      if (pmrem) pmrem.dispose();
+      if (rig) rig.dispose();
+    }
   }
 
   /** Advance to the next time of day and return the selected preset name. */
@@ -267,6 +322,7 @@ export class AtmosphereController {
     this.scene.remove(this.ambient);
     this.sun.shadow.dispose();
     this.sky.dispose();
+    if (this.environmentRT) { if (this.scene.environment === this.environmentRT.texture) this.scene.environment = null; this.environmentRT.dispose(); this.environmentRT = null; }
     if (this.scene.fog === this.fog) this.scene.fog = this.previousFog;
     this.renderer.toneMappingExposure = this.previousExposure;
     this.renderer.shadowMap.enabled = this.previousShadowEnabled;

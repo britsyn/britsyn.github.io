@@ -32,7 +32,11 @@ const uiRoot = document.getElementById('ui') as HTMLElement;
 const COARSE = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 const urlParams = new URLSearchParams(location.search);
 const initialView: ViewMode = urlParams.get('view') === 'third' ? 'third' : 'first';
-const LOW_QUALITY = urlParams.get('quality') === 'low' || COARSE;
+const QUALITY_PARAM = urlParams.get('quality');
+const HIGH_QUALITY = QUALITY_PARAM === 'high';
+const LOW_QUALITY = QUALITY_PARAM === 'low' || (COARSE && QUALITY_PARAM !== 'default' && QUALITY_PARAM !== 'high');
+const ENV_PARAM = urlParams.get('env');
+const ENVIRONMENT_ENABLED = ENV_PARAM === '1' ? true : ENV_PARAM === '0' ? false : !LOW_QUALITY;
 const POSTFX_PARAM = urlParams.get('postfx');
 const POSTFX_ENABLED = POSTFX_PARAM === '1' ? true : POSTFX_PARAM === '0' ? false : !LOW_QUALITY;
 const ui = new GameUI(uiRoot, {
@@ -64,7 +68,7 @@ let touchHandle: { dispose(): void } | null = null;
 let activeRoute: RouteResult | null = null; let activeRouteName = ''; let routeToken = 0;
 let currentPlaceName = 'Красная площадь'; let activeLandingName = '';
 let landingFocus = { x: 0, z: 0 }; let landingDoneResolve: (() => void) | null = null;
-let currentPixelRatio = Math.min(window.devicePixelRatio || 1, LOW_QUALITY ? 1 : 1.75);
+let currentPixelRatio = Math.min(window.devicePixelRatio || 1, LOW_QUALITY ? 1 : HIGH_QUALITY ? 2 : 1.75);
 let fps = 60; let framesThisSecond = 0; let fpsMark = performance.now(); let lastQualityDrop = 0; let qualityAdaptAt = 0;
 let lastFrameAt = performance.now(); let lastFocusAt = 0; let lastPlaceCheck = 0; let lastUrlWrite = 0; let lastMiniMapAt = 0;
 let lastPointerHint = -1; let stuckSeconds = 0; let lastStuckToast = 0;
@@ -303,10 +307,10 @@ async function init(): Promise<void> {
     collision = new CollisionWorld(); world = new WorldStream(scene, terrain, collision); if (LOW_QUALITY) world.setViewRadius(1); await world.init();
     await world.ensureLoadedAround(flyover.centerX, flyover.centerZ, 1);
     ui.setLoaderText('Расставляем свет и облака…');
-    atmosphere = new AtmosphereController(scene, renderer);
+    atmosphere = new AtmosphereController(scene, renderer, { environment: ENVIRONMENT_ENABLED, highShadow: HIGH_QUALITY });
     if (LOW_QUALITY) { renderer.shadowMap.enabled = false; atmosphere.sun.castShadow = false; }
     const t = urlParams.get('time') as AtmospherePresetName | null; if (t === 'golden' || t === 'night') { atmosphere.applyPreset(t); atmosphereAppliedTime = t; ui.setTimeLabel(t); }
-    if (POSTFX_ENABLED) { try { postfx = new PostFX(renderer, scene, camera); postfx.setSize(window.innerWidth, window.innerHeight, currentPixelRatio); } catch (err) { console.warn('postfx init', err); postfx = null; } }
+    if (POSTFX_ENABLED) { try { postfx = new PostFX(renderer, scene, camera, { bloomStrength: HIGH_QUALITY ? 0.24 : 0.16 }); postfx.setSize(window.innerWidth, window.innerHeight, currentPixelRatio); } catch (err) { console.warn('postfx init', err); postfx = null; } }
     bikeRig = createBikeRig(); bikeRig.root.visible = false; scene.add(bikeRig.root);
     try { traffic = new TrafficSystem(scene, terrain, { maxCars: LOW_QUALITY ? 42 : 90 }); pedestrians = new PedestrianSystem(scene, terrain); } catch (err) { console.warn('ambient life init', err); }
     input.onFirstInteraction = () => ensureAudio();
