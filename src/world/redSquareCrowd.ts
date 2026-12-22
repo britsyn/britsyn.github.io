@@ -25,8 +25,10 @@ export const RED_SQUARE_POLYGON: Vec2[] = [
   [303.20, 237.58], [310.73, 241.90], [318.47, 239.28], [316.31, 242.63], [322.28, 253.93],
 ];
 
-/** Curated hero start position (START_PLACES red-square, world x/z). */
-export const RED_SQUARE_START: Vec2 = [216.5, 230.2];
+/** Canonical hero start position: START_PLACES red-square (55.754164, 37.620042), world x/z. */
+export const RED_SQUARE_START: Vec2 = [171.57, 181.92];
+/** Nobody is placed or routed inside this radius around the spawn camera. */
+export const RED_SQUARE_START_CLEARANCE = 10.5;
 
 export type IdlePose = 'stand' | 'photo' | 'phone' | 'talk';
 
@@ -216,7 +218,7 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
   const footprints = nearSquareFootprints(tile);
   const idles: CrowdIdleSpec[] = [];
   const placed: Vec2[] = [];
-  const minStartDist = 4.5;
+  const minStartDist = RED_SQUARE_START_CLEARANCE;
 
   for (const hs of HOTSPOTS) {
     const rng = makeRng(hs.seed);
