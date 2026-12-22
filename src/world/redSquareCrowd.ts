@@ -53,6 +53,34 @@ export function inHeroStartClearance(x: number, z: number): boolean {
   return lateral < START_VIEW_HALF_WIDTH + along * 0.06;
 }
 
+/**
+ * Canonical Red Square ground viewpoints (lat, lon) used by the QA harness
+ * (tools/qa/red-square-check.mjs) and key photo spots. Idle visitors are kept
+ * out of a 5.5 m bubble around each camera position so no single oversized
+ * low-poly figure dominates a teleport/QA frame; strolling walkers may still
+ * cross these spots. The spawn viewpoint is covered by the wider
+ * inHeroStartClearance() bubble.
+ */
+export const VIEWPOINT_CLEARANCE_RADIUS = 5.5;
+const VIEWPOINT_COORDS: [number, number][] = [
+  [55.75373, 37.62076], // hero (south end)
+  [55.75310, 37.62180], // Saint Basil's forecourt
+  [55.75400, 37.62030], // GUM arcade
+  [55.75355, 37.62240], // Kremlin east wall / Spasskaya
+  [55.75270, 37.62220], // north end / Historical Museum
+  [55.75337, 37.62098], // Mausoleum / wall
+];
+const VIEWPOINT_CLEARANCE: Vec2[] = VIEWPOINT_COORDS.map(([lat, lon]) => latLonToWorld(lat, lon));
+
+/** True when (x,z) lies within the idle-clearance bubble of a canonical viewpoint. */
+export function inViewpointClearance(x: number, z: number): boolean {
+  for (const v of VIEWPOINT_CLEARANCE) {
+    const dx = x - v[0], dz = z - v[1];
+    if (dx * dx + dz * dz < VIEWPOINT_CLEARANCE_RADIUS * VIEWPOINT_CLEARANCE_RADIUS) return true;
+  }
+  return false;
+}
+
 /** Position along a polyline at distance `d` metres from its first point. */
 function pointAlong(pts: Vec2[], d: number): Vec2 {
   let left = Math.max(0, d);
@@ -254,7 +282,6 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
   const footprints = nearSquareFootprints(tile);
   const idles: CrowdIdleSpec[] = [];
   const placed: Vec2[] = [];
-  const minStartDist = RED_SQUARE_START_CLEARANCE;
 
   for (const hs of HOTSPOTS) {
     const rng = makeRng(hs.seed);
@@ -267,7 +294,7 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
       const x = hs.cx + Math.cos(a) * r;
       const z = hs.cz + Math.sin(a) * r;
       if (!isFreeSpot(x, z, footprints, 1.5)) continue;
-      if (inHeroStartClearance(x, z)) continue;
+      if (inHeroStartClearance(x, z) || inViewpointClearance(x, z)) continue;
       let tooClose = false;
       for (const p of placed) {
         const dx = p[0] - x, dz = p[1] - z;
@@ -301,7 +328,7 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
       const x = 60 + rng() * 290;
       const z = 80 + rng() * 310;
       if (!isFreeSpot(x, z, footprints, 1.5)) continue;
-      if (inHeroStartClearance(x, z)) continue;
+      if (inHeroStartClearance(x, z) || inViewpointClearance(x, z)) continue;
       let tooClose = false;
       for (const p of placed) {
         const dx = p[0] - x, dz = p[1] - z;
