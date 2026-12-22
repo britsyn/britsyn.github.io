@@ -48,3 +48,24 @@ test('Christ the Saviour mesh materials are upgraded by the photo-PBR pass', () 
   assert.ok(wm.map && wm.normalMap && wm.roughnessMap, 'aged stucco maps should be attached to the cathedral walls');
   assert.ok(wm.aoMap, 'ambient occlusion map should be attached');
 });
+
+
+test('same lm_* key with different source paint colours keeps per-module tints', () => {
+  const group = new THREE.Group();
+  const a = meshWith('lm_stalin', 0, 0.85);
+  (a.material as THREE.MeshStandardMaterial).color.setHex(0xf2e6cf);
+  const b = meshWith('lm_stalin', 0, 0.85);
+  (b.material as THREE.MeshStandardMaterial).color.setHex(0xb07a52);
+  group.add(a, b);
+  assert.equal(applyLandmarkPhotoMaterials(group), 2);
+  const ma = a.material as THREE.MeshStandardMaterial;
+  const mb = b.material as THREE.MeshStandardMaterial;
+  assert.notEqual(ma, mb, 'different source colours must not share one cached photo material');
+  assert.ok(!ma.color.equals(mb.color), 'tints should differ with the source paint colour');
+  // and a third mesh with the same colour reuses the cached material
+  const c = meshWith('lm_stalin', 0, 0.85);
+  (c.material as THREE.MeshStandardMaterial).color.setHex(0xf2e6cf);
+  const g2 = new THREE.Group(); g2.add(c);
+  applyLandmarkPhotoMaterials(g2);
+  assert.equal(c.material, ma, 'identical source paint should reuse the cached material');
+});

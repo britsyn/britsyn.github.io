@@ -275,7 +275,14 @@ if (!(src instanceof THREE.MeshStandardMaterial)) return null;
   }
   const spec = specForMaterialName(name);
   if (!spec) return null;
-  const cached = photoMaterials.get(name);
+  // Cache per material name AND source paint properties: different modules reuse the
+  // same lm_* key with their own paint colours (e.g. lm_stalin/lm_ochre), so each
+  // distinct colour must keep its own colour-preserving tint instead of the first hit.
+  const cacheKey = name + '|' + (spec.fixedTint !== undefined ? 'fixed' : src.color.getHexString())
+    + '|' + (spec.keepMetalness ? src.metalness.toFixed(2) : '0')
+    + '|' + (spec.keepMetalness ? src.roughness.toFixed(2) : '0')
+    + '|' + src.side;
+  const cached = photoMaterials.get(cacheKey);
   if (cached) return cached;
 
   const tex = loadSet(spec.tex);
@@ -299,7 +306,7 @@ if (!(src instanceof THREE.MeshStandardMaterial)) return null;
   }
   mat.shadowSide = src.shadowSide;
   mat.dithering = true;
-  photoMaterials.set(name, mat);
+  photoMaterials.set(cacheKey, mat);
   return mat;
 }
 
