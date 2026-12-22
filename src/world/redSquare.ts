@@ -368,7 +368,7 @@ const OVERLAY_SIZE = 512;
 interface OverlayData { data: Uint8Array; width: number; height: number; }
 
 /** Non-repeating contact shading, trodden lane and stains over the square bbox. */
-export function generateMacroOverlay(): OverlayData {
+export function generateMacroOverlay(outsideOnly: boolean = false): OverlayData {
   const W = OVERLAY_SIZE, H = OVERLAY_SIZE;
   const data = new Uint8Array(W * H * 4);
   const spanX = BOUNDS.maxX - BOUNDS.minX, spanZ = BOUNDS.maxZ - BOUNDS.minZ;
@@ -381,7 +381,10 @@ export function generateMacroOverlay(): OverlayData {
     for (let px = 0; px < W; px++) {
       const x = BOUNDS.minX + (px + 0.5) / W * spanX;
       const idx = (py * W + px) * 4;
-      if (!pointInRedSquare(x, z)) { data[idx + 3] = 0; continue; }
+      const inside = pointInRedSquare(x, z);
+      // Default: macro overlay only over the OSM square polygon. outsideOnly: complementary
+      // mask for the apron strips (GUM arcade / wall strip / St Basil) so overlays never stack.
+      if (outsideOnly ? inside : !inside) { data[idx + 3] = 0; continue; }
 
       // Contact shade near walls/edges: 5–7 m falloff, darker along the north-east (GUM) side.
       const d = distToRings(x, z);
@@ -516,6 +519,7 @@ function buildGeometry(
 
 let sharedPaving: THREE.MeshStandardMaterial | null = null;
 let sharedOverlay: THREE.MeshBasicMaterial | null = null;
+let sharedApronOverlay: THREE.MeshBasicMaterial | null = null;
 let sharedTextures: PavingTextures | null = null;
 let sharedTri: { pts: [number, number][]; tris: Tri[] } | null = null;
 
@@ -542,7 +546,22 @@ function pavingMaterial(): THREE.MeshStandardMaterial {
   return sharedPaving;
 }
 
-function overlayMaterial(): THREE.MeshBasicMaterial {
+function overlayMaterial(outsideOnly: boolean = false): THREE.MeshBasicMaterial {
+  if (outsideOnly) {
+    if (!sharedApronOverlay) {
+      const ov = generateMacroOverlay(true);
+      const t = new THREE.DataTexture(ov.data, ov.width, ov.height, THREE.RGBAFormat, THREE.UnsignedByteType);
+      t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+      t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+      sharedApronOverlay = new THREE.MeshBasicMaterial({
+        map: t, transparent: true, depthWrite: false, toneMapped: true,
+        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+      });
+      sharedApronOverlay.name = 'red_square_apron_macro';
+      sharedApronOverlay.userData.sharedOverlayTexture = t;
+    }
+    return sharedApronOverlay;
+  }
   if (!sharedOverlay) {
     const ov = generateMacroOverlay();
     const t = new THREE.DataTexture(ov.data, ov.width, ov.height, THREE.RGBAFormat, THREE.UnsignedByteType);
@@ -719,7 +738,7 @@ export function buildRedSquarePaving(
   group.add(apron);
   // Same macro overlay (contact AO / trodden lane / grime) over the apron strips so the
   // GUM-arcade, Kremlin-wall and St Basil aprons match the cobble square seamlessly.
-  const apronMacro = new THREE.Mesh(buildApronGeometry(terrain, uvMacro, water, APRON_LIFT + OVERLAY_LIFT), overlayMaterial());
+  const apronMacro = new THREE.Mesh(buildApronGeometry(terrain, uvMacro, water, APRON_LIFT + OVERLAY_LIFT), overlayMaterial(true));
   apronMacro.name = 'red_square_apron_macro'; apronMacro.renderOrder = 1;
   group.add(apronMacro);
 

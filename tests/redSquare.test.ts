@@ -153,3 +153,23 @@ test('GUM arcade strip closes the bare band between the OSM polygon edge and the
   }
   assert.ok(nearGum > 30, 'GUM strip vertices near the facade gap: ' + nearGum);
 });
+
+
+test('macro overlay masks are complementary so apron overlays never stack with the square overlay', async () => {
+  const { generateMacroOverlay } = await import('../src/world/redSquare');
+  const inside = generateMacroOverlay();
+  const outside = generateMacroOverlay(true);
+  const b = getRedSquareBounds();
+  const sample = (ov: { data: Uint8Array; width: number; height: number }, x: number, z: number): number => {
+    const px = Math.min(ov.width - 1, Math.max(0, Math.floor((x - b.minX) / (b.maxX - b.minX) * ov.width)));
+    const py = Math.min(ov.height - 1, Math.max(0, Math.floor((z - b.minZ) / (b.maxZ - b.minZ) * ov.height)));
+    return ov.data[(py * ov.width + px) * 4 + 3];
+  };
+  // (220,163) is inside the OSM polygon; (226,158) is on the GUM apron strip outside it.
+  assert.equal(pointInRedSquare(220, 163), true);
+  assert.equal(pointInRedSquare(226, 158), false);
+  assert.ok(sample(inside, 222, 170) > 0, 'square overlay alpha present inside polygon');
+  assert.equal(sample(outside, 222, 170), 0, 'apron overlay transparent inside polygon (no double darkening)');
+  assert.equal(sample(inside, 226, 158), 0, 'square overlay transparent outside polygon');
+  assert.ok(sample(outside, 226, 155) > 0, 'apron overlay alpha present on GUM strip outside polygon');
+});
