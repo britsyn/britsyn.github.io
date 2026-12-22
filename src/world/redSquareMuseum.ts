@@ -688,5 +688,13 @@ export function createHistoricalMuseum(opts: MuseumOptions = {}): THREE.Group {
     group.userData.height = Math.round((group.userData.height as number) * scale * 100) / 100;
     group.userData.footprint = [Math.round(fp[0] * scale), Math.round(fp[1] * scale)];
   }
+  // Horizontal fit to the measured OSM block (diamond (0,62.5)-(42.5,103.5)-(85,72.6)-(43.1,30.9),
+  // ~85 x 81 m with its rotation): the raw 69.4 x 86.1 m massing rotated 36 deg spans 107 x 110 m
+  // and reached north into the Resurrection Gates. A 0.75 XZ squeeze maps it onto the OSM
+  // footprint while keeping the full tower height (54.6 m, Y untouched, towers stay square).
+  const fitXZ = 0.75;
+  group.scale.set(group.scale.x * fitXZ, group.scale.y, group.scale.z * fitXZ);
+  const fpFit = group.userData.footprint as number[];
+  group.userData.footprint = [Math.round(fpFit[0] * fitXZ), Math.round(fpFit[1] * fitXZ)];
   return group;
 }

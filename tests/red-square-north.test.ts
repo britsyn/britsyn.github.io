@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { LANDMARKS, EXCLUSION_CIRCLES_WORLD, isLandmarkExcluded, LANDMARK_COLLIDERS, LANDMARK_COLLIDER_SKIP_NAMES } from '../src/data/landmarks.ts';
 import { latLonToWorld } from '../src/geo/coords.ts';
 import { createLandmark } from '../src/world/landmarks.ts';
-import { pointInPolygon } from '../src/gameplay/collision.ts';
+import { CollisionWorld, pointInPolygon } from '../src/gameplay/collision.ts';
 
 const NORTH = ['kazanCathedral', 'resurrectionGates', 'iberianChapel'] as const;
 
@@ -55,6 +55,17 @@ test('Resurrection Gates keep both arch passages passable while piers are solid'
   assert.equal(blocked(10.5, 0), true, 'right outer pier not solid');
   assert.equal(blocked(14.5, 1.0), true, 'east wing not solid');
   assert.equal(blocked(-14.5, 1.0), true, 'west wing not solid');
+});
+
+test('both Resurrection Gate arch passages are rideable in the full CollisionWorld (not blocked by neighbouring colliders)', () => {
+  // World centres of the two arch passages for the gate anchor (43.631, 17.071), heading 0.699.
+  const cw = new CollisionWorld();
+  const left: [number, number] = [39.381, 20.640];
+  const right: [number, number] = [47.881, 13.502];
+  assert.equal(cw.isInsideBuilding(left[0], left[1], 0.4), false, 'left arch blocked by an extra collider (e.g. Historical Museum)');
+  assert.equal(cw.isInsideBuilding(right[0], right[1], 0.4), false, 'right arch blocked by an extra collider (e.g. Historical Museum)');
+  // The central pier still blocks in the full world.
+  assert.equal(cw.isInsideBuilding(43.631, 17.071, 0.4), true, 'central pier not solid in full world');
 });
 
 test('north landmarks build deterministic, grounded geometry', () => {
