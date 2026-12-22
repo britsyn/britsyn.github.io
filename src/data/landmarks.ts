@@ -44,6 +44,8 @@ export interface ExclusionCircle { lat: number; lon: number; r: number }
 
 /** Circles around curated landmarks: the detailed original model replaces the plain OSM extrusion. */
 export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
+  { lat: 55.753777, lon: 37.619891, r: 34 }, // OSM building 193 (Lenin Mausoleum extrusion, h=26) — replaced by redSquareSouth model
+  { lat: 55.753334, lon: 37.620651, r: 52 }, // OSM building 195 (stray low arcade footprint hugging the Kremlin wall)
   { lat: 55.75247, lon: 37.62316, r: 62 }, // Saint Basil's
   { lat: 55.75470, lon: 37.62144, r: 155 }, // GUM
   { lat: 55.75532, lon: 37.61788, r: 88 }, // Historical Museum
