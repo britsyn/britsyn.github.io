@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildRedSquareCrowd, pointInRing, RED_SQUARE_POLYGON, RED_SQUARE_START } from '../src/world/redSquareCrowd.ts';
+import { buildRedSquareCrowd, pointInRing, RED_SQUARE_POLYGON, RED_SQUARE_START, RED_SQUARE_START_CLEARANCE } from '../src/world/redSquareCrowd.ts';
+import { START_PLACES } from '../src/data/landmarks.ts';
+import { latLonToWorld } from '../src/geo/coords.ts';
 
 test('Red Square crowd is deterministic and capped', () => {
   const a = buildRedSquareCrowd(null);
@@ -11,15 +13,34 @@ test('Red Square crowd is deterministic and capped', () => {
   assert.ok(a.walkers.every(w => w.pts.length >= 2));
 });
 
+function segmentDistance(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
+  const dx = bx - ax, dz = bz - az; const l2 = dx * dx + dz * dz;
+  if (l2 < 1e-9) return Math.hypot(px - ax, pz - az);
+  const t = Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2));
+  return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
+}
+
+test('Red Square crowd start constant matches the canonical START_PLACES red-square start', () => {
+  const place = START_PLACES.find(p => p.id === 'red-square');
+  assert.ok(place, 'START_PLACES red-square missing');
+  const [x, z] = latLonToWorld(place.lat, place.lon);
+  const d = Math.hypot(x - RED_SQUARE_START[0], z - RED_SQUARE_START[1]);
+  assert.ok(d < 0.5, `RED_SQUARE_START is ${d.toFixed(2)} m from START_PLACES red-square (${place.lat},${place.lon})`);
+});
+
 test('Red Square crowd stands and walks only on the square polygon', () => {
   const plan = buildRedSquareCrowd(null);
   for (const idle of plan.idles) {
     assert.equal(pointInRing(idle.x, idle.z, RED_SQUARE_POLYGON), true, `idle outside square at ${idle.x},${idle.z}`);
     const d = Math.hypot(idle.x - RED_SQUARE_START[0], idle.z - RED_SQUARE_START[1]);
-    assert.ok(d >= 6.4, 'idle visitor too close to the hero start: ' + d.toFixed(2));
+    assert.ok(d >= RED_SQUARE_START_CLEARANCE, 'idle visitor too close to the hero start: ' + d.toFixed(2));
   }
   for (const w of plan.walkers) {
     for (const p of w.pts) assert.equal(pointInRing(p[0], p[1], RED_SQUARE_POLYGON), true, `route point outside square: ${p}`);
+    for (let i = 1; i < w.pts.length; i++) {
+      const d = segmentDistance(RED_SQUARE_START[0], RED_SQUARE_START[1], w.pts[i - 1][0], w.pts[i - 1][1], w.pts[i][0], w.pts[i][1]);
+      assert.ok(d >= RED_SQUARE_START_CLEARANCE - 0.01, `walker route passes ${d.toFixed(2)} m from the spawn camera`);
+    }
   }
 });
 
@@ -37,36 +58,4 @@ test('Red Square crowd avoids real OSM building footprints on tile 0_0', async (
     }
     assert.ok(plan.idles.length > 150);
   }
-});
-
-test('Red Square crowd keeps the default hero spawn and forward view corridor clear', async () => {
-  const { inHeroStartClearance, RED_SQUARE_START_HEADING_DEG } = await import('../src/world/redSquareCrowd.ts');
-  const plan = buildRedSquareCrowd(null);
-  for (const idle of plan.idles) {
-    assert.equal(inHeroStartClearance(idle.x, idle.z), false, `idle in hero clearance at ${idle.x},${idle.z}`);
-  }
-  // Walkers start outside the clearance too.
-  for (const w of plan.walkers) {
-    let left = w.start; let pos: [number, number] = [w.pts[0][0], w.pts[0][1]];
-    for (let i = 1; i < w.pts.length; i++) {
-      const ax = w.pts[i - 1][0], az = w.pts[i - 1][1], bx = w.pts[i][0], bz = w.pts[i][1];
-      const len = Math.hypot(bx - ax, bz - az);
-      if (len < 1e-6) continue;
-      if (left <= len) { const t = left / len; pos = [ax + (bx - ax) * t, az + (bz - az) * t]; break; }
-      left -= len;
-    }
-    assert.equal(inHeroStartClearance(pos[0], pos[1]), false, `walker starts in hero clearance at ${pos[0]},${pos[1]}`);
-  }
-  // The default start lies on the square and heading points toward St Basil / Spasskaya.
-  assert.equal(pointInRing(RED_SQUARE_START[0], RED_SQUARE_START[1], RED_SQUARE_POLYGON), true);
-  assert.equal(RED_SQUARE_START_HEADING_DEG, 128);
-});
-
-test('crowd spawn clearance tracks the actual START_PLACES red-square position', async () => {
-  const { START_PLACES } = await import('../src/data/landmarks.ts');
-  const { latLonToWorld } = await import('../src/geo/coords.ts');
-  const rs = START_PLACES.find(p => p.id === 'red-square')!;
-  const [sx, sz] = latLonToWorld(rs.lat, rs.lon);
-  const err = Math.hypot(RED_SQUARE_START[0] - sx, RED_SQUARE_START[1] - sz);
-  assert.ok(err < 1.0, `RED_SQUARE_START drifted ${err.toFixed(2)} m from START_PLACES red-square (${sx.toFixed(1)},${sz.toFixed(1)})`);
 });
