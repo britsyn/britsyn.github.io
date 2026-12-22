@@ -145,3 +145,37 @@ contact sheet committed here) and tile data in `public/world/tiles/0_0.json`.
    ~0 m for all views except `mausoleum` (~2.5 m from safe teleport).
 4. Inspect the changed views at full resolution; compare against the corresponding real reference photo in
    `references/` and against the checklist in §3. Record what improved and what is still missing.
+
+## 6. After-wave snapshot — `origin/main` 76e56d3 (bike-03 paving + bike-14 south + bike-05 georef)
+
+Independent verification by @bike-09 in a scratch clone (`/tmp/bike09-main`, no shared worktree touched):
+`npm test` **52/52 pass**, `npm run build` green (`assets/index-CRHtH3Yy.js`), 7-view harness **7/7** at
+1440×900, **0** page/console/request errors. Contact sheet: [after-76e56d3-contact.jpg](after-76e56d3-contact.jpg).
+
+Confirmed improvements vs baseline: granite-sett paving with visible joints; crisp blue sky + cumulus;
+Lenin Mausoleum, Lobnoye Mesto white-stone dais and Minin & Pozharsky visible; the old OSM Mausoleum /
+Lobnoye / grey-arcade boxes are gone; GUM no longer protrudes into the square.
+
+Remaining defects found in that snapshot:
+
+1. **OSM Никольская башня renders as a 70 m dark grid tower** (`public/world/tiles/0_0.json` building 196,
+   h=70.4). The exclusion test uses the `cleanRing` centroid (33.13,141.70) which falls just outside the
+   Kremlin hull, while the raw polygon average (31.4,142.3) is inside — so `isLandmarkExcluded` returns
+   false. Confirmed by raycast on the `mausoleum` view: hit `walls_0` of `tile_0_0` at world (33,185,152),
+   wall top y=221.2 = ground + 70.4 m. Fix: test the whole footprint (any/majority of vertices inside the
+   exclusion, or a polygon/buffer test), and/or add an explicit exclusion for building 196.
+2. **`mausoleum` view still has large flat grey slabs across the foreground square** (bottom ~25% of frame
+   plus a band mid-frame) — OSM road/sidewalk ribbons that the Red Square paving overlay does not suppress.
+   Needs clipping of road/green ribbons inside the Red Square polygon.
+3. **GUM left the hero frame after correct georeferencing.** With GUM at its OSM position
+   (55.754515,37.621088, heading −42°), the old start 55.75373,37.62076,h140 has GUM just outside the left
+   FOV; the left horizon is now the flat pink OSM Средние торговые ряды (building 232, 174×202 m, h=10.6).
+   Two candidate hero poses were captured on 76e56d3: **55.75490,37.61870,h134** (GUM arcade left, St Basil
+   centre, Spasskaya + wall right) and **55.75420,37.62010,h128** (GUM left + Mausoleum right). Moving
+   START_PLACES `red-square` to one of these restores the classic composition; Средние торговые ряды would
+   also benefit from a real facade (currently flat pink with rows of square windows).
+4. St Basil (old model, bike-02 branch not merged in 76e56d3), Spasskaya/Kremlin east wall (bike-07 branch
+   not merged), crowd (bike-13) and props (bike-16) are still absent in this snapshot, as expected.
+5. Paving texture reads as a regular running-bond grid of elongated bricks; the reference photos show
+   smaller, more irregular granite setts with finer joints and occasional lighter slabs. Optional polish
+   for the paving owner.
