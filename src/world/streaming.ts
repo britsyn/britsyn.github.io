@@ -28,7 +28,8 @@ export function landmarkBaseY(
   terrain: TerrainSampler, wx: number, wz: number,
   footprint: number[] | undefined, heading: number, scale = 1,
 ): number {
-  let minH = groundMeshHeightAt(terrain, wx, wz);
+  const anchorH = groundMeshHeightAt(terrain, wx, wz);
+  let minH = anchorH;
   const c = Math.cos(heading), s = Math.sin(heading);
   const pts: [number, number][] = [];
   const fw = footprint && footprint[0] > 0 ? footprint[0] * (scale === 1 ? 1 : 1) : 0;
@@ -46,7 +47,15 @@ export function landmarkBaseY(
     const hh = groundMeshHeightAt(terrain, wx + dx, wz + dz);
     if (hh < minH) minH = hh;
   }
-  return minH - 0.08;
+  // Large-footprint models span big terrain relief (e.g. the ~600x600 m Kremlin bbox:
+  // 150 m on Red Square vs ~127 m at the river). Sinking the whole model to the footprint
+  // minimum buries its high side (east wall/Spasskaya disappeared in the hero view), so
+  // clamp the downward shift to the anchor ground: small landmarks keep the full corner
+  // fit (down to 0.75 m), large sloped ensembles stay anchored near their centre and get
+  // terrain-conforming foundations from their own modules.
+  const fitted = minH - 0.08;
+  const clamped = Math.max(fitted, anchorH - 0.75);
+  return Math.min(clamped, anchorH - 0.15);
 }
 
 export class WorldStream {
