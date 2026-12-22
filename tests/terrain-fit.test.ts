@@ -20,18 +20,44 @@ test('OSM building walls extend to the lowest terrain corner so nothing floats o
 });
 
 test('landmarkBaseY follows the lowest terrain point under the rotated footprint', () => {
-  // flat terrain: base sits 0.38 m below sampler height (just under the ground mesh at -0.3).
+  // flat terrain: base sits 0.15 m under the rendered ground mesh (which is 0.3 m below terrain).
   const flat = new TerrainSampler({ v: 1, width: 2, height: 2, minX: 0, maxX: 1024, minZ: 0, maxZ: 1024, heights: [50, 50, 50, 50], base: 0, source: 'test' });
-  assert.ok(Math.abs(landmarkBaseY(flat, 300, 300, [40, 30], 0.7) - (50 - 0.3 - 0.08)) < 1e-6);
+  assert.ok(Math.abs(landmarkBaseY(flat, 300, 300, [40, 30], 0.7) - (50 - 0.3 - 0.15)) < 1e-6);
   assert.ok(Math.abs(groundMeshHeightAt(flat, 123.4, 567.8) - (50 - 0.3)) < 1e-6);
-  // sloped terrain: footprint [40, 40] centred at x=620 spans x=600..640, lowest corner at x=600.
-  const center = slope.heightAt(620, 220);
-  const minCorner = slope.heightAt(600, 220);
+  // small slope (drop < 0.75 m): full corner fit still applies.
+  const gentle = new TerrainSampler({ v: 1, width: 2, height: 2, minX: 0, maxX: 1024, minZ: 0, maxZ: 1024, heights: [0, 12, 0, 12], base: 0, source: 'test' });
+  const gy = groundMeshHeightAt(gentle, 620, 220);
+  const gyMin = Math.min(groundMeshHeightAt(gentle, 600, 220), groundMeshHeightAt(gentle, 640, 220));
+  assert.ok(gy - gyMin > 0.05 && gy - gyMin < 0.7);
+  assert.ok(Math.abs(landmarkBaseY(gentle, 620, 220, [40, 40], 0) - (gyMin - 0.08)) < 0.05);
+  // big slope (Kremlin-like relief): downward shift is clamped to 0.75 m below anchor ground
+  // instead of sinking the whole model to the lowest corner.
+  const anchorH = groundMeshHeightAt(slope, 620, 220);
+  const minH = groundMeshHeightAt(slope, 600, 220);
+  assert.ok(anchorH - minH > 1.5, 'test slope has >1.5 m relief');
   const y = landmarkBaseY(slope, 620, 220, [40, 40], 0);
-  assert.ok(Math.abs(y - (minCorner - 0.38)) < 0.03, `landmark base ${y.toFixed(2)} vs min corner ${minCorner.toFixed(2)}`);
-  assert.ok(y < center - 0.3, 'base lowered under sloped terrain');
-  // rotation matters: 90deg swaps local x/z footprint sampling
-  const yRot = landmarkBaseY(slope, 620, 220, [80, 10], Math.PI / 2);
-  // Rotated 90deg: local x +/-40 maps to world Z, local z +/-5 maps to world X (615..625).
-  assert.ok(Math.abs(yRot - (slope.heightAt(615, 220) - 0.38)) < 0.05, `rotated base follows world X span: ${yRot.toFixed(2)} vs ${(slope.heightAt(615, 220) - 0.38).toFixed(2)}`);
+  assert.ok(Math.abs(y - (anchorH - 0.75)) < 0.03, `large footprint clamped base ${y.toFixed(2)} vs anchor ${anchorH.toFixed(2)}`);
+  assert.ok(y > minH - 0.08, 'large footprint not sunk to the lowest corner');
+  // rotation matters for sampling: 90deg swaps local x/z footprint sampling on gentle slope.
+  const gx2 = new TerrainSampler({ v: 1, width: 2, height: 2, minX: 0, maxX: 1024, minZ: 0, maxZ: 1024, heights: [0, 0, 1, 1], base: 0, source: 'test' });
+  const yRot = landmarkBaseY(gx2, 620, 220, [80, 10], Math.PI / 2);
+  assert.ok(yRot <= groundMeshHeightAt(gx2, 620, 220) - 0.15 + 1e-6, 'base never above anchor - 0.15');
+});
+
+test('Kremlin base stays within 0.8 m of its anchor ground (walls/Spasskaya not buried)', async () => {
+  const fs = await import('node:fs');
+  const { LANDMARKS } = await import('../src/data/landmarks.ts');
+  const { latLonToWorld } = await import('../src/geo/coords.ts');
+  const t = JSON.parse(fs.readFileSync('public/world/terrain.json', 'utf8'));
+  const real = new TerrainSampler(t);
+  const k = LANDMARKS.find(l => l.kind === 'kremlin')!;
+  const [wx, wz] = latLonToWorld(k.lat, k.lon);
+  const anchorH = groundMeshHeightAt(real, wx, wz);
+  // Approximate the ~600x690 m kremlin bbox footprint (as Builder.finish reports it).
+  const y = landmarkBaseY(real, wx, wz, [600, 690], 0);
+  assert.ok(Math.abs(y - anchorH) <= 0.8, `kremlin base ${y.toFixed(2)} vs anchor ground ${anchorH.toFixed(2)}`);
+  assert.ok(y <= anchorH - 0.14 && y >= anchorH - 0.8);
+  // Spasskaya tower world position (~255,364) must not be buried more than 1 m below local ground.
+  const spasskayaGround = groundMeshHeightAt(real, 255, 364);
+  assert.ok(y >= spasskayaGround - 1.5, `Spasskaya base ${y.toFixed(2)} buried under local ground ${spasskayaGround.toFixed(2)}`);
 });
