@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { getActiveTerrain } from './terrain';
 
 const PI = Math.PI;
 const TAU = Math.PI * 2;
@@ -298,12 +299,33 @@ function archOpening(gb: GB, M: KremlinMats, w: number, h: number, x: number, y0
   }
 }
 
-function transformParts(gb: GB, tx: number, tz: number, yaw = 0): KremlinPart[] {
+function transformParts(gb: GB, tx: number, tz: number, yaw = 0, ty = 0): KremlinPart[] {
   for (const p of gb.parts) {
     if (yaw) p.geo.rotateY(yaw);
-    p.geo.translate(tx, 0, tz);
+    p.geo.translate(tx, ty, tz);
   }
   return gb.parts;
+}
+
+/** Place a tower at (tx,tz) with terrain offset ty; ground-standing towers get a buried foundation skirt. */
+function placeTower(gb: GB, M: KremlinMats, tx: number, tz: number, yaw: number, ty: number): KremlinPart[] {
+  let minY = 1e9, minX = 1e9, maxX = -1e9, minZ = 1e9, maxZ = -1e9;
+  for (const p of gb.parts) {
+    const pos = p.geo.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (y < minY) minY = y;
+      if (x < minX) minX = x; if (x > maxX) maxX = x;
+      if (z < minZ) minZ = z; if (z > maxZ) maxZ = z;
+    }
+  }
+  if (minY < 2.5) {
+    const w = Math.max(2.5, maxX - minX - 1.4), d = Math.max(2.5, maxZ - minZ - 1.4);
+    const g = new THREE.BoxGeometry(w, 3.6, d);
+    g.translate((minX + maxX) / 2, -1.55, (minZ + maxZ) / 2);
+    gb.add(g, M.brickDark, 'v');
+  }
+  return transformParts(gb, tx, tz, yaw, ty);
 }
 
 // ---------------------------------------------------------------- details
@@ -429,69 +451,81 @@ function wallDentils(gb: GB, M: KremlinMats, ax: number, az: number, dx: number,
 
 const WALL_H = 18.2;
 const WALL_T = 5.6;
-// Red Square reference point in the kremlin landmark's local frame (east of the wall).
 const SQUARE_REF: [number, number] = [250, -90];
 
-function addRedSquareWall(gb: GB, M: KremlinMats, a: [number, number], b: [number, number]): void {
+function merlonShape(): THREE.BufferGeometry {
+  const msh = new THREE.Shape();
+  msh.moveTo(-1.04, 0); msh.lineTo(1.04, 0); msh.lineTo(1.04, 2.55);
+  msh.lineTo(0, 1.42); msh.lineTo(-1.04, 2.55); msh.closePath();
+  const g = new THREE.ExtrudeGeometry(msh, { depth: 0.68, bevelEnabled: false, curveSegments: 1 });
+  g.translate(0, 0, -0.34);
+  return g;
+}
+
+/**
+ * One terrain-following wall run: ~6 m pieces whose crest follows the SRTM terrain
+ * (the east wall descends from Spasskaya ~150 m to Beklemishevskaya ~128 m at the river),
+ * with merlons, stone caps, dentils, embrasures and loopholes anchored per piece.
+ */
+function addRedSquareWall(gb: GB, M: KremlinMats, a: [number, number], b: [number, number], off: (x: number, z: number) => number): void {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   const len = Math.hypot(dx, dz);
   if (len < 0.5) return;
   const ang = Math.atan2(dx, dz);
+  const tx = dx / len, tz = dz / len;
   const mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2;
-  // Outward normal (towards Red Square), robust against polygon winding.
-  let nx = dz / len, nz = -dx / len;
+  let nx = tz, nz = -tx;
   if (nx * (SQUARE_REF[0] - mx) + nz * (SQUARE_REF[1] - mz) < 0) { nx = -nx; nz = -nz; }
-
-  // Body and plinth.
-  box(gb, M.brick, WALL_T, WALL_H, len, mx, 0, mz, ang);
-  box(gb, M.brickDark, WALL_T + 0.5, 1.7, len, mx, 0, mz, ang);
-  box(gb, M.brickDark, WALL_T + 0.42, 0.32, len, mx, 10.2, mz, ang); // narrow ledge course
-  box(gb, M.stone, WALL_T + 0.62, 0.42, len, mx, WALL_H - 0.5, mz, ang); // white-stone parapet band
-  box(gb, M.brickDark, WALL_T + 0.34, 0.34, len, mx, 14.1, mz, ang);
-
-  // White stone dentil corbels under the parapet, on the Red Square side.
-  wallDentils(gb, M, a[0], a[1], dx, dz, nx, nz, len, 13.55);
-
-  // Swallow-tail merlons (real spacing ~2.35 m) on top of the wall.
-  const msh = new THREE.Shape();
-  msh.moveTo(-1.04, 0); msh.lineTo(1.04, 0); msh.lineTo(1.04, 2.55);
-  msh.lineTo(0, 1.42); msh.lineTo(-1.04, 2.55); msh.closePath();
-  const proto = new THREE.ExtrudeGeometry(msh, { depth: 0.68, bevelEnabled: false, curveSegments: 1 });
-  proto.translate(0, 0, -0.34);
-  const nm = Math.max(1, Math.floor(len / 2.35));
+  const yawN = Math.atan2(nx, nz);
   const yawM = Math.atan2(-dz, dx);
-  for (let k = 0; k < nm; k++) {
-    const t = (k + 0.5) / nm;
-    const g = proto.clone();
-    g.rotateY(yawM);
-    g.translate(a[0] + dx * t, WALL_H, a[1] + dz * t);
-    gb.add(g, M.brick, 'v');
-    // pale cap stone on each merlon gives a crisp skyline edge
-    const cap = new THREE.BoxGeometry(2.1, 0.22, 0.78);
-    cap.rotateY(yawM);
-    cap.translate(a[0] + dx * t, WALL_H + 2.56, a[1] + dz * t);
-    gb.add(cap, M.stone, 'v');
+  const proto = merlonShape();
+  const np = Math.max(1, Math.ceil(len / 6));
+  for (let k = 0; k < np; k++) {
+    const t0 = k / np, t1 = (k + 1) / np, tm = (t0 + t1) / 2;
+    const p0x = a[0] + dx * t0, p0z = a[1] + dz * t0;
+    const pmx = a[0] + dx * tm, pmz = a[1] + dz * tm;
+    const p1x = a[0] + dx * t1, p1z = a[1] + dz * t1;
+    const gmin = Math.min(off(p0x, p0z), off(pmx, pmz), off(p1x, p1z));
+    const baseY = gmin - 2.4, topY = gmin + WALL_H;
+    const pl = len / np;
+    box(gb, M.brick, WALL_T, topY - baseY, pl + 0.14, pmx, baseY, pmz, ang);
+    box(gb, M.brickDark, WALL_T + 0.5, 2.0, pl + 0.14, pmx, gmin - 1.0, pmz, ang);
+    box(gb, M.brickDark, WALL_T + 0.42, 0.32, pl + 0.14, pmx, topY - 8.0, pmz, ang);
+    box(gb, M.stone, WALL_T + 0.62, 0.42, pl + 0.14, pmx, topY - 0.5, pmz, ang);
+    box(gb, M.brickDark, WALL_T + 0.34, 0.34, pl + 0.14, pmx, topY - 4.1, pmz, ang);
+    const nD = Math.max(1, Math.round(pl / 1.15));
+    for (let j = 0; j < nD; j++) {
+      const tt = t0 + ((j + 0.5) / nD) * (t1 - t0);
+      const px = a[0] + dx * tt + nx * (WALL_T / 2 + 0.16), pz = a[1] + dz * tt + nz * (WALL_T / 2 + 0.16);
+      box(gb, M.stone, 0.52, 0.3, 0.34, px, topY - 4.65, pz, yawN);
+    }
+    const nM = Math.max(1, Math.round(pl / 2.15));
+    for (let j = 0; j < nM; j++) {
+      const tt = t0 + ((j + 0.5) / nM) * (t1 - t0);
+      const px = a[0] + dx * tt, pz = a[1] + dz * tt;
+      const mtop = off(px, pz) + WALL_H;
+      const g = proto.clone();
+      g.rotateY(yawM); g.translate(px, mtop, pz);
+      gb.add(g, M.brick, 'v');
+      const cap = new THREE.BoxGeometry(2.1, 0.22, 0.78);
+      cap.rotateY(yawM); cap.translate(px, mtop + 2.56, pz);
+      gb.add(cap, M.stone, 'v');
+    }
+    // embrasure + upper loophole on every second piece (Red Square face)
+    if (k % 2 === 0) {
+      const px = pmx + nx * (WALL_T / 2 + 0.04), pz = pmz + nz * (WALL_T / 2 + 0.04);
+      faceBox(gb, M.stone, 1.42, 2.1, px, topY - 10.2, pz, yawN, 0.14);
+      faceBox(gb, M.glass, 0.86, 1.56, px + nx * 0.14, topY - 9.93, pz + nz * 0.14, yawN, 0.1);
+      faceBox(gb, M.stone, 0.62, 1.45, px, topY - 7.4, pz, yawN, 0.12);
+      faceBox(gb, M.glass, 0.3, 1.12, px + nx * 0.12, topY - 7.24, pz + nz * 0.12, yawN, 0.08);
+    }
   }
   proto.dispose();
-
-  // Embrasures on the Red Square face: white stone surround + dark recess.
-  const yawN = Math.atan2(nx, nz);
-  const nE = Math.max(1, Math.floor(len / 8.6));
-  for (let k = 0; k < nE; k++) {
-    const t = (k + 0.42) / nE;
-    const px = a[0] + dx * t + nx * (WALL_T / 2 + 0.04);
-    const pz = a[1] + dz * t + nz * (WALL_T / 2 + 0.04);
-    faceBox(gb, M.stone, 1.42, 2.1, px, 8.0, pz, yawN, 0.14);
-    faceBox(gb, M.glass, 0.86, 1.56, px + nx * 0.14, 8.27, pz + nz * 0.14, yawN, 0.1);
-    // small upper loophole
-    faceBox(gb, M.stone, 0.62, 1.45, px, 10.8, pz, yawN, 0.12);
-    faceBox(gb, M.glass, 0.3, 1.12, px + nx * 0.12, 10.96, pz + nz * 0.12, yawN, 0.08);
-  }
 }
 
 // ---------------------------------------------------------------- towers
 
-function buildCornerArsenalnaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[]): void {
+function buildCornerArsenalnaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], ty: number): void {
   const r = 8.5;
   cyl(gb, M.brickDark, r + 0.9, r + 1.0, 2.1, 0, 0, 0, 16);
   cyl(gb, M.brick, r - 0.2, r, 22.5, 0, 2.1, 0, 16);
@@ -536,10 +570,10 @@ function buildCornerArsenalnaya(gb: GB, M: KremlinMats, tx: number, tz: number, 
     faceBox(gb, M.stone, 1.35, 2.3, Math.sin(a) * rr, 9.0, Math.cos(a) * rr, a, 0.2);
     faceBox(gb, M.glass, 0.8, 1.75, Math.sin(a) * (rr + 0.07), 9.3, Math.cos(a) * (rr + 0.07), a, 0.14);
   }
-  parts.push(...transformParts(gb, tx, tz, 0));
+  parts.push(...placeTower(gb, M, tx, tz, 0, ty));
 }
 
-function buildNikolskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
+function buildNikolskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number, ty: number): void {
   // Square lower tier 15 x 15 m, 25 m high, with the famous white-stone corner turrets.
   const hw = 7.4;
   box(gb, M.brickDark, hw * 2 + 1.0, 2.0, hw * 2 + 1.0, 0, 0, 0);
@@ -582,10 +616,10 @@ function buildNikolskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: 
   cyl(gb, M.gold, 0.14, 0.36, 4.6, 0, 53.0, 0, 8);
   sphere(gb, M.gold, 0.38, 0, 57.8, 0, 8, 6);
   addStar(gb, M, 2.3, 0, 62.4, 0, 0);
-  parts.push(...transformParts(gb, tx, tz, yaw));
+  parts.push(...placeTower(gb, M, tx, tz, yaw, ty));
 }
 
-function buildSenatskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
+function buildSenatskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number, ty: number): void {
   const hw = 6.0;
   box(gb, M.brickDark, hw * 2 + 0.8, 1.6, hw * 2 + 0.8, 0, 0, 0);
   box(gb, M.brick, hw * 2, 21.5, hw * 2, 0, 1.6, 0);
@@ -626,10 +660,10 @@ function buildSenatskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: 
   }
   cyl(gb, M.gold, 0.1, 0.28, 2.8, 0, 39.2, 0, 6);
   sphere(gb, M.gold, 0.26, 0, 42.2, 0, 8, 6);
-  parts.push(...transformParts(gb, tx, tz, yaw));
+  parts.push(...placeTower(gb, M, tx, tz, yaw, ty));
 }
 
-function buildSpasskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
+function buildSpasskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number, ty: number): void {
   // --- lower quadrangular tier: 0..27 m, 19 x 19 m, with the gate arch.
   const hw = 9.4;
   box(gb, M.brickDark, hw * 2 + 1.1, 2.2, hw * 2 + 1.1, 0, 0, 0);
@@ -712,10 +746,10 @@ function buildSpasskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: K
     gb.add(g, M.gold, 'keep');
   }
   addStar(gb, M, 3.0, 0, 67.8, 0, 0);
-  parts.push(...transformParts(gb, tx, tz, yaw));
+  parts.push(...placeTower(gb, M, tx, tz, yaw, ty));
 }
 
-function buildTsarskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
+function buildTsarskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number, ty: number): void {
   // Small tented turret standing on the wall top (OSM height 16 m; the wall at this
   // stretch is ~18 m, so the turret body rises from the wall walk and reads against the sky).
   const hw = 2.45;
@@ -744,10 +778,10 @@ function buildTsarskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: K
   }
   cyl(gb, M.gold, 0.06, 0.16, 1.2, 0, 28.55, 0, 6);
   sphere(gb, M.gold, 0.17, 0, 29.9, 0, 6, 4);
-  parts.push(...transformParts(gb, tx, tz, yaw));
+  parts.push(...placeTower(gb, M, tx, tz, yaw, ty));
 }
 
-function buildNabatnaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
+function buildNabatnaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number, ty: number): void {
   const hw = 5.6;
   box(gb, M.brickDark, hw * 2 + 0.8, 1.6, hw * 2 + 0.8, 0, 0, 0);
   box(gb, M.brick, hw * 2, 21.5, hw * 2, 0, 1.6, 0);
@@ -763,10 +797,10 @@ function buildNabatnaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: K
   gb.add(g, M.roof, 'keep');
   cyl(gb, M.gold, 0.09, 0.26, 2.2, 0, 33.2, 0, 6);
   sphere(gb, M.gold, 0.24, 0, 35.6, 0, 8, 6);
-  parts.push(...transformParts(gb, tx, tz, yaw));
+  parts.push(...placeTower(gb, M, tx, tz, yaw, ty));
 }
 
-function buildKonstantinoEleninskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number): void {
+function buildKonstantinoEleninskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], yaw: number, ty: number): void {
   const hw = 6.2;
   box(gb, M.brickDark, hw * 2 + 0.8, 1.6, hw * 2 + 0.8, 0, 0, 0);
   box(gb, M.brick, hw * 2, 20.0, hw * 2, 0, 1.6, 0);
@@ -783,10 +817,10 @@ function buildKonstantinoEleninskaya(gb: GB, M: KremlinMats, tx: number, tz: num
   gb.add(g, M.roof, 'keep');
   cyl(gb, M.gold, 0.09, 0.26, 2.4, 0, 32.4, 0, 6);
   sphere(gb, M.gold, 0.24, 0, 35.0, 0, 8, 6);
-  parts.push(...transformParts(gb, tx, tz, yaw));
+  parts.push(...placeTower(gb, M, tx, tz, yaw, ty));
 }
 
-function buildBeklemishevskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[]): void {
+function buildBeklemishevskaya(gb: GB, M: KremlinMats, tx: number, tz: number, parts: KremlinPart[], ty: number): void {
   // Round south-east corner tower (Москворецкая): cylinder + tent roof, 46 m.
   const r = 5.2;
   cyl(gb, M.brickDark, r + 0.7, r + 0.8, 1.8, 0, 0, 0, 16);
@@ -822,45 +856,56 @@ function buildBeklemishevskaya(gb: GB, M: KremlinMats, tx: number, tz: number, p
     faceBox(gb, M.stone, 1.3, 2.2, Math.sin(a) * rr, 9.5, Math.cos(a) * rr, a, 0.2);
     faceBox(gb, M.glass, 0.78, 1.68, Math.sin(a) * (rr + 0.07), 9.75, Math.cos(a) * (rr + 0.07), a, 0.14);
   }
-  parts.push(...transformParts(gb, tx, tz, 0));
+  parts.push(...placeTower(gb, M, tx, tz, 0, ty));
 }
 
 // ---------------------------------------------------------------- export
 
+/** World mapping / terrain datum shared with kremlinPerimeter.ts (V-frame -> world). */
+const KREMLIN_ANCHOR_E: [number, number] = [34.602224, 465.351411];
+const KREMLIN_SHIFT_X = 50.750;
+const KREMLIN_SHIFT_Z = 465.691;
+
 /**
- * Detailed Red Square-facing Kremlin wall (Corner Arsenalnaya -> Beklemishevskaya)
- * and its towers. Returns geometry parts in the kremlin landmark local frame.
+ * Detailed Red Square-facing east wall + its towers, in the kremlin landmark local frame.
+ * Bases follow the active SRTM terrain so the southern stretch down to Beklemishevskaya
+ * (terrain ~128 m vs anchor ~150 m) rests on the hillside instead of floating.
  */
 export function redSquareKremlinParts(): KremlinPart[] {
   const M = makeMats();
   const out: KremlinPart[] = [];
+  const terrain = getActiveTerrain();
+  const tBase = terrain ? terrain.heightAt(KREMLIN_ANCHOR_E[0], KREMLIN_ANCHOR_E[1]) : 0;
+  const off = (x: number, z: number): number => terrain ? terrain.heightAt(x + KREMLIN_SHIFT_X, z + KREMLIN_SHIFT_Z) - tBase : 0;
+  const offMin = (x: number, z: number, rad: number): number => {
+    let m = off(x, z);
+    for (const [dx, dz] of [[rad, 0], [-rad, 0], [0, rad], [0, -rad], [rad * 0.7, rad * 0.7], [-rad * 0.7, rad * 0.7], [rad * 0.7, -rad * 0.7], [-rad * 0.7, -rad * 0.7]] as [number, number][]) {
+      m = Math.min(m, off(x + dx, z + dz));
+    }
+    return m;
+  };
 
-  // Wall polyline: OSM tower centres, starting/ending at the existing wall polygon corners.
-  const V0: [number, number] = [-108.2, -395.2]; // existing polygon corner just outside Corner Arsenalnaya
-  const V8: [number, number] = [327.6, 212.0];   // existing polygon corner just outside Beklemishevskaya
-  const CA: [number, number] = [-99.7, -391.4];
-  const NI: [number, number] = [-19.3, -322.0];
-  const SE: [number, number] = [90.5, -209.3];
-  const SP: [number, number] = [204.1, -101.1];
-  const TS: [number, number] = [214.6, -69.0];
-  const NA: [number, number] = [233.3, -21.6];
-  const KE: [number, number] = [263.4, 50.4];
-  const BE: [number, number] = [318.1, 210.6];
-  const chain: [number, number][] = [V0, CA, NI, SE, SP, TS, NA, KE, BE, V8];
+  const CA: [number, number] = [-99.7, -391.4]; // Corner Arsenalnaya
+  const NI: [number, number] = [-19.3, -322.0]; // Nikolskaya
+  const SE: [number, number] = [90.5, -209.3];  // Senatskaya
+  const SP: [number, number] = [204.1, -101.1]; // Spasskaya
+  const TS: [number, number] = [214.6, -69.0];  // Tsarskaya
+  const NA: [number, number] = [233.3, -21.6];  // Nabatnaya
+  const KE: [number, number] = [263.4, 50.4];   // Konstantino-Eleninskaya
+  const BE: [number, number] = [318.1, 210.6];  // Beklemishevskaya (round, south-east corner)
+
+  const chain: [number, number][] = [CA, NI, SE, SP, TS, NA, KE, BE];
   const wb = new GB();
-  for (let i = 0; i < chain.length - 1; i++) addRedSquareWall(wb, M, chain[i], chain[i + 1]);
+  for (let i = 0; i < chain.length - 1; i++) addRedSquareWall(wb, M, chain[i], chain[i + 1], off);
   out.push(...wb.parts);
 
-  // Towers. Yaw values orient their +Z face towards Red Square (east/north-east).
-  const tower = (fn: (g: GB) => void) => { const g = new GB(); fn(g); };
-  tower((g) => buildCornerArsenalnaya(g, M, CA[0], CA[1], out));
-  tower((g) => buildNikolskaya(g, M, NI[0], NI[1], out, 1.30));
-  tower((g) => buildSenatskaya(g, M, SE[0], SE[1], out, 1.62));
-  tower((g) => buildSpasskaya(g, M, SP[0], SP[1], out, 1.95));
-  tower((g) => buildTsarskaya(g, M, TS[0], TS[1], out, 1.95));
-  tower((g) => buildNabatnaya(g, M, NA[0], NA[1], out, 1.85));
-  tower((g) => buildKonstantinoEleninskaya(g, M, KE[0], KE[1], out, 1.9));
-  tower((g) => buildBeklemishevskaya(g, M, BE[0], BE[1], out));
-
+  const g1 = new GB(); buildCornerArsenalnaya(g1, M, CA[0], CA[1], out, offMin(CA[0], CA[1], 9));
+  const g2 = new GB(); buildNikolskaya(g2, M, NI[0], NI[1], out, 1.30, offMin(NI[0], NI[1], 8));
+  const g3 = new GB(); buildSenatskaya(g3, M, SE[0], SE[1], out, 1.62, offMin(SE[0], SE[1], 6.5));
+  const g4 = new GB(); buildSpasskaya(g4, M, SP[0], SP[1], out, 1.95, offMin(SP[0], SP[1], 10));
+  const g5 = new GB(); buildTsarskaya(g5, M, TS[0], TS[1], out, 1.95, offMin(TS[0], TS[1], 4));
+  const g6 = new GB(); buildNabatnaya(g6, M, NA[0], NA[1], out, 1.85, offMin(NA[0], NA[1], 6));
+  const g7 = new GB(); buildKonstantinoEleninskaya(g7, M, KE[0], KE[1], out, 1.9, offMin(KE[0], KE[1], 6.5));
+  const g8 = new GB(); buildBeklemishevskaya(g8, M, BE[0], BE[1], out, offMin(BE[0], BE[1], 6));
   return out;
 }
