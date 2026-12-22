@@ -61,3 +61,15 @@ test('Kremlin base stays within 0.8 m of its anchor ground (walls/Spasskaya not 
   const spasskayaGround = groundMeshHeightAt(real, 255, 364);
   assert.ok(y >= spasskayaGround - 1.5, `Spasskaya base ${y.toFixed(2)} buried under local ground ${spasskayaGround.toFixed(2)}`);
 });
+
+test('landmarkBaseY with followTerrain seats at the entry ground instead of the min under a huge footprint', () => {
+  // A 700 m-wide terrain-following model (Kremlin): footprint corners are 250 m lower on the slope.
+  // Min-over-footprint would bury the entry side 200 m underground; followTerrain must seat at entry.
+  const entry = groundMeshHeightAt(slope, 620, 220);
+  const yFollow = landmarkBaseY(slope, 620, 220, [800, 800], 0, 1, true);
+  assert.ok(Math.abs(yFollow - (entry - 0.08)) < 1e-6, `followTerrain base ${yFollow.toFixed(2)} seats at entry ${entry.toFixed(2)}`);
+  // Without followTerrain the global clamp still prevents giant-footprint sinking (max 0.75 m drop).
+  const yMin = landmarkBaseY(slope, 620, 220, [800, 800], 0);
+  assert.ok(Math.abs(yMin - (entry - 0.75)) < 1e-6, `clamped base ${yMin.toFixed(2)} vs entry-0.75 ${(entry - 0.75).toFixed(2)}`);
+  assert.ok(yMin >= yFollow - 0.7 && yMin <= yFollow, 'clamp keeps base near anchor ground');
+});
