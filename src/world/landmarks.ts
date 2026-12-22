@@ -1,0 +1,2335 @@
+/* BIKE MOSCOW — original procedural landmark models.
+ *
+ * Owner: landmark modeling team (agents 33–44 and 27).
+ * Exports createLandmark(kind, opts) plus read-only height metadata.
+ *
+ * Conventions: metres; +X = east, -Z = north, +Z = south/front, +Y = up.
+ * Every model is built from low-poly primitives, merged by material into
+ * one mesh per material, centred on the origin and grounded at y = 0.
+ * No external assets; randomness is a local mulberry32 generator seeded
+ * from opts.seed (or a stable hash of the kind) — geometry is deterministic.
+ */
+
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { LandmarkKind } from '../types';
+
+const TAU = Math.PI * 2;
+const PI = Math.PI;
+const SQRT2 = Math.SQRT2;
+
+export interface LandmarkOptions {
+  seed?: number;
+  scale?: number;
+}
+
+/** Unscaled approximate heights (metres). sevenSisters varies with seed/scale. */
+export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
+  saintBasil: 65,
+  kremlin: 82,
+  gum: 28,
+  historicalMuseum: 47,
+  christSaviour: 105,
+  bolshoi: 36,
+  msu: 300,
+  moscowCity: 380,
+  vdnkh: 38,
+  ostankino: 541,
+  sevenSisters: 218,
+  luzhniki: 70,
+  zaryadye: 19,
+  genericChurch: 25,
+};
+
+// ---------------------------------------------------------------- randomness
+
+type Rng = () => number;
+
+function hashString(s: string): number {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed: number): Rng {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+// ---------------------------------------------------------------- materials
+
+type PaintOpts = {
+  roughness?: number;
+  metalness?: number;
+  emissive?: number;
+  emissiveIntensity?: number;
+  side?: THREE.Side;
+  flatShading?: boolean;
+};
+
+const materialCache = new Map<string, THREE.MeshStandardMaterial>();
+
+/** Module-level material cache: every landmark shares the same handful of paints. */
+function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStandardMaterial {
+  let m = materialCache.get(name);
+  if (m) return m;
+  m = new THREE.MeshStandardMaterial({
+    color,
+    roughness: o.roughness ?? 0.88,
+    metalness: o.metalness ?? 0,
+    emissive: o.emissive ?? 0x000000,
+    emissiveIntensity: o.emissiveIntensity ?? 0,
+    flatShading: o.flatShading ?? false,
+    side: o.side ?? THREE.FrontSide,
+  });
+  m.name = 'lm_' + name;
+  materialCache.set(name, m);
+  return m;
+}
+
+const C = {
+  brick: paint('brick', 0x8e3a2c, { roughness: 0.93 }),
+  brickDark: paint('brickDark', 0x6f291f, { roughness: 0.94 }),
+  brickLight: paint('brickLight', 0xa94d39, { roughness: 0.92 }),
+  brickRose: paint('brickRose', 0xb45f48, { roughness: 0.92 }),
+  white: paint('white', 0xece5d5, { roughness: 0.82 }),
+  whiteWarm: paint('whiteWarm', 0xe4d9c2, { roughness: 0.86 }),
+  whiteCool: paint('whiteCool', 0xdfe4e1, { roughness: 0.8 }),
+  cream: paint('cream', 0xd3ba8a, { roughness: 0.86 }),
+  creamLight: paint('creamLight', 0xe7d6ad, { roughness: 0.86 }),
+  facadePale: paint('facadePale', 0xe1cfa6, { roughness: 0.88 }),
+  stalin: paint('stalin', 0xc5b08c, { roughness: 0.87 }),
+  stalinLight: paint('stalinLight', 0xdcccaa, { roughness: 0.85 }),
+  ochre: paint('ochre', 0xcda664, { roughness: 0.86 }),
+  ochreLight: paint('ochreLight', 0xe3c284, { roughness: 0.84 }),
+  concrete: paint('concrete', 0xc9cac4, { roughness: 0.9 }),
+  concreteDark: paint('concreteDark', 0x9a9b92, { roughness: 0.92 }),
+  granite: paint('granite', 0x5f5346, { roughness: 0.9 }),
+  gold: paint('gold', 0xd1a33d, { metalness: 0.55, roughness: 0.3 }),
+  goldLight: paint('goldLight', 0xf0c861, { metalness: 0.5, roughness: 0.28 }),
+  goldDark: paint('goldDark', 0xa57a2d, { metalness: 0.5, roughness: 0.4 }),
+  copper: paint('copper', 0x4d8170, { roughness: 0.62 }),
+  roofGreen: paint('roofGreen', 0x3e6553, { roughness: 0.82 }),
+  roofGreenLight: paint('roofGreenLight', 0x548673, { roughness: 0.82 }),
+  roofTile: paint('roofTile', 0x4a6252, { roughness: 0.82 }),
+  roofDark: paint('roofDark', 0x30383c, { roughness: 0.72 }),
+  roofBrown: paint('roofBrown', 0x544234, { roughness: 0.86 }),
+  slate: paint('slate', 0x3c4348, { roughness: 0.8 }),
+  glassBlue: paint('glassBlue', 0x6c98b6, { metalness: 0.35, roughness: 0.25 }),
+  glassLight: paint('glassLight', 0x9ebccb, { metalness: 0.25, roughness: 0.25 }),
+  glassDark: paint('glassDark', 0x36546b, { metalness: 0.35, roughness: 0.25 }),
+  glassTeal: paint('glassTeal', 0x4e8c98, { metalness: 0.3, roughness: 0.25 }),
+  glassSilver: paint('glassSilver', 0xb5c7d1, { metalness: 0.4, roughness: 0.22 }),
+  window: paint('window', 0x24313b, { metalness: 0.15, roughness: 0.4 }),
+  windowWarm: paint('windowWarm', 0xcdb37d, { metalness: 0.1, roughness: 0.5 }),
+  starRed: paint('starRed', 0xa41825, { emissive: 0x5c0d12, emissiveIntensity: 0.75, metalness: 0.2, roughness: 0.4 }),
+  starGold: paint('starGold', 0xe6bc55, { emissive: 0x5a3a07, emissiveIntensity: 0.35, metalness: 0.45, roughness: 0.35 }),
+  bronze: paint('bronze', 0x5c4a38, { metalness: 0.45, roughness: 0.5 }),
+  bronzeLight: paint('bronzeLight', 0x7f6a4f, { metalness: 0.4, roughness: 0.5 }),
+  bronzeGreen: paint('bronzeGreen', 0x4d6257, { metalness: 0.35, roughness: 0.5 }),
+  water: paint('water', 0x3a728b, { metalness: 0.15, roughness: 0.15 }),
+  waterLight: paint('waterLight', 0x5e9eb5, { metalness: 0.1, roughness: 0.2 }),
+  grass: paint('grass', 0x5d7e44, { roughness: 0.95 }),
+  grassDark: paint('grassDark', 0x45633a, { roughness: 0.95 }),
+  grassLight: paint('grassLight', 0x749251, { roughness: 0.95 }),
+  leaf: paint('leaf', 0x557640, { roughness: 0.95 }),
+  leafDark: paint('leafDark', 0x3e5d34, { roughness: 0.95 }),
+  leafLight: paint('leafLight', 0x80a060, { roughness: 0.95 }),
+  path: paint('path', 0xcdbfa0, { roughness: 0.95 }),
+  plaza: paint('plaza', 0xa3a196, { roughness: 0.92 }),
+  asphalt: paint('asphalt', 0x585b5d, { roughness: 0.95 }),
+  rock: paint('rock', 0x808075, { roughness: 0.95 }),
+  seat: paint('seat', 0x9b3e35, { roughness: 0.85 }),
+  seatBlue: paint('seatBlue', 0x3c5e78, { roughness: 0.85 }),
+  lamp: paint('lamp', 0xfff0bd, { emissive: 0xffdf8a, emissiveIntensity: 0.9, roughness: 0.4 }),
+  steel: paint('steel', 0x70777d, { metalness: 0.5, roughness: 0.5 }),
+  iron: paint('iron', 0x3f4346, { metalness: 0.4, roughness: 0.6 }),
+  red: paint('red', 0xa83b2c, { roughness: 0.8 }),
+  blue: paint('blue', 0x2f5d87, { roughness: 0.8 }),
+  blueLight: paint('blueLight', 0x5b8caa, { roughness: 0.8 }),
+  purple: paint('purple', 0x6b4d77, { roughness: 0.8 }),
+  green: paint('green', 0x3d6c4f, { roughness: 0.8 }),
+  teal: paint('teal', 0x2b6a72, { roughness: 0.8 }),
+  pink: paint('pink', 0xc87770, { roughness: 0.8 }),
+  dark: paint('dark', 0x25292c, { roughness: 0.8 }),
+};
+
+// ---------------------------------------------------------------- builder
+
+/** Accumulates primitive geometries in material buckets; finish() merges them. */
+class Builder {
+  private layers = new Map<THREE.Material, THREE.BufferGeometry[]>();
+  public triangles = 0;
+
+  add(geo: THREE.BufferGeometry, material: THREE.Material): void {
+    const g = geo.index ? geo.toNonIndexed() : geo;
+    if (!g.getAttribute('normal')) g.computeVertexNormals();
+    const bucket = this.layers.get(material);
+    if (bucket) bucket.push(g); else this.layers.set(material, [g]);
+    this.triangles += g.getAttribute('position').count / 3;
+  }
+
+  finish(name: string): THREE.Group {
+    const group = new THREE.Group();
+    group.name = 'landmark:' + name;
+    for (const [material, geos] of this.layers) {
+      const merged = mergeGeometries(geos, false);
+      if (!merged) throw new Error('Landmark geometry merge failed: ' + name);
+      for (const g of geos) g.dispose();
+      const mesh = new THREE.Mesh(merged, material);
+      mesh.name = name + ':' + material.name;
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+    }
+    const box = new THREE.Box3().setFromObject(group);
+    const cx = (box.min.x + box.max.x) / 2;
+    const cz = (box.min.z + box.max.z) / 2;
+    const by = box.min.y;
+    for (const child of group.children) {
+      const mesh = child as THREE.Mesh;
+      mesh.geometry.translate(-cx, -by, -cz);
+      mesh.geometry.computeBoundingBox();
+      mesh.geometry.computeBoundingSphere();
+    }
+    group.userData.height = Math.round((box.max.y - box.min.y) * 100) / 100;
+    group.userData.footprint = [
+      Math.round((box.max.x - box.min.x) * 100) / 100,
+      Math.round((box.max.z - box.min.z) * 100) / 100,
+    ];
+    group.userData.triangles = Math.round(this.triangles);
+    return group;
+  }
+}
+
+// ---------------------------------------------------------------- primitives
+
+type Mat = THREE.Material;
+
+function addBox(b: Builder, mat: Mat, w: number, h: number, d: number, x: number, y0: number, z: number, ry = 0): void {
+  const g = new THREE.BoxGeometry(w, h, d);
+  if (ry !== 0) g.rotateY(ry);
+  g.translate(x, y0 + h / 2, z);
+  b.add(g, mat);
+}
+
+function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 12, open = false): void {
+  const g = new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, open);
+  g.translate(x, y0 + h / 2, z);
+  b.add(g, mat);
+}
+
+function addCone(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 8): void {
+  addCyl(b, mat, 0, r, h, x, y0, z, seg);
+}
+
+/** Four-sided pyramid whose flat faces align with the X/Z axes. */
+function addPyramid(b: Builder, mat: Mat, halfW: number, h: number, x: number, y0: number, z: number): void {
+  const g = new THREE.ConeGeometry(halfW * SQRT2, h, 4, 1);
+  g.rotateY(PI / 4);
+  g.translate(x, y0 + h / 2, z);
+  b.add(g, mat);
+}
+
+function addSphere(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 10, hs = 6, sy = 1): void {
+  const g = new THREE.SphereGeometry(r, ws, hs);
+  if (sy !== 1) g.scale(1, sy, 1);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
+function addHemi(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 16, hs = 6, sy = 1): void {
+  const g = new THREE.SphereGeometry(r, ws, hs, 0, TAU, 0, PI / 2);
+  if (sy !== 1) g.scale(1, sy, 1);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
+function addRing(b: Builder, mat: Mat, rIn: number, rOut: number, x: number, y: number, z: number, seg = 32, thetaStart = 0, thetaLen = TAU): void {
+  const g = new THREE.RingGeometry(rIn, rOut, seg, 1, thetaStart, thetaLen);
+  g.rotateX(-PI / 2);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
+function addDisc(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, seg = 24): void {
+  const g = new THREE.CircleGeometry(r, seg);
+  g.rotateX(-PI / 2);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
+/** Flat elliptical ring or disc (ground plaza, stadium tiers, gardens). */
+function addEllipseRing(b: Builder, mat: Mat, rIn: number, rOut: number, rx: number, rz: number, x: number, y: number, z: number, seg = 48, thetaStart = 0, thetaLen = TAU): void {
+  const g = new THREE.RingGeometry(rIn, rOut, seg, 1, thetaStart, thetaLen);
+  g.scale(rx, rz, 1);
+  g.rotateX(-PI / 2);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
+/** Triangular gable roof, ridge along local X. */
+function addGableRoof(b: Builder, mat: Mat, width: number, depth: number, h: number, x: number, y0: number, z: number, ry = 0): void {
+  const sh = new THREE.Shape();
+  sh.moveTo(-depth / 2, 0);
+  sh.lineTo(depth / 2, 0);
+  sh.lineTo(0, h);
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth: width, bevelEnabled: false, curveSegments: 1 });
+  g.rotateY(PI / 2);
+  g.translate(-width / 2, 0, 0);
+  if (ry !== 0) g.rotateY(ry);
+  g.translate(x, y0, z);
+  b.add(g, mat);
+}
+
+/** Semi-circular arched opening shape, bottom centre at (0,0). */
+function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeGeometry {
+  const r = Math.min(w / 2, h);
+  const sh = new THREE.Shape();
+  sh.moveTo(-w / 2, 0);
+  sh.lineTo(w / 2, 0);
+  sh.lineTo(w / 2, h - r);
+  sh.absarc(0, h - r, r, 0, PI, false);
+  sh.lineTo(-w / 2, 0);
+  return new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: curve });
+}
+
+function archAt(b: Builder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 5): void {
+  const g = archGeo(w, h, depth, curve);
+  if (yaw !== 0) g.rotateY(yaw);
+  g.translate(x, y0, z);
+  b.add(g, mat);
+}
+
+/** Arch with a pale stone surround and a dark glazed opening. */
+function addArchedWindow(b: Builder, frameMat: Mat, paneMat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0): void {
+  const nx = Math.sin(yaw), nz = Math.cos(yaw);
+  archAt(b, frameMat, w + 0.85, h + 0.72, x, y0 - 0.26, z, yaw, 0.42);
+  archAt(b, paneMat, w, h, x + nx * 0.33, y0, z + nz * 0.33, yaw, 0.16);
+}
+
+/** Plain rectangular window (frame + pane) facing +Z or rotated by yaw. */
+function addWindow(b: Builder, frameMat: Mat, paneMat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0): void {
+  const nx = Math.sin(yaw), nz = Math.cos(yaw);
+  addBox(b, frameMat, w + 0.5, h + 0.5, 0.22, x + nx * 0.02, y0 - 0.25, z + nz * 0.02, yaw);
+  addBox(b, paneMat, w, h, 0.18, x + nx * 0.2, y0, z + nz * 0.2, yaw);
+}
+
+/** Orthodox cross silhouette in gold: tall upright, top + main bars, slanted foot bar. */
+function addCross(b: Builder, mat: Mat, x: number, y0: number, z: number, size = 3, yaw = 0): void {
+  const t = Math.max(0.1, size * 0.075);
+  addBox(b, mat, t, size, t, x, y0, z);
+  addBox(b, mat, size * 0.30, t * 0.8, t, x, y0 + size * 0.79, z, yaw);
+  addBox(b, mat, size * 0.52, t * 0.9, t, x, y0 + size * 0.63, z, yaw);
+  const sg = new THREE.BoxGeometry(size * 0.34, t * 0.85, t);
+  sg.rotateZ(0.55);
+  sg.rotateY(yaw);
+  sg.translate(x, y0 + size * 0.25, z);
+  b.add(sg, mat);
+}
+
+/** Cylinder between two arbitrary points (struts, cables, masts). */
+function addStrut(b: Builder, mat: Mat, r: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, seg = 6): void {
+  const ax = x2 - x1, ay = y2 - y1, az = z2 - z1;
+  const len = Math.sqrt(ax * ax + ay * ay + az * az);
+  const g = new THREE.CylinderGeometry(r, r, len, seg, 1, false);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax, ay, az).normalize());
+  g.applyQuaternion(q);
+  g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+  b.add(g, mat);
+}
+
+// ---------------------------------------------------------------- onion domes
+
+/** Normalised onion profile: x = radius fraction, y = height fraction (0..1). */
+const ONION_PROFILE: ReadonlyArray<readonly [number, number]> = [
+  [0, 0], [0.42, 0.012], [0.72, 0.07], [0.92, 0.17], [1.02, 0.29],
+  [1.04, 0.40], [0.96, 0.51], [0.78, 0.62], [0.55, 0.72], [0.34, 0.81],
+  [0.19, 0.89], [0.09, 0.95], [0.03, 0.985], [0, 1],
+];
+const ONION_SPANS = ONION_PROFILE.length - 1;
+
+function onionPts(r: number, h: number, from: number, to: number): THREE.Vector2[] {
+  const pts: THREE.Vector2[] = [];
+  for (let i = from; i <= to; i++) pts.push(new THREE.Vector2(ONION_PROFILE[i][0] * r, ONION_PROFILE[i][1] * h));
+  return pts;
+}
+
+function addOnion(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 16): void {
+  const g = new THREE.LatheGeometry(onionPts(r, h, 0, ONION_SPANS), seg);
+  g.translate(x, y0, z);
+  b.add(g, mat);
+}
+
+/** Onion dome with alternating vertical (angular) stripes. */
+function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: number, y0: number, z: number, stripes = 8, seg = 16): void {
+  const step = TAU / stripes;
+  const per = Math.max(1, Math.round(seg / stripes));
+  for (let i = 0; i < stripes; i++) {
+    const g = new THREE.LatheGeometry(onionPts(r, h, 0, ONION_SPANS), per, i * step, step);
+    g.translate(x, y0, z);
+    b.add(g, i % 2 === 0 ? mA : mB);
+  }
+}
+
+/** Onion dome with alternating horizontal band colours. */
+function addOnionBanded(b: Builder, mats: Mat[], r: number, h: number, x: number, y0: number, z: number, bands = 4, seg = 16): void {
+  for (let k = 0; k < bands; k++) {
+    const lo = Math.floor((k * ONION_SPANS) / bands);
+    const hi = Math.floor(((k + 1) * ONION_SPANS) / bands);
+    if (hi <= lo) continue;
+    const g = new THREE.LatheGeometry(onionPts(r, h, lo, hi), seg);
+    g.translate(x, y0, z);
+    b.add(g, mats[k % mats.length]);
+  }
+}
+
+function addGoldFinial(b: Builder, x: number, y0: number, z: number, size = 1, cross = true): number {
+  addSphere(b, C.gold, Math.max(0.12, size * 0.13), x, y0 + size * 0.1, z, 8, 6);
+  if (cross) { addCross(b, C.goldLight, x, y0 + size * 0.16, z, size); return size; }
+  return 0;
+}
+
+// ---------------------------------------------------------------- shared details
+
+function addTree(b: Builder, x: number, z: number, s = 1, tint = 0): void {
+  addCyl(b, C.roofBrown, 0.16 * s, 0.24 * s, 1.7 * s, x, 0, z, 5);
+  const leaf = tint % 3 === 0 ? C.leaf : tint % 3 === 1 ? C.leafDark : C.leafLight;
+  const g = new THREE.IcosahedronGeometry(1.75 * s, 0);
+  g.scale(1, 1.2, 1);
+  g.translate(x, 2.9 * s, z);
+  b.add(g, leaf);
+  const g2 = new THREE.IcosahedronGeometry(1.1 * s, 0);
+  g2.translate(x + 0.5 * s, 2.0 * s, z - 0.3 * s);
+  b.add(g2, tint % 2 === 0 ? C.leafDark : C.leaf);
+}
+
+function addLampPost(b: Builder, x: number, z: number, h = 5, globe = true): void {
+  addCyl(b, C.iron, 0.13, 0.2, h, x, 0, z, 6);
+  if (globe) addSphere(b, C.lamp, 0.42, x, h + 0.3, z, 8, 6);
+  else addBox(b, C.lamp, 0.7, 0.28, 0.5, x, h, z);
+}
+
+function addTowerStar(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, depth = 0.5): void {
+  // Five-point star extruded in the XY plane, plus a crossed copy for side views.
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) {
+    const a = PI / 2 + (i * PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.42;
+    if (i === 0) sh.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+  }
+  sh.closePath();
+  const g1 = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 1 });
+  g1.translate(x, y, z - depth / 2);
+  b.add(g1, mat);
+  const g2 = g1.clone();
+  g2.translate(-x, -y, -(z - depth / 2));
+  g2.rotateY(PI / 2);
+  g2.translate(x, y, z);
+  b.add(g2, mat);
+}
+
+// ---------------------------------------------------------------- Saint Basil
+
+function buildSaintBasil(b: Builder): void {
+  // Broad white podium with shallow steps facing south (+Z).
+  addBox(b, C.white, 30, 1.0, 25, 0, 0, 0);
+  addBox(b, C.whiteWarm, 12, 0.55, 1.5, 0, 0.0, 13.0);
+  addBox(b, C.whiteWarm, 10.5, 0.3, 1.5, 0, 0.0, 14.4);
+  addBox(b, C.white, 30.6, 0.3, 25.6, 0, 0.78, 0);
+
+  // Red-brick cross-in-plan body: long axis N-S, wider arms on the X axis.
+  addBox(b, C.brick, 27, 7.8, 17.5, 0, 1.0, 0);
+  addBox(b, C.brickLight, 17.5, 7.8, 25, 0, 1.0, 0);
+  addBox(b, C.brickDark, 27.4, 0.7, 17.9, 0, 1.0, 0);
+  addBox(b, C.brickDark, 17.9, 0.7, 25.4, 0, 1.0, 0);
+  // White string courses and cornice band.
+  addBox(b, C.white, 27.8, 0.35, 18.3, 0, 4.75, 0);
+  addBox(b, C.white, 18.3, 0.35, 25.8, 0, 4.75, 0);
+  addBox(b, C.white, 27.9, 0.5, 18.4, 0, 8.35, 0);
+  addBox(b, C.white, 18.4, 0.5, 25.9, 0, 8.35, 0);
+  // White corner pilasters at the arm ends.
+  for (const sx of [-1, 1]) {
+    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 13.0, 1.2, 8.2);
+    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 13.0, 1.2, -8.2);
+    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 8.5, 1.2, 12.1);
+    addBox(b, C.white, 1.1, 7.3, 1.1, sx * 8.5, 1.2, -12.1);
+  }
+
+  // South porch and the great west door (z = +12.5).
+  addBox(b, C.cream, 8.4, 4.6, 2.9, 0, 1.0, 14.0);
+  addBox(b, C.white, 8.9, 0.45, 3.4, 0, 5.35, 14.0);
+  addPyramid(b, C.roofGreen, 4.6, 2.05, 0, 5.8, 14.0);
+  addSphere(b, C.gold, 0.35, 0, 7.95, 14.0, 8, 6);
+  addCross(b, C.goldLight, 0, 8.05, 14.0, 1.6);
+  addArchedWindow(b, C.white, C.window, 2.7, 3.9, 0, 1.05, 15.45);
+  for (const sx of [-1, 1]) {
+    addCyl(b, C.white, 0.32, 0.36, 4.3, sx * 3.7, 1.0, 15.5, 8);
+    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 5.7, 3.0, 12.5);
+    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 11.2, 3.1, 8.75);
+  }
+  addArchedWindow(b, C.white, C.window, 3.2, 5.1, 0, 1.05, 12.5);
+  addArchedWindow(b, C.white, C.window, 1.6, 2.8, 0, 3.1, -12.5);
+  for (const sx of [-1, 1]) {
+    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 5.6, 3.0, -12.5);
+    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 13.5, 3.1, 3.2, sx * PI / 2);
+    addArchedWindow(b, C.white, C.window, 1.5, 2.8, sx * 13.5, 3.1, -3.2, sx * PI / 2);
+  }
+
+  // Drum-and-dome churches: four large diagonal + four smaller cardinal.
+  const large = [45, 135, 225, 315];
+  const small = [0, 90, 180, 270];
+  const domeBase = 8.8;
+  for (let i = 0; i < 4; i++) {
+    const a = (large[i] * PI) / 180;
+    const x = Math.cos(a) * 9.55, z = Math.sin(a) * 7.85;
+    addBasilDome(b, x, z, i + 1, true, domeBase);
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = (small[i] * PI) / 180;
+    const x = Math.cos(a) * 10.0, z = Math.sin(a) * 8.25;
+    addBasilDome(b, x, z, i + 5, false, domeBase);
+  }
+
+  // Central tent tower (Church of the Intercession): octagonal brick shaft.
+  addCyl(b, C.brick, 5.2, 5.6, 22.2, 0, domeBase, 0, 8);
+  addCyl(b, C.white, 5.55, 5.7, 0.55, 0, 13.8, 0, 8);
+  addCyl(b, C.white, 5.45, 5.55, 0.55, 0, 20.6, 0, 8);
+  addCyl(b, C.white, 5.7, 5.8, 0.65, 0, 30.3, 0, 8);
+  // Tall slit windows in the shaft, one on every other facet.
+  for (let k = 0; k < 8; k++) {
+    const a = (k * PI) / 4 + PI / 8;
+    addBox(b, C.window, 0.42, 3.4, 0.16, Math.sin(a) * 5.1, 15.0, Math.cos(a) * 5.1, a);
+    addBox(b, C.window, 0.42, 3.0, 0.16, Math.sin(a) * 5.0, 23.5, Math.cos(a) * 5.0, a);
+  }
+  // Stepped octagonal tent roof in alternating green/cream bands.
+  const tent = [
+    [5.8, 5.2, 4.3],
+    [5.2, 4.5, 4.0],
+    [4.5, 3.6, 4.2],
+    [3.6, 2.7, 4.4],
+    [2.7, 1.8, 4.6],
+    [1.8, 1.05, 3.5],
+  ];
+  let ty = 31.0;
+  for (let i = 0; i < tent.length; i++) {
+    const row = tent[i];
+    addCyl(b, i % 2 === 0 ? C.roofGreen : C.cream, row[1], row[0], row[2], 0, ty, 0, 8);
+    ty += row[2];
+  }
+  addCyl(b, C.white, 1.15, 1.3, 2.2, 0, ty, 0, 8);
+  addOnion(b, C.gold, 1.65, 3.6, 0, ty + 2.15, 0, 18);
+  addSphere(b, C.goldLight, 0.2, 0, ty + 5.8, 0, 8, 6);
+  addCross(b, C.goldLight, 0, ty + 5.9, 0, 3.0);
+
+  // A few tiny corner pinnacles give the roof line its busy silhouette.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    addCyl(b, C.brick, 0.48, 0.62, 2.6, sx * 8.0, domeBase, sz * 7.3, 6);
+    addCone(b, C.roofGreen, 0.82, 2.2, sx * 8.0, domeBase + 2.6, sz * 7.3, 6);
+    addSphere(b, C.gold, 0.16, sx * 8.0, domeBase + 4.95, sz * 7.3, 6, 5);
+  }
+}
+
+/** One of the eight onion-domed side churches of Saint Basil. */
+function addBasilDome(b: Builder, x: number, z: number, style: number, big: boolean, y0: number): void {
+  const dr = big ? 2.2 : 1.6;
+  const drumH = big ? 8.5 : 6.3;
+  const r = big ? 2.85 : 2.05;
+  const h = big ? 5.7 : 4.35;
+  const drumMat = big ? C.white : C.brickLight;
+  addCyl(b, drumMat, dr, dr * 1.06, drumH, x, y0, z, 8);
+  addCyl(b, C.white, dr + 0.28, dr + 0.32, 0.5, x, y0, z, 8);
+  addCyl(b, C.white, dr + 0.14, dr + 0.14, 0.34, x, y0 + drumH - 0.42, z, 8);
+  // Dark slit windows on four sides of the drum.
+  for (let k = 0; k < 4; k++) {
+    const a = (k * PI) / 2 + PI / 4;
+    addBox(b, C.window, 0.36, big ? 2.4 : 1.8, 0.14, x + Math.sin(a) * dr * 0.93, y0 + drumH * 0.3, z + Math.cos(a) * dr * 0.93, a);
+  }
+  const dy = y0 + drumH;
+  const kind = style % 4;
+  const bigStyle = big;
+  if (bigStyle) {
+    if (style === 1) addOnionBanded(b, [C.roofGreen, C.goldLight, C.roofGreen, C.goldLight], r, h, x, dy, z, 4, 16);
+    else if (style === 2) addOnionStriped(b, C.red, C.white, r, h, x, dy, z, 8, 16);
+    else if (style === 3) addOnionStriped(b, C.blue, C.goldLight, r, h, x, dy, z, 8, 16);
+    else addOnionStriped(b, C.roofGreen, C.goldLight, r, h, x, dy, z, 8, 16);
+  } else {
+    if (style === 5) addOnionStriped(b, C.roofGreen, C.goldLight, r, h, x, dy, z, 8, 16);
+    else if (style === 6) addOnionBanded(b, [C.red, C.cream, C.red, C.cream], r, h, x, dy, z, 4, 16);
+    else if (style === 7) addOnionStriped(b, C.blue, C.white, r, h, x, dy, z, 8, 16);
+    else addOnionBanded(b, [C.gold, C.roofGreen, C.gold, C.roofGreen], r, h, x, dy, z, 4, 16);
+  }
+  addSphere(b, C.goldLight, big ? 0.2 : 0.16, x, dy + h + 0.05, z, 8, 6);
+  addCross(b, C.goldLight, x, dy + h + 0.15, z, big ? 2.9 : 2.4);
+}
+
+// ---------------------------------------------------------------- GUM
+
+function buildGum(b: Builder, rng: Rng): void {
+  const L = 236, D = 36, H = 20;
+  // Main pale-stucco block and a shallow projecting street gallery.
+  addBox(b, C.facadePale, L, H, D, 0, 0, -2);
+  addBox(b, C.creamLight, L, H, 4, 0, 0, 18);
+  // Plinth, cornice and parapet.
+  addBox(b, C.cream, L + 0.8, 0.9, D + 4.8, 0, 0, 0);
+  addBox(b, C.white, L + 1.4, 0.85, D + 5.4, 0, 19.4, 0);
+  addBox(b, C.white, L + 1.0, 1.1, 0.7, 0, 20.25, 20.2);
+  addBox(b, C.white, L + 1.0, 1.1, 0.7, 0, 20.25, -20.2);
+  // Dark flat roof deck (the three glass barrel vaults rise from it).
+  addBox(b, C.slate, L - 1, 0.4, D - 1, 0, H, -2);
+
+  // Three long glass barrel vaults with white ribs and small lamp cupolas.
+  const vaultZ = [-12.4, -2, 8.4];
+  for (let v = 0; v < 3; v++) {
+    const zv = vaultZ[v];
+    const g = new THREE.CylinderGeometry(4.5, 4.5, 202, 14, 1, true, 0, PI);
+    g.rotateZ(PI / 2);
+    g.translate(0, H, zv);
+    b.add(g, C.glassBlue);
+    // two edge beams and a ridge beam
+    addBox(b, C.white, 202, 0.55, 0.5, 0, H - 0.05, zv - 4.5);
+    addBox(b, C.white, 202, 0.55, 0.5, 0, H - 0.05, zv + 4.5);
+    addBox(b, C.white, 202, 0.35, 0.35, 0, H + 4.35, zv);
+    for (let x = -96; x <= 96; x += 16) {
+      const rib = new THREE.TorusGeometry(4.56, 0.15, 4, 12, PI);
+      rib.rotateY(PI / 2);
+      rib.translate(x, H, zv);
+      b.add(rib, C.white);
+    }
+    for (let x = -70; x <= 70; x += 35) {
+      addCyl(b, C.glassLight, 0.95, 1.25, 1.15, x, H + 4.35, zv, 8);
+      addSphere(b, C.glassLight, 1.05, x, H + 5.5, zv, 8, 5, 0.8);
+      addCyl(b, C.white, 0.22, 0.3, 0.7, x, H + 6.3, zv, 6);
+    }
+  }
+
+  // Front arcade: 22 rhythmic bays, each with big shop arch and two tiers of windows.
+  const bays = 22;
+  const bayW = 228 / bays;
+  for (let i = 0; i < bays; i++) {
+    const x = -114 + bayW * (i + 0.5);
+    addArchedWindow(b, C.white, C.window, 5.2, 7.4, x, 0.7, 20.0);
+    addArchedWindow(b, C.white, C.window, 3.3, 4.0, x, 10.35, 20.0);
+    addWindow(b, C.white, C.window, 2.9, 2.5, x, 16.0, 20.0);
+    // slim white pilasters between the bays
+    if (i > 0) {
+      const px = -114 + bayW * i;
+      addBox(b, C.white, 0.62, 18.6, 0.36, px, 0.6, 20.15);
+      addBox(b, C.white, 0.95, 0.44, 0.5, px, 19.0, 20.2);
+    }
+  }
+
+  // Two rows of simple windows on the backs and ends (cheap boxes, still detailed).
+  for (let i = 0; i < bays; i++) {
+    const x = -114 + bayW * (i + 0.5);
+    addWindow(b, C.white, C.window, 3.1, 4.4, x, 10.6, -20.0, PI);
+    addWindow(b, C.white, C.window, 3.1, 4.4, x, 15.3, -20.0, PI);
+  }
+  for (let side = -1; side <= 1; side += 2) {
+    const xx = side * 118;
+    for (let k = 0; k < 4; k++) {
+      const zz = -15 + k * 9;
+      addWindow(b, C.white, C.window, 3.0, 4.6, xx, 10.2, zz, side * PI / 2);
+      addWindow(b, C.white, C.window, 3.0, 4.6, xx, 15.4, zz, side * PI / 2);
+    }
+  }
+
+  // Central attic pavilion: white pediment, gold band, small flanking obelisks.
+  addBox(b, C.white, 28, 4.6, 2.0, 0, 20.7, 20.0);
+  addBox(b, C.gold, 16.0, 0.9, 0.5, 0, 21.6, 21.15);
+  addBox(b, C.white, 20.0, 1.05, 0.6, 0, 23.2, 20.9);
+  const ped = new THREE.Shape();
+  ped.moveTo(-11, 0); ped.lineTo(11, 0); ped.lineTo(0, 4.0); ped.closePath();
+  const pg = new THREE.ExtrudeGeometry(ped, { depth: 1.4, bevelEnabled: false, curveSegments: 1 });
+  pg.translate(0, 24.15, 19.9);
+  b.add(pg, C.white);
+  addBox(b, C.gold, 3.0, 1.5, 0.45, 0, 24.8, 21.25);
+  addSphere(b, C.goldLight, 0.55, 0, 26.55, 21.2, 8, 6);
+  for (const sx of [-1, 1]) {
+    addCyl(b, C.white, 0.55, 0.75, 2.6, sx * 11.6, 20.6, 20.7, 8);
+    addSphere(b, C.gold, 0.7, sx * 11.6, 23.5, 20.7, 10, 6);
+  }
+
+  // Central steps and a line of slender street lamps along the facade.
+  addBox(b, C.whiteWarm, 24, 0.25, 1.2, 0, 0, 20.6);
+  addBox(b, C.whiteWarm, 22, 0.25, 1.2, 0, 0, 21.8);
+  addBox(b, C.whiteWarm, 20, 0.25, 1.2, 0, 0, 23.0);
+  for (let i = 0; i < 12; i++) addLampPost(b, -110 + i * 20, 22.8, 5.2);
+
+  // A few leafy trees in planters soften the street front.
+  for (let i = 0; i < 8; i++) {
+    const x = -91 + i * 26 + (i % 2 ? 3 : 0);
+    addBox(b, C.cream, 2.1, 0.55, 2.1, x, 0, 25.5);
+    addTree(b, x, 25.5, 0.72, i);
+  }
+}
+
+// ---------------------------------------------------------------- Historical Museum
+
+function addPediment(b: Builder, mat: Mat, width: number, height: number, depth: number, x: number, y0: number, z: number): void {
+  const sh = new THREE.Shape();
+  sh.moveTo(-width / 2, 0);
+  sh.lineTo(width / 2, 0);
+  sh.lineTo(0, height);
+  sh.closePath();
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 1 });
+  g.translate(x, y0, z);
+  b.add(g, mat);
+}
+
+function addMedallion(b: Builder, mat: Mat, r: number, x: number, y: number, z: number): void {
+  const g = new THREE.CircleGeometry(r, 18);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
+function buildHistoricalMuseum(b: Builder, rng: Rng): void {
+  // Main red-brick body, 84 m wide and 34 m deep.
+  addBox(b, C.brick, 84, 24, 34, 0, 0, -13);
+  addBox(b, C.brickDark, 85.2, 1.2, 35, 0, 0, -13);
+  addBox(b, C.white, 84.6, 0.7, 34.6, 0, 23.2, -13);
+  // Rear side pavilions bring the footprint to roughly 100 x 70 m.
+  for (const sx of [-1, 1]) {
+    addBox(b, C.brick, 8, 20, 24, sx * 46, 0, -16);
+    addBox(b, C.white, 8.5, 0.5, 24.5, sx * 46, 19.4, -16);
+    addGableRoof(b, C.roofGreen, 8, 24, 4.1, sx * 46, 20, -16);
+    for (const zz of [-27.3, -4.7]) addBox(b, C.white, 0.6, 20.0, 0.6, sx * 50.0, 0, zz);
+  }
+  // Patterned main roof: alternating dark/light green strips with a gilded ridge.
+  for (let i = 0; i < 8; i++) {
+    addGableRoof(b, i % 2 === 0 ? C.roofGreen : C.roofGreenLight, 10.5, 34, 6.6, -36.75 + i * 10.5, 24, -13);
+    addBox(b, C.goldDark, 10.5, 0.28, 0.36, -36.75 + i * 10.5, 30.35, -13);
+  }
+  addBox(b, C.goldDark, 84, 0.5, 0.55, 0, 30.15, -13);
+  // White cresting along the front and back cornice.
+  for (let i = 0; i < 19; i++) {
+    const x = -40.5 + i * 4.5;
+    addBox(b, C.white, 1.25, 1.05, 0.55, x, 24.05, 4.06);
+  }
+  for (let i = 0; i < 19; i++) {
+    const x = -40.5 + i * 4.5;
+    addBox(b, C.white, 1.2, 0.85, 0.5, x, 24.05, -30.1);
+  }
+  // Front towers at the corners of the facade: brick shafts with white pilasters.
+  for (const sx of [-1, 1]) {
+    const tx = sx * 35.5, tz = 8.5;
+    addBox(b, C.brick, 12, 30, 12, tx, 0, tz);
+    addBox(b, C.brickDark, 12.5, 1.1, 12.5, tx, 0, tz);
+    addBox(b, C.white, 12.8, 0.6, 12.8, tx, 13.0, tz);
+    addBox(b, C.white, 12.8, 0.65, 12.8, tx, 29.3, tz);
+    for (const ax of [-1, 1]) for (const az of [-1, 1]) {
+      addBox(b, C.stalinLight, 0.85, 27.4, 0.85, tx + ax * 5.75, 1.4, tz + az * 5.75);
+    }
+    for (const wy of [7.2, 18.0]) {
+      addArchedWindow(b, C.white, C.window, 1.9, 4.3, tx, wy, tz + 6.0);
+      addArchedWindow(b, C.white, C.window, 1.9, 4.3, tx + sx * 6.0, wy, tz, sx * PI / 2);
+      addArchedWindow(b, C.white, C.window, 1.6, 3.6, tx - sx * 6.0, wy, tz, -sx * PI / 2);
+    }
+    addBox(b, C.white, 12.5, 0.55, 12.5, tx, 15.0, tz);
+    // Stepped tent crown
+    addBox(b, C.brick, 9.4, 5.3, 9.4, tx, 30.0, tz);
+    addBox(b, C.white, 9.9, 0.5, 9.9, tx, 29.95, tz);
+    addBox(b, C.white, 9.9, 0.5, 9.9, tx, 34.85, tz);
+    addPyramid(b, C.roofGreen, 4.95, 4.8, tx, 35.35, tz);
+    addBox(b, C.stalinLight, 2.5, 1.2, 2.5, tx, 40.15, tz);
+    addPyramid(b, C.roofGreen, 1.8, 3.7, tx, 41.35, tz);
+    addSphere(b, C.gold, 0.45, tx, 45.3, tz, 8, 6);
+    addCyl(b, C.goldLight, 0.12, 0.12, 1.1, tx, 45.4, tz, 6);
+    addPyramid(b, C.roofGreen, 0.4, 0.8, tx, 46.5, tz);
+  }
+  // Rear corner turrets and their little tents.
+  for (const sx of [-1, 1]) {
+    const tx = sx * 44.5, tz = -47.0;
+    addBox(b, C.brick, 8, 21, 8, tx, 0, tz);
+    addBox(b, C.white, 8.6, 0.55, 8.6, tx, 20.5, tz);
+    addPyramid(b, C.roofGreen, 4.3, 6.3, tx, 21.0, tz);
+    addSphere(b, C.gold, 0.32, tx, 27.6, tz, 8, 6);
+  }
+  // Front windows of the main body, flanking the central risalit.
+  for (const sx of [-1, 1]) {
+    for (const wx of [18.0, 22.4, 26.9]) {
+      addArchedWindow(b, C.white, C.window, 1.9, 4.3, sx * wx, 16.4, 4.0);
+      addWindow(b, C.white, C.window, 1.9, 3.5, sx * wx, 6.3, 4.0);
+    }
+  }
+  // Central projecting risalit with the great portal and a small tent turret.
+  addBox(b, C.brick, 30, 27, 10, 0, 0, 9);
+  addBox(b, C.brickDark, 31.1, 1.1, 11.1, 0, 0, 9);
+  addBox(b, C.white, 30.8, 0.65, 10.8, 0, 26.4, 9);
+  addGableRoof(b, C.roofGreen, 30, 10, 4.2, 0, 27, 9);
+  addBox(b, C.brick, 7, 7, 7, 0, 27, 9);
+  addBox(b, C.white, 7.6, 0.45, 7.6, 0, 33.7, 9);
+  addPyramid(b, C.roofGreen, 3.85, 5.2, 0, 34.1, 9);
+  addSphere(b, C.gold, 0.45, 0, 39.45, 9, 8, 6);
+  addCyl(b, C.goldLight, 0.12, 0.12, 1.0, 0, 39.5, 9, 6);
+  addArchedWindow(b, C.white, C.window, 5.0, 8.6, 0, 0.8, 14.0);
+  for (const sx of [-1, 1]) {
+    addBox(b, C.white, 0.85, 24.5, 0.6, sx * 14.4, 1.2, 14.15);
+    addBox(b, C.white, 0.7, 22.0, 0.5, sx * 6.3, 1.5, 14.15);
+    addArchedWindow(b, C.white, C.window, 2.0, 4.0, sx * 9.7, 5.5, 14.0);
+    addArchedWindow(b, C.white, C.window, 2.0, 4.4, sx * 9.7, 16.0, 14.0);
+    addWindow(b, C.white, C.window, 1.7, 2.8, sx * 9.7, 22.3, 14.0);
+  }
+  // White portal surround + small gable over the doorway.
+  archAt(b, C.stalinLight, 7.2, 10.8, 0, 0.5, 14.0, 0, 0.36);
+  addArchedWindow(b, C.white, C.window, 5.0, 8.6, 0, 0.8, 14.0);
+  addBox(b, C.whiteWarm, 22, 0.9, 2.7, 0, 0, 15.7);
+  addBox(b, C.whiteWarm, 20, 0.6, 2.2, 0, 0, 16.8);
+  addBox(b, C.whiteWarm, 18, 0.35, 1.8, 0, 0, 17.8);
+  // Side windows (east / west faces).
+  for (const sx of [-1, 1]) {
+    for (const wz of [0.3]) {
+      addArchedWindow(b, C.white, C.window, 1.9, 4.3, sx * 42.0, 16.4, wz, sx * PI / 2);
+      addWindow(b, C.white, C.window, 1.9, 3.5, sx * 42.0, 6.3, wz, sx * PI / 2);
+    }
+  }
+  // Rear (north) facade windows of the main block.
+  for (const wx of [-32, -21, -10, 0, 10, 21, 32]) {
+    addArchedWindow(b, C.white, C.window, 1.9, 4.3, wx, 16.4, -30.0, PI);
+    addWindow(b, C.white, C.window, 1.9, 3.5, wx, 6.3, -30.0, PI);
+  }
+  // Rear palace hall extends the depth to ~70 m (z from -52 to +18.7).
+  addBox(b, C.brick, 80, 20, 22, 0, 0, -41);
+  addBox(b, C.brickDark, 81, 1.2, 22.6, 0, 0, -41);
+  addBox(b, C.white, 80.6, 0.55, 22.6, 0, 19.5, -41);
+  addGableRoof(b, C.roofGreen, 80, 22, 5.2, 0, 20, -41);
+  for (const wx of [-30, -18, -6, 6, 18, 30]) {
+    addArchedWindow(b, C.white, C.window, 2.0, 4.6, wx, 11.5, -52.0, PI);
+    addWindow(b, C.white, C.window, 1.9, 3.2, wx, 4.0, -52.0, PI);
+  }
+  for (const sx of [-1, 1]) addBox(b, C.white, 1.1, 19.0, 0.6, sx * 39.4, 0.7, -52.1);
+}
+
+// ---------------------------------------------------------------- Christ the Saviour
+
+function buildChristSaviour(b: Builder): void {
+  // Wide white podium and a broad flight of steps to the south.
+  addBox(b, C.whiteWarm, 74, 3.4, 64, 0, 0, 0);
+  addBox(b, C.white, 72, 1.6, 62, 0, 3.4, 0);
+  addBox(b, C.white, 64, 0.45, 52, 0, 5.0, 0);
+  for (let i = 0; i < 6; i++) {
+    addBox(b, C.white, 16 + i * 1.4, 0.8 * (i + 1), 1.1, 0, 0, 35.0 - i * 1.08);
+  }
+  // Main white cube, 60 x 48 m, 45 m high.
+  addBox(b, C.white, 60, 45, 48, 0, 5, 0);
+  addBox(b, C.whiteWarm, 61.2, 1.8, 49.2, 0, 5, 0);
+  addBox(b, C.whiteWarm, 61.2, 0.7, 49.2, 0, 48.0, 0);
+  addBox(b, C.white, 61.6, 1.3, 49.6, 0, 48.7, 0);
+  // Grand arched windows in two rows (upper row: four broad arches).
+  for (const wx of [-18, -9, 9, 18]) {
+    addArchedWindow(b, C.white, C.window, 4.3, 12.0, wx, 31.5, 24.0);
+    addArchedWindow(b, C.white, C.window, 4.3, 9.5, wx, 8.0, 24.0);
+  }
+  // Engaged white pilasters break up the long facades.
+  for (const wx of [-27.5, -22.3, -13.5, -4.5, 4.5, 13.5, 22.3, 27.5]) {
+    addBox(b, C.whiteWarm, 1.1, 41.0, 0.5, wx, 6.5, 24.15);
+    addBox(b, C.whiteWarm, 1.1, 41.0, 0.5, wx, 6.5, -24.15);
+  }
+  // Side facades (east / west): three tall arches per row.
+  for (const sx of [-1, 1]) {
+    for (const wz of [-15, 0, 15]) {
+      addArchedWindow(b, C.white, C.window, 4.0, 11.0, sx * 30.0, 32.0, wz, sx * PI / 2);
+      addArchedWindow(b, C.white, C.window, 4.0, 8.8, sx * 30.0, 8.5, wz, sx * PI / 2);
+    }
+    addBox(b, C.whiteWarm, 0.5, 41, 1.0, sx * 30.15, 6.5, -19.5);
+    addBox(b, C.whiteWarm, 0.5, 41, 1.0, sx * 30.15, 6.5, 19.5);
+  }
+  // Rear facade.
+  for (const wx of [-18, -9, 0, 9, 18]) addArchedWindow(b, C.white, C.window, 4.3, 12.0, wx, 31.5, -24.0, PI);
+  for (const wx of [-18, -9, 9, 18]) addArchedWindow(b, C.white, C.window, 4.3, 9.5, wx, 8.0, -24.0, PI);
+
+  // South portico: massive block, portal, four columns, entablature and pediment.
+  addBox(b, C.white, 20, 22, 5, 0, 5, 26.5);
+  addArchedWindow(b, C.white, C.window, 9.0, 14.5, 0, 5.0, 29.0);
+  archAt(b, C.whiteWarm, 11.0, 17.6, 0, 5.0, 29.02, 0, 0.18);
+  for (const cx of [-8.6, -5.85, 5.85, 8.6]) {
+    addCyl(b, C.whiteWarm, 0.48, 0.6, 18.3, cx, 5.0, 29.15, 10);
+    addBox(b, C.white, 1.4, 0.6, 1.4, cx, 5.0, 29.15);
+    addBox(b, C.white, 1.5, 0.65, 1.5, cx, 22.7, 29.15);
+  }
+  addBox(b, C.white, 21.6, 2.0, 6.5, 0, 27.0, 27.0);
+  addPediment(b, C.white, 21.6, 4.4, 2.2, 0, 29.0, 29.5);
+  addMedallion(b, C.gold, 1.2, 0, 31.0, 31.72);
+  addBox(b, C.whiteWarm, 21.6, 0.6, 2.6, 0, 29.0, 29.55);
+
+  // Central drum with twelve tall arched windows and a gilded cornice.
+  addCyl(b, C.white, 13.5, 13.8, 14.0, 0, 50.0, 0, 16);
+  addCyl(b, C.whiteWarm, 14.0, 14.0, 0.7, 0, 50.0, 0, 16);
+  addCyl(b, C.gold, 14.1, 14.1, 0.45, 0, 62.9, 0, 16);
+  addCyl(b, C.white, 14.3, 14.3, 0.8, 0, 63.3, 0, 16);
+  for (let k = 0; k < 12; k++) {
+    const a = (k * TAU) / 12;
+    const x = Math.sin(a) * 13.35, z = Math.cos(a) * 13.35;
+    addArchedWindow(b, C.white, C.window, 2.5, 7.2, x, 53.3, z, a);
+  }
+  // Giant central gold onion dome, lantern and 10.8 m cross.
+  addOnion(b, C.gold, 17.2, 21.2, 0, 64.2, 0, 24);
+  addCyl(b, C.white, 3.2, 3.4, 4.2, 0, 85.4, 0, 12);
+  addCyl(b, C.gold, 3.7, 3.7, 0.45, 0, 89.4, 0, 12);
+  addOnion(b, C.gold, 3.35, 4.3, 0, 89.4, 0, 16);
+  addSphere(b, C.goldLight, 0.42, 0, 93.75, 0, 8, 6);
+  addCross(b, C.goldLight, 0, 94.05, 0, 10.8);
+
+  // Four smaller gold onion domes on white drums at the roof corners.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const x = sx * 20.5, z = sz * 15.5;
+    addCyl(b, C.white, 4.2, 4.5, 8.0, x, 50.0, z, 12);
+    addCyl(b, C.gold, 4.5, 4.5, 0.35, x, 57.6, z, 12);
+    for (let k = 0; k < 4; k++) {
+      const a = (k * PI) / 2;
+      addArchedWindow(b, C.white, C.window, 1.4, 3.0, x + Math.sin(a) * 4.25, 52.2, z + Math.cos(a) * 4.25, a);
+    }
+    addOnion(b, C.gold, 4.95, 7.0, x, 58.0, z, 16);
+    addSphere(b, C.goldLight, 0.22, x, 65.05, z, 8, 6);
+    addCross(b, C.goldLight, x, 65.15, z, 4.4);
+  }
+}
+
+// ---------------------------------------------------------------- Bolshoi Theatre
+
+function addHorse(b: Builder, x: number, y0: number, z: number): void {
+  // Body, neck, head, four legs, tail: a compact bronze silhouette.
+  addBox(b, C.bronze, 0.7, 0.95, 2.0, x, y0 + 0.85, z);
+  const neck = new THREE.BoxGeometry(0.5, 1.35, 0.62);
+  neck.rotateX(-0.5);
+  neck.translate(x, y0 + 1.95, z + 0.92);
+  b.add(neck, C.bronze);
+  addBox(b, C.bronze, 0.4, 0.42, 0.78, x, y0 + 2.42, z + 1.3);
+  for (const lx of [-0.24, 0.24]) {
+    addBox(b, C.bronze, 0.17, 1.0, 0.17, x + lx, y0, z - 0.68);
+    addBox(b, C.bronze, 0.17, 1.0, 0.17, x + lx, y0, z + 0.68);
+  }
+  const tail = new THREE.BoxGeometry(0.2, 0.95, 0.22);
+  tail.rotateX(0.55);
+  tail.translate(x, y0 + 1.2, z - 1.14);
+  b.add(tail, C.bronze);
+}
+
+function buildBolshoi(b: Builder): void {
+  // Main theatre volume (cream stone, 92 x 46 m footprint, 28 m tall).
+  addBox(b, C.creamLight, 92, 28, 46, 0, 0, -8);
+  addBox(b, C.cream, 93.4, 7.2, 47.4, 0, 0, -8);
+  addBox(b, C.white, 94.4, 0.8, 48.4, 0, 6.9, -8);
+  addBox(b, C.white, 95.2, 0.85, 49.2, 0, 27.2, -8);
+  addBox(b, C.white, 94.0, 0.5, 48.0, 0, 14.0, -8);
+  // Dark, slightly raised roof and its central ridge.
+  addBox(b, C.roofDark, 90, 1.2, 44, 0, 28.0, -8);
+  addGableRoof(b, C.roofDark, 86, 41, 5.0, 0, 29.0, -8);
+  addBox(b, C.roofDark, 78, 0.5, 1.2, 0, 33.8, -8);
+  // Rusticated ground floor doors and windows on the wings (front face z=15).
+  for (const sx of [-1, 1]) {
+    for (const wx of [29.5, 36.4, 43.0]) {
+      addArchedWindow(b, C.white, C.window, 2.2, 4.8, sx * wx, 8.0, 15.0);
+      addWindow(b, C.white, C.window, 2.1, 3.4, sx * wx, 16.0, 15.0);
+      addWindow(b, C.white, C.window, 2.1, 2.4, sx * wx, 22.2, 15.0);
+    }
+    for (const wx of [25.6, 32.9, 40.0, 45.3]) {
+      addBox(b, C.white, 0.8, 20.0, 0.4, sx * wx, 7.3, 15.15);
+    }
+  }
+  // Side elevations (east / west).
+  for (const sx of [-1, 1]) {
+    for (const wz of [-23, -11, 1, 9]) {
+      addArchedWindow(b, C.white, C.window, 2.2, 4.8, sx * 46.0, 8.0, wz, sx * PI / 2);
+      addWindow(b, C.white, C.window, 2.1, 3.4, sx * 46.0, 16.0, wz, sx * PI / 2);
+    }
+    addBox(b, C.white, 0.4, 20.0, 0.8, sx * 46.15, 7.3, -8);
+  }
+  // Rear facade: simpler rows of windows and a central shallow apse.
+  for (const wx of [-33, -22, -11, 0, 11, 22, 33]) {
+    addWindow(b, C.white, C.window, 2.2, 4.2, wx, 16.2, -31.0, PI);
+    addWindow(b, C.white, C.window, 2.2, 4.2, wx, 8.4, -31.0, PI);
+  }
+  addBox(b, C.creamLight, 22, 16, 3.0, 0, 0, -32.4);
+  addBox(b, C.white, 22.5, 0.6, 3.4, 0, 15.5, -32.4);
+
+  // Eight-column south portico on a stylobate.
+  addBox(b, C.whiteWarm, 50, 2.5, 13, 0, 0, 20.5);
+  addBox(b, C.white, 47, 0.8, 11, 0, 2.5, 20.5);
+  for (let i = 0; i < 8; i++) {
+    const cx = -21 + i * 6;
+    addBox(b, C.white, 2.15, 0.5, 2.15, cx, 3.3, 23.0);
+    addCyl(b, C.white, 0.82, 1.05, 15.0, cx, 3.8, 23.0, 12);
+    addBox(b, C.white, 2.15, 0.55, 2.15, cx, 18.8, 23.0);
+  }
+  addBox(b, C.white, 48.2, 2.8, 10.8, 0, 19.35, 20.3);
+  addBox(b, C.white, 48.8, 0.35, 11.4, 0, 22.15, 20.3);
+  // Row of small frieze blocks
+  for (let i = 0; i < 14; i++) addBox(b, C.creamLight, 1.3, 1.0, 0.3, -22.5 + i * 3.46, 20.4, 25.75);
+  addGableRoof(b, C.white, 50, 11.2, 8.4, 0, 21.5, 20.4);
+  addPediment(b, C.white, 46, 8.4, 2.4, 0, 21.5, 25.5);
+  addMedallion(b, C.gold, 1.5, 0, 25.6, 27.95);
+  const wreath = new THREE.TorusGeometry(1.95, 0.22, 5, 18);
+  wreath.translate(0, 25.6, 27.96);
+  b.add(wreath, C.gold);
+  // Broad flight of steps.
+  for (let i = 0; i < 4; i++) {
+    addBox(b, C.white, 44 - i * 2, 0.55 * (i + 1), 1.4, 0, 0, 29.0 - i * 1.2);
+  }
+
+  // Bronze Apollo quadriga above the pediment: four horses, chariot, lyre-bearer.
+  const qy = 29.9, qz = 20.4;
+  addBox(b, C.bronzeLight, 13.4, 0.5, 4.2, 0, qy, qz);
+  for (let i = 0; i < 4; i++) addHorse(b, -4.2 + i * 2.8, qy + 0.5, qz + 0.45);
+  addBox(b, C.bronze, 2.6, 1.15, 1.6, 0, qy + 0.5, qz - 1.25);
+  for (const wx of [-1.45, 1.45]) {
+    const wheel = new THREE.CylinderGeometry(0.9, 0.9, 0.28, 12, 1, false);
+    wheel.rotateZ(PI / 2);
+    wheel.translate(wx, qy + 1.4, qz - 1.25);
+    b.add(wheel, C.bronze);
+  }
+  addCyl(b, C.bronze, 0.3, 0.44, 2.5, 0, qy + 1.5, qz - 1.25, 8);
+  addSphere(b, C.bronze, 0.36, 0, qy + 4.2, qz - 1.25, 8, 6);
+  for (const ax of [-1, 1]) {
+    const arm = new THREE.BoxGeometry(0.2, 0.2, 1.6);
+    arm.rotateX(-0.55);
+    arm.translate(ax * 0.42, qy + 3.25, qz - 0.55);
+    b.add(arm, C.bronze);
+  }
+  const lyre = new THREE.TorusGeometry(0.55, 0.1, 4, 12);
+  lyre.translate(0, qy + 4.95, qz - 0.4);
+  b.add(lyre, C.bronzeLight);
+  addBox(b, C.bronzeLight, 0.12, 0.9, 0.12, 0, qy + 4.4, qz - 0.4);
+}
+
+// ---------------------------------------------------------------- Moscow State University
+
+function buildMSU(b: Builder, rng: Rng): void {
+  const ZC = -4;
+  const tiers = [
+    { hw: 28, y0: 0, y1: 70, z0: -39, z1: 31, cols: [-20, -10, 0, 10, 20], zcols: [-30, -17, -4, 9, 22], rows: [8, 20, 32, 44, 56] },
+    { hw: 23, y0: 70, y1: 125, z0: -27, z1: 19, cols: [-15, -5, 5, 15], zcols: [-20, -8, 4, 12], rows: [76, 89, 102, 115] },
+    { hw: 18, y0: 125, y1: 170, z0: -22, z1: 14, cols: [-10.5, 0, 10.5], zcols: [-13, 0, 13], rows: [131, 143, 155] },
+    { hw: 13, y0: 170, y1: 210, z0: -17, z1: 9, cols: [-6.5, 6.5], zcols: [-8, 0, 8], rows: [176, 188, 200] },
+    { hw: 8, y0: 210, y1: 240, z0: -12, z1: 4, cols: [0], zcols: [0], rows: [214, 226] },
+  ];
+  for (let i = 0; i < tiers.length; i++) {
+    const t = tiers[i];
+    const w = t.hw * 2, d = t.z1 - t.z0, zc = (t.z0 + t.z1) / 2;
+    addBox(b, C.stalin, w, t.y1 - t.y0, d, 0, t.y0, zc);
+    // dark red/brown granite accent bands at each setback
+    addBox(b, C.brickDark, w + 1.0, i === 0 ? 2.0 : 1.0, d + 1.0, 0, t.y0, zc);
+    addBox(b, C.stalinLight, w + 0.7, 0.7, d + 0.7, 0, t.y1 - 0.7, zc);
+    // corner ribs and a belt course
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      addBox(b, C.stalinLight, 2.2, t.y1 - t.y0 - 1.4, 2.2, sx * (t.hw - 0.8), t.y0 + 0.7, zc + sz * (d / 2 - 0.8));
+    }
+    addBox(b, C.stalinLight, w + 0.5, 0.5, d + 0.5, 0, (t.y0 + t.y1) / 2, zc);
+    // window grids on all four faces
+    for (const y of t.rows) {
+      for (const x of t.cols) {
+        addWindow(b, C.stalinLight, C.window, 2.6, 4.3, x, y, t.z1, 0);
+        addWindow(b, C.stalinLight, C.window, 2.6, 4.3, x, y, t.z0, PI);
+      }
+      for (const z of t.zcols) {
+        addWindow(b, C.stalinLight, C.window, 2.4, 4.2, t.hw, y, z, PI / 2);
+        addWindow(b, C.stalinLight, C.window, 2.4, 4.2, -t.hw, y, z, -PI / 2);
+      }
+    }
+  }
+
+  // Front wings: broad stepped slabs reaching x = +/- 89, z = +115.
+  for (const sx of [-1, 1]) {
+    addBox(b, C.stalin, 61, 42, 135, sx * 58.5, 0, 47.5);
+    addBox(b, C.brickDark, 62, 2.0, 136, sx * 58.5, 0, 47.5);
+    addBox(b, C.stalinLight, 50, 10, 95, sx * 60, 42, 47.5);
+    addBox(b, C.stalin, 34, 8, 60, sx * 60, 52, 47.5);
+    addBox(b, C.stalinLight, 35, 0.7, 61, sx * 60, 59.2, 47.5);
+    addBox(b, C.stalinLight, 62, 0.7, 136, sx * 58.5, 41.4, 47.5);
+    // south wing ends (z = 115) with rhythmic windows
+    for (const x of [35, 43, 51, 59, 67, 75, 83]) {
+      for (const y of [6, 15, 24, 33]) addWindow(b, C.stalinLight, C.window, 2.5, 4.2, sx * x, y, 115, 0);
+    }
+    // outer long sides
+    for (const z of [-14, -2, 10, 22, 34, 46, 58, 70, 82, 94, 106]) {
+      for (const y of [6, 15, 24, 33]) addWindow(b, C.stalinLight, C.window, 2.3, 4.0, sx * 89, y, z, sx * PI / 2);
+    }
+    // vertical ribs on the wing end
+    for (const x of [30, 39, 47, 55, 63, 71, 79, 87]) addBox(b, C.stalinLight, 0.85, 41, 0.45, sx * x, 1.2, 115.1);
+    // corner tower standing at the front end of each wing
+    const tx = sx * 80, tz = 100;
+    addBox(b, C.stalin, 16, 66, 16, tx, 0, tz);
+    addBox(b, C.stalinLight, 16.9, 0.9, 16.9, tx, 65, tz);
+    addBox(b, C.stalin, 12, 18, 12, tx, 66, tz);
+    addBox(b, C.stalinLight, 12.8, 0.7, 12.8, tx, 83.4, tz);
+    addBox(b, C.stalinLight, 8.6, 12, 8.6, tx, 84, tz);
+    addBox(b, C.stalinLight, 9.2, 0.7, 9.2, tx, 95.4, tz);
+    addCyl(b, C.stalinLight, 4.3, 6.1, 4.0, tx, 96.1, tz, 8);
+    addCone(b, C.stalinLight, 5.5, 14.0, tx, 100.1, tz, 8);
+    addSphere(b, C.gold, 0.55, tx, 114.4, tz, 8, 6);
+    addCyl(b, C.goldLight, 0.1, 0.1, 4.3, tx, 114.4, tz, 6);
+    for (const x of [-4.2, 4.2]) for (const y of [8, 20, 32, 44, 56]) addWindow(b, C.stalinLight, C.window, 2.1, 3.6, tx + x, y, tz + 8.0, 0);
+    for (const z of [-4.2, 4.2]) for (const y of [8, 20, 32, 44, 56]) addWindow(b, C.stalinLight, C.window, 2.1, 3.6, tx + sx * 8.0, y, tz + z, sx * PI / 2);
+    // wings' inner end faces get a few tall windows too
+    for (const x of [35, 47, 59, 71]) for (const y of [8, 20]) addWindow(b, C.stalinLight, C.window, 2.5, 4.0, sx * x, y, -20, PI);
+  }
+
+  // Rear wings and the rear block complete the ~240 m deep stepped base.
+  for (const sx of [-1, 1]) {
+    addBox(b, C.stalin, 40, 36, 95, sx * 50, 0, -77.5);
+    addBox(b, C.brickDark, 41, 1.8, 96, sx * 50, 0, -77.5);
+    addBox(b, C.stalinLight, 30, 8, 70, sx * 50, 36, -77.5);
+    addBox(b, C.stalinLight, 40.6, 0.7, 95.6, sx * 50, 35.4, -77.5);
+    for (const x of [40, 50, 60]) for (const y of [5, 15, 25]) addWindow(b, C.stalinLight, C.window, 2.5, 4.0, sx * x, y, -125, PI);
+    for (const z of [-112, -97, -82, -67, -52]) for (const y of [6, 17, 28]) addWindow(b, C.stalinLight, C.window, 2.3, 4.0, sx * 70, y, z, sx * PI / 2);
+  }
+  addBox(b, C.stalin, 46, 58, 30, 0, 0, -62);
+  addBox(b, C.stalinLight, 32, 16, 24, 0, 58, -62);
+  addBox(b, C.stalinLight, 33, 0.7, 25, 0, 73.3, -62);
+  addCyl(b, C.stalinLight, 3.2, 5.2, 3.0, 0, 74, -62, 8);
+  addCone(b, C.stalinLight, 4.8, 12, 0, 77, -62, 8);
+  addSphere(b, C.gold, 0.45, 0, 88.5, -62, 8, 6);
+  for (const x of [-15, -5, 5, 15]) for (const y of [8, 22, 36, 48]) addWindow(b, C.stalinLight, C.window, 2.5, 4.2, x, y, -77, PI);
+
+  // Four corner turret clusters around the upper tiers (classic Stalinist crown).
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const c2x = sx * 21.3, c2z = ZC + sz * 21.3;
+    addBox(b, C.stalinLight, 5.2, 20, 5.2, c2x, 125, c2z);
+    addCone(b, C.stalinLight, 3.6, 9, c2x, 145, c2z, 8);
+    addSphere(b, C.gold, 0.3, c2x, 154.2, c2z, 6, 5);
+    const c3x = sx * 16.6, c3z = ZC + sz * 16.6;
+    addBox(b, C.stalinLight, 4.2, 15, 4.2, c3x, 170, c3z);
+    addCone(b, C.stalinLight, 2.9, 7.5, c3x, 185, c3z, 8);
+    addSphere(b, C.gold, 0.25, c3x, 192.7, c3z, 6, 5);
+    const c4x = sx * 11.6, c4z = ZC + sz * 11.6;
+    addBox(b, C.stalinLight, 3.4, 11, 3.4, c4x, 210, c4z);
+    addCone(b, C.stalinLight, 2.3, 6.0, c4x, 221, c4z, 8);
+    addSphere(b, C.gold, 0.2, c4x, 227.2, c4z, 6, 5);
+  }
+
+  // Great frontal portico, eight columns, pediment, and a broad stair.
+  addBox(b, C.stalinLight, 34, 30, 10, 0, 0, 36);
+  addBox(b, C.stalin, 42, 2.0, 13, 0, 0, 37);
+  for (let i = 0; i < 8; i++) {
+    const cx = -15.4 + i * 4.4;
+    addBox(b, C.stalinLight, 1.9, 0.6, 1.9, cx, 2.6, 41.7);
+    addCyl(b, C.stalinLight, 0.7, 0.95, 25.0, cx, 3.2, 41.7, 10);
+    addBox(b, C.stalinLight, 1.8, 0.6, 1.8, cx, 27.9, 41.7);
+  }
+  addBox(b, C.stalinLight, 34, 2.6, 4.7, 0, 28.5, 41.8);
+  addPediment(b, C.stalinLight, 34, 4.2, 2.0, 0, 31.1, 41.8);
+  addMedallion(b, C.gold, 1.4, 0, 32.8, 43.85);
+  addArchedWindow(b, C.stalinLight, C.window, 8.0, 13.0, 0, 2.0, 41.0);
+  for (let i = 0; i < 7; i++) {
+    addBox(b, C.stalinLight, 26 + i * 1.6, 0.55 * (i + 1), 1.3, 0, 0, 49.5 - i * 1.2);
+  }
+
+  // Spire and gold star: reaches 300 m.
+  addCyl(b, C.stalinLight, 4.5, 6.6, 5.0, 0, 240, ZC, 8);
+  addCone(b, C.stalinLight, 4.5, 39.0, 0, 245, ZC, 8);
+  addSphere(b, C.goldLight, 0.9, 0, 284.3, ZC, 8, 6);
+  addTowerStar(b, C.starGold, 4.3, 0, 288.5, ZC, 0.7);
+  addCyl(b, C.goldLight, 0.09, 0.32, 7.5, 0, 292.5, ZC, 6);
+}
+
+// ---------------------------------------------------------------- Ostankino Tower
+
+function buildOstankino(b: Builder): void {
+  // Low circular technical building at the foot of the tower.
+  addCyl(b, C.concreteDark, 32, 33.5, 7.0, 0, 0, 0, 32);
+  addCyl(b, C.glassDark, 32.15, 32.15, 2.2, 0, 2.4, 0, 32);
+  addCyl(b, C.concrete, 29.0, 31.5, 1.6, 0, 7.0, 0, 32);
+  // Flared concrete base, lathe profile from radius 24 to 6.6 m.
+  const prof: number[][] = [ [24, 7], [23, 11], [20.5, 18], [16.2, 31], [11.8, 52], [8.7, 74], [6.6, 95] ];
+  const pts: THREE.Vector2[] = prof.map((p) => new THREE.Vector2(p[0], p[1]));
+  const skirt = new THREE.LatheGeometry(pts, 24);
+  b.add(skirt, C.concrete);
+  // Eight sculptural concrete fins sweep from the skirt up to the shaft.
+  for (let k = 0; k < 8; k++) {
+    const a = (k * TAU) / 8;
+    addStrut(b, C.concrete, 0.62, Math.sin(a) * 22.5, 8, Math.cos(a) * 22.5, Math.sin(a) * 6.7, 92, Math.cos(a) * 6.7, 6);
+  }
+  addCyl(b, C.whiteCool, 6.7, 6.9, 1.0, 0, 94, 0, 24);
+  // Tapering shaft (radius 6.6 -> 3.7) up to the observation complex.
+  addCyl(b, C.concrete, 3.7, 6.6, 223, 0, 95, 0, 24);
+  const radAt = (y: number): number => 6.6 - (2.9 * (y - 95)) / 223;
+  for (const y of [130, 188, 246, 300]) {
+    addCyl(b, C.whiteCool, radAt(y) + 0.4, radAt(y) + 0.4, 1.25, 0, y, 0, 24);
+  }
+  // Slim vertical service ribs following the taper.
+  for (let k = 0; k < 12; k++) {
+    const a = (k * TAU) / 12;
+    addStrut(b, C.steel, 0.09, Math.sin(a) * radAt(98), 98, Math.cos(a) * radAt(98), Math.sin(a) * radAt(318), 318, Math.cos(a) * radAt(318), 4);
+  }
+  // Expanded neck and observation deck complex (around 330-360 m).
+  addCyl(b, C.concrete, 5.6, 3.7, 6.0, 0, 318, 0, 24);
+  addCyl(b, C.whiteCool, 9.4, 7.0, 3.0, 0, 322.0, 0, 24);
+  addCyl(b, C.glassDark, 11.2, 11.2, 9.2, 0, 325.0, 0, 24);
+  addCyl(b, C.whiteCool, 12.2, 11.5, 1.4, 0, 334.2, 0, 24);
+  addCyl(b, C.glassBlue, 11.8, 11.8, 4.8, 0, 335.6, 0, 24);
+  addCyl(b, C.whiteCool, 12.0, 12.0, 1.2, 0, 340.4, 0, 24);
+  addCyl(b, C.glassDark, 10.8, 11.0, 7.4, 0, 341.6, 0, 24);
+  addCyl(b, C.whiteCool, 11.0, 11.0, 1.2, 0, 349.0, 0, 24);
+  addCyl(b, C.glassLight, 8.7, 9.0, 8.0, 0, 350.2, 0, 24);
+  addCyl(b, C.whiteCool, 9.2, 9.2, 1.8, 0, 358.2, 0, 24);
+  addCyl(b, C.concrete, 4.2, 8.6, 1.8, 0, 360.0, 0, 24);
+  // Vertical mullions around the main glass observation gallery.
+  for (let k = 0; k < 16; k++) {
+    const a = (k * TAU) / 16;
+    addBox(b, C.whiteCool, 0.3, 20.0, 0.3, Math.sin(a) * 11.35, 329.0, Math.cos(a) * 11.35, a);
+  }
+  // Neck above the deck and the tall red/white antenna mast, topping out at 540 m.
+  addCyl(b, C.concrete, 2.2, 4.2, 25.0, 0, 360, 0, 16);
+  addCyl(b, C.concrete, 1.7, 2.5, 50.0, 0, 385, 0, 12);
+  addCyl(b, C.red, 1.55, 1.7, 6.0, 0, 435, 0, 12);
+  addCyl(b, C.whiteCool, 0.92, 1.55, 39.0, 0, 441, 0, 12);
+  addCyl(b, C.red, 0.82, 0.92, 6.0, 0, 480, 0, 12);
+  addCyl(b, C.whiteCool, 0.46, 0.82, 29.0, 0, 486, 0, 10);
+  addCyl(b, C.red, 0.4, 0.46, 6.0, 0, 515, 0, 10);
+  addCyl(b, C.whiteCool, 0.0, 0.4, 19.0, 0, 521, 0, 10);
+  addSphere(b, C.red, 0.55, 0, 540.0, 0, 6, 4);
+}
+
+// ---------------------------------------------------------------- Generic church
+
+function buildGenericChurch(b: Builder, rng: Rng): void {
+  // White parish church: nave, apse, gable roof and a gold onion dome.
+  addBox(b, C.white, 10, 9, 10, 0, 0, 2);
+  addBox(b, C.whiteWarm, 10.5, 0.6, 10.5, 0, 0, 2);
+  addBox(b, C.whiteWarm, 10.5, 0.45, 10.5, 0, 8.6, 2);
+  addGableRoof(b, C.roofGreen, 10.4, 10.4, 3.4, 0, 9.0, 2);
+  // North apse.
+  addBox(b, C.white, 5.2, 7.0, 2.8, 0, 0, -4.1);
+  addGableRoof(b, C.roofGreen, 5.2, 2.8, 1.8, 0, 7.0, -4.1);
+  addBox(b, C.whiteWarm, 5.5, 0.35, 3.1, 0, 6.65, -4.1);
+  // Side windows of the nave.
+  for (const sx of [-1, 1]) {
+    addArchedWindow(b, C.whiteWarm, C.window, 1.5, 3.2, sx * 5.0, 3.4, 0.2, sx * PI / 2);
+    addArchedWindow(b, C.whiteWarm, C.window, 1.5, 3.2, sx * 5.0, 3.4, 4.2, sx * PI / 2);
+    addBox(b, C.whiteWarm, 0.35, 8.6, 0.6, sx * 5.05, 0.5, -0.9);
+    addBox(b, C.whiteWarm, 0.35, 8.6, 0.6, sx * 5.05, 0.5, 6.7);
+  }
+  // Drum, gold onion dome, cross (~21 m).
+  addCyl(b, C.white, 2.1, 2.35, 3.6, 0, 10.0, 1.5, 8);
+  addCyl(b, C.whiteWarm, 2.45, 2.45, 0.35, 0, 13.5, 1.5, 8);
+  for (let k = 0; k < 4; k++) {
+    const a = (k * PI) / 2;
+    addArchedWindow(b, C.whiteWarm, C.window, 0.8, 2.2, Math.sin(a) * 2.1, 10.7, 1.5 + Math.cos(a) * 2.05, a);
+  }
+  addOnion(b, C.gold, 2.45, 4.2, 0, 13.55, 1.5, 16);
+  addSphere(b, C.goldLight, 0.18, 0, 17.72, 1.5, 8, 6);
+  addCross(b, C.goldLight, 0, 17.8, 1.5, 3.2);
+  // Front bell tower with arched belfry and a green tent roof.
+  const tz = 9.6;
+  addBox(b, C.white, 4.8, 14.0, 4.8, 0, 0, tz);
+  addBox(b, C.whiteWarm, 5.3, 0.7, 5.3, 0, 0, tz);
+  addBox(b, C.whiteWarm, 5.3, 0.45, 5.3, 0, 13.9, tz);
+  addArchedWindow(b, C.whiteWarm, C.window, 2.2, 4.0, 0, 0.15, tz + 2.4);
+  for (const sx of [-1, 1]) {
+    addArchedWindow(b, C.whiteWarm, C.window, 0.9, 2.5, sx * 2.4, 4.2, tz, sx * PI / 2);
+    addArchedWindow(b, C.whiteWarm, C.window, 0.9, 2.5, sx * 2.4, 8.7, tz, sx * PI / 2);
+    addArchedWindow(b, C.whiteWarm, C.window, 0.9, 2.5, sx * 2.4, 4.2, tz, sx * PI / 2);
+  }
+  addBox(b, C.white, 3.8, 4.3, 3.8, 0, 14.3, tz);
+  addBox(b, C.whiteWarm, 4.3, 0.4, 4.3, 0, 14.3, tz);
+  addBox(b, C.whiteWarm, 4.3, 0.4, 4.3, 0, 18.3, tz);
+  addArchedWindow(b, C.whiteWarm, C.window, 1.7, 2.9, 0, 14.8, tz + 1.93);
+  addArchedWindow(b, C.whiteWarm, C.window, 1.7, 2.9, 0, 14.8, tz - 1.93, PI);
+  addArchedWindow(b, C.whiteWarm, C.window, 1.7, 2.9, 1.93, 14.8, tz, PI / 2);
+  addArchedWindow(b, C.whiteWarm, C.window, 1.7, 2.9, -1.93, 14.8, tz, -PI / 2);
+  addPyramid(b, C.roofGreen, 2.75, 4.5, 0, 18.45, tz);
+  addSphere(b, C.gold, 0.3, 0, 23.05, tz, 8, 6);
+  addCross(b, C.goldLight, 0, 23.15, tz, 2.1);
+  // Low steps in front of the porch.
+  addBox(b, C.white, 6.0, 0.25, 1.0, 0, 0, 12.7);
+  addBox(b, C.white, 5.2, 0.22, 1.0, 0, 0, 13.6);
+}
+
+// ---------------------------------------------------------------- Seven Sisters (vysotka)
+
+function buildSevenSisters(b: Builder, rng: Rng, seed = 0): void {
+  const H = 192 + Math.floor(rng() * 46);
+  const variant = seed > 0 ? seed % 3 : Math.floor(rng() * 3);
+  const L1 = H * 0.28, L2 = H * 0.50, L3 = H * 0.64, L4 = H * 0.76, L5 = H * 0.84, L6 = H * 0.895;
+  const t1h = 26, t2h = 18.5, t3h = 13, t4h = 7.5, t5h = 4.5;
+  const tiers = [
+    { half: t1h, y0: 0, y1: L1, cols: [-17, -9, 0, 9, 17], zcols: [-17, -9, 0, 9, 17], rows: [H * 0.07, H * 0.125, H * 0.18, H * 0.23], w: 2.3, wh: H * 0.03 },
+    { half: t2h, y0: L1, y1: L2, cols: [-11, -4, 4, 11], zcols: [-11, -4, 4, 11], rows: [H * 0.32, H * 0.38, H * 0.44], w: 2.3, wh: H * 0.028 },
+    { half: t3h, y0: L2, y1: L3, cols: [-7, 0, 7], zcols: [-7, 0, 7], rows: [H * 0.54, H * 0.595], w: 2.2, wh: H * 0.027 },
+    { half: t4h, y0: L3, y1: L4, cols: [-3.5, 3.5], zcols: [-3.5, 3.5], rows: [H * 0.66, H * 0.715], w: 2.0, wh: H * 0.025 },
+    { half: t5h, y0: L4, y1: L5, cols: [0], zcols: [0], rows: [H * 0.79, H * 0.818], w: 1.8, wh: H * 0.022 },
+  ];
+  // Main stepped tower.
+  for (let i = 0; i < tiers.length; i++) {
+    const t = tiers[i];
+    addBox(b, C.stalin, t.half * 2, t.y1 - t.y0, t.half * 2, 0, t.y0, 0);
+    addBox(b, C.stalinLight, t.half * 2 + 0.7, 0.55, t.half * 2 + 0.7, 0, t.y1 - 0.55, 0);
+    if (i > 0) addBox(b, C.brickDark, t.half * 2 + 0.5, 0.55, t.half * 2 + 0.5, 0, t.y0, 0);
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      addBox(b, C.stalinLight, 1.8, t.y1 - t.y0 - 1.3, 1.8, sx * (t.half - 0.85), t.y0 + 0.6, sz * (t.half - 0.85));
+    }
+    for (let ri = 0; ri < t.rows.length; ri++) {
+      const y = t.rows[ri];
+      for (let ci = 0; ci < t.cols.length; ci++) {
+        const x = t.cols[ci];
+        const pane = (ri + ci) % 9 === 0 ? C.windowWarm : C.window;
+        addWindow(b, C.stalinLight, pane, t.w, t.wh, x, y, t.half, 0);
+        addWindow(b, C.stalinLight, pane, t.w, t.wh, x, y, -t.half, PI);
+        addWindow(b, C.stalinLight, pane, t.w, t.wh, t.half, y, t.zcols[ci], PI / 2);
+        addWindow(b, C.stalinLight, pane, t.w, t.wh, -t.half, y, t.zcols[ci], -PI / 2);
+      }
+    }
+  }
+  // Rusticated base band and a monumental arched entrance.
+  addBox(b, C.stalinLight, t1h * 2 + 1.0, 0.9, t1h * 2 + 1.0, 0, 0, 0);
+  addBox(b, C.brickDark, t1h * 2 + 0.5, H * 0.028, t1h * 2 + 0.5, 0, 0, 0);
+  archAt(b, C.stalinLight, 7.0, H * 0.093, 0, H * 0.008, t1h, 0, 0.5);
+  addArchedWindow(b, C.stalinLight, C.window, 5.0, H * 0.074, 0, H * 0.018, t1h);
+  addBox(b, C.stalinLight, 13, H * 0.012, 2.6, 0, H * 0.097, t1h + 0.7);
+  for (const cx of [-5.4, 5.4]) {
+    addCyl(b, C.stalinLight, 0.42, 0.55, H * 0.08, cx, 0, t1h + 0.9, 8);
+    addBox(b, C.stalinLight, 1.25, 0.35, 1.25, cx, H * 0.08, t1h + 0.9);
+  }
+
+  // Turrets at the corners of the second tier.
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const cx = sx * 15.7, cz = sz * 15.7;
+    addBox(b, C.stalinLight, 5.2, H * 0.07, 5.2, cx, L2, cz);
+    addBox(b, C.stalinLight, 5.9, 0.45, 5.9, cx, L2 + H * 0.07 - 0.45, cz);
+    addPyramid(b, C.stalinLight, 3.35, H * 0.05, cx, L2 + H * 0.07, cz);
+    addSphere(b, C.gold, 0.28, cx, L2 + H * 0.122, cz, 6, 5);
+  }
+
+  // Variant wings: the seven sisters differ in silhouette.
+  if (variant === 0) {
+    for (const sx of [-1, 1]) {
+      addBox(b, C.stalin, 20, H * 0.14, 28, sx * 34.5, 0, 2);
+      addBox(b, C.stalinLight, 20.7, 0.55, 28.7, sx * 34.5, H * 0.135, 2);
+      addBox(b, C.stalin, 15, H * 0.04, 22, sx * 34.5, H * 0.14, 2);
+      for (const y of [H * 0.04, H * 0.083, H * 0.12]) for (const wx of [28.5, 35.0, 41.0]) {
+        addWindow(b, C.stalinLight, C.window, 2.2, H * 0.026, sx * wx, y, 16.0);
+      }
+      // End pavilions with slim spires.
+      addBox(b, C.stalin, 11, H * 0.22, 11, sx * 42, 0, 4);
+      addBox(b, C.stalinLight, 11.5, 0.5, 11.5, sx * 42, H * 0.215, 4);
+      addBox(b, C.stalinLight, 8.2, H * 0.035, 8.2, sx * 42, H * 0.22, 4);
+      addCone(b, C.stalinLight, 4.5, H * 0.05, sx * 42, H * 0.255, 4, 8);
+      addCyl(b, C.goldLight, 0.1, 0.1, H * 0.03, sx * 42, H * 0.3, 4, 6);
+    }
+  } else if (variant === 1) {
+    for (const sx of [-1, 1]) {
+      addBox(b, C.stalin, 15, H * 0.11, 26, sx * 32.5, 0, 0);
+      addBox(b, C.stalinLight, 15.6, 0.5, 26.6, sx * 32.5, H * 0.105, 0);
+      addBox(b, C.stalinLight, 10, H * 0.035, 18, sx * 33, H * 0.11, 0);
+      // low corner turrets at the outer shoulders
+      for (const sz of [-1, 1]) {
+        addBox(b, C.stalinLight, 5.0, H * 0.075, 5.0, sx * 41.5, H * 0.11, sz * 12.5);
+        addPyramid(b, C.stalinLight, 3.2, H * 0.04, sx * 41.5, H * 0.185, sz * 12.5);
+        addSphere(b, C.gold, 0.24, sx * 41.5, H * 0.226, sz * 12.5, 6, 5);
+      }
+    }
+  } else {
+    // T-shaped block with a short rear wing, plus modest shoulders.
+    addBox(b, C.stalin, 28, H * 0.16, 22, 0, 0, -33);
+    addBox(b, C.stalinLight, 28.7, 0.6, 22.7, 0, H * 0.154, -33);
+    addBox(b, C.stalin, 18, H * 0.05, 16, 0, H * 0.16, -33);
+    addBox(b, C.stalinLight, 19, 0.5, 17, 0, H * 0.205, -33);
+    addCone(b, C.stalinLight, 5.0, H * 0.05, 0, H * 0.21, -33, 8);
+    addCyl(b, C.goldLight, 0.1, 0.35, H * 0.03, 0, H * 0.255, -33, 6);
+    for (const sx of [-1, 1]) {
+      addBox(b, C.stalin, 16, H * 0.15, 24, sx * 31, 0, -19);
+      addBox(b, C.stalinLight, 16.6, 0.5, 24.6, sx * 31, H * 0.145, -19);
+      for (const y of [H * 0.04, H * 0.082, H * 0.12]) addWindow(b, C.stalinLight, C.window, 2.2, H * 0.026, sx * 31, y, -7.0);
+    }
+  }
+
+  // Tall octagonal drum, needle spire and gold star at the very top.
+  addCyl(b, C.stalinLight, 3.0, 4.6, L6 - L5, 0, L5, 0, 8);
+  addCyl(b, C.stalinLight, 3.9, 3.9, 0.55, 0, L6, 0, 8);
+  addCyl(b, C.stalinLight, 2.0, 3.0, 0.9, 0, L6 + 0.55, 0, 8);
+  const starR = Math.max(5.2, H * 0.034);
+  addCone(b, C.stalinLight, 3.1, H - starR - L6 - 1.45, 0, L6 + 1.45, 0, 8);
+  addSphere(b, C.gold, 0.5, 0, H - starR - 0.95, 0, 8, 6);
+  addTowerStar(b, C.starGold, starR, 0, H - starR, 0, 0.6);
+}
+
+// ---------------------------------------------------------------- VDNKh
+
+function addFountain(b: Builder, x: number, z: number, r: number): void {
+  addDisc(b, C.grassDark, r + 3.2, x, 0.255, z, 28);
+  addCyl(b, C.cream, r + 0.55, r + 0.8, 0.95, x, 0.24, z, 28);
+  addCyl(b, C.white, r + 0.7, r + 0.7, 0.18, x, 1.14, z, 28);
+  addDisc(b, C.water, r - 0.35, x, 1.36, z, 28);
+  addCyl(b, C.cream, 1.25, 2.0, 1.25, x, 1.36, z, 12);
+  addCyl(b, C.gold, 1.5, 1.85, 0.35, x, 2.55, z, 12);
+  // Gilded sheaf sculpture and a crown of watered jets.
+  for (let k = 0; k < 10; k++) {
+    const a = (k * TAU) / 10;
+    addCone(b, C.gold, 0.42, 4.6 + (k % 3) * 0.5, x + Math.sin(a) * 0.95, 2.7, z + Math.cos(a) * 0.95, 6);
+  }
+  addCone(b, C.goldLight, 0.55, 6.6, x, 2.7, z, 8);
+  addSphere(b, C.goldLight, 0.55, x, 9.45, z, 8, 6);
+  for (let k = 0; k < 8; k++) {
+    const a = (k * TAU) / 8 + 0.2;
+    const jr = r * 0.56;
+    const jh = 2.6 + (k % 4) * 1.15;
+    addCyl(b, C.waterLight, 0.07, 0.17, jh, x + Math.sin(a) * jr, 1.3, z + Math.cos(a) * jr, 5);
+    addSphere(b, C.waterLight, 0.28, x + Math.sin(a) * jr, 1.3 + jh, z + Math.cos(a) * jr, 6, 4);
+  }
+}
+
+function buildVDNKH(b: Builder, rng: Rng): void {
+  // Plazas, parterres and promenade linking the arch to the central pavilion.
+  addBox(b, C.plaza, 112, 0.22, 136, 0, 0, 28);
+  addBox(b, C.path, 10, 0.1, 76, 0, 0.22, 28);
+  addBox(b, C.path, 109, 0.1, 5, 0, 0.22, 34);
+  for (const sx of [-1, 1]) {
+    addBox(b, C.grass, 15, 0.16, 34, sx * 45, 0.22, 44);
+    addBox(b, C.grass, 26, 0.16, 22, sx * 34, 0.22, 10);
+    addBox(b, C.grassLight, 12, 0.18, 5, sx * 44.5, 0.38, 44);
+    addBox(b, C.grassDark, 12, 0.18, 5, sx * 44.5, 0.38, 56);
+  }
+  // Small flower beds with gold and red blooms.
+  for (const bx of [-22, 22]) for (const bz of [18, 60]) {
+    addBox(b, C.grassDark, 7.0, 0.16, 4.0, bx, 0.22, bz);
+    addBox(b, C.goldLight, 6.0, 0.14, 3.0, bx, 0.38, bz);
+    addBox(b, C.red, 3.5, 0.14, 1.5, bx, 0.4, bz);
+  }
+
+  // Central pavilion: 110 m wide, 34 m deep, stepped tower with golden dome.
+  addBox(b, C.creamLight, 110, 15.0, 34, 0, 0.2, -21);
+  addBox(b, C.white, 111.5, 1.1, 35.5, 0, 0.2, -21);
+  addBox(b, C.roofGreen, 110.6, 1.4, 34.6, 0, 15.2, -21);
+  addBox(b, C.gold, 110.8, 0.28, 34.8, 0, 15.22, -21);
+  // front colonnade (12 columns, except the central bays filled by the risalit)
+  const colXs = [-49.5, -40.5, -31.5, -22.5, -13.5, -4.5, 4.5, 13.5, 22.5, 31.5, 40.5, 49.5];
+  for (const cx of colXs) {
+    if (Math.abs(cx) < 14) continue;
+    addBox(b, C.white, 2.0, 0.5, 2.0, cx, 0.2, 1.0);
+    addCyl(b, C.white, 0.62, 0.78, 12.7, cx, 0.7, 1.0, 10);
+    addBox(b, C.white, 1.8, 0.55, 1.8, cx, 13.15, 1.0);
+    addArchedWindow(b, C.white, C.window, 4.4, 8.2, cx, 3.4, -4.0);
+  }
+  addBox(b, C.white, 100, 1.45, 3.0, 0, 13.4, 1.0);
+  addBox(b, C.gold, 99, 0.32, 2.6, 0, 13.42, 1.0);
+  // Central risalit with a giant portal, four colossal columns and a pediment.
+  addBox(b, C.creamLight, 26, 19.6, 8, 0, 0.2, 0.4);
+  addBox(b, C.white, 27.2, 0.55, 9.2, 0, 19.6, 0.4);
+  addArchedWindow(b, C.white, C.window, 8.2, 12.0, 0, 1.2, 4.4);
+  archAt(b, C.white, 10.4, 14.6, 0, 1.0, 4.45, 0, 0.25);
+  addArchedWindow(b, C.white, C.window, 8.2, 12.0, 0, 1.2, 4.4);
+  for (const cx of [-9.2, -3.1, 3.1, 9.2]) {
+    addCyl(b, C.white, 0.6, 0.78, 17.3, cx, 0.2, 4.9, 10);
+    addBox(b, C.white, 1.7, 0.5, 1.7, cx, 17.45, 4.9);
+    addBox(b, C.white, 1.7, 0.4, 1.7, cx, 0.2, 4.9);
+  }
+  addBox(b, C.white, 26.4, 1.4, 3.2, 0, 18.1, 4.0);
+  addPediment(b, C.creamLight, 26, 3.2, 2.0, 0, 19.6, 3.4);
+  addMedallion(b, C.gold, 1.25, 0, 21.1, 5.47);
+
+  // Stepped central tower, drum, golden dome, lantern and spire (top ~36 m).
+  addBox(b, C.creamLight, 38, 5.4, 24, 0, 16.4, -21);
+  addBox(b, C.white, 39.0, 0.5, 25.0, 0, 21.5, -21);
+  addBox(b, C.creamLight, 24, 3.5, 18, 0, 21.8, -21);
+  addBox(b, C.white, 25.0, 0.45, 19.0, 0, 25.05, -21);
+  addCyl(b, C.white, 7.4, 7.9, 3.0, 0, 25.3, -21, 12);
+  addCyl(b, C.gold, 7.95, 7.95, 0.4, 0, 27.6, -21, 12);
+  addHemi(b, C.gold, 7.5, 0, 28.0, -21, 16, 6, 0.63);
+  addCyl(b, C.white, 1.4, 1.75, 1.25, 0, 32.72, -21, 8);
+  addCone(b, C.goldLight, 1.05, 2.1, 0, 33.95, -21, 8);
+  addSphere(b, C.goldLight, 0.4, 0, 36.05, -21, 8, 6);
+  addCross(b, C.goldLight, 0, 36.1, -21, 1.7);
+  // four small corner cupolas on the pavilion roof
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const cx = sx * 48, cz = -21 + sz * 13.5;
+    addBox(b, C.creamLight, 5.6, 3.3, 5.6, cx, 16.4, cz);
+    addCyl(b, C.white, 1.9, 2.15, 1.5, cx, 19.7, cz, 8);
+    addOnion(b, C.gold, 2.15, 2.6, cx, 21.2, cz, 12);
+    addSphere(b, C.goldLight, 0.16, cx, 23.82, cz, 6, 5);
+    addCross(b, C.goldLight, cx, 23.88, cz, 1.3);
+  }
+  // Side and rear pavilion faces get tall arched windows.
+  for (const sx of [-1, 1]) {
+    for (const wz of [-30, -21, -12]) addArchedWindow(b, C.white, C.window, 4.2, 8.0, sx * 55, 3.4, wz, sx * PI / 2);
+  }
+  for (const wx of [-35, -21, 21, 35]) addArchedWindow(b, C.white, C.window, 4.2, 8.0, wx, 3.4, -38.0, PI);
+
+  // Triumphal main entrance arch (30 m wide, ~26 m tall).
+  const az = 84.0;
+  for (const sx of [-1, 1]) {
+    addBox(b, C.creamLight, 7.0, 18.0, 6.5, sx * 11.5, 0.2, az);
+    addBox(b, C.white, 7.6, 1.1, 7.1, sx * 11.5, 0.2, az);
+    addBox(b, C.white, 7.5, 0.9, 7.0, sx * 11.5, 17.9, az);
+    addBox(b, C.white, 0.75, 16.5, 0.5, sx * 14.55, 1.2, az + 3.15);
+    addBox(b, C.white, 0.75, 16.5, 0.5, sx * 8.45, 1.2, az + 3.15);
+    addCyl(b, C.white, 0.5, 0.62, 16.2, sx * 11.5, 1.2, az + 3.5, 8);
+    addBox(b, C.white, 1.4, 0.55, 1.4, sx * 11.5, 17.2, az + 3.5);
+    addMedallion(b, C.gold, 1.5, sx * 11.5, 11.0, az + 3.27);
+    const wr = new THREE.TorusGeometry(1.95, 0.18, 5, 18);
+    wr.translate(sx * 11.5, 11.0, az + 3.28);
+    b.add(wr, C.gold);
+  }
+  // Arch crown with a semicircular cut-out (extruded shape), then cornice and attic.
+  const ash = new THREE.Shape();
+  ash.moveTo(-15, 18.0); ash.lineTo(15, 18.0); ash.lineTo(15, 26.5); ash.lineTo(-15, 26.5); ash.closePath();
+  const ah = new THREE.Path();
+  ah.moveTo(-8, 18.25);
+  ah.absarc(0, 18.25, 8, PI, 0, true);
+  ah.lineTo(-8, 18.25);
+  ash.holes.push(ah);
+  const ag = new THREE.ExtrudeGeometry(ash, { depth: 6.5, bevelEnabled: false, curveSegments: 10 });
+  ag.translate(0, 0, az - 3.25);
+  b.add(ag, C.creamLight);
+  for (const zz of [az + 3.3, az - 3.3]) {
+    const ring = new THREE.TorusGeometry(8.0, 0.42, 5, 22, PI);
+    ring.translate(0, 18.25, zz);
+    b.add(ring, C.white);
+  }
+  addBox(b, C.gold, 1.2, 2.2, 6.8, 0, 25.5, az);
+  addBox(b, C.white, 32, 1.25, 7.6, 0, 26.5, az);
+  addBox(b, C.gold, 30.0, 0.4, 7.1, 0, 26.8, az);
+  addBox(b, C.creamLight, 19, 2.6, 4.0, 0, 27.75, az);
+  addBox(b, C.white, 20, 0.55, 4.8, 0, 30.3, az);
+  addMedallion(b, C.gold, 1.2, 0, 29.0, az + 2.03);
+  addTowerStar(b, C.starGold, 1.7, 0, 30.9, az, 0.35);
+  // Steps up to the arch, and two obelisks flanking the forecourt.
+  for (let i = 0; i < 3; i++) addBox(b, C.white, 26 - i * 3, 0.35, 1.5, 0, 0, az + 4.1 + i * 1.25);
+  for (const sx of [-1, 1]) {
+    addBox(b, C.creamLight, 2.2, 0.6, 2.2, sx * 20, 0.2, az);
+    addBox(b, C.creamLight, 1.2, 7.0, 1.2, sx * 20, 0.8, az);
+    addCone(b, C.goldLight, 1.0, 2.3, sx * 20, 7.8, az, 4);
+    addSphere(b, C.gold, 0.55, sx * 20, 10.2, az, 8, 6);
+  }
+
+  // Two fountains on the main axis, trees, and a pair of lamp rows.
+  addFountain(b, -30, 46, 10.0);
+  addFountain(b, 30, 46, 10.0);
+  for (let i = 0; i < 6; i++) {
+    const zz = 10 + i * 12;
+    addTree(b, -51.5, zz, 1.15, i);
+    addTree(b, 51.5, zz, 1.15, i + 1);
+  }
+  for (let i = 0; i < 5; i++) {
+    addLampPost(b, -16.5, 8 + i * 16, 5.6);
+    addLampPost(b, 16.5, 8 + i * 16, 5.6);
+  }
+}
+
+// ---------------------------------------------------------------- Luzhniki Stadium
+
+function buildLuzhniki(b: Builder, rng: Rng): void {
+  const A = 145, B = 115;
+  const ds = paint('stadiumShell', 0xe9e7df, { side: THREE.DoubleSide, roughness: 0.86 });
+  const dg = paint('stadiumGlass', 0x2d4252, { side: THREE.DoubleSide, metalness: 0.3, roughness: 0.3 });
+  const db = paint('stadiumBowl', 0x4c5862, { side: THREE.DoubleSide, roughness: 0.92 });
+  const dseat = paint('stadiumSeat', 0x9a3f37, { side: THREE.DoubleSide, roughness: 0.85 });
+  const ell = (mat: Mat, rt: number, rb: number, h: number, y0: number, seg = 64): void => {
+    const g = new THREE.CylinderGeometry(rt, rb, h, seg, 1, true);
+    g.scale(A, 1, B);
+    g.translate(0, y0 + h / 2, 0);
+    b.add(g, mat);
+  };
+  // Low oval plaza and granite plinth.
+  const ground = new THREE.CircleGeometry(1, 56);
+  ground.scale(A * 1.07, B * 1.07, 1);
+  ground.rotateX(-PI / 2);
+  ground.translate(0, 0.04, 0);
+  b.add(ground, C.plaza);
+  ell(C.granite, 1.02, 1.035, 2.3, 0);
+  // Outer bowl wall, glass band and the upper white fascia / roof rim.
+  ell(ds, 0.997, 1.012, 42.0, 1.4);
+  ell(dg, 1.001, 1.003, 6.5, 21.0);
+  ell(ds, 0.985, 0.999, 15.0, 42.0);
+  addEllipseRing(b, ds, 0.842, 0.982, A, B, 0, 57.0, 0, 64);
+  addEllipseRing(b, ds, 0.842, 0.985, A, B, 0, 54.6, 0, 64);
+  // Roof trusses and the elliptical inner bowl.
+  for (let i = 0; i < 24; i++) {
+    const a = (i * TAU) / 24;
+    addBox(b, ds, 0.7, 0.42, 18.6, Math.sin(a) * 0.912 * A, 57.02, Math.cos(a) * 0.912 * B, a);
+  }
+  ell(db, 0.842, 0.73, 43.0, 14.0);
+  for (const yy of [22.0, 31.5, 41.0, 50.0]) {
+    const rr = 0.73 + (0.842 - 0.73) * ((yy - 14.0) / 43.0);
+    addEllipseRing(b, dseat, rr - 0.006, rr + 0.02, A, B, 0, yy + 0.24, 0, 64);
+  }
+  addEllipseRing(b, C.whiteCool, 0.722, 0.742, A, B, 0, 14.35, 0, 64);
+  // Green field oval, red running track, rectangular pitch and white markings.
+  const floor = new THREE.CircleGeometry(1, 48);
+  floor.scale(A * 0.73, B * 0.73, 1);
+  floor.rotateX(-PI / 2);
+  floor.translate(0, 14.05, 0);
+  b.add(floor, C.grassDark);
+  addEllipseRing(b, dseat, 0.36, 0.455, A, B, 0, 14.15, 0, 64);
+  addBox(b, C.grassDark, 103, 0.1, 68, 0, 14.08, 0);
+  addBox(b, C.grass, 100, 0.14, 64, 0, 14.18, 0);
+  // field lines
+  const ly = 14.33;
+  addBox(b, C.white, 100, 0.03, 0.45, 0, ly, 31.8);
+  addBox(b, C.white, 100, 0.03, 0.45, 0, ly, -31.8);
+  addBox(b, C.white, 0.45, 0.03, 64, 49.8, ly, 0);
+  addBox(b, C.white, 0.45, 0.03, 64, -49.8, ly, 0);
+  addBox(b, C.white, 0.4, 0.03, 63.2, 0, ly, 0);
+  addRing(b, C.white, 9.1, 9.45, 0, ly + 0.01, 0, 32);
+  for (const sz of [-1, 1]) {
+    addBox(b, C.white, 40, 0.03, 0.4, 0, ly, sz * 15.5);
+    addBox(b, C.white, 0.4, 0.03, 16.4, 20, ly, sz * 23.7);
+    addBox(b, C.white, 0.4, 0.03, 16.4, -20, ly, sz * 23.7);
+    addBox(b, C.white, 16.5, 0.03, 0.4, 0, ly, sz * 24.0);
+    // goal frames
+    for (const sx of [-1, 1]) addCyl(b, C.white, 0.14, 0.14, 2.4, sx * 3.66, ly, sz * 31.5, 6);
+    addBox(b, C.white, 7.5, 0.25, 0.25, 0, ly + 2.35, sz * 31.5);
+    addDisc(b, C.white, 0.42, 0, ly + 0.01, sz * 21.5, 10);
+  }
+  // Ring of white concrete columns outside the bowl.
+  for (let i = 0; i < 48; i++) {
+    const a = ((i + 0.5) * TAU) / 48;
+    const x = Math.sin(a) * A * 1.006, z = Math.cos(a) * B * 1.006;
+    addBox(b, ds, 2.9, 53.0, 4.4, x, 1.5, z, a);
+    addBox(b, ds, 3.8, 1.5, 5.3, x, 54.2, z, a);
+    addBox(b, ds, 3.8, 1.2, 5.3, x, 1.1, z, a);
+  }
+  // Four floodlight masts with banks of warm lamps (tops near 70 m).
+  for (let i = 0; i < 4; i++) {
+    const a = PI / 4 + (i * PI) / 2;
+    const x = Math.sin(a) * A * 0.93, z = Math.cos(a) * B * 0.93;
+    addCyl(b, ds, 0.55, 0.9, 11.5, x, 57.3, z, 8);
+    addBox(b, C.steel, 7.6, 4.2, 0.9, x, 64.4, z, a);
+    const tx = Math.cos(a), tz = -Math.sin(a);
+    for (let row = 0; row < 2; row++) for (let c = -1; c <= 1; c++) {
+      addBox(b, C.lamp, 1.65, 1.15, 0.3, x + tx * c * 2.2 + Math.sin(a) * 0.52, 65.0 + row * 1.45, z + tz * c * 2.2 + Math.cos(a) * 0.52, a);
+    }
+    addBox(b, C.steel, 5.2, 0.35, 0.4, x, 68.7, z, a);
+  }
+}
+
+// ---------------------------------------------------------------- Zaryadye
+
+function buildZaryadye(b: Builder, rng: Rng): void {
+  // Calm green carpet for the whole 500 x 300 m park zone.
+  addBox(b, C.grass, 500, 0.18, 300, 0, 0, 0);
+  const ellipseDisc = (mat: Mat, rx: number, rz: number, x: number, y: number, z: number, seg = 28): void => {
+    const g = new THREE.CircleGeometry(1, seg);
+    g.scale(rx, rz, 1);
+    g.rotateX(-PI / 2);
+    g.translate(x, y, z);
+    b.add(g, mat);
+  };
+  ellipseDisc(C.grassDark, 140, 78, -105, 0.21, 18);
+  ellipseDisc(C.grassLight, 95, 54, 68, 0.21, 32);
+  ellipseDisc(C.grassDark, 62, 40, 20, 0.21, -92);
+  ellipseDisc(C.grassLight, 46, 28, -188, 0.21, -88);
+  ellipseDisc(C.grass, 95, 44, -10, 0.21, 100);
+  const pathLine = (x1: number, z1: number, x2: number, z2: number, w: number): void => {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.sqrt(dx * dx + dz * dz);
+    addBox(b, C.path, w, 0.07, len, (x1 + x2) / 2, 0.19, (z1 + z2) / 2, Math.atan2(dx, dz));
+  };
+  pathLine(-250, -5, 250, -5, 7.5);
+  pathLine(-32, -150, -32, 150, 6.0);
+  pathLine(-250, 118, 250, 70, 4.6);
+  pathLine(-105, -150, 22, -28, 5.0);
+  pathLine(30, 64, 132, 90, 5.2);
+  pathLine(120, 8, 106, 8, 7.0);
+  pathLine(188, 8, 188, 12, 7.0);
+
+  // ---- Glass concert hall (low, long, with a glazed saw-tooth upper volume).
+  const hx = -100, hz = 20;
+  addBox(b, C.whiteWarm, 96, 0.7, 62, hx, 0.15, hz);
+  addBox(b, C.glassBlue, 90, 10.7, 50, hx, 0.85, hz);
+  addBox(b, C.whiteCool, 92, 0.55, 54, hx, 11.55, hz);
+  // white vertical mullions on the front and sides, plus horizontal glazing bars
+  for (let i = 0; i <= 12; i++) {
+    const xx = hx - 45 + i * 7.5;
+    addBox(b, C.whiteCool, 0.42, 10.7, 0.36, xx, 0.85, hz + 25.15);
+  }
+  for (const yy of [3.6, 7.3]) addBox(b, C.whiteCool, 90.4, 0.25, 0.3, hx, yy, hz + 25.2);
+  for (const sx of [-1, 1]) {
+    for (let i = 0; i <= 7; i++) addBox(b, C.whiteCool, 0.36, 10.7, 0.42, hx + sx * 45.15, 0.85, hz - 25 + i * 7.14);
+    addBox(b, C.whiteCool, 0.32, 0.25, 50.2, hx + sx * 45.2, 3.6, hz);
+    addBox(b, C.whiteCool, 0.32, 0.25, 50.2, hx + sx * 45.2, 7.3, hz);
+  }
+  addBox(b, C.window, 13, 4.4, 0.5, hx, 0.85, hz + 25.4);
+  addBox(b, C.gold, 30, 0.38, 0.38, hx, 10.0, hz + 25.3);
+  // roof: white slab, two green roof wings, central glass lantern with gable
+  addBox(b, C.whiteCool, 92, 0.45, 54, hx, 11.55, hz);
+  addBox(b, C.grassLight, 22, 0.55, 45, hx - 30, 11.95, hz);
+  addBox(b, C.grassLight, 22, 0.55, 45, hx + 30, 11.95, hz);
+  addBox(b, C.glassLight, 42, 4.0, 30, hx, 11.95, hz);
+  addBox(b, C.whiteCool, 42.8, 0.35, 30.8, hx, 15.8, hz);
+  addGableRoof(b, C.glassLight, 42, 30, 2.6, hx, 16.15, hz);
+  addBox(b, C.whiteCool, 42.4, 0.28, 0.5, hx, 18.55, hz);
+  for (let i = 0; i <= 8; i++) addBox(b, C.whiteCool, 0.35, 2.5, 0.3, hx - 21 + i * 5.25, 16.2, hz + 15.1);
+  // Entrance canopy, glass doors, and a pair of slender columns.
+  addBox(b, C.whiteCool, 27, 0.45, 5.0, hx, 4.7, hz + 27.6);
+  for (const cx of [-11.5, 11.5]) {
+    addCyl(b, C.whiteCool, 0.28, 0.38, 4.5, hx + cx, 0.2, hz + 29.6, 8);
+    addBox(b, C.whiteCool, 1.0, 0.3, 1.0, hx + cx, 4.5, hz + 29.6);
+  }
+  for (let i = 0; i < 3; i++) addBox(b, C.whiteWarm, 26 - i * 2, 0.2, 1.3, hx, 0.18, hz + 31.5 + i * 1.15);
+
+  // ---- Green stepped amphitheatre (bowl facing south, stage at the centre).
+  const ax = 70, az = 30;
+  const amGrass = paint('zaryadyeAmphi', 0x597b47, { side: THREE.DoubleSide, roughness: 0.95 });
+  ellipseDisc(C.path, 12.0, 9.1, ax, 0.26, az);
+  for (let i = 0; i < 5; i++) {
+    const ri = 0.30 + i * 0.14, ro = ri + 0.14;
+    const yy = 0.26 + i * 0.55;
+    addEllipseRing(b, i % 2 === 0 ? C.grass : C.grassLight, ri, ro, 38, 29, ax, yy, az, 40);
+    if (i > 0) {
+      const rw = new THREE.CylinderGeometry(ro, ro, 0.55, 40, 1, true);
+      rw.scale(38, 1, 29);
+      rw.translate(ax, yy - 0.275, az);
+      b.add(rw, amGrass);
+    }
+  }
+  addEllipseRing(b, C.path, 1.0, 1.13, 38, 29, ax, 0.2, az, 40);
+  // low stage shell and a small glass canopy behind the stage
+  addBox(b, C.whiteCool, 20, 3.0, 1.0, ax, 0.26, az - 12.0);
+  addBox(b, C.whiteCool, 20.8, 0.35, 2.4, ax, 3.2, az - 11.7);
+  addBox(b, C.glassLight, 18.4, 3.1, 1.2, ax, 0.45, az - 12.1);
+  for (const cx of [-10.4, 10.4]) addBox(b, C.whiteCool, 1.0, 4.3, 1.0, ax + cx, 0.2, az - 12.0);
+
+  // ---- The V-shaped hovering bridge: two sloping decks meeting at a tip.
+  const deckY = 8.0;
+  const arm = (x1: number, z1: number, x2: number, z2: number): void => {
+    const dx = x2 - x1, dz = z2 - z1;
+    const len = Math.sqrt(dx * dx + dz * dz);
+    const ang = Math.atan2(dx, dz);
+    const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+    addBox(b, C.whiteCool, 4.8, 0.55, len, mx, deckY, mz, ang);
+    addBox(b, C.steel, 4.1, 0.4, len, mx, deckY - 0.38, mz, ang);
+    const ox = Math.cos(ang), oz = -Math.sin(ang);
+    for (const s of [-1, 1]) addBox(b, C.whiteCool, 0.22, 1.15, len, mx + ox * s * 2.27, deckY + 0.52, mz + oz * s * 2.27, ang);
+    for (const t of [0.17, 0.5]) {
+      const px = x1 + dx * t, pz = z1 + dz * t;
+      addCyl(b, C.whiteCool, 0.55, 0.78, deckY, px, 0.2, pz, 8);
+    }
+  };
+  const a1x = 106, a1z = 8, a2x = 188, a2z = 8, tipx = 150, tipz = 112;
+  arm(a1x, a1z, tipx, tipz);
+  arm(a2x, a2z, tipx, tipz);
+  addCyl(b, C.whiteCool, 6.4, 6.6, 0.55, tipx, deckY, tipz, 14);
+  const tipRing = new THREE.TorusGeometry(6.45, 0.18, 5, 22);
+  tipRing.rotateX(PI / 2);
+  tipRing.translate(tipx, deckY + 1.13, tipz);
+  b.add(tipRing, C.whiteCool);
+  ellipseDisc(C.glassLight, 4.5, 4.5, tipx, deckY + 0.58, tipz);
+  for (const axx of [a1x, a2x]) {
+    addCyl(b, C.whiteCool, 3.1, 3.5, 8.08, axx, 0.2, a1z, 12);
+    addBox(b, C.whiteCool, 7.0, 0.35, 7.0, axx, 8.28, a1z);
+    addBox(b, C.whiteCool, 3.0, 2.4, 0.8, axx, 8.6, a1z + 3.4);
+  }
+
+  // ---- A calm pond with a path ring.
+  ellipseDisc(C.water, 26, 18, -176, 0.21, 65);
+  addEllipseRing(b, C.path, 0.92, 1.1, 28.5, 20.0, -176, 0.2, 65, 36);
+  ellipseDisc(C.grassLight, 7.5, 4.5, -166, 0.26, 61);
+
+  // ---- Scatter trees (deterministic) avoiding hall, amphitheatre, bridge, pond.
+  const placed: Array<[number, number]> = [];
+  const blocked = (x: number, z: number): boolean => {
+    if (Math.abs(x) > 244 || Math.abs(z) > 145) return true;
+    if (x > -154 && x < -46 && z > -12 && z < 52) return true;
+    if (((x - ax) / 45) ** 2 + ((z - az) / 36) ** 2 < 1.25) return true;
+    if (x > 95 && x < 196 && z > -2 && z < 122) return true;
+    if (((x + 176) / 32) ** 2 + ((z - 65) / 23) ** 2 < 1.15) return true;
+    if (Math.abs(z + 5) < 5.0 || Math.abs(x + 32) < 4.5) return true;
+    for (const p of placed) if ((p[0] - x) ** 2 + (p[1] - z) ** 2 < 92) return true;
+    return false;
+  };
+  for (let i = 0; i < 600 && placed.length < 64; i++) {
+    const x = (rng() * 2 - 1) * 240, z = (rng() * 2 - 1) * 140;
+    if (blocked(x, z)) continue;
+    placed.push([x, z]);
+    addTree(b, x, z, 0.85 + rng() * 0.6, placed.length);
+  }
+  // A few benches and lamp posts down the main promenade.
+  for (let i = 0; i < 14; i++) {
+    const x = -210 + i * 30;
+    addBox(b, C.roofBrown, 2.4, 0.45, 0.7, x, 0.26, -1.6);
+    addBox(b, C.iron, 0.15, 0.45, 0.7, x - 0.9, 0.26, -1.6);
+    addBox(b, C.iron, 0.15, 0.45, 0.7, x + 0.9, 0.26, -1.6);
+  }
+  for (let i = 0; i < 9; i++) addLampPost(b, -200 + i * 50, 1.3, 5.4);
+}
+
+// ---------------------------------------------------------------- Moscow City
+
+function buildMoscowCity(b: Builder, rng: Rng): void {
+  // ---- Plaza: a 400 m glass-city island with a ring road, central lawn and pool.
+  const plaza = new THREE.CircleGeometry(1, 64);
+  plaza.scale(200, 175, 1);
+  plaza.rotateX(-PI / 2);
+  plaza.translate(0, 0.04, -8);
+  b.add(plaza, C.plaza);
+  addEllipseRing(b, C.asphalt, 0.86, 0.955, 200, 175, 0, 0.065, -8, 64);
+  addEllipseRing(b, C.path, 0.795, 0.86, 200, 175, 0, 0.06, -8, 64);
+  addEllipseRing(b, C.path, 0.355, 0.39, 200, 175, 0, 0.06, -8, 64);
+  addEllipseRing(b, C.grass, 0.15, 0.355, 200, 175, 0, 0.055, -8, 64);
+  addEllipseRing(b, C.grassLight, 0.2, 0.25, 200, 175, 0, 0.08, -8, 64);
+  const cx0 = 0, cz0 = -8;
+  addDisc(b, C.water, 16.0, cx0, 0.18, cz0, 28);
+  addRing(b, C.path, 16.0, 19.2, cx0, 0.16, cz0, 28);
+  addCyl(b, C.white, 2.3, 2.9, 2.4, cx0, 0.18, cz0, 16);
+  addSphere(b, C.gold, 2.35, cx0, 3.35, cz0, 14, 8, 1.35);
+  addCyl(b, C.goldLight, 0.18, 0.28, 2.6, cx0, 4.5, cz0, 6);
+  // White lane dashes on the ring road.
+  for (let i = 0; i < 40; i++) {
+    const a = (i * TAU) / 40;
+    const px = Math.sin(a) * 200 * 0.908, pz = -8 + Math.cos(a) * 175 * 0.908;
+    const tx = Math.cos(a) * 200, tz = -Math.sin(a) * 175;
+    addBox(b, C.white, 0.4, 0.025, 4.6, px, 0.08, pz, Math.atan2(tx, tz));
+  }
+  // Trees around the perimeter.
+  for (let i = 0; i < 32; i++) {
+    const a = (i * TAU) / 32;
+    addTree(b, Math.sin(a) * 196, -8 + Math.cos(a) * 170, 0.95 + (i % 5) * 0.08, i);
+  }
+
+  // ---- Model helpers
+  const bandRows = (x: number, z: number, w: number, d: number, y0: number, y1: number, step: number, mat: Mat): void => {
+    for (let y = y0 + step; y < y1 - 1.0; y += step) addBox(b, mat, w + 0.3, 0.4, d + 0.3, x, y, z);
+  };
+  const cornerFins = (x: number, z: number, w: number, d: number, y0: number, y1: number, mat: Mat, s = 0.85): void => {
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      addBox(b, mat, s, y1 - y0, s, x + sx * (w / 2 - 0.25), y0, z + sz * (d / 2 - 0.25));
+    }
+  };
+  const vertZ = (x: number, z: number, w: number, d: number, y0: number, y1: number, n: number, mat: Mat): void => {
+    for (let i = 1; i < n; i++) {
+      const xx = x - w / 2 + (w * i) / n;
+      addBox(b, mat, 0.25, y1 - y0, 0.24, xx, y0, z + d / 2 + 0.1);
+      addBox(b, mat, 0.25, y1 - y0, 0.24, xx, y0, z - d / 2 - 0.1);
+    }
+  };
+  const vertX = (x: number, z: number, w: number, d: number, y0: number, y1: number, n: number, mat: Mat): void => {
+    for (let i = 1; i < n; i++) {
+      const zz = z - d / 2 + (d * i) / n;
+      addBox(b, mat, 0.24, y1 - y0, 0.25, x + w / 2 + 0.1, y0, zz);
+      addBox(b, mat, 0.24, y1 - y0, 0.25, x - w / 2 - 0.1, y0, zz);
+    }
+  };
+  const ellCyl = (mat: Mat, rx: number, rz: number, y0: number, y1: number, x: number, z: number, seg = 18): void => {
+    const g = new THREE.CylinderGeometry(1, 1, y1 - y0, seg, 1, false);
+    g.scale(rx, 1, rz);
+    g.translate(x, y0 + (y1 - y0) / 2, z);
+    b.add(g, mat);
+  };
+
+  // ---- 1. Federation: twin blue-glass towers on a shared dark podium.
+  addBox(b, C.glassDark, 70, 24, 44, -87, 0, 55);
+  bandRows(-87, 55, 70, 44, 0, 24, 5.0, C.glassSilver);
+  addBox(b, C.glassSilver, 70.6, 0.8, 44.6, -87, 23.0, 55);
+  cornerFins(-87, 55, 70, 44, 0, 24, C.glassSilver, 1.1);
+  // Tower A: 380 m.
+  addBox(b, C.glassBlue, 26, 276, 26, -105, 24, 55);
+  bandRows(-105, 55, 26, 26, 24, 300, 11.0, C.glassSilver);
+  cornerFins(-105, 55, 26, 26, 24, 300, C.glassSilver, 0.95);
+  vertZ(-105, 55, 26, 26, 24, 300, 3, C.glassLight);
+  vertX(-105, 55, 26, 26, 24, 300, 3, C.glassLight);
+  addBox(b, C.glassSilver, 27.2, 0.8, 27.2, -105, 299.0, 55);
+  addBox(b, C.glassBlue, 20, 36, 20, -105, 300, 55);
+  bandRows(-105, 55, 20, 20, 300, 336, 9.0, C.glassSilver);
+  cornerFins(-105, 55, 20, 20, 300, 336, C.glassSilver, 0.7);
+  addBox(b, C.glassBlue, 14, 18, 14, -105, 336, 55);
+  bandRows(-105, 55, 14, 14, 336, 354, 6.0, C.glassSilver);
+  addCyl(b, C.glassSilver, 5.2, 7.0, 8.0, -105, 354, 55, 8);
+  addCone(b, C.glassSilver, 4.0, 17.3, -105, 362, 55, 8);
+  addSphere(b, C.red, 0.35, -105, 379.45, 55, 6, 4);
+  // Tower B: the shorter twin.
+  addBox(b, C.glassBlue, 26, 196, 26, -69, 24, 55);
+  bandRows(-69, 55, 26, 26, 24, 220, 11.0, C.glassSilver);
+  cornerFins(-69, 55, 26, 26, 24, 220, C.glassSilver, 0.95);
+  vertZ(-69, 55, 26, 26, 24, 220, 3, C.glassLight);
+  addBox(b, C.glassBlue, 20, 24, 20, -69, 220, 55);
+  bandRows(-69, 55, 20, 20, 220, 244, 8.0, C.glassSilver);
+  addBox(b, C.glassBlue, 14, 10, 14, -69, 244, 55);
+  addCyl(b, C.glassSilver, 4.2, 6.0, 3.0, -69, 254, 55, 8);
+  addCone(b, C.glassSilver, 4.2, 8.0, -69, 257, 55, 8);
+  addSphere(b, C.red, 0.28, -69, 264.8, 55, 6, 4);
+
+  // ---- 2. Eurasia: triangular twisted glass tower (309 m).
+  addBox(b, C.glassDark, 44, 14, 44, 98, 0, 56);
+  bandRows(98, 56, 44, 44, 0, 14, 4.5, C.glassSilver);
+  cornerFins(98, 56, 44, 44, 0, 14, C.glassSilver, 1.0);
+  const nS = 22, sY0 = 14, sY1 = 298, sH = (sY1 - sY0) / nS;
+  for (let i = 0; i < nS; i++) {
+    const t0 = i / nS, t1 = (i + 1) / nS;
+    const r0 = 25 - 11 * t0, r1 = 25 - 11 * t1;
+    const ang = PI / 6 + 1.15 * ((t0 + t1) / 2);
+    const g = new THREE.CylinderGeometry(r1, r0, sH + 0.03, 3, 1, false);
+    g.rotateY(ang);
+    g.translate(98, sY0 + (i + 0.5) * sH, 56);
+    b.add(g, i % 2 === 0 ? C.glassBlue : C.glassTeal);
+    if (i % 3 === 0) {
+      const rg = new THREE.CylinderGeometry(r1 + 0.22, r1 + 0.22, 0.5, 3, 1, false);
+      rg.rotateY(ang + 0.015);
+      rg.translate(98, sY0 + (i + 1) * sH, 56);
+      b.add(rg, C.glassSilver);
+    }
+  }
+  const endAng = PI / 6 + 1.15;
+  const e1 = new THREE.CylinderGeometry(5.0, 10.2, 5.5, 3, 1, false);
+  e1.rotateY(endAng); e1.translate(98, 300.75, 56); b.add(e1, C.glassSilver);
+  const e2 = new THREE.ConeGeometry(4.2, 6.5, 3, 1);
+  e2.rotateY(endAng); e2.translate(98, 306.75, 56); b.add(e2, C.glassSilver);
+  addSphere(b, C.red, 0.25, 98, 309.9, 56, 6, 4);
+
+  // ---- 3. Mercury: teal stepped tower capped by a glass dome and gold crown.
+  addBox(b, C.glassDark, 36, 12, 36, 10, 0, 100);
+  bandRows(10, 100, 36, 36, 0, 12, 4.0, C.glassSilver);
+  addBox(b, C.glassTeal, 24, 268, 24, 10, 12, 100);
+  bandRows(10, 100, 24, 24, 12, 280, 10.0, C.glassSilver);
+  cornerFins(10, 100, 24, 24, 12, 280, C.glassSilver, 0.9);
+  vertZ(10, 100, 24, 24, 12, 280, 3, C.glassLight);
+  vertX(10, 100, 24, 24, 12, 280, 3, C.glassLight);
+  for (const yy of [72, 152, 232]) addBox(b, C.gold, 24.5, 0.5, 24.5, 10, yy, 100);
+  addBox(b, C.glassTeal, 19, 20, 19, 10, 280, 100);
+  bandRows(10, 100, 19, 19, 280, 300, 6.0, C.glassSilver);
+  addCyl(b, C.glassSilver, 9.2, 9.2, 5.5, 10, 300, 100, 16);
+  addCyl(b, C.gold, 9.65, 9.65, 0.5, 10, 305.2, 100, 16);
+  addHemi(b, C.glassLight, 9.2, 10, 305.5, 100, 18, 8, 1.05);
+  addOnion(b, C.gold, 3.4, 5.4, 10, 314.5, 100, 16);
+  addCyl(b, C.goldLight, 0.4, 1.1, 3.0, 10, 319.8, 100, 8);
+  addCone(b, C.goldLight, 1.15, 15.0, 10, 322.8, 100, 8);
+
+  // ---- 4. City of Capitals: blocked blue-glass high-rise (295 m).
+  addBox(b, C.glassDark, 38, 16, 38, -125, 0, -70);
+  bandRows(-125, -70, 38, 38, 0, 16, 4.0, C.glassSilver);
+  cornerFins(-125, -70, 38, 38, 0, 16, C.glassSilver, 1.0);
+  addBox(b, C.glassBlue, 30, 222, 30, -125, 16, -70);
+  bandRows(-125, -70, 30, 30, 16, 238, 11.0, C.glassSilver);
+  cornerFins(-125, -70, 30, 30, 16, 238, C.glassSilver, 0.95);
+  vertZ(-125, -70, 30, 30, 16, 238, 4, C.glassLight);
+  vertX(-125, -70, 30, 30, 16, 238, 4, C.glassLight);
+  addBox(b, C.glassBlue, 23, 26, 23, -125, 238, -70);
+  bandRows(-125, -70, 23, 23, 238, 264, 9.0, C.glassSilver);
+  cornerFins(-125, -70, 23, 23, 238, 264, C.glassSilver, 0.75);
+  addBox(b, C.glassBlue, 15, 15, 15, -125, 264, -70);
+  addBox(b, C.glassSilver, 8, 5, 8, -125, 279, -70);
+  addCone(b, C.glassSilver, 5.2, 11.0, -125, 284, -70, 8);
+  addSphere(b, C.red, 0.3, -125, 295.2, -70, 6, 4);
+
+  // ---- 5. Moscow Towers: a broad stepped blue giant (356 m).
+  addBox(b, C.glassDark, 54, 20, 42, 92, 0, -80);
+  bandRows(92, -80, 54, 42, 0, 20, 5.0, C.glassSilver);
+  cornerFins(92, -80, 54, 42, 0, 20, C.glassSilver, 1.1);
+  addBox(b, C.glassBlue, 36, 280, 28, 92, 20, -80);
+  bandRows(92, -80, 36, 28, 20, 300, 12.0, C.glassSilver);
+  cornerFins(92, -80, 36, 28, 20, 300, C.glassSilver, 1.0);
+  vertZ(92, -80, 36, 28, 20, 300, 4, C.glassLight);
+  vertX(92, -80, 36, 28, 20, 300, 3, C.glassLight);
+  addBox(b, C.glassBlue, 30, 22, 22, 92, 300, -80);
+  bandRows(92, -80, 30, 22, 300, 322, 8.0, C.glassSilver);
+  addBox(b, C.glassBlue, 22, 14, 16, 92, 322, -80);
+  cornerFins(92, -80, 22, 16, 322, 336, C.glassSilver, 0.6);
+  addCyl(b, C.glassSilver, 4.2, 8.0, 4.0, 92, 336, -80, 8);
+  addCone(b, C.glassSilver, 4.2, 16.0, 92, 340, -80, 8);
+  addSphere(b, C.red, 0.3, 92, 356.1, -80, 6, 4);
+
+  // ---- 6. Naberezhnaya: a wide glazed slab with a slim stepped crown (268 m).
+  addBox(b, C.glassDark, 56, 18, 30, 4, 0, -55);
+  bandRows(4, -55, 56, 30, 0, 18, 4.5, C.glassSilver);
+  cornerFins(4, -55, 56, 30, 0, 18, C.glassSilver, 1.0);
+  addBox(b, C.glassBlue, 48, 212, 22, 4, 18, -55);
+  bandRows(4, -55, 48, 22, 18, 230, 11.0, C.glassSilver);
+  cornerFins(4, -55, 48, 22, 18, 230, C.glassSilver, 0.95);
+  vertZ(4, -55, 48, 22, 18, 230, 5, C.glassLight);
+  vertX(4, -55, 48, 22, 18, 230, 3, C.glassLight);
+  addBox(b, C.glassBlue, 40, 24, 18, 4, 230, -55);
+  bandRows(4, -55, 40, 18, 230, 254, 8.0, C.glassSilver);
+  addBox(b, C.glassBlue, 28, 8, 14, 4, 254, -55);
+  addCyl(b, C.glassSilver, 2.3, 5.0, 2.0, 4, 262, -55, 8);
+  addCone(b, C.glassSilver, 2.4, 4.0, 4, 264, -55, 8);
+  addSphere(b, C.red, 0.25, 4, 268.1, -55, 6, 4);
+
+  // ---- 7. OKO: octagonal blue shaft, square tiers and a long needle (352 m).
+  addBox(b, C.glassDark, 40, 14, 40, -60, 0, -100);
+  bandRows(-60, -100, 40, 40, 0, 14, 4.0, C.glassSilver);
+  addCyl(b, C.glassBlue, 15.5, 15.5, 266, -60, 14, -100, 8);
+  for (let y = 30; y < 280; y += 11.5) addCyl(b, C.glassSilver, 15.85, 15.85, 0.45, -60, y, -100, 8);
+  addBox(b, C.glassBlue, 20, 40, 20, -60, 280, -100);
+  bandRows(-60, -100, 20, 20, 280, 320, 9.0, C.glassSilver);
+  cornerFins(-60, -100, 20, 20, 280, 320, C.glassSilver, 0.7);
+  addBox(b, C.glassBlue, 14, 18, 14, -60, 320, -100);
+  addCyl(b, C.glassSilver, 3.4, 5.4, 5.0, -60, 338, -100, 8);
+  addCone(b, C.glassSilver, 3.4, 9.0, -60, 343, -100, 8);
+  addSphere(b, C.red, 0.28, -60, 352.1, -100, 6, 4);
+
+  // ---- 8. Imperia: an oval glass tower, with perimeter fins and a slim spire (239 m).
+  addBox(b, C.glassDark, 36, 10, 28, 128, 0, -8);
+  bandRows(128, -8, 36, 28, 0, 10, 4.0, C.glassSilver);
+  ellCyl(C.glassBlue, 15, 11.5, 10, 202, 128, -8, 18);
+  for (let y = 22; y < 202; y += 12) ellCyl(C.glassSilver, 15.3, 11.78, y, y + 0.4, 128, -8, 18);
+  for (let k = 0; k < 12; k++) {
+    const a = (k * TAU) / 12;
+    const px = 128 + Math.cos(a) * 14.95, pz = -8 + Math.sin(a) * 11.45;
+    addBox(b, C.glassLight, 0.28, 192, 0.22, px, 10, pz, Math.atan2(Math.cos(a) * 11.5, Math.sin(a) * 15));
+  }
+  ellCyl(C.glassLight, 12.5, 9.5, 202, 218, 128, -8, 18);
+  ellCyl(C.glassSilver, 12.8, 9.78, 216.7, 217.2, 128, -8, 18);
+  ellCyl(C.glassSilver, 8.5, 6.5, 218, 228, 128, -8, 18);
+  addCyl(b, C.glassSilver, 1.9, 4.5, 4.0, 128, 228, -8, 10);
+  addCone(b, C.glassSilver, 2.0, 7.0, 128, 232, -8, 10);
+  addSphere(b, C.red, 0.25, 128, 239.1, -8, 6, 4);
+
+  // ---- 9. Northern Tower: shorter wedge-like glass steps (158 m).
+  addBox(b, C.glassDark, 38, 12, 30, -20, 0, -145);
+  bandRows(-20, -145, 38, 30, 0, 12, 4.0, C.glassSilver);
+  addBox(b, C.glassBlue, 30, 68, 22, -20, 12, -145);
+  bandRows(-20, -145, 30, 22, 12, 80, 10.0, C.glassSilver);
+  cornerFins(-20, -145, 30, 22, 12, 80, C.glassSilver, 0.85);
+  addBox(b, C.glassTeal, 24, 40, 18, -22, 80, -145);
+  bandRows(-22, -145, 24, 18, 80, 120, 8.0, C.glassSilver);
+  cornerFins(-22, -145, 24, 18, 80, 120, C.glassSilver, 0.7);
+  addBox(b, C.glassBlue, 18, 25, 14, -24, 120, -145);
+  addCyl(b, C.glassSilver, 2.5, 4.5, 4.0, -24, 145, -145, 8);
+  addCone(b, C.glassSilver, 3.0, 9.0, -24, 149, -145, 8);
+
+  // ---- A few rooftop beacons and a low dark retail ring framing the plaza.
+  for (let k = 0; k < 8; k++) {
+    const a = (k * TAU) / 8 + 0.4;
+    const px = Math.sin(a) * 200 * 0.99, pz = -8 + Math.cos(a) * 175 * 0.99;
+    addBox(b, C.glassDark, 22, 10, 14, px, 0, pz, a);
+    addBox(b, C.glassSilver, 22.4, 0.5, 14.4, px, 9.6, pz, a);
+  }
+}
+
+// ---------------------------------------------------------------- Kremlin
+
+function addKremlinMerlon(b: Builder, px: number, py: number, pz: number, yaw: number, proto: THREE.BufferGeometry): void {
+  const g = proto.clone();
+  g.rotateY(yaw);
+  g.translate(px, py, pz);
+  b.add(g, C.brick);
+}
+
+function addKremlinSquareTower(b: Builder, x: number, z: number, w: number, bodyH: number, gateYaw = -1, star: Mat | null = null): void {
+  addBox(b, C.brick, w, bodyH, w, x, 0, z);
+  addBox(b, C.brickDark, w + 0.9, 1.6, w + 0.9, x, 0, z);
+  addBox(b, C.brickLight, w + 0.35, 0.45, w + 0.35, x, bodyH - 1.4, z);
+  addBox(b, C.white, w + 0.55, 0.32, w + 0.55, x, bodyH - 0.65, z);
+  const w2 = w * 0.74, h2 = w * 0.62;
+  addBox(b, C.brick, w2, h2, w2, x, bodyH, z);
+  addBox(b, C.white, w2 + 0.45, 0.3, w2 + 0.45, x, bodyH + h2 - 0.3, z);
+  const rh = w * 0.85;
+  addPyramid(b, C.roofGreen, w2 * 0.66, rh, x, bodyH + h2, z);
+  const topY = bodyH + h2 + rh;
+  addSphere(b, C.gold, 0.3, x, topY + 0.15, z, 8, 6);
+  if (star) addTowerStar(b, star, w * 0.22, x, topY + 0.5 + w * 0.22, z, 0.45);
+  else addCyl(b, C.goldLight, 0.06, 0.12, 1.8, x, topY + 0.2, z, 6);
+  // narrow loopholes on all four faces
+  for (let k = 0; k < 4; k++) {
+    const a = (k * PI) / 2;
+    addBox(b, C.window, 0.36, Math.max(1.6, bodyH * 0.1), 0.14, x + Math.sin(a) * w * 0.5, bodyH * 0.55, z + Math.cos(a) * w * 0.5, a);
+  }
+  if (gateYaw >= 0) {
+    const nx = Math.sin(gateYaw), nz = Math.cos(gateYaw);
+    addArchedWindow(b, C.white, C.window, w * 0.34, bodyH * 0.32, x + nx * w * 0.5, 0.8, z + nz * w * 0.5, gateYaw);
+  }
+}
+
+function addKremlinRoundTower(b: Builder, x: number, z: number, r: number, bodyH: number, star: Mat | null = null): void {
+  addCyl(b, C.brick, r * 0.94, r * 1.02, bodyH, x, 0, z, 12);
+  addCyl(b, C.brickDark, r * 1.04, r * 1.07, 1.7, x, 0, z, 12);
+  addCyl(b, C.brickLight, r * 1.02, r * 1.02, 0.45, x, bodyH - 1.3, z, 12);
+  addCyl(b, C.white, r * 1.04, r * 1.04, 0.32, x, bodyH - 0.65, z, 12);
+  addCyl(b, C.brick, r * 0.75, r * 0.79, 5.0, x, bodyH, z, 12);
+  addCyl(b, C.white, r * 0.81, r * 0.81, 0.32, x, bodyH + 4.7, z, 12);
+  addCone(b, C.roofGreen, r * 0.95, 8.0, x, bodyH + 5.0, z, 12);
+  const topY = bodyH + 13.0;
+  addSphere(b, C.gold, 0.34, x, topY + 0.15, z, 8, 6);
+  if (star) addTowerStar(b, star, r * 0.32, x, topY + 0.55 + r * 0.32, z, 0.5);
+  else addCyl(b, C.goldLight, 0.06, 0.14, 2.0, x, topY + 0.2, z, 6);
+  // round loopholes
+  for (let k = 0; k < 6; k++) {
+    const a = (k * TAU) / 6;
+    addBox(b, C.window, 0.4, Math.max(1.6, bodyH * 0.1), 0.16, x + Math.sin(a) * r * 0.95, bodyH * 0.52, z + Math.cos(a) * r * 0.95, a);
+  }
+}
+
+function addKremlinClock(b: Builder, cx: number, cy: number, cz: number, yaw: number, r: number): void {
+  const face = new THREE.CircleGeometry(r, 24);
+  face.rotateY(yaw); face.translate(cx, cy, cz);
+  b.add(face, C.whiteWarm);
+  const rim = new THREE.TorusGeometry(r + 0.12, 0.22, 5, 24);
+  rim.rotateY(yaw); rim.translate(cx, cy, cz);
+  b.add(rim, C.goldDark);
+  for (let i = 0; i < 12; i++) {
+    const a = (i * TAU) / 12;
+    const tk = new THREE.BoxGeometry(i % 3 === 0 ? 0.24 : 0.13, i % 3 === 0 ? 0.62 : 0.38, 0.1);
+    tk.translate(Math.sin(a) * r * 0.82, Math.cos(a) * r * 0.82, 0.07);
+    tk.rotateY(yaw); tk.translate(cx, cy, cz);
+    b.add(tk, C.iron);
+  }
+  for (let h = 0; h < 2; h++) {
+    const hl = h === 0 ? r * 0.5 : r * 0.79;
+    const hand = new THREE.BoxGeometry(h === 0 ? 0.3 : 0.22, hl, 0.1);
+    hand.translate(0, hl * 0.35, 0.09);
+    hand.rotateZ(h === 0 ? 0.8 : -0.55);
+    hand.rotateY(yaw); hand.translate(cx, cy, cz);
+    b.add(hand, C.iron);
+  }
+  const pin = new THREE.CircleGeometry(r * 0.14, 10);
+  pin.translate(0, 0, 0.12); pin.rotateY(yaw); pin.translate(cx, cy, cz);
+  b.add(pin, C.gold);
+}
+
+function buildKremlin(b: Builder, rng: Rng): void {
+  // Real OSM relation 1360641 perimeter (simplified to 17 corners), local metres from the landmark origin.
+  const V: Array<[number, number]> = [
+    [-108.2, -395.2], [-35.5, -325.6], [-14.5, -336.6], [-4.9, -327.2], [-20.2, -311.1],
+    [198.2, -103.1], [221.8, -108.0], [211.1, -91.5], [327.6, 212.0], [-77.6, 263.3],
+    [-286.6, 399.4], [-358.3, 314.1], [-347.9, 242.1], [-226.5, -48.5], [-246.3, -70.1],
+    [-244.1, -100.1], [-207.6, -111.8],
+  ];
+
+  // Paved interior footprint (shape follows the wall polygon).
+  const baseShape = new THREE.Shape();
+  V.forEach(([x, z], i) => { if (i === 0) baseShape.moveTo(x, -z); else baseShape.lineTo(x, -z); });
+  baseShape.closePath();
+  const baseGeo = new THREE.ShapeGeometry(baseShape, 1);
+  baseGeo.rotateX(-PI / 2);
+  baseGeo.translate(0, 0.055, 0);
+  b.add(baseGeo, C.plaza);
+
+  // Swallow-tail merlon prototype, reused for every wall segment.
+  const msh = new THREE.Shape();
+  msh.moveTo(-1.08, 0); msh.lineTo(1.08, 0); msh.lineTo(1.08, 2.55);
+  msh.lineTo(0, 1.35); msh.lineTo(-1.08, 2.55); msh.closePath();
+  const merlonProto = new THREE.ExtrudeGeometry(msh, { depth: 0.68, bevelEnabled: false, curveSegments: 1 });
+  merlonProto.translate(0, 0, -0.34);
+
+  // Red-brick walls: 5.6 m thick, ~18 m high, with dovetail crenellations.
+  for (let i = 0; i < V.length; i++) {
+    const a = V[i], c = V[(i + 1) % V.length];
+    const dx = c[0] - a[0], dz = c[1] - a[1];
+    const len = Math.sqrt(dx * dx + dz * dz);
+    const ang = Math.atan2(dx, dz);
+    const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2;
+    addBox(b, C.brick, 5.6, 18.2, len, mx, 0, mz, ang);
+    addBox(b, C.brickDark, 5.95, 1.7, len, mx, 0, mz, ang);
+    addBox(b, C.brickLight, 6.25, 0.45, len, mx, 17.75, mz, ang);
+    addBox(b, C.brickDark, 6.15, 0.25, len, mx, 10.2, mz, ang);
+    const nm = Math.max(2, Math.round(len / 7.2));
+    const yawM = Math.atan2(-dz, dx);
+    for (let k = 0; k < nm; k++) {
+      const t = (k + 0.5) / nm;
+      addKremlinMerlon(b, a[0] + dx * t, 18.2, a[1] + dz * t, yawM, merlonProto);
+    }
+    const nx = dz / len, nz = -dx / len;
+    const nS = Math.max(1, Math.floor(len / 22));
+    for (let k = 0; k < nS; k++) {
+      const t = (k + 0.5) / nS;
+      addBox(b, C.brickDark, 0.46, 1.9, 0.16, a[0] + dx * t + nx * 2.86, 9.6, a[1] + dz * t + nz * 2.86, Math.atan2(nx, nz));
+    }
+  }
+
+  // Towers sampled around the real perimeter (even arc-length spacing), plus the Spasskaya gate tower.
+  const towerPts: Array<[number, number]> = [
+    [-71.3, -359.9], [24.3, -268.7], [147.7, -151.2], [231.5, -38.4], [292.6, 120.7],
+    [255.6, 221.1], [86.5, 242.5], [-81.7, 266.0], [-224.5, 359.0], [-348.6, 325.7],
+    [-316.1, 165.9], [-250.4, 8.7], [-204.1, -121.9], [-147.7, -282.6],
+  ];
+  towerPts.forEach(([tx, tz], i) => {
+    if (i === 0 || i === 5 || i === 10) addKremlinRoundTower(b, tx, tz, 7.0, 27, i === 5 ? C.starGold : null);
+    else addKremlinSquareTower(b, tx, tz, 9.4 + (i % 3) * 0.45, 21 + (i % 4) * 2, -1, i === 1 || i === 8 ? C.starGold : null);
+  });
+
+  // Spasskaya tower: red-brick shaft, clock tier, green tent and ruby star.
+  {
+    const sx = 205.7, sz = -66.7;
+    addBox(b, C.brick, 14, 27, 14, sx, 0, sz);
+    addBox(b, C.brickDark, 14.8, 1.8, 14.8, sx, 0, sz);
+    addBox(b, C.brickLight, 14.2, 0.45, 14.2, sx, 24.8, sz);
+    addBox(b, C.white, 14.5, 0.45, 14.5, sx, 26.35, sz);
+    addArchedWindow(b, C.white, C.window, 5.8, 10.4, sx + 7.0, 0.55, sz, PI / 2);
+    addBox(b, C.brick, 11.5, 15.0, 11.5, sx, 27, sz);
+    addBox(b, C.white, 12.2, 0.45, 12.2, sx, 41.2, sz);
+    addBox(b, C.brickLight, 12.0, 0.35, 12.0, sx, 27.2, sz);
+    addKremlinClock(b, sx + 5.86, 34.5, sz, PI / 2, 3.15);
+    addKremlinClock(b, sx - 5.86, 34.5, sz, -PI / 2, 3.15);
+    addKremlinClock(b, sx, 34.5, sz + 5.86, 0, 3.15);
+    addKremlinClock(b, sx, 34.5, sz - 5.86, PI, 3.15);
+    // four corner pinnacles around the clock tier
+    for (const ax of [-1, 1]) for (const az of [-1, 1]) {
+      addBox(b, C.white, 1.5, 3.2, 1.5, sx + ax * 5.2, 42.0, sz + az * 5.2);
+      addCone(b, C.roofGreen, 1.05, 2.8, sx + ax * 5.2, 45.2, sz + az * 5.2, 4);
+    }
+    addCyl(b, C.brick, 4.9, 5.5, 7.0, sx, 42, sz, 8);
+    addCyl(b, C.white, 5.9, 5.9, 0.35, sx, 48.5, sz, 8);
+    addCone(b, C.roofGreen, 5.4, 12.0, sx, 49.0, sz, 8);
+    addCyl(b, C.gold, 0.28, 0.52, 4.4, sx, 61.0, sz, 8);
+    addTowerStar(b, C.starRed, 3.3, sx, 68.1, sz, 0.7);
+  }
+
+  // ---- Interior: yellow/cream palaces and white cathedrals with gold domes.
+  // Dormition Cathedral
+  addBox(b, C.white, 26, 27, 22, 20, 0, 110);
+  addBox(b, C.whiteWarm, 26.8, 0.8, 22.8, 20, 0, 110);
+  addBox(b, C.whiteWarm, 26.8, 0.45, 22.8, 20, 18.6, 110);
+  addBox(b, C.white, 27.2, 0.5, 23.2, 20, 26.4, 110);
+  for (const dx of [-8, -2.7, 2.7, 8]) addArchedWindow(b, C.whiteWarm, C.window, 1.8, 4.5, 20 + dx, 11.5, 121.0);
+  for (let k = 0; k < 5; k++) {
+    const isC = k === 0;
+    const dx = isC ? 0 : (k <= 2 ? (k === 1 ? -8 : 8) : (k === 3 ? -8 : 8));
+    const dz = isC ? 0 : (k <= 2 ? 0 : (k === 3 ? -5.3 : 5.3));
+    if (k > 2) { /* corner pair across depth */ }
+    const rr = isC ? 4.3 : 2.7, dh = isC ? 6.2 : 3.5, oh = isC ? 7.4 : 4.5;
+    addCyl(b, C.white, rr * 0.8, rr * 0.85, dh, 20 + dx, 27, 110 + dz, 8);
+    addOnion(b, C.gold, rr, oh, 20 + dx, 27 + dh, 110 + dz, 16);
+    addSphere(b, C.goldLight, 0.15, 20 + dx, 27 + dh + oh + 0.04, 110 + dz, 6, 5);
+    addCross(b, C.goldLight, 20 + dx, 27 + dh + oh + 0.1, 110 + dz, isC ? 2.4 : 1.7);
+  }
+  // Annunciation Cathedral
+  addBox(b, C.white, 22, 22, 17, -75, 0, 150);
+  addBox(b, C.whiteWarm, 22.7, 0.7, 17.7, -75, 0, 150);
+  addBox(b, C.whiteWarm, 22.7, 0.4, 17.7, -75, 18.2, 150);
+  addBox(b, C.white, 23.0, 0.45, 18.0, -75, 21.5, 150);
+  for (const dx of [-6.5, 0, 6.5]) addArchedWindow(b, C.whiteWarm, C.window, 1.9, 4.6, -75 + dx, 8.0, 158.5);
+  for (const dd of [[0, 0, 3.2, 5.0, 5.7], [-7, 0, 2.2, 3.4, 4.2], [7, 0, 2.2, 3.4, 4.2]] as number[][]) {
+    addCyl(b, C.white, dd[2] * 0.8, dd[2] * 0.85, dd[3], -75 + dd[0], 22, 150 + dd[1], 8);
+    addOnion(b, C.gold, dd[2], dd[4], -75 + dd[0], 22 + dd[3], 150 + dd[1], 16);
+    addSphere(b, C.goldLight, 0.13, -75 + dd[0], 22 + dd[3] + dd[4] + 0.04, 150 + dd[1], 6, 5);
+    addCross(b, C.goldLight, -75 + dd[0], 22 + dd[3] + dd[4] + 0.1, 150 + dd[1], 1.8);
+  }
+  // Archangel Cathedral
+  addBox(b, C.white, 22, 24, 17, 95, 0, 160);
+  addBox(b, C.whiteWarm, 22.7, 0.7, 17.7, 95, 0, 160);
+  addBox(b, C.whiteWarm, 22.7, 0.4, 17.7, 95, 20.0, 160);
+  addBox(b, C.white, 23.0, 0.45, 18.0, 95, 23.5, 160);
+  for (const dx of [-7, -2.3, 2.3, 7]) addArchedWindow(b, C.whiteWarm, C.window, 1.8, 4.6, 95 + dx, 10.0, 168.5);
+  for (let k = 0; k < 5; k++) {
+    const isC = k === 0;
+    const dx = isC ? 0 : (k === 1 ? -7 : k === 2 ? 7 : k === 3 ? -7 : 7);
+    const dz = isC ? 0 : (k < 3 ? 0 : (k === 3 ? -4.6 : 4.6));
+    const rr = isC ? 3.6 : 2.3, dh = isC ? 5.2 : 3.2, oh = isC ? 6.2 : 4.0;
+    addCyl(b, C.white, rr * 0.8, rr * 0.85, dh, 95 + dx, 24, 160 + dz, 8);
+    addOnion(b, C.gold, rr, oh, 95 + dx, 24 + dh, 160 + dz, 16);
+    addSphere(b, C.goldLight, 0.14, 95 + dx, 24 + dh + oh + 0.04, 160 + dz, 6, 5);
+    addCross(b, C.goldLight, 95 + dx, 24 + dh + oh + 0.1, 160 + dz, isC ? 2.2 : 1.6);
+  }
+  // Ivan the Great Bell Tower (82 m)
+  addBox(b, C.white, 10, 22, 10, 62, 0, 105);
+  addBox(b, C.whiteWarm, 10.6, 0.6, 10.6, 62, 0, 105);
+  addCyl(b, C.white, 4.8, 5.2, 14, 62, 22, 105, 8);
+  addCyl(b, C.white, 4.0, 4.2, 12, 62, 36, 105, 8);
+  addCyl(b, C.white, 3.4, 3.5, 12, 62, 48, 105, 8);
+  addCyl(b, C.white, 2.9, 3.0, 8, 62, 60, 105, 8);
+  addCyl(b, C.white, 2.4, 2.5, 5, 62, 68, 105, 8);
+  addCyl(b, C.gold, 2.6, 2.6, 0.4, 62, 72.4, 105, 8);
+  addOnion(b, C.gold, 3.0, 5.2, 62, 72.8, 105, 16);
+  addSphere(b, C.goldLight, 0.15, 62, 78.05, 105, 6, 5);
+  addCross(b, C.goldLight, 62, 78.2, 105, 4.0);
+  for (const yy of [49.0, 61.0]) for (let k = 0; k < 8; k++) {
+    const a = (k * PI) / 4;
+    addBox(b, C.window, 0.4, 2.4, 0.16, 62 + Math.sin(a) * 3.5, yy, 105 + Math.cos(a) * 3.5, a);
+  }
+
+  // Grand Kremlin Palace: long ochre facade with white pilasters and green roof.
+  addBox(b, C.ochre, 140, 20, 20, 130, 0, 215);
+  addBox(b, C.whiteWarm, 140.7, 0.6, 20.7, 130, 19.5, 215);
+  addBox(b, C.roofGreen, 140.2, 0.8, 20.2, 130, 20.3, 215);
+  addBox(b, C.gold, 140.4, 0.22, 20.4, 130, 20.42, 215);
+  for (let i = 0; i < 15; i++) {
+    const x = 64 + i * 9.4;
+    addBox(b, C.white, 0.82, 19.0, 0.45, x - 4.7, 0.8, 245.15);
+    for (const yy of [4.2, 10.4, 16.2]) addWindow(b, C.white, C.window, 3.7, 3.2, x, yy, 245.0);
+  }
+  addPediment(b, C.white, 24, 4.0, 2.2, 130, 20.5, 244.2);
+  addMedallion(b, C.gold, 1.3, 130, 22.5, 246.5);
+  for (const gx of [78, 182]) {
+    addCyl(b, C.white, 2.4, 2.7, 3.2, gx, 21.0, 215, 8);
+    addOnion(b, C.gold, 2.5, 3.6, gx, 24.2, 215, 12);
+  }
+
+  // Senate Palace: ochre block with a green dome.
+  addBox(b, C.ochre, 70, 20, 22, 175, 0, -90);
+  addBox(b, C.whiteWarm, 70.7, 0.55, 22.7, 175, 19.5, -90);
+  addBox(b, C.roofGreen, 70.2, 0.7, 22.2, 175, 20.2, -90);
+  for (let i = 0; i < 7; i++) for (const yy of [5.0, 12.0]) addWindow(b, C.white, C.window, 3.6, 3.4, 158 + i * 9.0, yy, -109.0);
+  addCyl(b, C.white, 8.4, 9.4, 4.5, 175, 20.8, -90, 16);
+  addHemi(b, C.roofGreen, 9.4, 175, 25.3, -90, 16, 6, 0.86);
+  addSphere(b, C.gold, 0.45, 175, 33.4, -90, 8, 6);
+  addCyl(b, C.goldLight, 0.08, 0.2, 3.2, 175, 33.4, -90, 6);
+
+  // Arsenal: long ochre building in the north-west corner with a green roof.
+  addBox(b, C.ochre, 90, 20, 30, -110, 0, -245);
+  addBox(b, C.whiteWarm, 90.7, 0.55, 30.7, -110, 19.4, -245);
+  addGableRoof(b, C.roofGreen, 90, 30, 4.6, -110, 20.0, -245);
+  for (let i = 0; i < 9; i++) for (const yy of [4.5, 11.5]) addWindow(b, C.whiteWarm, C.window, 3.6, 3.3, -145 + i * 8.8, yy, -229.0);
+  for (let i = 0; i < 9; i++) addBox(b, C.white, 0.8, 19.0, 0.4, -149.4 + i * 8.8, 0.8, -229.85);
+
+  // Green lawns and trees inside the walls.
+  const lawn = (rx: number, rz: number, x: number, z: number, mat: Mat): void => {
+    const g = new THREE.CircleGeometry(1, 26);
+    g.scale(rx, rz, 1);
+    g.rotateX(-PI / 2);
+    g.translate(x, 0.17, z);
+    b.add(g, mat);
+  };
+  lawn(38, 135, -255, 45, C.grassDark);
+  lawn(58, 46, 25, 322, C.grass);
+  lawn(88, 44, -102, -335, C.grassDark);
+  lawn(46, 40, -88, 258, C.grass);
+  for (let i = 0; i < 11; i++) addTree(b, -252 + (i % 2) * 5, -105 + i * 31, 0.95, i);
+  for (let i = 0; i < 7; i++) addTree(b, -65 + i * 26, 322, 1.05, i + 2);
+  for (let i = 0; i < 7; i++) addTree(b, -160 + i * 30, -334, 0.95, i + 1);
+  for (let i = 0; i < 4; i++) addTree(b, -100 + i * 13, 258, 0.8, i);
+  addTree(b, 42, 142, 1.0, 5);
+  addTree(b, 44, 95, 0.9, 6);
+  addTree(b, 74, 138, 0.9, 7);
+}
+
+// ---------------------------------------------------------------- dispatcher
+
+/**
+ * Create one procedural Moscow landmark.
+ * @param kind which landmark to build
+ * @param opts seed (deterministic variation) and uniform scale multiplier
+ * @returns THREE.Group centred at the origin, ground at y=0, front toward +Z
+ */
+export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): THREE.Group {
+  const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
+  const rng = mulberry32(seed);
+  const b = new Builder();
+  switch (kind) {
+    case 'saintBasil': buildSaintBasil(b); break;
+    case 'kremlin': buildKremlin(b, rng); break;
+    case 'gum': buildGum(b, rng); break;
+    case 'historicalMuseum': buildHistoricalMuseum(b, rng); break;
+    case 'christSaviour': buildChristSaviour(b); break;
+    case 'bolshoi': buildBolshoi(b); break;
+    case 'msu': buildMSU(b, rng); break;
+    case 'moscowCity': buildMoscowCity(b, rng); break;
+    case 'vdnkh': buildVDNKH(b, rng); break;
+    case 'ostankino': buildOstankino(b); break;
+    case 'sevenSisters': buildSevenSisters(b, rng, seed); break;
+    case 'luzhniki': buildLuzhniki(b, rng); break;
+    case 'zaryadye': buildZaryadye(b, rng); break;
+    case 'genericChurch': buildGenericChurch(b, rng); break;
+    default: throw new Error('Unknown landmark kind: ' + String(kind));
+  }
+  const group = b.finish(kind);
+  group.userData.kind = kind;
+  group.userData.seed = seed;
+  const rawScale = opts.scale === undefined ? 1 : Number(opts.scale);
+  const scale = Number.isFinite(rawScale) && rawScale > 0 ? rawScale : 1;
+  group.userData.unscaledHeight = group.userData.height;
+  group.userData.scale = scale;
+  if (scale !== 1) {
+    const fp = group.userData.footprint as number[];
+    group.scale.setScalar(scale);
+    group.userData.height = Math.round((group.userData.height as number) * scale * 100) / 100;
+    group.userData.footprint = [Math.round(fp[0] * scale), Math.round(fp[1] * scale)];
+  }
+  return group;
+}
+
+
+
+
+
+
+
+

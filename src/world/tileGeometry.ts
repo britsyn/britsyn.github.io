@@ -1,0 +1,347 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { RawBuilding, RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
+import { TILE_SIZE } from '../config';
+import type { TerrainSampler } from './terrain';
+import {
+  GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
+  getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
+} from '../render/facadeMaterials';
+import { isLandmarkExcluded } from '../data/landmarks';
+import { createWaterMaterial } from '../render/waterMaterial';
+
+const GROUND_DROP = 0.3;
+const GREEN_LIFT = 0.02;
+const SIDEWALK_LIFT = 0.035;
+const ROAD_LIFT = 0.065;
+const MARK_LIFT = 0.085;
+
+type RGB = [number, number, number];
+
+function area2D(poly: Vec2[]): number {
+  let a = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+  return a * 0.5;
+}
+
+function cleanRing(raw: Vec2[]): Vec2[] {
+  const p = raw.filter((q, i) => i === 0 || Math.abs(q[0] - raw[i - 1][0]) + Math.abs(q[1] - raw[i - 1][1]) > 0.01);
+  if (p.length > 2 && Math.abs(p[0][0] - p[p.length - 1][0]) + Math.abs(p[0][1] - p[p.length - 1][1]) < 0.02) p.pop();
+  if (p.length < 3) return [];
+  return area2D(p) < 0 ? p.reverse() : p;
+}
+
+class Batch {
+  pos: number[] = []; norm: number[] = []; uv: number[] = []; col: number[] = []; idx: number[] = [];
+  addVertex(x: number, y: number, z: number, nx: number, ny: number, nz: number, u: number, v: number, c: RGB | null): number {
+    const i = this.pos.length / 3;
+    this.pos.push(x, y, z); this.norm.push(nx, ny, nz); this.uv.push(u, v);
+    if (c) this.col.push(c[0], c[1], c[2]);
+    return i;
+  }
+  addTri(a: number, b: number, c: number): void { this.idx.push(a, b, c); }
+  quad(a: number, b: number, c: number, d: number): void { this.idx.push(a, b, c, a, c, d); }
+  empty(): boolean { return this.idx.length === 0; }
+  build(mat: THREE.Material, useColor = true): THREE.Mesh | null {
+    if (this.empty()) return null;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.norm, 3));
+    if (this.uv.length) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
+    if (useColor && this.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    g.setIndex(this.idx);
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    const m = new THREE.Mesh(g, mat);
+    m.receiveShadow = true; m.castShadow = false;
+    return m;
+  }
+}
+
+function addUpwardTri(b: Batch, a: [number, number], c: [number, number], d: [number, number], y: number, color: RGB | null, uvs?: [[number, number], [number, number], [number, number]]): void {
+  // x/z cross: positive means clockwise from above, so swap to get +Y normals.
+  const cross = (c[0] - a[0]) * (d[1] - a[1]) - (c[1] - a[1]) * (d[0] - a[0]);
+  const pts: [number, number][] = cross > 0 ? [a, d, c] : [a, c, d];
+  const us: [number, number][] = uvs ? (cross > 0 ? [uvs[0], uvs[2], uvs[1]] : uvs) : [[0, 0], [0, 0], [0, 0]];
+  const i0 = b.addVertex(pts[0][0], y, pts[0][1], 0, 1, 0, us[0][0], us[0][1], color);
+  const i1 = b.addVertex(pts[1][0], y, pts[1][1], 0, 1, 0, us[1][0], us[1][1], color);
+  const i2 = b.addVertex(pts[2][0], y, pts[2][1], 0, 1, 0, us[2][0], us[2][1], color);
+  b.addTri(i0, i1, i2);
+}
+
+function triangulatePolygon(outerRaw: Vec2[], holesRaw: Vec2[][] | undefined): { pts: Vec2[]; faces: number[][] } | null {
+  const outer = cleanRing(outerRaw); if (outer.length < 3) return null;
+  const holes: Vec2[][] = [];
+  for (const hr of holesRaw || []) { const h = cleanRing(hr); if (h.length >= 3) holes.push(area2D(h) > 0 ? h.reverse() : h); }
+  const contour = outer.map(p => new THREE.Vector2(p[0], p[1]));
+  const holeVecs = holes.map(h => h.map(p => new THREE.Vector2(p[0], p[1])));
+  let faces: number[][] = [];
+  try { faces = THREE.ShapeUtils.triangulateShape(contour, holeVecs); } catch { faces = []; }
+  if (faces.length === 0) {
+    // Conservative fan fallback for a simple convex ring.
+    faces = []; for (let i = 1; i < outer.length - 1; i++) faces.push([0, i, i + 1]);
+  }
+  return { pts: outer.concat(...holes), faces };
+}
+
+function addPolygonSurface(batch: Batch, polygon: RawPolygon, terrain: TerrainSampler, ox: number, oz: number, lift: number, color: RGB | null): void {
+  const tri = triangulatePolygon(polygon.o, polygon.h); if (!tri) return;
+  const ys = tri.pts.map(p => terrain.heightAt(ox + p[0], oz + p[1]) + lift);
+  for (const f of tri.faces) {
+    addUpwardTriYZ(batch, [tri.pts[f[0]], tri.pts[f[1]], tri.pts[f[2]]], [ys[f[0]], ys[f[1]], ys[f[2]]], color);
+  }
+}
+
+function addUpwardTriYZ(batch: Batch, pts: Vec2[], ys: number[], color: RGB | null): void {
+  const cross = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[0][1]) - (pts[1][1] - pts[0][1]) * (pts[2][0] - pts[0][0]);
+  const order = cross > 0 ? [0, 2, 1] : [0, 1, 2];
+  // Compute a face normal for larger triangles; slopes are tiny but still get correct lighting.
+  const ax = pts[order[1]][0] - pts[order[0]][0], az = pts[order[1]][1] - pts[order[0]][1], ay = ys[order[1]] - ys[order[0]];
+  const bx = pts[order[2]][0] - pts[order[0]][0], bz = pts[order[2]][1] - pts[order[0]][1], by = ys[order[2]] - ys[order[0]];
+  let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx;
+  const nl = Math.hypot(nx, ny, nz) || 1; nx /= nl; ny /= nl; nz /= nl; if (ny < 0) { nx = -nx; ny = -ny; nz = -nz; }
+  const ids = order.map(k => batch.addVertex(pts[k][0], ys[k], pts[k][1], nx, ny, nz, 0, 0, color));
+  batch.addTri(ids[0], ids[1], ids[2]);
+}
+
+function addRoadRibbon(batch: Batch, pts: Vec2[], width: number, lift: number, color: RGB, terrain: TerrainSampler, ox: number, oz: number): void {
+  if (pts.length < 2 || width <= 0) return;
+  const half = width / 2;
+  const L: number[] = [], R: number[] = [];
+  let prevDirX = 0, prevDirZ = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i];
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    let dx = b[0] - a[0], dz = b[1] - a[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    let nx = dz, nz = -dx; // right-hand normal for east/south coordinate plane
+    if (i > 0 && i < pts.length - 1) {
+      const dx2 = pts[i + 1][0] - p[0], dz2 = pts[i + 1][1] - p[1]; const dl2 = Math.hypot(dx2, dz2) || 1; const nx2 = dz2 / dl2, nz2 = -dx2 / dl2;
+      let mx = nx + nx2, mz = nz + nz2; const ml = Math.hypot(mx, mz); if (ml > 1e-4) { mx /= ml; mz /= ml; const dot = Math.max(0.35, mx * nx + mz * nz); nx = mx / dot; nz = mz / dot; }
+    }
+    prevDirX = dx; prevDirZ = dz;
+    const gy = terrain.heightAt(ox + p[0], oz + p[1]) + lift;
+    L.push(p[0] - nx * half, gy, p[1] - nz * half);
+    R.push(p[0] + nx * half, gy, p[1] + nz * half);
+  }
+  const ids: number[] = [];
+  for (let i = 0; i < pts.length; i++) {
+    ids.push(batch.addVertex(L[i * 3], L[i * 3 + 1], L[i * 3 + 2], 0, 1, 0, 0, 0, color));
+    ids.push(batch.addVertex(R[i * 3], R[i * 3 + 1], R[i * 3 + 2], 0, 1, 0, 0, 0, color));
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const l0 = ids[i * 2], r0 = ids[i * 2 + 1], l1 = ids[i * 2 + 2], r1 = ids[i * 2 + 3];
+    // Determine winding for +Y up; swap if this segment points the wrong way.
+    const ax = L[i * 3], az = L[i * 3 + 2], bx = R[i * 3], bz = R[i * 3 + 2], cx = L[i * 3 + 3], cz = L[i * 3 + 5];
+    const cross = (bx - ax) * (cz - az) - (bz - az) * (cx - ax);
+    if (cross > 0) { batch.addTri(l0, l1, r0); batch.addTri(r0, l1, r1); } else { batch.addTri(l0, r0, l1); batch.addTri(r0, r1, l1); }
+  }
+  void prevDirX; void prevDirZ;
+}
+
+function addCenterDashes(batch: Batch, pts: Vec2[], lift: number, terrain: TerrainSampler, ox: number, oz: number, tileSeed: number): void {
+  // Short dashed centre line, only for arterial roads. Deterministic phase per way.
+  let carry = (tileSeed % 11) * 0.8;
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p = pts[i], q = pts[i + 1]; const dx = q[0] - p[0], dz = q[1] - p[1]; const len = Math.hypot(dx, dz); if (len < 1) continue;
+    const ux = dx / len, uz = dz / len;
+    let d = carry;
+    while (d + 2.8 < carry + len) {
+      const a = [p[0] + ux * d, p[1] + uz * d] as Vec2; const b = [p[0] + ux * (d + 2.8), p[1] + uz * (d + 2.8)] as Vec2;
+      addRoadRibbon(batch, [a, b], 0.17, lift, [1, 1, 1], terrain, ox, oz);
+      d += 7.5;
+    }
+    carry = (carry + len) % 7.5;
+  }
+}
+
+function addBox(batch: Batch, cx: number, baseY: number, cz: number, w: number, d: number, h: number): void {
+  const x0 = cx - w / 2, x1 = cx + w / 2, z0 = cz - d / 2, z1 = cz + d / 2, y0 = baseY, y1 = baseY + h;
+  const face = (p0: number[], p1: number[], p2: number[], p3: number[], n: number[]) => {
+    const ax = p1[0] - p0[0], ay = p1[1] - p0[1], az = p1[2] - p0[2];
+    const bx = p2[0] - p0[0], by = p2[1] - p0[1], bz = p2[2] - p0[2];
+    const cx = ay * bz - az * by, cy = az * bx - ax * bz, cz = ax * by - ay * bx;
+    const ordered = (cx * n[0] + cy * n[1] + cz * n[2]) < 0 ? [p0, p3, p2, p1] : [p0, p1, p2, p3];
+    const ids = ordered.map(p => batch.addVertex(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, null));
+    batch.addTri(ids[0], ids[1], ids[2]); batch.addTri(ids[0], ids[2], ids[3]);
+  };
+  face([x0,y0,z0],[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[0,1,0]);
+  face([x0,y1,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[0,1,0]);
+  face([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]);
+  face([x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[0,0,1]);
+  face([x0,y0,z1],[x0,y0,z0],[x0,y1,z0],[x0,y1,z1],[-1,0,0]);
+  face([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0]);
+}
+
+let broadleafGeo: THREE.BufferGeometry | null = null;
+let birchGeo: THREE.BufferGeometry | null = null;
+function colored(geom: THREE.BufferGeometry, c: RGB): THREE.BufferGeometry {
+  const count = geom.getAttribute('position').count; const arr = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) { arr[i * 3] = c[0]; arr[i * 3 + 1] = c[1]; arr[i * 3 + 2] = c[2]; }
+  geom.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+  return geom;
+}
+function treeGeometry(species: number): THREE.BufferGeometry {
+  if (species === 0 && broadleafGeo) return broadleafGeo;
+  if (species === 1 && birchGeo) return birchGeo;
+  const trunk = new THREE.CylinderGeometry(species === 1 ? 0.12 : 0.19, 0.26, species === 1 ? 4.5 : 2.8, 5);
+  trunk.translate(0, species === 1 ? 2.25 : 1.4, 0); colored(trunk, [0.3, 0.25, 0.17]);
+  const crownParts: THREE.BufferGeometry[] = [];
+  if (species === 1) {
+    for (const [x, y, z, r] of [[0, 5.7, 0, 1.9], [0.7, 4.9, 0.2, 1.5], [-0.7, 5.0, -0.2, 1.5]] as [number, number, number, number][]) { const g = new THREE.IcosahedronGeometry(r, 0); g.scale(0.85, 1.35, 0.85); g.translate(x, y, z); crownParts.push(colored(g, [0.47, 0.6, 0.3])); }
+  } else {
+    for (const [x, y, z, r] of [[0, 4.9, 0, 2.35], [1.25, 4.3, 0.4, 1.65], [-1.15, 4.4, -0.4, 1.65], [0.1, 5.9, -0.2, 1.6]] as [number, number, number, number][]) { const g = new THREE.IcosahedronGeometry(r, 0); g.scale(1, 0.88, 1); g.translate(x, y, z); crownParts.push(colored(g, [0.3, 0.44, 0.22])); }
+  }
+  const parts = [trunk, ...crownParts].map(g => { const ng = g.index ? g.toNonIndexed() : g; return ng; });
+  const merged = mergeGeometries(parts, false) || parts[0];
+  merged.computeVertexNormals(); merged.computeBoundingSphere();
+  if (species === 0) broadleafGeo = merged; else birchGeo = merged;
+  return merged;
+}
+
+let sharedWater: THREE.ShaderMaterial | null = null;
+export function getSharedWaterMaterial(): THREE.ShaderMaterial {
+  if (!sharedWater) sharedWater = createWaterMaterial();
+  return sharedWater;
+}
+export function updateTileGeometryTime(time: number): void {
+  if (sharedWater && sharedWater.uniforms && sharedWater.uniforms.time) sharedWater.uniforms.time.value = time;
+}
+
+export interface TileBuildStats { buildingsDrawn: number; buildingsReplaced: number; roads: number; trees: number; triangles: number; }
+
+export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: number, tz: number): { group: THREE.Group; stats: TileBuildStats } {
+  const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
+  const group = new THREE.Group(); group.name = 'tile_' + tx + '_' + tz;
+  const stats: TileBuildStats = { buildingsDrawn: 0, buildingsReplaced: 0, roads: tile.roads.length, trees: 0, triangles: 0 };
+
+  // Ground mesh: 16×16 heightfield sampled from the SRTM bilinear surface.
+  const ground = new THREE.PlaneGeometry(TILE_SIZE, TILE_SIZE, 16, 16);
+  ground.rotateX(-Math.PI / 2); ground.translate(TILE_SIZE / 2, 0, TILE_SIZE / 2);
+  const gp = ground.getAttribute('position') as THREE.BufferAttribute; const guv = ground.getAttribute('uv') as THREE.BufferAttribute;
+  for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i); gp.setY(i, terrain.heightAt(ox + x, oz + z) - GROUND_DROP); guv.setXY(i, x / 16, z / 16); }
+  gp.needsUpdate = true; guv.needsUpdate = true; ground.computeVertexNormals(); ground.computeBoundingSphere();
+  const groundMesh = new THREE.Mesh(ground, getGroundMaterial()); groundMesh.receiveShadow = true; groundMesh.name = 'ground';
+  group.add(groundMesh);
+
+  // Green land cover from OSM (parks, forests, gardens, grass).
+  const green = new Batch();
+  for (let i = 0; i < tile.green.length; i++) {
+    const g = tile.green[i]; const color = GREEN_COLORS[(g.k ?? 0) % GREEN_COLORS.length];
+    addPolygonSurface(green, g, terrain, ox, oz, GREEN_LIFT, color);
+  }
+  const greenMesh = green.build(getGreenMaterial(), true); if (greenMesh) { greenMesh.name = 'green'; group.add(greenMesh); }
+
+  // Water bodies. Shader material is shared across the whole city; only the clock changes.
+  const waterBatch = new Batch();
+  for (const w of tile.water) addPolygonSurface(waterBatch, w, terrain, ox, oz, 0.035, null);
+  const waterMesh = waterBatch.build(getSharedWaterMaterial(), false);
+  if (waterMesh) { waterMesh.name = 'water'; waterMesh.renderOrder = 1; group.add(waterMesh); }
+
+  // Road surfaces + wider sidewalk aprons.
+  const roads = new Batch(); const markings = new Batch();
+  tile.roads.forEach((road: RawRoad, i: number) => {
+    const pts = road.p || []; if (pts.length < 2) return;
+    const cls = Math.max(0, Math.min(ROAD_COLORS.length - 1, road.c | 0));
+    const width = Math.max(0.7, road.w || 3);
+    if (cls <= 5) addRoadRibbon(roads, pts, width + (cls <= 4 ? 4.8 : 2.5), SIDEWALK_LIFT, SIDEWALK_COLOR, terrain, ox, oz);
+    addRoadRibbon(roads, pts, width, ROAD_LIFT, ROAD_COLORS[cls], terrain, ox, oz);
+    if (cls <= 4 && width >= 6) addCenterDashes(markings, pts, MARK_LIFT, terrain, ox, oz, hash32(tx, tz, i));
+  });
+  const roadMesh = roads.build(getRoadMaterial(), true); if (roadMesh) { roadMesh.name = 'roads'; roadMesh.receiveShadow = true; group.add(roadMesh); }
+  const markMesh = markings.build(getMarkingMaterial(), false); if (markMesh) { markMesh.name = 'markings'; group.add(markMesh); }
+
+  // Buildings: walls are merged per facade material style, roofs into one separate mesh.
+  const wallBatches: Batch[] = Array.from({ length: 8 }, () => new Batch());
+  const roofBatch = new Batch();
+  tile.buildings.forEach((b: RawBuilding, index: number) => {
+    const ring = cleanRing(b.p || []); if (ring.length < 3) return;
+    let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= ring.length; cz /= ring.length;
+    if (isLandmarkExcluded(ox + cx, oz + cz)) { stats.buildingsReplaced++; return; }
+    const style = Math.max(0, Math.min(7, b.s | 0)); const batch = wallBatches[style];
+    const h = Math.max(3, Math.min(360, b.h || 12)); const gY = terrain.heightAt(ox + cx, oz + cz);
+    const bottom = gY - 0.55, top = gY + h;
+    const tint = pickBuildingTint(style, tx, tz, index);
+    const uOffset = (hash32(tx * 7 + 13, tz * 11 + 5, index) % 1000) / 125;
+    let cum = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const p = ring[i], q = ring[(i + 1) % ring.length];
+      const dx = q[0] - p[0], dz = q[1] - p[1]; const len = Math.hypot(dx, dz); if (len < 0.05) continue;
+      const nx = dz / len, nz = -dx / len;
+      const u0 = uOffset + cum / 12, u1 = uOffset + (cum + len) / 12, v0 = 0, v1 = h / 12;
+      const i0 = batch.addVertex(p[0], bottom, p[1], nx, 0, nz, u0, v0, tint);
+      const i1 = batch.addVertex(q[0], bottom, q[1], nx, 0, nz, u1, v0, tint);
+      const i2 = batch.addVertex(q[0], top, q[1], nx, 0, nz, u1, v1, tint);
+      const i3 = batch.addVertex(p[0], top, p[1], nx, 0, nz, u0, v1, tint);
+      batch.addTri(i0, i2, i1); batch.addTri(i0, i3, i2);
+      cum += len;
+    }
+    // Flat roof triangulation (allowed to fail silently on pathological footprint rings).
+    const roofTri = triangulatePolygon(ring, []);
+    if (roofTri) for (const f of roofTri.faces) {
+      const pts = [ring[f[0]], ring[f[1]], ring[f[2]]] as Vec2[];
+      if (!pts[0] || !pts[1] || !pts[2]) continue;
+      addUpwardTriYZ(roofBatch, pts, [top, top, top], null);
+    }
+    // Sparse deterministic rooftop structures on larger buildings: the skyline detail seen in aerial view.
+    const bboxW = Math.max(...ring.map(p => p[0])) - Math.min(...ring.map(p => p[0]));
+    const bboxD = Math.max(...ring.map(p => p[1])) - Math.min(...ring.map(p => p[1]));
+    const area = Math.abs(area2D(ring));
+    if (area > 420 && h > 12 && bboxW > 6 && bboxD > 6) {
+      const hsh = hash32(tx + 31, tz + 17, index);
+      if ((hsh & 3) !== 0) {
+        const w = Math.min(bboxW * 0.24, 5.5), d = Math.min(bboxD * 0.24, 5.5), bh = 1.6 + ((hsh >>> 8) % 24) / 10;
+        addBox(roofBatch, cx + (((hsh >>> 10) % 7) - 3) * 0.7, top, cz + (((hsh >>> 13) % 7) - 3) * 0.7, w, d, bh);
+      }
+    }
+    stats.buildingsDrawn++;
+  });
+  for (let s = 0; s < 8; s++) {
+    const m = wallBatches[s].build(getFacadeMaterial(s), true); if (m) { m.name = 'walls_' + s; m.castShadow = true; group.add(m); }
+  }
+  const roofMesh = roofBatch.build(getRoofMaterial(), false); if (roofMesh) { roofMesh.name = 'roofs'; roofMesh.castShadow = true; roofMesh.receiveShadow = true; group.add(roofMesh); }
+
+  // Trees: GPU-instanced broadleaf / birch, generated deterministically inside real OSM parks.
+  const trees = tile.trees || [];
+  if (trees.length) {
+    const groups: [number, number, number, number, number][][] = [[], []];
+    trees.forEach((t, i) => { const sp = hash32(tx, tz, i + 5000) & 1; groups[sp].push([t[0], t[1], t[2] || 1, i, 0]); });
+    const dummy = new THREE.Object3D();
+    for (let sp = 0; sp < 2; sp++) {
+      const arr = groups[sp]; if (!arr.length) continue;
+      const im = new THREE.InstancedMesh(treeGeometry(sp), getTreeMaterial(), arr.length);
+      im.name = sp === 0 ? 'trees_linden' : 'trees_birch'; im.userData.sharedGeometry = true;
+      im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      arr.forEach((t, j) => {
+        const gy = terrain.heightAt(ox + t[0], oz + t[1]);
+        dummy.position.set(t[0], gy, t[1]); dummy.rotation.set(0, (hash32(tx, tz, t[3] + 99) % 6283) / 1000, 0);
+        dummy.scale.setScalar(Math.max(0.65, Math.min(1.65, t[2] || 1))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
+        const v = 0.88 + ((hash32(tx, tz, t[3] + 43) % 100) / 100) * 0.24; im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
+      });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.computeBoundingSphere(); im.castShadow = false; im.receiveShadow = true;
+      group.add(im); stats.trees += arr.length;
+    }
+  }
+
+  group.updateMatrixWorld(true);
+  stats.triangles = Math.round(estimateTriangles(group));
+  group.userData.tileStats = stats;
+  return { group, stats };
+}
+
+function estimateTriangles(group: THREE.Group): number {
+  let n = 0; group.traverse(o => {
+    const m = o as THREE.Mesh; if (!m.isMesh || !m.geometry) return;
+    const g = m.geometry; const t = (g.index ? g.index.count : (g.getAttribute('position')?.count || 0)) / 3;
+    n += o instanceof THREE.InstancedMesh ? t * o.count : t;
+  }); return n;
+}
+
+export function disposeTileGroup(group: THREE.Group): void {
+  group.traverse(o => {
+    const m = o as THREE.Mesh; if (m.isMesh && m.geometry && !m.userData.sharedGeometry) m.geometry.dispose();
+  });
+  group.removeFromParent();
+}
+
+// Keep tree geos from being GCed while InstancedMesh references them.
+export function getSharedTreeGeometryForDebug(): THREE.BufferGeometry[] { return [treeGeometry(0), treeGeometry(1)]; }

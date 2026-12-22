@@ -1,0 +1,73 @@
+{
+ "v": 1,
+ "generated": "2026-12-22T12:01:42Z",
+ "ok": true,
+ "errorCount": 0,
+ "warningCount": 0,
+ "schemaErrors": 0,
+ "errorsTruncated": false,
+ "errors": [],
+ "warnings": [],
+ "totals": {
+  "tiles": 1404,
+  "buildings": 198951,
+  "roads": 479461,
+  "water": 2548,
+  "green": 86566,
+  "trees": 276843,
+  "measured": 3085,
+  "inferred": 195866,
+  "roadClasses": {
+   "11": 22000,
+   "12": 18424,
+   "6": 151409,
+   "2": 7114,
+   "9": 224387,
+   "5": 18364,
+   "10": 2442,
+   "4": 15610,
+   "3": 16869,
+   "7": 404,
+   "0": 58,
+   "1": 1791,
+   "8": 589
+  },
+  "buildingStyles": {
+   "2": 123439,
+   "3": 21139,
+   "4": 32671,
+   "5": 9670,
+   "6": 878,
+   "1": 918,
+   "0": 10185,
+   "7": 51
+  }
+ },
+ "bytes": {
+  "tileBytes": 94823667,
+  "tileFiles": 1404
+ },
+ "scope": [
+  "tile JSON parse and required schema keys/types",
+  "tile-local coordinate range 0..1024 and ring closure",
+  "polygon nonzero area and shapely validity",
+  "manifest counts, per-tile bytes and road/style aggregates",
+  "terrain dimensions, finiteness and tile coverage",
+  "search item schema, coordinate coverage and dedupe cap",
+  "overview PNG presence/dimensions and attribution text",
+  "releaseHash recomputation"
+ ],
+ "hash": {
+  "computed": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+  "declared": "sha256:31e64f5e522bb337f4e9cd812476aac971985c3a9aa991bf3876dc9be8e67589",
+  "match": true
+ },
+ "searchKinds": {
+  "metro": 443,
+  "street": 2458,
+  "building": 551,
+  "water": 251,
+  "poi": 847,
+  "park": 450
+ }
+}

@@ -1,0 +1,254 @@
+{
+ "v": 1,
+ "generated": "2026-12-22T11:59:41Z",
+ "pipeline": "tools/geo/build_world.py",
+ "runtimeSeconds": 107.0,
+ "counts": {
+  "tiles": 1404,
+  "buildings": 198951,
+  "roads": 479461,
+  "water": 2548,
+  "green": 86566,
+  "trees": 276843,
+  "measuredHeights": 3085,
+  "inferredHeights": 195866
+ },
+ "extent": {
+  "minX": -19456,
+  "minZ": -18432,
+  "maxX": 17408,
+  "maxZ": 21504
+ },
+ "tileRange": {
+  "minTx": -19,
+  "maxTx": 16,
+  "minTz": -18,
+  "maxTz": 20
+ },
+ "heights": {
+  "measured": 3085,
+  "inferred": 195866,
+  "bySource": {
+   "height_tag": 3085,
+   "levels": 101183,
+   "fallback": 94683
+  }
+ },
+ "buildings": {
+  "total": 198951,
+  "byStyle": {
+   "0": 10185,
+   "1": 918,
+   "2": 123439,
+   "3": 21139,
+   "4": 32671,
+   "5": 9670,
+   "6": 878,
+   "7": 51
+  },
+  "heightSources": {
+   "height_tag": 3085,
+   "levels": 101183,
+   "fallback": 94683
+  },
+  "measured": 3085,
+  "inferred": 195866,
+  "measuredShare": 0.0155,
+  "areasFromWays": 186122,
+  "areasFromRelations": 13769,
+  "areaObjects": 199891,
+  "outerRings": 201048,
+  "invalidDropped": 0,
+  "tooSmallDropped": 2097,
+  "clippedEmptyDropped": 0,
+  "buildingNoSkipped": 5,
+  "namedRecords": 8977,
+  "minAreaM2": 12.0,
+  "simplifyToleranceM": 0.5
+ },
+ "roadClasses": {
+  "0": 58,
+  "1": 1791,
+  "2": 7114,
+  "3": 16869,
+  "4": 15610,
+  "5": 18364,
+  "6": 151409,
+  "7": 404,
+  "8": 589,
+  "9": 224387,
+  "10": 2442,
+  "11": 22000,
+  "12": 18424
+ },
+ "roadWayClasses": {
+  "0": 42,
+  "1": 1304,
+  "2": 5803,
+  "3": 14688,
+  "4": 13644,
+  "5": 15471,
+  "6": 135004,
+  "7": 319,
+  "8": 471,
+  "9": 206922,
+  "10": 1876,
+  "11": 18543,
+  "12": 17723
+ },
+ "roads": {
+  "records": 479461,
+  "waysAccepted": 431810,
+  "highwayWays": 445526,
+  "waysSkippedByRule": 1603,
+  "waysUnknownClass": 0,
+  "waysTunnelSkipped": 11978,
+  "waysInvalidGeom": 0,
+  "waysTooShort": 135,
+  "waysNoPieces": 0,
+  "lengthM": 38995252.4,
+  "bridges": 5032,
+  "bridgeRecords": 5683,
+  "namedWays": 41773
+ },
+ "water": {
+  "records": 2548,
+  "areaObjects": 1884,
+  "invalidDropped": 0,
+  "tooSmallDropped": 1,
+  "holeRings": 198,
+  "areaM2": 42526354.8
+ },
+ "green": {
+  "records": 86566,
+  "byClass": {
+   "0": 2441,
+   "1": 19706,
+   "2": 36525,
+   "3": 661,
+   "4": 27233
+  },
+  "areaObjects": 75201,
+  "invalidDropped": 0,
+  "tooSmallDropped": 591,
+  "holeRings": 3206,
+  "areaM2": 548662703.9
+ },
+ "trees": {
+  "total": 276843,
+  "density": {
+   "0": 0.0045,
+   "1": 0.012,
+   "2": 0.0012,
+   "3": 0.004,
+   "4": 0.0008
+  },
+  "capPerTile": 250,
+  "cappedTiles": 200,
+  "note": "deterministic seeded scatter inside clipped green polygons; rejected inside buildings/water; inferred, not surveyed"
+ },
+ "search": {
+  "items": 5000,
+  "byKind": {
+   "metro": 443,
+   "street": 2458,
+   "building": 551,
+   "water": 251,
+   "poi": 847,
+   "park": 450
+  },
+  "candidateNames": 25459,
+  "cap": 5000
+ },
+ "terrain": {
+  "width": 257,
+  "height": 257,
+  "minHeight": 108.4,
+  "maxHeight": 260.5,
+  "meanHeight": 161.95,
+  "voidSamplesInHgt": 0,
+  "voidNodesFilled": 0,
+  "bytes": 396744,
+  "source": "NASA SRTM 1-arcsecond N55E037 (public domain), area-averaged around 257x257 nodes; raw sea-level metres; row-major north-to-south"
+ },
+ "overview": {
+  "file": "overview.png",
+  "width": 1400,
+  "height": 1517,
+  "minX": -19456.0,
+  "minZ": -18432.0,
+  "maxX": 17408.0,
+  "maxZ": 21504.0,
+  "projection": "px=(x-minX)/(maxX-minX)*width; py=(z-minZ)/(maxZ-minZ)*height",
+  "bytes": 4376106,
+  "supersample": 2
+ },
+ "sizes": {
+  "tilesBytes": 94823667,
+  "tiles": 1404,
+  "manifestBytes": 170196,
+  "terrainBytes": 396744,
+  "searchBytes": 489812,
+  "overviewBytes": 4376106,
+  "attributionBytes": 832,
+  "totalBytes": 100257357,
+  "avgTileBytes": 67538.2,
+  "medianTileBytes": 61780,
+  "maxTileBytes": 425661,
+  "minTileBytes": 304
+ },
+ "schemaErrors": 0,
+ "validation": {
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 0,
+  "report": "data/processed/validation.json"
+ },
+ "rejections": {
+  "buildingInvalid": 0,
+  "buildingTooSmall": 2097,
+  "buildingNoSkipped": 5,
+  "waterInvalid": 0,
+  "greenInvalid": 0
+ },
+ "rawCounters": {
+  "areasSeen": 404520,
+  "buildingAreaObjects": 199891,
+  "buildingAreaRelations": 13769,
+  "buildingNamedRecords": 8977,
+  "buildingNoSkipped": 5,
+  "buildingOuterRings": 201048,
+  "buildingRecords": 198951,
+  "buildingRoundedInvalid": 11,
+  "buildingRoundedRecovered": 11,
+  "buildingRoundedRecoveredMakeValid": 11,
+  "buildingTooSmall": 2097,
+  "greenAreaObjects": 75201,
+  "greenHoleRings": 3206,
+  "greenRecords": 86566,
+  "greenTooSmall": 591,
+  "highwayWays": 445526,
+  "roadBridgeRecords": 5683,
+  "roadRecords": 479461,
+  "roadWaysAccepted": 431810,
+  "roadWaysBridged": 5032,
+  "roadWaysNamed": 41773,
+  "roadWaysSkippedByRule": 1603,
+  "roadWaysTooShort": 135,
+  "roadWaysTunnelSkipped": 11978,
+  "waterAreaObjects": 1884,
+  "waterHoleRings": 198,
+  "waterRecords": 2548,
+  "waterTooSmall": 1,
+  "wayCallbacks": 1101606
+ },
+ "notes": [
+  "All tile coordinates are tile-local metres rounded to 0.1 m; rings are closed.",
+  "Buildings are assigned to the tile of their polygon centroid, then clipped to it.",
+  "Polygon multipolygon relations are assembled by osmium AreaManager; member ways are not re-added. Building holes are dropped (RawBuilding has no hole field).",
+  "waterway=river linear ways are not emitted (only water polygons).",
+  "tunnel=yes roads are omitted; bridge=* (not no) gets b=1.",
+  "trees are deterministic seeded scatter; heights absent from OSM use levels or hash fallback.",
+  "Building style 7 (glass) is assigned only for rare explicit glass+10-level buildings; s=7 buildings show in buildingsByStyle."
+ ]
+}

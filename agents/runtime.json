@@ -1,0 +1,513 @@
+{
+  "updated_at": "2026-12-22T12:12:53.237Z",
+  "harness_subagent_limit": 100,
+  "nested_subagents": "supported via shared toolset (confirmed by orchestration-probe 002)",
+  "lead": "lead",
+  "notes": "Live runtime ledger. Status comes from list_agents and direct completion messages. Initial limit reported by harness was 8; raised to 100 at orchestration checkpoint. 5 initial calls were launched before the change.",
+  "calls": [
+    {
+      "seq": 1,
+      "name": "geodata",
+      "roles": [
+        "006",
+        "010",
+        "011",
+        "012",
+        "013",
+        "014",
+        "015",
+        "016",
+        "017"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:32:00Z",
+      "deliverable": "OSM/SRTM pipeline → public/world tiles, terrain, search, overview, validation",
+      "result_ref": "public/world, data/processed",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 2,
+      "name": "landmarks",
+      "roles": [
+        "027",
+        "033",
+        "034",
+        "035",
+        "036",
+        "037",
+        "039",
+        "040",
+        "041",
+        "042",
+        "043",
+        "044"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:32:00Z",
+      "deliverable": "Original procedural 3D landmark models in src/world/landmarks.ts",
+      "result_ref": "src/world/landmarks.ts",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 3,
+      "name": "bike",
+      "roles": [
+        "066"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:32:00Z",
+      "completed_at": "2026-12-22T11:41:00Z",
+      "deliverable": "Procedural bicycle + rider rig in src/world/bikeModel.ts",
+      "result_ref": "src/world/bikeModel.ts"
+    },
+    {
+      "seq": 4,
+      "name": "audio",
+      "roles": [
+        "090",
+        "091"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:32:00Z",
+      "completed_at": "2026-12-22T11:39:00Z",
+      "deliverable": "WebAudio city ambience, freewheel, wind, birds, bell in src/audio/audio.ts",
+      "result_ref": "src/audio/audio.ts"
+    },
+    {
+      "seq": 5,
+      "name": "atmosphere",
+      "roles": [
+        "063",
+        "064"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:32:00Z",
+      "deliverable": "Procedural summer sky + animated water shader in src/render/sky.ts, waterMaterial.ts",
+      "result_ref": "src/render/sky.ts, src/render/waterMaterial.ts",
+      "completed_at": "2026-12-22T11:49:19.632Z"
+    },
+    {
+      "seq": 6,
+      "name": "orchestration-probe",
+      "roles": [
+        "002"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.631Z",
+      "deliverable": "docs/agent-reports/002-orchestration.md — registry/capacity audit",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 7,
+      "name": "overture-research",
+      "roles": [
+        "007"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "docs/data/OVERTURE.md — verified Overture availability/licence verdict",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 8,
+      "name": "moscow-open-data",
+      "roles": [
+        "008"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "docs/data/MOSCOW_OPEN_DATA.md — verified data.mos.ru assessment",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 9,
+      "name": "crs-tests",
+      "roles": [
+        "009"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "tests/coords.test.ts — coordinate system unit tests",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 10,
+      "name": "touch-controls",
+      "roles": [
+        "070"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/ui/touch.ts — mobile joystick, brake, touch-look",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 11,
+      "name": "traffic",
+      "roles": [
+        "071"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/world/traffic.ts — deterministic instanced traffic",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 12,
+      "name": "pedestrians",
+      "roles": [
+        "072"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/world/pedestrians.ts — low-poly walkers on paths",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 13,
+      "name": "atmosphere-controller",
+      "roles": [
+        "092"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/render/atmosphere.ts — lights, fog, three time presets",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 14,
+      "name": "street-furniture",
+      "roles": [
+        "050",
+        "053",
+        "054"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/world/streetFurniture.ts — lamps, benches, railings builder",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 15,
+      "name": "street-labels",
+      "roles": [
+        "055"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/world/streetLabels.ts — Cyrillic street name sprites",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 16,
+      "name": "collision-tests",
+      "roles": [
+        "094"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "tests/collision.test.ts — building/water/bridge collision tests",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 17,
+      "name": "player-tests",
+      "roles": [
+        "065"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "tests/player.test.ts — bicycle physics tests",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 18,
+      "name": "camera-review",
+      "roles": [
+        "067"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/gameplay/camera.ts audit/fixes + 067 report",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 19,
+      "name": "input-review",
+      "roles": [
+        "069"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "src/gameplay/input.ts audit/fixes + 069 report",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 20,
+      "name": "deployment-scout",
+      "roles": [
+        "099"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T11:49:19.632Z",
+      "deliverable": "docs/DEPLOYMENT.md — verified public-hosting path",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:04:28.115Z"
+    },
+    {
+      "seq": 21,
+      "name": "qa-robot-cyclist",
+      "roles": [
+        "093"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "tools/qa/robot-cyclist.mjs + data/qa/robot-cyclist.json — seeded robot rides and failures",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 22,
+      "name": "qa-geography",
+      "roles": [
+        "095"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "tools/qa/geography-check.mjs + data/qa/geography.json — geography checks",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 23,
+      "name": "qa-visual",
+      "roles": [
+        "096"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "tools/qa/visual-check.mjs + research/qa/visual/ — baseline captures",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 24,
+      "name": "qa-performance",
+      "roles": [
+        "097"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "tools/qa/benchmark.mjs + data/benchmarks/first-run.json + BENCHMARKS.md",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 25,
+      "name": "qa-device",
+      "roles": [
+        "098"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "tools/qa/device-check.mjs + data/qa/device.json — desktop/mobile smoke",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 26,
+      "name": "integration-audit",
+      "roles": [
+        "003"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "docs/agent-reports/003-integration.md — clean build/test audit",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 27,
+      "name": "acceptance-qc",
+      "roles": [
+        "005"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "docs/ACCEPTANCE.md + 005-acceptance.md — definition-of-done gate",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 28,
+      "name": "ui-audit",
+      "roles": [
+        "089"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "docs/agent-reports/089-ui-audit.md — UI/a11y defect list",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 29,
+      "name": "landmark-spotcheck",
+      "roles": [
+        "038"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "research/qa/landmarks/ + 038-landmark-spotcheck.md",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 30,
+      "name": "building-spotcheck",
+      "roles": [
+        "018"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "research/qa/018/ + 018-building-audit.md",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 31,
+      "name": "streaming-audit",
+      "roles": [
+        "076"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "076-streaming-audit.md (+ tests) — streaming/memory review",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 32,
+      "name": "instancing-audit",
+      "roles": [
+        "078"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "078-instancing-audit.md — measured draw-call audit",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 33,
+      "name": "mobile-gpu-audit",
+      "roles": [
+        "086"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "086-mobile-gpu-audit.md — mobile quality path review",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 34,
+      "name": "opening-review",
+      "roles": [
+        "087"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "087-opening-review.md — cover flyover review",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 35,
+      "name": "landing-review",
+      "roles": [
+        "088"
+      ],
+      "status": "paused",
+      "started_at": "2026-12-22T12:05:57.333Z",
+      "deliverable": "088-landing-review.md — landing timing/race review",
+      "result_ref": "",
+      "paused_at": "2026-12-22T12:12:53.237Z"
+    }
+  ],
+  "queue": [
+    "001",
+    "003",
+    "004",
+    "005",
+    "018",
+    "019",
+    "020",
+    "021",
+    "022",
+    "023",
+    "024",
+    "025",
+    "026",
+    "028",
+    "029",
+    "030",
+    "031",
+    "032",
+    "038",
+    "045",
+    "046",
+    "047",
+    "048",
+    "049",
+    "051",
+    "052",
+    "056",
+    "057",
+    "058",
+    "059",
+    "060",
+    "061",
+    "062",
+    "068",
+    "073",
+    "074",
+    "075",
+    "076",
+    "077",
+    "078",
+    "079",
+    "080",
+    "081",
+    "082",
+    "083",
+    "084",
+    "085",
+    "086",
+    "087",
+    "088",
+    "089",
+    "093",
+    "095",
+    "096",
+    "097",
+    "098",
+    "100"
+  ],
+  "active_subagents": 0,
+  "paused_subagents": 15
+}

@@ -1,0 +1,10 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true, args: ['--no-sandbox','--enable-webgl','--ignore-gpu-blocklist','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-sandbox'] });
+const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+await page.goto('http://127.0.0.1:4173/?quality=low', {waitUntil:'domcontentloaded'}); await page.waitForSelector('.cover', {timeout:45000}); await page.waitForTimeout(1500); await page.screenshot({path:'research/cover-low2.png'});
+await page.click('[data-action=go-start]'); await page.waitForFunction(()=>window.__bikeMoscow.getState().phase==='ride', null, {timeout:60000});
+console.log('heading 180', JSON.stringify(await page.evaluate(()=>window.__bikeMoscow.getState())));
+await page.evaluate(()=>window.__bikeMoscow.teleport(55.75373,37.62076,0)); await page.waitForFunction(()=>window.__bikeMoscow.getState().phase==='ride', null, {timeout:60000}); await page.waitForTimeout(500);
+console.log('heading 0', JSON.stringify(await page.evaluate(()=>window.__bikeMoscow.getState())));
+await page.screenshot({path:'research/ride-heading0.png'});
+await browser.close();

@@ -1,0 +1,1634 @@
+{
+  "project": "BIKE MOSCOW",
+  "version": 1,
+  "count": 100,
+  "tasks": [
+    {
+      "task_id": "BM-001",
+      "agent_id": "001",
+      "agent_name": "Chief Architect and Technical Director",
+      "title": "Chief Architect and Technical Director",
+      "status": "done",
+      "dependencies": [],
+      "owned_files": [
+        "ARCHITECTURE.md",
+        "src/config.ts",
+        "src/types.ts"
+      ],
+      "acceptance_criteria": "Architecture review: every module has an owner and a typed interface.",
+      "test_results": "architecture established; interfaces typed",
+      "blockers": [],
+      "integration_status": "integrated",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-002",
+      "agent_id": "002",
+      "agent_name": "Agent Orchestration and Task Distribution",
+      "title": "Agent Orchestration and Task Distribution",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "tools/agents/seed.mjs",
+        "agents/registry.json",
+        "TASKS.json"
+      ],
+      "acceptance_criteria": "Registry validates: 100 unique agents, 100 tasks, valid dependency ids.",
+      "test_results": "roster seeded; task ledger generated",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-003",
+      "agent_id": "003",
+      "agent_name": "Integration and Dependency Management",
+      "title": "Integration and Dependency Management",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "package.json",
+        "vite.config.ts",
+        "scripts/verify.mjs"
+      ],
+      "acceptance_criteria": "Clean install, typecheck and production build succeed.",
+      "test_results": "manifest and dependencies installed",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-004",
+      "agent_id": "004",
+      "agent_name": "Product Experience and Visual Direction",
+      "title": "Product Experience and Visual Direction",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "docs/VISUAL_DIRECTION.md",
+        "src/render/palette.ts"
+      ],
+      "acceptance_criteria": "Design checklist passes: warm summer light, Cyrillic UI, unmistakable Moscow cues.",
+      "test_results": "art direction documented",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-005",
+      "agent_id": "005",
+      "agent_name": "Quality Control and Acceptance",
+      "title": "Quality Control and Acceptance",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "docs/ACCEPTANCE.md",
+        "KNOWN_ISSUES.md",
+        "tests/acceptance.mjs"
+      ],
+      "acceptance_criteria": "Every definition-of-done item is evidenced or flagged as not met.",
+      "test_results": "acceptance gates defined",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-006",
+      "agent_id": "006",
+      "agent_name": "OpenStreetMap Data Pipeline",
+      "title": "OpenStreetMap Data Pipeline",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/build_world.py",
+        "data/processed/stats.json"
+      ],
+      "acceptance_criteria": "Pipeline runs from raw PBF and emits valid tile schema v1.",
+      "test_results": "tile pipeline underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-007",
+      "agent_id": "007",
+      "agent_name": "Overture Maps Data Pipeline",
+      "title": "Overture Maps Data Pipeline",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "docs/data/OVERTURE.md"
+      ],
+      "acceptance_criteria": "Availability, coverage, license and a go/no-go decision documented.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-008",
+      "agent_id": "008",
+      "agent_name": "Moscow Open Data Integration",
+      "title": "Moscow Open Data Integration",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "docs/data/MOSCOW_OPEN_DATA.md"
+      ],
+      "acceptance_criteria": "Dataset URLs, licenses, formats and coverage verified; no unlicensed ingestion.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-009",
+      "agent_id": "009",
+      "agent_name": "Coordinate Systems and Geospatial Alignment",
+      "title": "Coordinate Systems and Geospatial Alignment",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/geo/coords.ts",
+        "tools/geo/crs.py"
+      ],
+      "acceptance_criteria": "Round trip error under 1 mm at 20 km; tile origin is deterministic.",
+      "test_results": "local CRS being tested",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-010",
+      "agent_id": "010",
+      "agent_name": "Building Footprint Processing",
+      "title": "Building Footprint Processing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/buildings.py",
+        "tools/geo/test_buildings.py"
+      ],
+      "acceptance_criteria": "Invalid rings dropped; minimum area applied; no self-intersections.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-011",
+      "agent_id": "011",
+      "agent_name": "Building Height and Floor Estimation",
+      "title": "Building Height and Floor Estimation",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/heights.py",
+        "src/world/buildingHeights.ts"
+      ],
+      "acceptance_criteria": "Measured vs inferred share reported per tile; deterministic fallback.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-012",
+      "agent_id": "012",
+      "agent_name": "Road Network Extraction",
+      "title": "Road Network Extraction",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/roads.py",
+        "src/world/roadTypes.ts"
+      ],
+      "acceptance_criteria": "All driveable and cycleable OSM highway classes mapped; counts reported.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-013",
+      "agent_id": "013",
+      "agent_name": "Pedestrian and Cycling Network",
+      "title": "Pedestrian and Cycling Network",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/paths.py",
+        "src/gameplay/surfaces.ts"
+      ],
+      "acceptance_criteria": "Pedestrian/cycle classes present in tiles; bridges flagged.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-014",
+      "agent_id": "014",
+      "agent_name": "Terrain and Elevation",
+      "title": "Terrain and Elevation",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/terrain.py",
+        "src/world/terrain.ts"
+      ],
+      "acceptance_criteria": "Height sampler bilinear; provenance and no-data handling documented.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-015",
+      "agent_id": "015",
+      "agent_name": "Rivers and Water Geometry",
+      "title": "Rivers and Water Geometry",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/water.py"
+      ],
+      "acceptance_criteria": "Water rings closed and clipped to tiles; river/canal coverage verified.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-016",
+      "agent_id": "016",
+      "agent_name": "Geographic Tile Generation",
+      "title": "Geographic Tile Generation",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/tiles.py"
+      ],
+      "acceptance_criteria": "Every non-empty tile validates; feature count variance acceptable.",
+      "test_results": "tile generation running",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-017",
+      "agent_id": "017",
+      "agent_name": "Data Validation and Deduplication",
+      "title": "Data Validation and Deduplication",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/geo/validate_world.py",
+        "data/processed/validation.json"
+      ],
+      "acceptance_criteria": "Zero schema errors; known dedupe limitations documented.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-018",
+      "agent_id": "018",
+      "agent_name": "Procedural Building Engine",
+      "title": "Procedural Building Engine",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "acceptance_criteria": "Extrusions watertight; roofs triangulated; deterministic.",
+      "test_results": "procedural tile geometry underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-019",
+      "agent_id": "019",
+      "agent_name": "Soviet Khrushchyovka Buildings",
+      "title": "Soviet Khrushchyovka Buildings",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Panel style has low-rise facade, district context and roof parapet.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-020",
+      "agent_id": "020",
+      "agent_name": "Soviet Brezhnevka Buildings",
+      "title": "Soviet Brezhnevka Buildings",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Tall panel style distinct from Khrushchyovka.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-021",
+      "agent_id": "021",
+      "agent_name": "Stalinist Architecture",
+      "title": "Stalinist Architecture",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Stalin style applied near Garden Ring and major avenues.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-022",
+      "agent_id": "022",
+      "agent_name": "Pre-Revolutionary Moscow Architecture",
+      "title": "Pre-Revolutionary Moscow Architecture",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Historic style applied to central core.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-023",
+      "agent_id": "023",
+      "agent_name": "Modern Residential Complexes",
+      "title": "Modern Residential Complexes",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Modern palette and tower/plate massing in outer districts.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-024",
+      "agent_id": "024",
+      "agent_name": "Moscow City Skyscrapers",
+      "title": "Moscow City Skyscrapers",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/moscowCity.ts"
+      ],
+      "acceptance_criteria": "Cluster reads as Moscow City from the air and at street level.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-025",
+      "agent_id": "025",
+      "agent_name": "Industrial Buildings",
+      "title": "Industrial Buildings",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Industrial style has brick/concrete tones and sparse windows.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-026",
+      "agent_id": "026",
+      "agent_name": "Commercial and Office Buildings",
+      "title": "Commercial and Office Buildings",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "acceptance_criteria": "Commercial styles and roof signage band applied.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-027",
+      "agent_id": "027",
+      "agent_name": "Churches and Religious Architecture",
+      "title": "Churches and Religious Architecture",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/church.ts"
+      ],
+      "acceptance_criteria": "Gold onion dome silhouette; cross visible against sky.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-028",
+      "agent_id": "028",
+      "agent_name": "Building Facades and Materials",
+      "title": "Building Facades and Materials",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/facadeMaterials.ts"
+      ],
+      "acceptance_criteria": "Atlas textures repeat without seams; no per-frame allocations.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-029",
+      "agent_id": "029",
+      "agent_name": "Windows and Balconies",
+      "title": "Windows and Balconies",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/facadeMaterials.ts"
+      ],
+      "acceptance_criteria": "Window pattern repeats; residential styles distinguish balconies.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-030",
+      "agent_id": "030",
+      "agent_name": "Roofs and Rooftop Structures",
+      "title": "Roofs and Rooftop Structures",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/roofs.ts"
+      ],
+      "acceptance_criteria": "Rooftop units sparse, deterministically seeded, never floating.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-031",
+      "agent_id": "031",
+      "agent_name": "Ground-Floor Shops and Entrances",
+      "title": "Ground-Floor Shops and Entrances",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/groundFloor.ts"
+      ],
+      "acceptance_criteria": "Central building bases show shop bands and doors.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-032",
+      "agent_id": "032",
+      "agent_name": "Courtyards and Residential Spaces",
+      "title": "Courtyards and Residential Spaces",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/courtyards.ts"
+      ],
+      "acceptance_criteria": "Selected residential tiles contain courtyard trees and benches.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-033",
+      "agent_id": "033",
+      "agent_name": "Moscow Kremlin Exterior and Red Square",
+      "title": "Moscow Kremlin Exterior and Red Square",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/kremlin.ts"
+      ],
+      "acceptance_criteria": "Red brick walls, Spasskaya clock tower and crenellations recognizable.",
+      "test_results": "Kremlin exterior underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-034",
+      "agent_id": "034",
+      "agent_name": "Saint Basil's Cathedral",
+      "title": "Saint Basil's Cathedral",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/saintBasil.ts"
+      ],
+      "acceptance_criteria": "Patterned onion domes and tent tower visible from aerial start.",
+      "test_results": "Saint Basil model underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-035",
+      "agent_id": "035",
+      "agent_name": "GUM and Historical Museum",
+      "title": "GUM and Historical Museum",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/gum.ts"
+      ],
+      "acceptance_criteria": "Long GUM arcade and red-brick museum facade present.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-036",
+      "agent_id": "036",
+      "agent_name": "Cathedral of Christ the Saviour",
+      "title": "Cathedral of Christ the Saviour",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/christSaviour.ts"
+      ],
+      "acceptance_criteria": "White massing, four gold domes and tall central silhouettes.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-037",
+      "agent_id": "037",
+      "agent_name": "Moscow State University",
+      "title": "Moscow State University",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/msu.ts"
+      ],
+      "acceptance_criteria": "Stalinist tiered main building with spire on Vorobyovy Gory.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-038",
+      "agent_id": "038",
+      "agent_name": "Moscow City Business District",
+      "title": "Moscow City Business District",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/data/landmarks.ts"
+      ],
+      "acceptance_criteria": "All principal City towers placed at real coordinates.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-039",
+      "agent_id": "039",
+      "agent_name": "Bolshoi Theatre and Theatre Square",
+      "title": "Bolshoi Theatre and Theatre Square",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/bolshoi.ts"
+      ],
+      "acceptance_criteria": "Portico columns, pediment and Apollo quadriga silhouette.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-040",
+      "agent_id": "040",
+      "agent_name": "VDNKh",
+      "title": "VDNKh",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/vdnkh.ts"
+      ],
+      "acceptance_criteria": "Triumphal arch and central pavilion recognizable.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-041",
+      "agent_id": "041",
+      "agent_name": "Ostankino Tower",
+      "title": "Ostankino Tower",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/ostankino.ts"
+      ],
+      "acceptance_criteria": "Tower silhouette over 500 m high with observation deck.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-042",
+      "agent_id": "042",
+      "agent_name": "Seven Sisters Skyscrapers",
+      "title": "Seven Sisters Skyscrapers",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/sevenSisters.ts"
+      ],
+      "acceptance_criteria": "Seven distinct tiered spire buildings placed at real sites.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-043",
+      "agent_id": "043",
+      "agent_name": "Luzhniki Stadium",
+      "title": "Luzhniki Stadium",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/luzhniki.ts"
+      ],
+      "acceptance_criteria": "Oval arena with stadium floodlight rim distinguishable from air.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-044",
+      "agent_id": "044",
+      "agent_name": "Major Bridges and Architectural Monuments",
+      "title": "Major Bridges and Architectural Monuments",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/landmarks/bridges.ts"
+      ],
+      "acceptance_criteria": "Moskvoretsky and embankment bridge spans sit on the river correctly.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-045",
+      "agent_id": "045",
+      "agent_name": "Road Geometry and Asphalt",
+      "title": "Road Geometry and Asphalt",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "acceptance_criteria": "Roads have smooth miter joins, endpoint caps and per-class colors.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-046",
+      "agent_id": "046",
+      "agent_name": "Sidewalks and Curbs",
+      "title": "Sidewalks and Curbs",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "acceptance_criteria": "Major roads show raised/sidewalk contrast, no z-fighting.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-047",
+      "agent_id": "047",
+      "agent_name": "Road Markings and Crosswalks",
+      "title": "Road Markings and Crosswalks",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/roadMarkings.ts"
+      ],
+      "acceptance_criteria": "Lane dashes on primary roads; crosswalk geometry at nodes.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-048",
+      "agent_id": "048",
+      "agent_name": "Russian Traffic Signs",
+      "title": "Russian Traffic Signs",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetFurniture.ts",
+        "public/textures/signs.svg"
+      ],
+      "acceptance_criteria": "Yield/pedestrian/priority signs use Russian forms, no copyrighted art.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-049",
+      "agent_id": "049",
+      "agent_name": "Traffic Lights",
+      "title": "Traffic Lights",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "acceptance_criteria": "Signal heads appear at selected major junctions.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-050",
+      "agent_id": "050",
+      "agent_name": "Moscow Street Lamps",
+      "title": "Moscow Street Lamps",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "acceptance_criteria": "Double-arm lamps on selected avenues; instanced.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-051",
+      "agent_id": "051",
+      "agent_name": "Bus Stops and Public Transport Infrastructure",
+      "title": "Bus Stops and Public Transport Infrastructure",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "acceptance_criteria": "Selected stops visually distinct and placed on roadside.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-052",
+      "agent_id": "052",
+      "agent_name": "Moscow Metro Entrances",
+      "title": "Moscow Metro Entrances",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/data/landmarks.ts",
+        "src/world/metroMarkers.ts"
+      ],
+      "acceptance_criteria": "Red M marker and station names visible in central area.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-053",
+      "agent_id": "053",
+      "agent_name": "Benches, Bins and Street Furniture",
+      "title": "Benches, Bins and Street Furniture",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "acceptance_criteria": "Instanced benches/bins along central park paths.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-054",
+      "agent_id": "054",
+      "agent_name": "Fences, Bollards and Barriers",
+      "title": "Fences, Bollards and Barriers",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "acceptance_criteria": "Embankment railing present along Moscow River.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-055",
+      "agent_id": "055",
+      "agent_name": "Cyrillic Street Names and Address Plates",
+      "title": "Cyrillic Street Names and Address Plates",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streetLabels.ts",
+        "public/fonts"
+      ],
+      "acceptance_criteria": "Street names remain Cyrillic and legible up close.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-056",
+      "agent_id": "056",
+      "agent_name": "Bicycle Infrastructure and Rental Stations",
+      "title": "Bicycle Infrastructure and Rental Stations",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/bikeInfra.ts"
+      ],
+      "acceptance_criteria": "Cycle lanes highlighted; rental station markers placed centrally.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-057",
+      "agent_id": "057",
+      "agent_name": "Tree Placement and Distribution",
+      "title": "Tree Placement and Distribution",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/trees.ts"
+      ],
+      "acceptance_criteria": "Trees do not enter waterways or building footprints.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-058",
+      "agent_id": "058",
+      "agent_name": "Procedural Tree Species",
+      "title": "Procedural Tree Species",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/trees.ts"
+      ],
+      "acceptance_criteria": "At least four distinct tree silhouettes with vertex colors.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-059",
+      "agent_id": "059",
+      "agent_name": "Grass, Bushes and Vegetation",
+      "title": "Grass, Bushes and Vegetation",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/greenery.ts"
+      ],
+      "acceptance_criteria": "Green polygons follow real OSM land cover and sit above terrain.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-060",
+      "agent_id": "060",
+      "agent_name": "Gorky Park and Muzeon",
+      "title": "Gorky Park and Muzeon",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/parks.ts"
+      ],
+      "acceptance_criteria": "Park trees, paths and river edge read clearly at Gorky Park.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-061",
+      "agent_id": "061",
+      "agent_name": "Zaryadye Park",
+      "title": "Zaryadye Park",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/parks.ts"
+      ],
+      "acceptance_criteria": "Green wedge, paths and floating bridge placed near Kremlin.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-062",
+      "agent_id": "062",
+      "agent_name": "Sokolniki and Forest Parks",
+      "title": "Sokolniki and Forest Parks",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/trees.ts"
+      ],
+      "acceptance_criteria": "Tree density scales with forest tags; no catastrophic draw count.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-063",
+      "agent_id": "063",
+      "agent_name": "Moscow River Water Rendering",
+      "title": "Moscow River Water Rendering",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/waterMaterial.ts"
+      ],
+      "acceptance_criteria": "Animated Fresnel water reads as river in summer light.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-064",
+      "agent_id": "064",
+      "agent_name": "Sky, Clouds and Atmospheric Perspective",
+      "title": "Sky, Clouds and Atmospheric Perspective",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/sky.ts"
+      ],
+      "acceptance_criteria": "Warm afternoon gradient, cloud wisps, believable horizon haze.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-065",
+      "agent_id": "065",
+      "agent_name": "Bicycle Physics",
+      "title": "Bicycle Physics",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/gameplay/player.ts"
+      ],
+      "acceptance_criteria": "Ride feels responsive: brake, coast, sprint; dt clamped.",
+      "test_results": "bicycle physics underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-066",
+      "agent_id": "066",
+      "agent_name": "Bicycle Model and Animations",
+      "title": "Bicycle Model and Animations",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/bikeModel.ts"
+      ],
+      "acceptance_criteria": "Wheels spin, steering turns, visible third-person bicycle.",
+      "test_results": "bike model underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-067",
+      "agent_id": "067",
+      "agent_name": "First-Person Camera",
+      "title": "First-Person Camera",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/gameplay/camera.ts"
+      ],
+      "acceptance_criteria": "Camera at 1.65 m above ground; no clipping through facade.",
+      "test_results": "camera system underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-068",
+      "agent_id": "068",
+      "agent_name": "Collision Detection",
+      "title": "Collision Detection",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/gameplay/collision.ts"
+      ],
+      "acceptance_criteria": "Bike never enters a building; slide response tested.",
+      "test_results": "collision index underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-069",
+      "agent_id": "069",
+      "agent_name": "Keyboard and Mouse Controls",
+      "title": "Keyboard and Mouse Controls",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/gameplay/input.ts"
+      ],
+      "acceptance_criteria": "All specified controls work and pointer lock releases cleanly.",
+      "test_results": "input map underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-070",
+      "agent_id": "070",
+      "agent_name": "Mobile and Touch Controls",
+      "title": "Mobile and Touch Controls",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/ui/touch.ts"
+      ],
+      "acceptance_criteria": "Touch can ride and look on a phone viewport.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-071",
+      "agent_id": "071",
+      "agent_name": "Vehicle Traffic Simulation",
+      "title": "Vehicle Traffic Simulation",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/traffic.ts"
+      ],
+      "acceptance_criteria": "Traffic moves at plausible speed and does not block collisions.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-072",
+      "agent_id": "072",
+      "agent_name": "Pedestrian Simulation",
+      "title": "Pedestrian Simulation",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/pedestrians.ts"
+      ],
+      "acceptance_criteria": "Pedestrians loop near squares, deterministic, capped.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-073",
+      "agent_id": "073",
+      "agent_name": "Route Navigation and Minimap",
+      "title": "Route Navigation and Minimap",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/ui/minimap.ts"
+      ],
+      "acceptance_criteria": "M toggles map; player and heading shown accurately.",
+      "test_results": "minimap underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-074",
+      "agent_id": "074",
+      "agent_name": "Location Search and Teleportation",
+      "title": "Location Search and Teleportation",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/ui/search.ts",
+        "src/data/places.ts"
+      ],
+      "acceptance_criteria": "Search by Russian/English name lands at valid coordinate.",
+      "test_results": "search underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-075",
+      "agent_id": "075",
+      "agent_name": "Core Rendering Engine",
+      "title": "Core Rendering Engine",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/main.ts",
+        "src/render/engine.ts"
+      ],
+      "acceptance_criteria": "Renderer starts WebGL2, handles resize/visibility.",
+      "test_results": "renderer bootstrap underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-076",
+      "agent_id": "076",
+      "agent_name": "World Streaming",
+      "title": "World Streaming",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streaming.ts"
+      ],
+      "acceptance_criteria": "No all-city load; far tiles disposed; seams closed.",
+      "test_results": "streaming underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-077",
+      "agent_id": "077",
+      "agent_name": "Level of Detail System",
+      "title": "Level of Detail System",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/lod.ts"
+      ],
+      "acceptance_criteria": "Near tiles full geometry, far tiles reduce decorative instances.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-078",
+      "agent_id": "078",
+      "agent_name": "GPU Instancing",
+      "title": "GPU Instancing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/instancing.ts"
+      ],
+      "acceptance_criteria": "Repeated props use InstancedMesh; instance counts reported.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-079",
+      "agent_id": "079",
+      "agent_name": "Geometry Optimization",
+      "title": "Geometry Optimization",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "acceptance_criteria": "One merged mesh per material family; draw calls bounded.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-080",
+      "agent_id": "080",
+      "agent_name": "Texture Compression and Atlases",
+      "title": "Texture Compression and Atlases",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/facadeMaterials.ts"
+      ],
+      "acceptance_criteria": "No oversized textures; texture bytes budget respected.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-081",
+      "agent_id": "081",
+      "agent_name": "Web Workers and Background Processing",
+      "title": "Web Workers and Background Processing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/workers/tile.worker.ts"
+      ],
+      "acceptance_criteria": "Worker path optional and falls back safely.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-082",
+      "agent_id": "082",
+      "agent_name": "Occlusion and Frustum Culling",
+      "title": "Occlusion and Frustum Culling",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streaming.ts"
+      ],
+      "acceptance_criteria": "Frustum culling active; far group visibility toggled.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-083",
+      "agent_id": "083",
+      "agent_name": "Lighting and Shadows",
+      "title": "Lighting and Shadows",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/lighting.ts"
+      ],
+      "acceptance_criteria": "Shadows follow player; low quality can disable them.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-084",
+      "agent_id": "084",
+      "agent_name": "Memory Management",
+      "title": "Memory Management",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/world/streaming.ts"
+      ],
+      "acceptance_criteria": "Steady-state memory after 5 minutes bounded in benchmark.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-085",
+      "agent_id": "085",
+      "agent_name": "Startup Time Optimization",
+      "title": "Startup Time Optimization",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/main.ts"
+      ],
+      "acceptance_criteria": "First interactive cover under target on test connection.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-086",
+      "agent_id": "086",
+      "agent_name": "Mobile GPU Optimization",
+      "title": "Mobile GPU Optimization",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/quality.ts"
+      ],
+      "acceptance_criteria": "Mobile preset lowers DPR/shadow/vegetation.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-087",
+      "agent_id": "087",
+      "agent_name": "Opening Aerial Cinematic",
+      "title": "Opening Aerial Cinematic",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/ui/cover.ts",
+        "src/gameplay/flyover.ts"
+      ],
+      "acceptance_criteria": "Aerial view clearly reads Red Square/Kremlin at load.",
+      "test_results": "opening flyover underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-088",
+      "agent_id": "088",
+      "agent_name": "Landing and Bicycle Transition",
+      "title": "Landing and Bicycle Transition",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "src/gameplay/landing.ts"
+      ],
+      "acceptance_criteria": "Transition ends in valid bike pose with no camera jump.",
+      "test_results": "landing transition underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-089",
+      "agent_id": "089",
+      "agent_name": "Minimalist User Interface",
+      "title": "Minimalist User Interface",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "index.html",
+        "src/style.css",
+        "src/ui/hud.ts"
+      ],
+      "acceptance_criteria": "Clean usable UI with no sign-up or installation.",
+      "test_results": "HUD underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-090",
+      "agent_id": "090",
+      "agent_name": "Moscow Ambient Audio",
+      "title": "Moscow Ambient Audio",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/audio/audio.ts"
+      ],
+      "acceptance_criteria": "Audio starts only after gesture; mute works.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-091",
+      "agent_id": "091",
+      "agent_name": "Bicycle and Environmental Sound Effects",
+      "title": "Bicycle and Environmental Sound Effects",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/audio/audio.ts"
+      ],
+      "acceptance_criteria": "Sounds respond to speed; no assets required.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-092",
+      "agent_id": "092",
+      "agent_name": "Time of Day and Weather",
+      "title": "Time of Day and Weather",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "src/render/atmosphere.ts"
+      ],
+      "acceptance_criteria": "Warm afternoon default; presets documented and switchable.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-093",
+      "agent_id": "093",
+      "agent_name": "Autonomous Robot Cyclist",
+      "title": "Autonomous Robot Cyclist",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "tools/qa/robot-cyclist.mjs"
+      ],
+      "acceptance_criteria": "Robot exercises routes from seeded starts and records structured failures.",
+      "test_results": "robot harness underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-094",
+      "agent_id": "094",
+      "agent_name": "Automated Collision Testing",
+      "title": "Automated Collision Testing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tests/collision.test.mjs"
+      ],
+      "acceptance_criteria": "Collision tests cover inside/outside/slide cases.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-095",
+      "agent_id": "095",
+      "agent_name": "Geographic Accuracy Testing",
+      "title": "Geographic Accuracy Testing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/qa/geography-check.mjs"
+      ],
+      "acceptance_criteria": "Known places within 25 m of expected coordinates.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-096",
+      "agent_id": "096",
+      "agent_name": "Visual Regression Testing",
+      "title": "Visual Regression Testing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/qa/visual-check.mjs"
+      ],
+      "acceptance_criteria": "Screenshots stored for aerial, ride, map, mobile.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-097",
+      "agent_id": "097",
+      "agent_name": "Performance Benchmarking",
+      "title": "Performance Benchmarking",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "tools/qa/benchmark.mjs",
+        "BENCHMARKS.md"
+      ],
+      "acceptance_criteria": "Benchmark hardware/browser/conditions documented honestly.",
+      "test_results": "benchmark harness underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-098",
+      "agent_id": "098",
+      "agent_name": "Cross-Browser and Device Testing",
+      "title": "Cross-Browser and Device Testing",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "tools/qa/device-check.mjs"
+      ],
+      "acceptance_criteria": "Desktop and 390x844 mobile pass smoke.",
+      "test_results": "assigned; awaiting dependency",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-099",
+      "agent_id": "099",
+      "agent_name": "Deployment and Infrastructure",
+      "title": "Deployment and Infrastructure",
+      "status": "in_progress",
+      "dependencies": [],
+      "owned_files": [
+        "tools/deploy",
+        "README.md"
+      ],
+      "acceptance_criteria": "Live URL returns 200; deployment evidence recorded.",
+      "test_results": "deployment investigation underway",
+      "blockers": [],
+      "integration_status": "in_progress",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    },
+    {
+      "task_id": "BM-100",
+      "agent_id": "100",
+      "agent_name": "Final Independent Product Evaluation",
+      "title": "Final Independent Product Evaluation",
+      "status": "planned",
+      "dependencies": [],
+      "owned_files": [
+        "docs/FINAL_EVALUATION.md"
+      ],
+      "acceptance_criteria": "Findings and unmet items listed without euphemism.",
+      "test_results": "final audit pending",
+      "blockers": [],
+      "integration_status": "not_started",
+      "updated_at": "2026-12-22T11:31:31.887Z"
+    }
+  ]
+}

@@ -1,0 +1,1635 @@
+{
+  "project": "BIKE MOSCOW",
+  "version": 1,
+  "count": 100,
+  "note": "100 scoped accountability roles; runtime concurrency is bounded by the harness (max 8).",
+  "agents": [
+    {
+      "agent_id": "001",
+      "agent_number": 1,
+      "team": 1,
+      "team_code": "01",
+      "team_name": "Leadership and Architecture",
+      "name": "Chief Architect and Technical Director",
+      "slug": "chief-architect-and-technical-director",
+      "mission": "own system boundaries, coordinate conventions and release decisions",
+      "owned_files": [
+        "ARCHITECTURE.md",
+        "src/config.ts",
+        "src/types.ts"
+      ],
+      "deliverable": "Architecture review: every module has an owner and a typed interface",
+      "acceptance_criteria": "Architecture review: every module has an owner and a typed interface.",
+      "runtime": "lead"
+    },
+    {
+      "agent_id": "002",
+      "agent_number": 2,
+      "team": 1,
+      "team_code": "01",
+      "team_name": "Leadership and Architecture",
+      "name": "Agent Orchestration and Task Distribution",
+      "slug": "agent-orchestration-and-task-distribution",
+      "mission": "maintain the 100-role roster, dependency graph and assignment ledger",
+      "owned_files": [
+        "tools/agents/seed.mjs",
+        "agents/registry.json",
+        "TASKS.json"
+      ],
+      "deliverable": "Registry validates: 100 unique agents, 100 tasks, valid dependency ids",
+      "acceptance_criteria": "Registry validates: 100 unique agents, 100 tasks, valid dependency ids.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "003",
+      "agent_number": 3,
+      "team": 1,
+      "team_code": "01",
+      "team_name": "Leadership and Architecture",
+      "name": "Integration and Dependency Management",
+      "slug": "integration-and-dependency-management",
+      "mission": "keep the build reproducible and integrate changes from worker branches",
+      "owned_files": [
+        "package.json",
+        "vite.config.ts",
+        "scripts/verify.mjs"
+      ],
+      "deliverable": "Clean install, typecheck and production build succeed",
+      "acceptance_criteria": "Clean install, typecheck and production build succeed.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "004",
+      "agent_number": 4,
+      "team": 1,
+      "team_code": "01",
+      "team_name": "Leadership and Architecture",
+      "name": "Product Experience and Visual Direction",
+      "slug": "product-experience-and-visual-direction",
+      "mission": "define the Moscow art direction and interaction flow",
+      "owned_files": [
+        "docs/VISUAL_DIRECTION.md",
+        "src/render/palette.ts"
+      ],
+      "deliverable": "Design checklist passes: warm summer light, Cyrillic UI, unmistakable Moscow cues",
+      "acceptance_criteria": "Design checklist passes: warm summer light, Cyrillic UI, unmistakable Moscow cues.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "005",
+      "agent_number": 5,
+      "team": 1,
+      "team_code": "01",
+      "team_name": "Leadership and Architecture",
+      "name": "Quality Control and Acceptance",
+      "slug": "quality-control-and-acceptance",
+      "mission": "run acceptance gates and maintain defects",
+      "owned_files": [
+        "docs/ACCEPTANCE.md",
+        "KNOWN_ISSUES.md",
+        "tests/acceptance.mjs"
+      ],
+      "deliverable": "Every definition-of-done item is evidenced or flagged as not met",
+      "acceptance_criteria": "Every definition-of-done item is evidenced or flagged as not met.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "006",
+      "agent_number": 6,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "OpenStreetMap Data Pipeline",
+      "slug": "openstreetmap-data-pipeline",
+      "mission": "build the reproducible PBF-to-tile pipeline",
+      "owned_files": [
+        "tools/geo/build_world.py",
+        "data/processed/stats.json"
+      ],
+      "deliverable": "Pipeline runs from raw PBF and emits valid tile schema v1",
+      "acceptance_criteria": "Pipeline runs from raw PBF and emits valid tile schema v1.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "007",
+      "agent_number": 7,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Overture Maps Data Pipeline",
+      "slug": "overture-maps-data-pipeline",
+      "mission": "evaluate Overture releases for missing footprints/heights and document licensing",
+      "owned_files": [
+        "docs/data/OVERTURE.md"
+      ],
+      "deliverable": "Availability, coverage, license and a go/no-go decision documented",
+      "acceptance_criteria": "Availability, coverage, license and a go/no-go decision documented.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "008",
+      "agent_number": 8,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Moscow Open Data Integration",
+      "slug": "moscow-open-data-integration",
+      "mission": "evaluate data.mos.ru datasets for buildings, roads and public spaces",
+      "owned_files": [
+        "docs/data/MOSCOW_OPEN_DATA.md"
+      ],
+      "deliverable": "Dataset URLs, licenses, formats and coverage verified; no unlicensed ingestion",
+      "acceptance_criteria": "Dataset URLs, licenses, formats and coverage verified; no unlicensed ingestion.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "009",
+      "agent_number": 9,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Coordinate Systems and Geospatial Alignment",
+      "slug": "coordinate-systems-and-geospatial-alignmen",
+      "mission": "own local metric CRS and round-trip transforms",
+      "owned_files": [
+        "src/geo/coords.ts",
+        "tools/geo/crs.py"
+      ],
+      "deliverable": "Round trip error under 1 mm at 20 km; tile origin is deterministic",
+      "acceptance_criteria": "Round trip error under 1 mm at 20 km; tile origin is deterministic.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "010",
+      "agent_number": 10,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Building Footprint Processing",
+      "slug": "building-footprint-processing",
+      "mission": "clean, simplify, orient and filter building polygons",
+      "owned_files": [
+        "tools/geo/buildings.py",
+        "tools/geo/test_buildings.py"
+      ],
+      "deliverable": "Invalid rings dropped; minimum area applied; no self-intersections",
+      "acceptance_criteria": "Invalid rings dropped; minimum area applied; no self-intersections.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "011",
+      "agent_number": 11,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Building Height and Floor Estimation",
+      "slug": "building-height-and-floor-estimation",
+      "mission": "parse measured height/levels and document inferred defaults",
+      "owned_files": [
+        "tools/geo/heights.py",
+        "src/world/buildingHeights.ts"
+      ],
+      "deliverable": "Measured vs inferred share reported per tile; deterministic fallback",
+      "acceptance_criteria": "Measured vs inferred share reported per tile; deterministic fallback.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "012",
+      "agent_number": 12,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Road Network Extraction",
+      "slug": "road-network-extraction",
+      "mission": "extract highway classes, widths and connectivity",
+      "owned_files": [
+        "tools/geo/roads.py",
+        "src/world/roadTypes.ts"
+      ],
+      "deliverable": "All driveable and cycleable OSM highway classes mapped; counts reported",
+      "acceptance_criteria": "All driveable and cycleable OSM highway classes mapped; counts reported.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "013",
+      "agent_number": 13,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Pedestrian and Cycling Network",
+      "slug": "pedestrian-and-cycling-network",
+      "mission": "extract footways, cycleways, paths, steps and pedestrian areas",
+      "owned_files": [
+        "tools/geo/paths.py",
+        "src/gameplay/surfaces.ts"
+      ],
+      "deliverable": "Pedestrian/cycle classes present in tiles; bridges flagged",
+      "acceptance_criteria": "Pedestrian/cycle classes present in tiles; bridges flagged.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "014",
+      "agent_number": 14,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Terrain and Elevation",
+      "slug": "terrain-and-elevation",
+      "mission": "sample SRTM into a sea-level height field and expose terrain sampler",
+      "owned_files": [
+        "tools/geo/terrain.py",
+        "src/world/terrain.ts"
+      ],
+      "deliverable": "Height sampler bilinear; provenance and no-data handling documented",
+      "acceptance_criteria": "Height sampler bilinear; provenance and no-data handling documented.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "015",
+      "agent_number": 15,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Rivers and Water Geometry",
+      "slug": "rivers-and-water-geometry",
+      "mission": "extract multipolygon water and waterways including Moscow River",
+      "owned_files": [
+        "tools/geo/water.py"
+      ],
+      "deliverable": "Water rings closed and clipped to tiles; river/canal coverage verified",
+      "acceptance_criteria": "Water rings closed and clipped to tiles; river/canal coverage verified.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "016",
+      "agent_number": 16,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Geographic Tile Generation",
+      "slug": "geographic-tile-generation",
+      "mission": "partition features into 1024 m streaming tiles without seams",
+      "owned_files": [
+        "tools/geo/tiles.py"
+      ],
+      "deliverable": "Every non-empty tile validates; feature count variance acceptable",
+      "acceptance_criteria": "Every non-empty tile validates; feature count variance acceptable.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "017",
+      "agent_number": 17,
+      "team": 2,
+      "team_code": "02",
+      "team_name": "Geographic Data",
+      "name": "Data Validation and Deduplication",
+      "slug": "data-validation-and-deduplication",
+      "mission": "validate schema, rings, coordinate ranges and duplicate features",
+      "owned_files": [
+        "tools/geo/validate_world.py",
+        "data/processed/validation.json"
+      ],
+      "deliverable": "Zero schema errors; known dedupe limitations documented",
+      "acceptance_criteria": "Zero schema errors; known dedupe limitations documented.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "018",
+      "agent_number": 18,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Procedural Building Engine",
+      "slug": "procedural-building-engine",
+      "mission": "turn raw footprints/heights into merged extruded geometry",
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "deliverable": "Extrusions watertight; roofs triangulated; deterministic",
+      "acceptance_criteria": "Extrusions watertight; roofs triangulated; deterministic.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "019",
+      "agent_number": 19,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Soviet Khrushchyovka Buildings",
+      "slug": "soviet-khrushchyovka-buildings",
+      "mission": "classify and render 5-storey panel housing rows",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Panel style has low-rise facade, district context and roof parapet",
+      "acceptance_criteria": "Panel style has low-rise facade, district context and roof parapet.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "020",
+      "agent_number": 20,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Soviet Brezhnevka Buildings",
+      "slug": "soviet-brezhnevka-buildings",
+      "mission": "classify and render 9-16-storey panel housing",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Tall panel style distinct from Khrushchyovka",
+      "acceptance_criteria": "Tall panel style distinct from Khrushchyovka.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "021",
+      "agent_number": 21,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Stalinist Architecture",
+      "slug": "stalinist-architecture",
+      "mission": "render monumental stone buildings with heavy cornices",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Stalin style applied near Garden Ring and major avenues",
+      "acceptance_criteria": "Stalin style applied near Garden Ring and major avenues.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "022",
+      "agent_number": 22,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Pre-Revolutionary Moscow Architecture",
+      "slug": "pre-revolutionary-moscow-architecture",
+      "mission": "render warm stucco historic facades",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Historic style applied to central core",
+      "acceptance_criteria": "Historic style applied to central core.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "023",
+      "agent_number": 23,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Modern Residential Complexes",
+      "slug": "modern-residential-complexes",
+      "mission": "render contemporary residential blocks",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Modern palette and tower/plate massing in outer districts",
+      "acceptance_criteria": "Modern palette and tower/plate massing in outer districts.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "024",
+      "agent_number": 24,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Moscow City Skyscrapers",
+      "slug": "moscow-city-skyscrapers",
+      "mission": "build model of the glass towers cluster",
+      "owned_files": [
+        "src/world/landmarks/moscowCity.ts"
+      ],
+      "deliverable": "Cluster reads as Moscow City from the air and at street level",
+      "acceptance_criteria": "Cluster reads as Moscow City from the air and at street level.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "025",
+      "agent_number": 25,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Industrial Buildings",
+      "slug": "industrial-buildings",
+      "mission": "render low industrial, warehouse and utility polygons",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Industrial style has brick/concrete tones and sparse windows",
+      "acceptance_criteria": "Industrial style has brick/concrete tones and sparse windows.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "026",
+      "agent_number": 26,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Commercial and Office Buildings",
+      "slug": "commercial-and-office-buildings",
+      "mission": "render offices, malls and mixed-use blocks",
+      "owned_files": [
+        "src/world/styles.ts"
+      ],
+      "deliverable": "Commercial styles and roof signage band applied",
+      "acceptance_criteria": "Commercial styles and roof signage band applied.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "027",
+      "agent_number": 27,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Churches and Religious Architecture",
+      "slug": "churches-and-religious-architecture",
+      "mission": "render Orthodox church massing and onion domes",
+      "owned_files": [
+        "src/world/landmarks/church.ts"
+      ],
+      "deliverable": "Gold onion dome silhouette; cross visible against sky",
+      "acceptance_criteria": "Gold onion dome silhouette; cross visible against sky.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "028",
+      "agent_number": 28,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Building Facades and Materials",
+      "slug": "building-facades-and-materials",
+      "mission": "own shared facade textures and tint system",
+      "owned_files": [
+        "src/render/facadeMaterials.ts"
+      ],
+      "deliverable": "Atlas textures repeat without seams; no per-frame allocations",
+      "acceptance_criteria": "Atlas textures repeat without seams; no per-frame allocations.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "029",
+      "agent_number": 29,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Windows and Balconies",
+      "slug": "windows-and-balconies",
+      "mission": "add window grids and balcony-like relief to residential facades",
+      "owned_files": [
+        "src/render/facadeMaterials.ts"
+      ],
+      "deliverable": "Window pattern repeats; residential styles distinguish balconies",
+      "acceptance_criteria": "Window pattern repeats; residential styles distinguish balconies.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "030",
+      "agent_number": 30,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Roofs and Rooftop Structures",
+      "slug": "roofs-and-rooftop-structures",
+      "mission": "render parapets and deterministic rooftop boxes",
+      "owned_files": [
+        "src/world/roofs.ts"
+      ],
+      "deliverable": "Rooftop units sparse, deterministically seeded, never floating",
+      "acceptance_criteria": "Rooftop units sparse, deterministically seeded, never floating.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "031",
+      "agent_number": 31,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Ground-Floor Shops and Entrances",
+      "slug": "ground-floor-shops-and-entrances",
+      "mission": "add lit ground-floor shop bands and entrances",
+      "owned_files": [
+        "src/world/groundFloor.ts"
+      ],
+      "deliverable": "Central building bases show shop bands and doors",
+      "acceptance_criteria": "Central building bases show shop bands and doors.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "032",
+      "agent_number": 32,
+      "team": 3,
+      "team_code": "03",
+      "team_name": "Buildings and Architecture",
+      "name": "Courtyards and Residential Spaces",
+      "slug": "courtyards-and-residential-spaces",
+      "mission": "fill block interiors with greenery and yard furniture",
+      "owned_files": [
+        "src/world/courtyards.ts"
+      ],
+      "deliverable": "Selected residential tiles contain courtyard trees and benches",
+      "acceptance_criteria": "Selected residential tiles contain courtyard trees and benches.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "033",
+      "agent_number": 33,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Moscow Kremlin Exterior and Red Square",
+      "slug": "moscow-kremlin-exterior-and-red-square",
+      "mission": "build Kremlin walls and tower silhouettes",
+      "owned_files": [
+        "src/world/landmarks/kremlin.ts"
+      ],
+      "deliverable": "Red brick walls, Spasskaya clock tower and crenellations recognizable",
+      "acceptance_criteria": "Red brick walls, Spasskaya clock tower and crenellations recognizable.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "034",
+      "agent_number": 34,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Saint Basil's Cathedral",
+      "slug": "saint-basil-s-cathedral",
+      "mission": "build original multi-dome landmark model",
+      "owned_files": [
+        "src/world/landmarks/saintBasil.ts"
+      ],
+      "deliverable": "Patterned onion domes and tent tower visible from aerial start",
+      "acceptance_criteria": "Patterned onion domes and tent tower visible from aerial start.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "035",
+      "agent_number": 35,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "GUM and Historical Museum",
+      "slug": "gum-and-historical-museum",
+      "mission": "build both Red Square landmark facades",
+      "owned_files": [
+        "src/world/landmarks/gum.ts"
+      ],
+      "deliverable": "Long GUM arcade and red-brick museum facade present",
+      "acceptance_criteria": "Long GUM arcade and red-brick museum facade present.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "036",
+      "agent_number": 36,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Cathedral of Christ the Saviour",
+      "slug": "cathedral-of-christ-the-saviour",
+      "mission": "build white cathedral with gold dome",
+      "owned_files": [
+        "src/world/landmarks/christSaviour.ts"
+      ],
+      "deliverable": "White massing, four gold domes and tall central silhouettes",
+      "acceptance_criteria": "White massing, four gold domes and tall central silhouettes.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "037",
+      "agent_number": 37,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Moscow State University",
+      "slug": "moscow-state-university",
+      "mission": "build main MSU tower",
+      "owned_files": [
+        "src/world/landmarks/msu.ts"
+      ],
+      "deliverable": "Stalinist tiered main building with spire on Vorobyovy Gory",
+      "acceptance_criteria": "Stalinist tiered main building with spire on Vorobyovy Gory.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "038",
+      "agent_number": 38,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Moscow City Business District",
+      "slug": "moscow-city-business-district",
+      "mission": "own landmark placement and city cluster composition",
+      "owned_files": [
+        "src/data/landmarks.ts"
+      ],
+      "deliverable": "All principal City towers placed at real coordinates",
+      "acceptance_criteria": "All principal City towers placed at real coordinates.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "039",
+      "agent_number": 39,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Bolshoi Theatre and Theatre Square",
+      "slug": "bolshoi-theatre-and-theatre-square",
+      "mission": "build neoclassical Bolshoi model",
+      "owned_files": [
+        "src/world/landmarks/bolshoi.ts"
+      ],
+      "deliverable": "Portico columns, pediment and Apollo quadriga silhouette",
+      "acceptance_criteria": "Portico columns, pediment and Apollo quadriga silhouette.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "040",
+      "agent_number": 40,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "VDNKh",
+      "slug": "vdnkh",
+      "mission": "build main entrance arch and pavilion forecourt",
+      "owned_files": [
+        "src/world/landmarks/vdnkh.ts"
+      ],
+      "deliverable": "Triumphal arch and central pavilion recognizable",
+      "acceptance_criteria": "Triumphal arch and central pavilion recognizable.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "041",
+      "agent_number": 41,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Ostankino Tower",
+      "slug": "ostankino-tower",
+      "mission": "build slender TV tower with observation deck",
+      "owned_files": [
+        "src/world/landmarks/ostankino.ts"
+      ],
+      "deliverable": "Tower silhouette over 500 m high with observation deck",
+      "acceptance_criteria": "Tower silhouette over 500 m high with observation deck.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "042",
+      "agent_number": 42,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Seven Sisters Skyscrapers",
+      "slug": "seven-sisters-skyscrapers",
+      "mission": "build the seven Stalinist high-rises",
+      "owned_files": [
+        "src/world/landmarks/sevenSisters.ts"
+      ],
+      "deliverable": "Seven distinct tiered spire buildings placed at real sites",
+      "acceptance_criteria": "Seven distinct tiered spire buildings placed at real sites.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "043",
+      "agent_number": 43,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Luzhniki Stadium",
+      "slug": "luzhniki-stadium",
+      "mission": "build large bowl stadium with roof rim",
+      "owned_files": [
+        "src/world/landmarks/luzhniki.ts"
+      ],
+      "deliverable": "Oval arena with stadium floodlight rim distinguishable from air",
+      "acceptance_criteria": "Oval arena with stadium floodlight rim distinguishable from air.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "044",
+      "agent_number": 44,
+      "team": 4,
+      "team_code": "04",
+      "team_name": "Moscow Landmarks",
+      "name": "Major Bridges and Architectural Monuments",
+      "slug": "major-bridges-and-architectural-monuments",
+      "mission": "add landmark bridge masonry and typology",
+      "owned_files": [
+        "src/world/landmarks/bridges.ts"
+      ],
+      "deliverable": "Moskvoretsky and embankment bridge spans sit on the river correctly",
+      "acceptance_criteria": "Moskvoretsky and embankment bridge spans sit on the river correctly.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "045",
+      "agent_number": 45,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Road Geometry and Asphalt",
+      "slug": "road-geometry-and-asphalt",
+      "mission": "generate road ribbon geometry",
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "deliverable": "Roads have smooth miter joins, endpoint caps and per-class colors",
+      "acceptance_criteria": "Roads have smooth miter joins, endpoint caps and per-class colors.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "046",
+      "agent_number": 46,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Sidewalks and Curbs",
+      "slug": "sidewalks-and-curbs",
+      "mission": "add sidewalk ribbons and curb edges",
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "deliverable": "Major roads show raised/sidewalk contrast, no z-fighting",
+      "acceptance_criteria": "Major roads show raised/sidewalk contrast, no z-fighting.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "047",
+      "agent_number": 47,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Road Markings and Crosswalks",
+      "slug": "road-markings-and-crosswalks",
+      "mission": "add lane dashes and zebra crossings",
+      "owned_files": [
+        "src/world/roadMarkings.ts"
+      ],
+      "deliverable": "Lane dashes on primary roads; crosswalk geometry at nodes",
+      "acceptance_criteria": "Lane dashes on primary roads; crosswalk geometry at nodes.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "048",
+      "agent_number": 48,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Russian Traffic Signs",
+      "slug": "russian-traffic-signs",
+      "mission": "render original Russian sign atlas",
+      "owned_files": [
+        "src/world/streetFurniture.ts",
+        "public/textures/signs.svg"
+      ],
+      "deliverable": "Yield/pedestrian/priority signs use Russian forms, no copyrighted art",
+      "acceptance_criteria": "Yield/pedestrian/priority signs use Russian forms, no copyrighted art.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "049",
+      "agent_number": 49,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Traffic Lights",
+      "slug": "traffic-lights",
+      "mission": "place traffic lights at major intersections",
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "deliverable": "Signal heads appear at selected major junctions",
+      "acceptance_criteria": "Signal heads appear at selected major junctions.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "050",
+      "agent_number": 50,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Moscow Street Lamps",
+      "slug": "moscow-street-lamps",
+      "mission": "render warm street lamps along embankments and boulevards",
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "deliverable": "Double-arm lamps on selected avenues; instanced",
+      "acceptance_criteria": "Double-arm lamps on selected avenues; instanced.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "051",
+      "agent_number": 51,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Bus Stops and Public Transport Infrastructure",
+      "slug": "bus-stops-and-public-transport-infrastruct",
+      "mission": "add bus stop shelters and tram stops",
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "deliverable": "Selected stops visually distinct and placed on roadside",
+      "acceptance_criteria": "Selected stops visually distinct and placed on roadside.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "052",
+      "agent_number": 52,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Moscow Metro Entrances",
+      "slug": "moscow-metro-entrances",
+      "mission": "mark metro entrances and add station beacons",
+      "owned_files": [
+        "src/data/landmarks.ts",
+        "src/world/metroMarkers.ts"
+      ],
+      "deliverable": "Red M marker and station names visible in central area",
+      "acceptance_criteria": "Red M marker and station names visible in central area.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "053",
+      "agent_number": 53,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Benches, Bins and Street Furniture",
+      "slug": "benches-bins-and-street-furniture",
+      "mission": "add benches and bins to parks",
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "deliverable": "Instanced benches/bins along central park paths",
+      "acceptance_criteria": "Instanced benches/bins along central park paths.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "054",
+      "agent_number": 54,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Fences, Bollards and Barriers",
+      "slug": "fences-bollards-and-barriers",
+      "mission": "add embankment railings and park bollards",
+      "owned_files": [
+        "src/world/streetFurniture.ts"
+      ],
+      "deliverable": "Embankment railing present along Moscow River",
+      "acceptance_criteria": "Embankment railing present along Moscow River.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "055",
+      "agent_number": 55,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Cyrillic Street Names and Address Plates",
+      "slug": "cyrillic-street-names-and-address-plates",
+      "mission": "generate original Cyrillic street/address label sprites",
+      "owned_files": [
+        "src/world/streetLabels.ts",
+        "public/fonts"
+      ],
+      "deliverable": "Street names remain Cyrillic and legible up close",
+      "acceptance_criteria": "Street names remain Cyrillic and legible up close.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "056",
+      "agent_number": 56,
+      "team": 5,
+      "team_code": "05",
+      "team_name": "Streets and Urban Environment",
+      "name": "Bicycle Infrastructure and Rental Stations",
+      "slug": "bicycle-infrastructure-and-rental-stations",
+      "mission": "mark cycle lanes and rental stations",
+      "owned_files": [
+        "src/world/bikeInfra.ts"
+      ],
+      "deliverable": "Cycle lanes highlighted; rental station markers placed centrally",
+      "acceptance_criteria": "Cycle lanes highlighted; rental station markers placed centrally.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "057",
+      "agent_number": 57,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Tree Placement and Distribution",
+      "slug": "tree-placement-and-distribution",
+      "mission": "place deterministic trees inside real parks",
+      "owned_files": [
+        "src/world/trees.ts"
+      ],
+      "deliverable": "Trees do not enter waterways or building footprints",
+      "acceptance_criteria": "Trees do not enter waterways or building footprints.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "058",
+      "agent_number": 58,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Procedural Tree Species",
+      "slug": "procedural-tree-species",
+      "mission": "create low-poly birch, linden, poplar and maple materials",
+      "owned_files": [
+        "src/world/trees.ts"
+      ],
+      "deliverable": "At least four distinct tree silhouettes with vertex colors",
+      "acceptance_criteria": "At least four distinct tree silhouettes with vertex colors.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "059",
+      "agent_number": 59,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Grass, Bushes and Vegetation",
+      "slug": "grass-bushes-and-vegetation",
+      "mission": "layer grass polygons and bushes",
+      "owned_files": [
+        "src/world/greenery.ts"
+      ],
+      "deliverable": "Green polygons follow real OSM land cover and sit above terrain",
+      "acceptance_criteria": "Green polygons follow real OSM land cover and sit above terrain.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "060",
+      "agent_number": 60,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Gorky Park and Muzeon",
+      "slug": "gorky-park-and-muzeon",
+      "mission": "style and furnish Gorky Park/Muzeon",
+      "owned_files": [
+        "src/world/parks.ts"
+      ],
+      "deliverable": "Park trees, paths and river edge read clearly at Gorky Park",
+      "acceptance_criteria": "Park trees, paths and river edge read clearly at Gorky Park.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "061",
+      "agent_number": 61,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Zaryadye Park",
+      "slug": "zaryadye-park",
+      "mission": "model Zaryadye park landscape",
+      "owned_files": [
+        "src/world/parks.ts"
+      ],
+      "deliverable": "Green wedge, paths and floating bridge placed near Kremlin",
+      "acceptance_criteria": "Green wedge, paths and floating bridge placed near Kremlin.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "062",
+      "agent_number": 62,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Sokolniki and Forest Parks",
+      "slug": "sokolniki-and-forest-parks",
+      "mission": "add dense tree cover to large parks",
+      "owned_files": [
+        "src/world/trees.ts"
+      ],
+      "deliverable": "Tree density scales with forest tags; no catastrophic draw count",
+      "acceptance_criteria": "Tree density scales with forest tags; no catastrophic draw count.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "063",
+      "agent_number": 63,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Moscow River Water Rendering",
+      "slug": "moscow-river-water-rendering",
+      "mission": "shader for river reflections, ripples and color",
+      "owned_files": [
+        "src/render/waterMaterial.ts"
+      ],
+      "deliverable": "Animated Fresnel water reads as river in summer light",
+      "acceptance_criteria": "Animated Fresnel water reads as river in summer light.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "064",
+      "agent_number": 64,
+      "team": 6,
+      "team_code": "06",
+      "team_name": "Nature and Environment",
+      "name": "Sky, Clouds and Atmospheric Perspective",
+      "slug": "sky-clouds-and-atmospheric-perspective",
+      "mission": "procedural summer sky, clouds, fog and sun",
+      "owned_files": [
+        "src/render/sky.ts"
+      ],
+      "deliverable": "Warm afternoon gradient, cloud wisps, believable horizon haze",
+      "acceptance_criteria": "Warm afternoon gradient, cloud wisps, believable horizon haze.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "065",
+      "agent_number": 65,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Bicycle Physics",
+      "slug": "bicycle-physics",
+      "mission": "own acceleration, drag, steering, lean and slope model",
+      "owned_files": [
+        "src/gameplay/player.ts"
+      ],
+      "deliverable": "Ride feels responsive: brake, coast, sprint; dt clamped",
+      "acceptance_criteria": "Ride feels responsive: brake, coast, sprint; dt clamped.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "066",
+      "agent_number": 66,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Bicycle Model and Animations",
+      "slug": "bicycle-model-and-animations",
+      "mission": "build original bicycle and rider model",
+      "owned_files": [
+        "src/world/bikeModel.ts"
+      ],
+      "deliverable": "Wheels spin, steering turns, visible third-person bicycle",
+      "acceptance_criteria": "Wheels spin, steering turns, visible third-person bicycle.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "067",
+      "agent_number": 67,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "First-Person Camera",
+      "slug": "first-person-camera",
+      "mission": "own eye-height camera and handlebar framing",
+      "owned_files": [
+        "src/gameplay/camera.ts"
+      ],
+      "deliverable": "Camera at 1",
+      "acceptance_criteria": "Camera at 1.65 m above ground; no clipping through facade.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "068",
+      "agent_number": 68,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Collision Detection",
+      "slug": "collision-detection",
+      "mission": "own spatial index and circle-vs-building collision",
+      "owned_files": [
+        "src/gameplay/collision.ts"
+      ],
+      "deliverable": "Bike never enters a building; slide response tested",
+      "acceptance_criteria": "Bike never enters a building; slide response tested.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "069",
+      "agent_number": 69,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Keyboard and Mouse Controls",
+      "slug": "keyboard-and-mouse-controls",
+      "mission": "bind WASD/arrows, mouse look, Shift, Space, F, M, R, Esc",
+      "owned_files": [
+        "src/gameplay/input.ts"
+      ],
+      "deliverable": "All specified controls work and pointer lock releases cleanly",
+      "acceptance_criteria": "All specified controls work and pointer lock releases cleanly.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "070",
+      "agent_number": 70,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Mobile and Touch Controls",
+      "slug": "mobile-and-touch-controls",
+      "mission": "add virtual joystick, brake and look area",
+      "owned_files": [
+        "src/ui/touch.ts"
+      ],
+      "deliverable": "Touch can ride and look on a phone viewport",
+      "acceptance_criteria": "Touch can ride and look on a phone viewport.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "071",
+      "agent_number": 71,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Vehicle Traffic Simulation",
+      "slug": "vehicle-traffic-simulation",
+      "mission": "animate modest deterministic traffic on primary roads",
+      "owned_files": [
+        "src/world/traffic.ts"
+      ],
+      "deliverable": "Traffic moves at plausible speed and does not block collisions",
+      "acceptance_criteria": "Traffic moves at plausible speed and does not block collisions.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "072",
+      "agent_number": 72,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Pedestrian Simulation",
+      "slug": "pedestrian-simulation",
+      "mission": "animate low-poly pedestrians on central sidewalks",
+      "owned_files": [
+        "src/world/pedestrians.ts"
+      ],
+      "deliverable": "Pedestrians loop near squares, deterministic, capped",
+      "acceptance_criteria": "Pedestrians loop near squares, deterministic, capped.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "073",
+      "agent_number": 73,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Route Navigation and Minimap",
+      "slug": "route-navigation-and-minimap",
+      "mission": "draw local minimap with roads, water and rider arrow",
+      "owned_files": [
+        "src/ui/minimap.ts"
+      ],
+      "deliverable": "M toggles map; player and heading shown accurately",
+      "acceptance_criteria": "M toggles map; player and heading shown accurately.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "074",
+      "agent_number": 74,
+      "team": 7,
+      "team_code": "07",
+      "team_name": "Gameplay and Simulation",
+      "name": "Location Search and Teleportation",
+      "slug": "location-search-and-teleportation",
+      "mission": "search index + fly-to location selection",
+      "owned_files": [
+        "src/ui/search.ts",
+        "src/data/places.ts"
+      ],
+      "deliverable": "Search by Russian/English name lands at valid coordinate",
+      "acceptance_criteria": "Search by Russian/English name lands at valid coordinate.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "075",
+      "agent_number": 75,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Core Rendering Engine",
+      "slug": "core-rendering-engine",
+      "mission": "own renderer setup, resize and frame loop",
+      "owned_files": [
+        "src/main.ts",
+        "src/render/engine.ts"
+      ],
+      "deliverable": "Renderer starts WebGL2, handles resize/visibility",
+      "acceptance_criteria": "Renderer starts WebGL2, handles resize/visibility.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "076",
+      "agent_number": 76,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "World Streaming",
+      "slug": "world-streaming",
+      "mission": "load tiles around player with cancellation and LRU",
+      "owned_files": [
+        "src/world/streaming.ts"
+      ],
+      "deliverable": "No all-city load; far tiles disposed; seams closed",
+      "acceptance_criteria": "No all-city load; far tiles disposed; seams closed.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "077",
+      "agent_number": 77,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Level of Detail System",
+      "slug": "level-of-detail-system",
+      "mission": "distance-based detail and reduced distant decoration",
+      "owned_files": [
+        "src/world/lod.ts"
+      ],
+      "deliverable": "Near tiles full geometry, far tiles reduce decorative instances",
+      "acceptance_criteria": "Near tiles full geometry, far tiles reduce decorative instances.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "078",
+      "agent_number": 78,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "GPU Instancing",
+      "slug": "gpu-instancing",
+      "mission": "instance trees, lamps and repeated furniture",
+      "owned_files": [
+        "src/world/instancing.ts"
+      ],
+      "deliverable": "Repeated props use InstancedMesh; instance counts reported",
+      "acceptance_criteria": "Repeated props use InstancedMesh; instance counts reported.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "079",
+      "agent_number": 79,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Geometry Optimization",
+      "slug": "geometry-optimization",
+      "mission": "merge tile geometry and quantize attributes",
+      "owned_files": [
+        "src/world/tileGeometry.ts"
+      ],
+      "deliverable": "One merged mesh per material family; draw calls bounded",
+      "acceptance_criteria": "One merged mesh per material family; draw calls bounded.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "080",
+      "agent_number": 80,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Texture Compression and Atlases",
+      "slug": "texture-compression-and-atlases",
+      "mission": "use compact generated facades and atlases",
+      "owned_files": [
+        "src/render/facadeMaterials.ts"
+      ],
+      "deliverable": "No oversized textures; texture bytes budget respected",
+      "acceptance_criteria": "No oversized textures; texture bytes budget respected.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "081",
+      "agent_number": 81,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Web Workers and Background Processing",
+      "slug": "web-workers-and-background-processing",
+      "mission": "move optional tile hydration off main thread",
+      "owned_files": [
+        "src/workers/tile.worker.ts"
+      ],
+      "deliverable": "Worker path optional and falls back safely",
+      "acceptance_criteria": "Worker path optional and falls back safely.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "082",
+      "agent_number": 82,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Occlusion and Frustum Culling",
+      "slug": "occlusion-and-frustum-culling",
+      "mission": "enable culling and bounds tuning",
+      "owned_files": [
+        "src/world/streaming.ts"
+      ],
+      "deliverable": "Frustum culling active; far group visibility toggled",
+      "acceptance_criteria": "Frustum culling active; far group visibility toggled.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "083",
+      "agent_number": 83,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Lighting and Shadows",
+      "slug": "lighting-and-shadows",
+      "mission": "sun, hemisphere and shadow budget",
+      "owned_files": [
+        "src/render/lighting.ts"
+      ],
+      "deliverable": "Shadows follow player; low quality can disable them",
+      "acceptance_criteria": "Shadows follow player; low quality can disable them.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "084",
+      "agent_number": 84,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Memory Management",
+      "slug": "memory-management",
+      "mission": "dispose geometries/materials and cap cache",
+      "owned_files": [
+        "src/world/streaming.ts"
+      ],
+      "deliverable": "Steady-state memory after 5 minutes bounded in benchmark",
+      "acceptance_criteria": "Steady-state memory after 5 minutes bounded in benchmark.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "085",
+      "agent_number": 85,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Startup Time Optimization",
+      "slug": "startup-time-optimization",
+      "mission": "ship small entry bundle, lazy load geodata",
+      "owned_files": [
+        "src/main.ts"
+      ],
+      "deliverable": "First interactive cover under target on test connection",
+      "acceptance_criteria": "First interactive cover under target on test connection.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "086",
+      "agent_number": 86,
+      "team": 8,
+      "team_code": "08",
+      "team_name": "Rendering and Performance",
+      "name": "Mobile GPU Optimization",
+      "slug": "mobile-gpu-optimization",
+      "mission": "dynamic pixel ratio and reduced quality preset",
+      "owned_files": [
+        "src/render/quality.ts"
+      ],
+      "deliverable": "Mobile preset lowers DPR/shadow/vegetation",
+      "acceptance_criteria": "Mobile preset lowers DPR/shadow/vegetation.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "087",
+      "agent_number": 87,
+      "team": 9,
+      "team_code": "09",
+      "team_name": "Experience and Audio",
+      "name": "Opening Aerial Cinematic",
+      "slug": "opening-aerial-cinematic",
+      "mission": "choreograph flyover around Kremlin and Moscow River",
+      "owned_files": [
+        "src/ui/cover.ts",
+        "src/gameplay/flyover.ts"
+      ],
+      "deliverable": "Aerial view clearly reads Red Square/Kremlin at load",
+      "acceptance_criteria": "Aerial view clearly reads Red Square/Kremlin at load.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "088",
+      "agent_number": 88,
+      "team": 9,
+      "team_code": "09",
+      "team_name": "Experience and Audio",
+      "name": "Landing and Bicycle Transition",
+      "slug": "landing-and-bicycle-transition",
+      "mission": "smoothly land camera into bike mode",
+      "owned_files": [
+        "src/gameplay/landing.ts"
+      ],
+      "deliverable": "Transition ends in valid bike pose with no camera jump",
+      "acceptance_criteria": "Transition ends in valid bike pose with no camera jump.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "089",
+      "agent_number": 89,
+      "team": 9,
+      "team_code": "09",
+      "team_name": "Experience and Audio",
+      "name": "Minimalist User Interface",
+      "slug": "minimalist-user-interface",
+      "mission": "own title card, HUD and hint chips",
+      "owned_files": [
+        "index.html",
+        "src/style.css",
+        "src/ui/hud.ts"
+      ],
+      "deliverable": "Clean usable UI with no sign-up or installation",
+      "acceptance_criteria": "Clean usable UI with no sign-up or installation.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "090",
+      "agent_number": 90,
+      "team": 9,
+      "team_code": "09",
+      "team_name": "Experience and Audio",
+      "name": "Moscow Ambient Audio",
+      "slug": "moscow-ambient-audio",
+      "mission": "procedural city ambience and birds",
+      "owned_files": [
+        "src/audio/audio.ts"
+      ],
+      "deliverable": "Audio starts only after gesture; mute works",
+      "acceptance_criteria": "Audio starts only after gesture; mute works.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "091",
+      "agent_number": 91,
+      "team": 9,
+      "team_code": "09",
+      "team_name": "Experience and Audio",
+      "name": "Bicycle and Environmental Sound Effects",
+      "slug": "bicycle-and-environmental-sound-effects",
+      "mission": "freewheel ticks, wind and bell sounds",
+      "owned_files": [
+        "src/audio/audio.ts"
+      ],
+      "deliverable": "Sounds respond to speed; no assets required",
+      "acceptance_criteria": "Sounds respond to speed; no assets required.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "092",
+      "agent_number": 92,
+      "team": 9,
+      "team_code": "09",
+      "team_name": "Experience and Audio",
+      "name": "Time of Day and Weather",
+      "slug": "time-of-day-and-weather",
+      "mission": "day/golden hour/night presets",
+      "owned_files": [
+        "src/render/atmosphere.ts"
+      ],
+      "deliverable": "Warm afternoon default; presets documented and switchable",
+      "acceptance_criteria": "Warm afternoon default; presets documented and switchable.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "093",
+      "agent_number": 93,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Autonomous Robot Cyclist",
+      "slug": "autonomous-robot-cyclist",
+      "mission": "headless robot rides routes and reports failures",
+      "owned_files": [
+        "tools/qa/robot-cyclist.mjs"
+      ],
+      "deliverable": "Robot exercises routes from seeded starts and records structured failures",
+      "acceptance_criteria": "Robot exercises routes from seeded starts and records structured failures.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "094",
+      "agent_number": 94,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Automated Collision Testing",
+      "slug": "automated-collision-testing",
+      "mission": "test collision index against building polygons",
+      "owned_files": [
+        "tests/collision.test.mjs"
+      ],
+      "deliverable": "Collision tests cover inside/outside/slide cases",
+      "acceptance_criteria": "Collision tests cover inside/outside/slide cases.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "095",
+      "agent_number": 95,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Geographic Accuracy Testing",
+      "slug": "geographic-accuracy-testing",
+      "mission": "check known landmark coordinates and tile bounds",
+      "owned_files": [
+        "tools/qa/geography-check.mjs"
+      ],
+      "deliverable": "Known places within 25 m of expected coordinates",
+      "acceptance_criteria": "Known places within 25 m of expected coordinates.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "096",
+      "agent_number": 96,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Visual Regression Testing",
+      "slug": "visual-regression-testing",
+      "mission": "screenshot baseline and pixel-diff gate",
+      "owned_files": [
+        "tools/qa/visual-check.mjs"
+      ],
+      "deliverable": "Screenshots stored for aerial, ride, map, mobile",
+      "acceptance_criteria": "Screenshots stored for aerial, ride, map, mobile.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "097",
+      "agent_number": 97,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Performance Benchmarking",
+      "slug": "performance-benchmarking",
+      "mission": "measure FPS, load, memory, draw calls",
+      "owned_files": [
+        "tools/qa/benchmark.mjs",
+        "BENCHMARKS.md"
+      ],
+      "deliverable": "Benchmark hardware/browser/conditions documented honestly",
+      "acceptance_criteria": "Benchmark hardware/browser/conditions documented honestly.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "098",
+      "agent_number": 98,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Cross-Browser and Device Testing",
+      "slug": "cross-browser-and-device-testing",
+      "mission": "test Chromium plus mobile viewport",
+      "owned_files": [
+        "tools/qa/device-check.mjs"
+      ],
+      "deliverable": "Desktop and 390x844 mobile pass smoke",
+      "acceptance_criteria": "Desktop and 390x844 mobile pass smoke.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "099",
+      "agent_number": 99,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Deployment and Infrastructure",
+      "slug": "deployment-and-infrastructure",
+      "mission": "publish production build and verify URL",
+      "owned_files": [
+        "tools/deploy",
+        "README.md"
+      ],
+      "deliverable": "Live URL returns 200; deployment evidence recorded",
+      "acceptance_criteria": "Live URL returns 200; deployment evidence recorded.",
+      "runtime": "roster"
+    },
+    {
+      "agent_id": "100",
+      "agent_number": 100,
+      "team": 10,
+      "team_code": "10",
+      "team_name": "Autonomous Testing and Release",
+      "name": "Final Independent Product Evaluation",
+      "slug": "final-independent-product-evaluation",
+      "mission": "audit delivered experience against brief",
+      "owned_files": [
+        "docs/FINAL_EVALUATION.md"
+      ],
+      "deliverable": "Findings and unmet items listed without euphemism",
+      "acceptance_criteria": "Findings and unmet items listed without euphemism.",
+      "runtime": "roster"
+    }
+  ]
+}

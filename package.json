@@ -1,0 +1,25 @@
+{
+  "name": "bike-moscow",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "BIKE MOSCOW — an original browser 3D Moscow cycling experience",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "geo:build": ".venv/bin/python tools/geo/build_world.py --pbf data/raw/Moscow.osm.pbf --dem data/raw/N55E037.hgt.gz --out public/world --report data/processed/stats.json",
+    "agents:seed": "node tools/agents/seed.mjs"
+  },
+  "dependencies": {
+    "three": "latest"
+  },
+  "devDependencies": {
+    "@types/three": "latest",
+    "playwright-core": "latest",
+    "tsx": "^4.23.16",
+    "typescript": "latest",
+    "vite": "latest"
+  }
+}
