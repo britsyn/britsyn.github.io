@@ -25,6 +25,7 @@ import { createMoscowCity, MOSCOW_CITY_APPROX_HEIGHT } from './moscowCity';
 import { createRedSquareGum } from './redSquareGum';
 import { createChristSaviour } from './christSaviour';
 import { createManege, MANEGE_APPROX_HEIGHT } from './moscowManege';
+import { createBolshoi } from './bolshoi';
 import { createMsu, MSU_APPROX_HEIGHT } from './msu';
 import { createSevenSisters, SEVEN_SISTERS_APPROX_HEIGHT } from './sevenSisters';
 import { getActiveTerrain } from './terrain';
@@ -2603,6 +2604,7 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   if (kind === 'leninMausoleum' || kind === 'lobnoyeMesto' || kind === 'mininPozharsky') return createRedSquareSouth(kind, opts);
   // Detailed, textured, self-contained module for the State Historical Museum (Red Square north end).
   if (kind === 'historicalMuseum') return createHistoricalMuseum(opts);
+  if (kind === 'bolshoi') return createBolshoi(opts);
   // Manezhnaya Square edge: detailed Hotel Moskva + low Okhotny Ryad glass dome.
   if (kind === 'hotelMoskva') return createHotelMoskva(opts);
   if (kind === 'okhotnyRyad') return createOkhotnyRyad(opts);
@@ -2622,7 +2624,6 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   switch (kind) {
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
-    case 'bolshoi': buildBolshoi(b); break;
     case 'vdnkh': buildVDNKH(b, rng); break;
     case 'ostankino': buildOstankino(b); break;
     case 'luzhniki': buildLuzhniki(b, rng); break;
