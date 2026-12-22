@@ -103,6 +103,33 @@ const SPECS: Record<string, Spec> = {
   slate: { tex: 'greyroof', tile: 2.6, normal: 0.8, fixedTint: 0x9ebbf5 },
 };
 
+/**
+ * Materials of the standalone north Red Square module (src/world/redSquareNorth.ts,
+ * names prefixed `rsn_`). They follow the same box-projected photo-PBR path but use
+ * their own keys so the colour-preserving tint is derived from each material's own
+ * paint colour (e.g. Kazan terracotta walls -> aged stucco tinted salmon, Resurrection
+ * Gates -> red brick, Chapel -> aged mint plaster, glazing -> glass).
+ */
+const RSN_SPECS: Record<string, Spec> = {
+  terracotta: { tex: 'stucco', tile: 3.2, normal: 0.85 },
+  terracottaDark: { tex: 'stucco', tile: 3.2, normal: 0.85 },
+  terracottaLight: { tex: 'stucco', tile: 3.2, normal: 0.8 },
+  gateBrick: { tex: 'brick', tile: 2.0, normal: 1.1 },
+  gateBrickDark: { tex: 'brick', tile: 2.0, normal: 1.1 },
+  white: { tex: 'stucco', tile: 3.4, normal: 0.75 },
+  cream: { tex: 'stucco', tile: 3.4, normal: 0.8 },
+  stone: { tex: 'granite', tile: 2.6, normal: 0.65 },
+  stoneDark: { tex: 'granite', tile: 2.6, normal: 0.65 },
+  greenRoof: { tex: 'greenmetal', tile: 2.6, normal: 0.55, fixedTint: 0xf4fff6 },
+  greenRoofDark: { tex: 'greenmetal', tile: 2.6, normal: 0.6, fixedTint: 0xd6e6d6 },
+  greenRoofLight: { tex: 'greenmetal', tile: 2.6, normal: 0.55, fixedTint: 0xffffff },
+  glass: { tex: 'glass', tile: 3.6, normal: 0, fixedTint: 0xffffff },
+  glassWarm: { tex: 'glasswarm', tile: 3.6, normal: 0, fixedTint: 0xffffff },
+  glassBlue: { tex: 'glass', tile: 3.2, normal: 0, fixedTint: 0xdfe9ff },
+  mint: { tex: 'stucco', tile: 2.6, normal: 0.7 },
+  mintDark: { tex: 'stucco', tile: 2.6, normal: 0.7 },
+};
+
 const TEX_BASE = '/textures/red-square';
 
 const textureSets = new Map<TexKey, TexSet>();
@@ -145,15 +172,79 @@ function tintFromSource(src: THREE.Color, mean: [number, number, number]): THREE
   );
 }
 
+function specForMaterialName(name: string): Spec | undefined {
+  if (name.startsWith('lm_')) return SPECS[name.slice(3)];
+  if (name.startsWith('rsn_')) return RSN_SPECS[name.slice(4)];
+  return undefined;
+}
+
+/**
+ * Dedicated-module materials that share the landmark photo maps.
+ * `gum_stucco` (src/world/redSquareGum.ts) uses metre-scaled box UVs with a
+ * 4 m tile, so the aged plaster maps drop straight in (repeat 1/4.2) while
+ * its custom glass/shop/roof canvas textures stay untouched.
+ */
+function modulePhotoMaterialFor(src: THREE.MeshStandardMaterial, name: string): THREE.MeshStandardMaterial | null {
+  if (name === 'gum_shop') {
+    // GUM shopfront glazing (normalised 0..1 per arch): swap the blocky canvas
+    // vitrine rectangles for the procedural warm glass map (lit displays,
+    // glazing bars, glossy roughness) + matching emissive map.
+    const tex = loadSet('glasswarm');
+    const mat = new THREE.MeshStandardMaterial({
+      name,
+      color: new THREE.Color(0xffffff),
+      map: tex.diff,
+      emissiveMap: tex.diff,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.62,
+      roughnessMap: tex.rough ?? null,
+      roughness: 1.0,
+      metalness: 0,
+      side: src.side,
+    });
+    mat.shadowSide = src.shadowSide;
+    mat.dithering = true;
+    return mat;
+  }
+  if (name !== 'gum_stucco') return null;
+  const tex = loadSet('stucco');
+  const tiled = (t: THREE.Texture): THREE.Texture => {
+    const c = t.clone();
+    c.wrapS = THREE.RepeatWrapping; c.wrapT = THREE.RepeatWrapping;
+    c.repeat.set(1 / 4.2, 1 / 4.2);
+    c.needsUpdate = true;
+    return c;
+  };
+  const mat = new THREE.MeshStandardMaterial({
+    name,
+    color: new THREE.Color(0xe6d5ac),
+    map: tiled(tex.diff),
+    normalMap: tex.nor ? tiled(tex.nor) : null,
+    normalScale: new THREE.Vector2(0.85, 0.85),
+    roughnessMap: tex.arm ? tiled(tex.arm) : null,
+    roughness: 1.0,
+    metalness: 0,
+    side: src.side,
+  });
+  mat.shadowSide = src.shadowSide;
+  mat.dithering = true;
+  return mat;
+}
+
 function photoMaterialFor(src: THREE.Material): THREE.MeshStandardMaterial | null {
   const name = src.name || '';
-  if (!name.startsWith('lm_')) return null;
-  const key = name.slice(3);
-  const spec = SPECS[key];
+if (!(src instanceof THREE.MeshStandardMaterial)) return null;
+  if (name === 'gum_stucco' || name === 'gum_shop') {
+    const cachedModule = photoMaterials.get(name);
+    if (cachedModule) return cachedModule;
+    const moduleMat = modulePhotoMaterialFor(src, name);
+    if (moduleMat) { photoMaterials.set(name, moduleMat); return moduleMat; }
+    return null;
+  }
+  const spec = specForMaterialName(name);
   if (!spec) return null;
   const cached = photoMaterials.get(name);
   if (cached) return cached;
-  if (!(src instanceof THREE.MeshStandardMaterial)) return null;
 
   const tex = loadSet(spec.tex);
   const tint = spec.fixedTint !== undefined
@@ -219,10 +310,9 @@ export function applyLandmarkPhotoMaterials(group: THREE.Group): number {
     if (!mesh.isMesh || !mesh.material || Array.isArray(mesh.material)) return;
     const mat = photoMaterialFor(mesh.material);
     if (!mat) return;
-    const key = (mesh.material.name || '').slice(3);
-    const spec = SPECS[key];
-    if (!spec) return;
-    if (mesh.geometry && !mesh.geometry.userData.photoUV) {
+    const matName = mesh.material.name || '';
+    const spec = specForMaterialName(matName);
+    if (spec && mesh.geometry && !mesh.geometry.userData.photoUV) {
       applyBoxUVs(mesh.geometry, spec.tile);
       mesh.geometry.userData.photoUV = true;
     }

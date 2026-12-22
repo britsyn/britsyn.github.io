@@ -66,13 +66,11 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
 // whole building read as a black silhouette; these values keep polished-granite character while
 // remaining legible under ambient + hemisphere light.
 const M = {
-  // Polished grey-black labradorite with a slight warm/grey sheen (not pure black in shade).
-  blackGranite: paint('blackGranite', 0x34323a, { roughness: 0.38, metalness: 0.06 }),
-  blackGraniteSoft: paint('blackGraniteSoft', 0x46444e, { roughness: 0.46, metalness: 0.04 }),
-  redGranite: paint('redGranite', 0x7c2b2c, { roughness: 0.42, metalness: 0.05 }),
-  redGraniteDark: paint('redGraniteDark', 0x5b2022, { roughness: 0.46, metalness: 0.04 }),
-  redGraniteLight: paint('redGraniteLight', 0x9f3d38, { roughness: 0.42, metalness: 0.05 }),
-  // Deep-red polished granite (quartzite) — no neon glow; the inscription must read as stone.
+  blackGranite: paint('blackGranite', 0x4d4b55, { roughness: 0.5, metalness: 0.07, emissive: 0x222226, emissiveIntensity: 0.6 }),
+  blackGraniteSoft: paint('blackGraniteSoft', 0x5e5c68, { roughness: 0.56, metalness: 0.05, emissive: 0x212125, emissiveIntensity: 0.55 }),
+  redGranite: paint('redGranite', 0x963a3c, { roughness: 0.5, metalness: 0.05, emissive: 0x2c0b0c, emissiveIntensity: 0.55 }),
+  redGraniteDark: paint('redGraniteDark', 0x742b2d, { roughness: 0.54, metalness: 0.04, emissive: 0x200809, emissiveIntensity: 0.5 }),
+  redGraniteLight: paint('redGraniteLight', 0xba4844, { roughness: 0.48, metalness: 0.05, emissive: 0x341011, emissiveIntensity: 0.55 }),
   letterRed: paint('letterRed', 0xa6342a, { roughness: 0.46, metalness: 0.04, emissive: 0x3a0c08, emissiveIntensity: 0.12 }),
   whiteStone: paint('whiteStone', 0xe2dccb, { roughness: 0.88 }),
   whiteStoneShade: paint('whiteStoneShade', 0xcac3b0, { roughness: 0.9 }),
@@ -80,8 +78,8 @@ const M = {
   bronze: paint('bronze', 0x55695b, { roughness: 0.52, metalness: 0.32 }),
   bronzeLight: paint('bronzeLight', 0x78906f, { roughness: 0.48, metalness: 0.3 }),
   bronzeDark: paint('bronzeDark', 0x37453c, { roughness: 0.58, metalness: 0.28 }),
-  pedestalGranite: paint('pedestalGranite', 0x7d5351, { roughness: 0.42, metalness: 0.05 }),
-  pedestalTop: paint('pedestalTop', 0x8f615d, { roughness: 0.4, metalness: 0.05 }),
+  pedestalGranite: paint('pedestalGranite', 0x92605b, { roughness: 0.5, metalness: 0.05, emissive: 0x240c0c, emissiveIntensity: 0.45 }),
+  pedestalTop: paint('pedestalTop', 0xa16c66, { roughness: 0.48, metalness: 0.05, emissive: 0x280d0d, emissiveIntensity: 0.45 }),
   gold: paint('gold', 0xe0b858, { roughness: 0.36, metalness: 0.45 }),
   door: paint('door', 0x1a1f24, { roughness: 0.48, metalness: 0.1 }),
   plaque: paint('plaque', 0x242229, { roughness: 0.45, metalness: 0.1 }),

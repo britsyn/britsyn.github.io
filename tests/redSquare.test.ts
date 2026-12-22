@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   RED_SQUARE_OUTER, RED_SQUARE_HOLES, pointInRedSquare, triangulateRedSquare,
   generatePavingTextures, generateMacroOverlay, buildRedSquarePaving, getRedSquareBounds,
-  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry,
+  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry, inKremlinWallStrip, inGumStrip,
 } from '../src/world/redSquare';
 import type { TerrainSampler } from '../src/world/terrain';
 
@@ -90,7 +90,7 @@ test('buildRedSquarePaving returns cobble + macro meshes at terrain height', () 
   assert.ok(bb.max.x - bb.min.x > 300 && bb.max.z - bb.min.z > 300);
 });
 
-test('Saint Basil apron covers the podium surround, road loop and suppresses green', () => {
+test('Saint Basil apron covers the podium surround, road loop and grass slivers', () => {
   assert.deepEqual([Math.round(ST_BASIL_CENTER[0]), Math.round(ST_BASIL_CENTER[1])], [365, 364]);
   assert.equal(inStBasilApron(365, 364), true); // centre
   assert.equal(inStBasilApron(365 + 70, 364), true); // annulus around cathedral
@@ -101,14 +101,54 @@ test('Saint Basil apron covers the podium surround, road loop and suppresses gre
   const full = buildApronGeometry(terrain, uv);
   const fullTris = (full.index?.count || 0) / 3;
   assert.ok(fullTris > 1500, 'apron triangles: ' + fullTris);
-  // A green polygon covering part of the annulus must remove those triangles.
-  const green = [{ o: [[300, 320], [440, 320], [440, 440], [300, 440]] as [number, number][] }];
-  const masked = buildApronGeometry(terrain, uv, green);
+  // OSM grass slivers around the podium are paved over (no masking); water bodies are skipped.
+  const water = [{ o: [[310, 320], [420, 320], [420, 420], [310, 420]] as [number, number][] }];
+  const masked = buildApronGeometry(terrain, uv, water);
   const maskedTris = (masked.index?.count || 0) / 3;
-  assert.ok(maskedTris < fullTris * 0.8, `green masking reduced triangles ${fullTris} -> ${maskedTris}`);
+  assert.ok(maskedTris < fullTris, `water masking reduced triangles ${fullTris} -> ${maskedTris}`);
   const pos = full.getAttribute('position') as import('three').BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     assert.ok(Number.isFinite(pos.getX(i)) && Number.isFinite(pos.getY(i)) && Number.isFinite(pos.getZ(i)));
     assert.ok(pos.getY(i) > 150.02 && pos.getY(i) < 150.04);
   }
+});
+
+test('Kremlin-wall necropolis strip covers the gap between wall and square polygon', () => {
+  // Points between the wall line and the OSM Red Square polygon boundary (~50 m gap).
+  assert.equal(inKremlinWallStrip(155, 199), true);  // near polygon boundary at the necropolis
+  assert.equal(inKremlinWallStrip(180, 200), true);  // mid-strip near Senatskaya
+  assert.equal(inKremlinWallStrip(200, 240), true);  // wall-side terrace
+  assert.equal(inKremlinWallStrip(260, 360), true);  // by Spasskaya
+  assert.equal(inKremlinWallStrip(100, 300), false); // inside the Kremlin
+  assert.equal(inKremlinWallStrip(365, 364), false); // St Basil (outside the 60 m band)
+  const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
+  const uv = (x: number, z: number): [number, number] => [x / 6, z / 6];
+  const geo = buildApronGeometry(terrain, uv);
+  const pos = geo.getAttribute('position') as import('three').BufferAttribute;
+  // The strip geometry must contain vertices inside the gap near (155,199)-(211,249).
+  let nearGap = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    if (x > 140 && x < 220 && z > 190 && z < 260) nearGap++;
+  }
+  assert.ok(nearGap > 20, 'strip vertices near the wall gap: ' + nearGap);
+});
+
+
+test('GUM arcade strip closes the bare band between the OSM polygon edge and the GUM facade', () => {
+  // Canonical harness mausoleum camera point that used to sit 3-4 m outside the paving polygon.
+  assert.equal(inGumStrip(225.3, 155.7), true);
+  assert.equal(inGumStrip(215, 170), true);
+  assert.equal(inGumStrip(0, 0), false);
+  assert.equal(inGumStrip(365, 364), false); // St Basil
+  const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
+  const uv = (x: number, z: number): [number, number] => [x / 6, z / 6];
+  const geo = buildApronGeometry(terrain, uv);
+  const pos = geo.getAttribute('position') as import('three').BufferAttribute;
+  let nearGum = 0;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), z = pos.getZ(i);
+    if (x > 200 && x < 260 && z > 130 && z < 200) nearGum++;
+  }
+  assert.ok(nearGum > 30, 'GUM strip vertices near the facade gap: ' + nearGum);
 });

@@ -46,8 +46,8 @@ const APRON_LIFT = PAVING_LIFT + 0.001;
 // ------------------------------------------------------------------ St Basil apron
 /** World centre of Saint Basil's Cathedral (matches src/data/landmarks.ts st-basil). */
 export const ST_BASIL_CENTER: [number, number] = latLonToWorld(55.75253, 37.62314);
-const APRON_INNER = 38; // hidden under the 64x54 m podium
-const APRON_OUTER = 78; // granite surround around the cathedral
+const APRON_INNER = 24; // safely under the 64x54 m podium (inscribed radius ~27 m)
+const APRON_OUTER = 82; // granite surround around the cathedral
 const CORRIDOR_HALF = 16; // corridor covering the Красная площадь loop road facing the cathedral
 /** OSM road 7 ("Красная площадь", cls 4) centreline around the north/east side of the cathedral. */
 const APRON_CORRIDOR: [number, number][] = [
@@ -68,6 +68,72 @@ export function inStBasilApron(x: number, z: number): boolean {
   const dx = x - ST_BASIL_CENTER[0], dz = z - ST_BASIL_CENTER[1];
   if (dx * dx + dz * dz <= APRON_OUTER * APRON_OUTER) return true;
   return distToPolyline(x, z, APRON_CORRIDOR) <= CORRIDOR_HALF;
+}
+
+// ------------------------------------------------------------------ Kremlin-wall strip
+/**
+ * Necropolis strip along the eastern Kremlin wall (Corner Arsenalnaya/Nikolskaya ->
+ * Spasskaya -> Beklemishevskaya). The OSM Red Square pedestrian polygon stops ~50 m
+ * short of the wall here, leaving OSM grass slivers and footway ribbons as a flat
+ * band in front of the wall. This strip paves from the wall base (tucked 10 m behind
+ * the wall line) out 60 m across the necropolis/Mausoleum terrace.
+ */
+const WALL_STRIP: [number, number][] = [[30, 147], [269, 357], [305, 468]];
+const WALL_STRIP_BACK = 10;
+const WALL_STRIP_WIDTH = 60;
+
+/** NE (square-side) unit normal of a strip segment; picks the side facing the square. */
+function stripNormal(ax: number, az: number, bx: number, bz: number): [number, number] {
+  const dx = bx - ax, dz = bz - az; const len = Math.hypot(dx, dz) || 1;
+  let nx = dz / len, nz = -dx / len;
+  // Reference point inside Red Square; the normal must point towards it.
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  if (nx * (230 - mx) + nz * (240 - mz) < 0) { nx = -nx; nz = -nz; }
+  return [nx, nz];
+}
+
+/** True inside the granite strip along the Kremlin wall between the wall and the square. */
+export function inKremlinWallStrip(x: number, z: number): boolean {
+  for (let i = 0; i < WALL_STRIP.length - 1; i++) {
+    const a = WALL_STRIP[i], b = WALL_STRIP[i + 1];
+    const dx = b[0] - a[0], dz = b[1] - a[1]; const l2 = dx * dx + dz * dz;
+    const t = l2 > 1e-9 ? ((x - a[0]) * dx + (z - a[1]) * dz) / l2 : 0;
+    if (t < 0 || t > 1) continue;
+    const qx = a[0] + dx * t, qz = a[1] + dz * t;
+    const n = stripNormal(a[0], a[1], b[0], b[1]);
+    const signed = (x - qx) * n[0] + (z - qz) * n[1];
+    if (signed >= -WALL_STRIP_BACK && signed <= WALL_STRIP_WIDTH) return true;
+  }
+  return false;
+}
+
+// ------------------------------------------------------------------ GUM arcade strip
+/**
+ * Sidewalk strip between the GUM SW facade and the OSM Red Square pedestrian polygon.
+ * The relation 1577673 outer ring stops ~8-10 m short of the arcade, leaving a flat
+ * beige band at the foot of GUM (visible from the mausoleum/north views). Pave from
+ * 2 m inside the arcade line (hidden under the building) out 20 m across the gap;
+ * overlaps the OSM paving slightly with the same texture/UV so no seam shows.
+ */
+const GUM_STRIP_A: [number, number] = [133.9, 71.6];
+const GUM_STRIP_B: [number, number] = [296.5, 223.8];
+const GUM_STRIP_BACK = 2;
+const GUM_STRIP_OUT = 20;
+
+function gumStripNormal(): [number, number] {
+  return stripNormal(GUM_STRIP_A[0], GUM_STRIP_A[1], GUM_STRIP_B[0], GUM_STRIP_B[1]);
+}
+
+/** True inside the granite strip that joins the square paving to the GUM arcade. */
+export function inGumStrip(x: number, z: number): boolean {
+  const ax = GUM_STRIP_A[0], az = GUM_STRIP_A[1];
+  const dx = GUM_STRIP_B[0] - ax, dz = GUM_STRIP_B[1] - az; const l2 = dx * dx + dz * dz;
+  const t = l2 > 1e-9 ? ((x - ax) * dx + (z - az) * dz) / l2 : 0;
+  if (t < 0 || t > 1) return false;
+  const qx = ax + dx * t, qz = az + dz * t;
+  const n = gumStripNormal();
+  const signed = (x - qx) * n[0] + (z - qz) * n[1];
+  return signed >= -GUM_STRIP_BACK && signed <= GUM_STRIP_OUT;
 }
 
 const OVERLAY_LIFT = 0.004;
@@ -498,7 +564,7 @@ export interface RingPoly { o: Ring }
 /** Build the granite apron around Saint Basil's podium + the Красная площадь loop road corridor. */
 export function buildApronGeometry(
   terrain: TerrainSampler, uvCobble: (x: number, z: number) => [number, number],
-  green: ReadonlyArray<RingPoly> = [], water: ReadonlyArray<RingPoly> = [],
+  water: ReadonlyArray<RingPoly> = [],
 ): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
   let vcount = 0;
@@ -508,8 +574,9 @@ export function buildApronGeometry(
     const [u, v] = uvCobble(x, z); uv.push(u, v);
     return i;
   };
+  // OSM grass polygons inside the apron (small slivers around the podium) are paved
+  // over: this terrace is granite in reality. Only water bodies are left uncovered.
   const blocked = (x: number, z: number): boolean => {
-    for (const g of green) if (g.o.length >= 3 && pointInRing(x, z, g.o)) return true;
     for (const w of water) if (w.o.length >= 3 && pointInRing(x, z, w.o)) return true;
     return false;
   };
@@ -558,6 +625,59 @@ export function buildApronGeometry(
     addTri(L[i][0], L[i][1], R[i + 1][0], R[i + 1][1], L[i + 1][0], L[i + 1][1]);
   }
 
+  // 3) Granite strip along the eastern Kremlin wall (necropolis / Mausoleum terrace).
+  const stripLine: [number, number][] = [];
+  for (let i = 0; i < WALL_STRIP.length - 1; i++) {
+    const a = WALL_STRIP[i], b = WALL_STRIP[i + 1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.round(len / 6));
+    for (let k = 0; k < n; k++) stripLine.push([a[0] + (b[0] - a[0]) * (k / n), a[1] + (b[1] - a[1]) * (k / n)]);
+  }
+  stripLine.push(WALL_STRIP[WALL_STRIP.length - 1]);
+  const SRINGS = 12;
+  const grid: [number, number][][] = [];
+  const snorm = stripLine.map((p, i) => {
+    const a = stripLine[Math.max(0, i - 1)], b = stripLine[Math.min(stripLine.length - 1, i + 1)];
+    return stripNormal(a[0], a[1], b[0], b[1]);
+  });
+  for (let i = 0; i < stripLine.length; i++) {
+    const row: [number, number][] = [];
+    for (let j = 0; j <= SRINGS; j++) {
+      const off = -WALL_STRIP_BACK + (WALL_STRIP_WIDTH + WALL_STRIP_BACK) * (j / SRINGS);
+      row.push([stripLine[i][0] + snorm[i][0] * off, stripLine[i][1] + snorm[i][1] * off]);
+    }
+    grid.push(row);
+  }
+  for (let i = 0; i < grid.length - 1; i++) for (let j = 0; j < SRINGS; j++) {
+    const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
+    addTri(a[0], a[1], b[0], b[1], c[0], c[1]);
+    addTri(a[0], a[1], c[0], c[1], d[0], d[1]);
+  }
+
+  // 4) Granite strip joining the square to the GUM arcade (closes the bare band
+  // between the OSM polygon NE edge and the GUM SW facade).
+  {
+    const gdx = GUM_STRIP_B[0] - GUM_STRIP_A[0], gdz = GUM_STRIP_B[1] - GUM_STRIP_A[1];
+    const glen = Math.hypot(gdx, gdz); const gn = Math.max(1, Math.round(glen / 6));
+    const gnorm = gumStripNormal();
+    const GRINGS = 6;
+    const gg: [number, number][][] = [];
+    for (let i = 0; i <= gn; i++) {
+      const t = i / gn;
+      const px = GUM_STRIP_A[0] + gdx * t, pz = GUM_STRIP_A[1] + gdz * t;
+      const row: [number, number][] = [];
+      for (let j = 0; j <= GRINGS; j++) {
+        const off = -GUM_STRIP_BACK + (GUM_STRIP_OUT + GUM_STRIP_BACK) * (j / GRINGS);
+        row.push([px + gnorm[0] * off, pz + gnorm[1] * off]);
+      }
+      gg.push(row);
+    }
+    for (let i = 0; i < gg.length - 1; i++) for (let j = 0; j < GRINGS; j++) {
+      const a = gg[i][j], b = gg[i + 1][j], c = gg[i + 1][j + 1], d = gg[i][j + 1];
+      addTri(a[0], a[1], b[0], b[1], c[0], c[1]);
+      addTri(a[0], a[1], c[0], c[1], d[0], d[1]);
+    }
+  }
+
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
@@ -571,7 +691,7 @@ export function buildApronGeometry(
  * apron) in world coordinates. Intended for tile 0_0, which covers the whole square.
  */
 export function buildRedSquarePaving(
-  terrain: TerrainSampler, green: ReadonlyArray<RingPoly> = [], water: ReadonlyArray<RingPoly> = [],
+  terrain: TerrainSampler, water: ReadonlyArray<RingPoly> = [],
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'red_square_paving';
@@ -594,7 +714,7 @@ export function buildRedSquarePaving(
   overlay.name = 'red_square_cobble_macro'; overlay.renderOrder = 1;
   group.add(overlay);
 
-  const apron = new THREE.Mesh(buildApronGeometry(terrain, uvCobble, green, water), pavingMaterial());
+  const apron = new THREE.Mesh(buildApronGeometry(terrain, uvCobble, water), pavingMaterial());
   apron.name = 'red_square_apron_stbasil'; apron.receiveShadow = true; apron.castShadow = false;
   group.add(apron);
 

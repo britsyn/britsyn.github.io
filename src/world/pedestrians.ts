@@ -33,6 +33,7 @@ const MAX_DT = 0.1;
 const ARM_X = 0.225;
 const LEG_X = 0.088;
 const SHOULDER_HEIGHT = 1.40;
+const NEAR_VIEWER_HIDE_RADIUS = 2.4;
 
 interface PathRec {
   pts: Float32Array;
@@ -110,61 +111,69 @@ function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 // ---------------------------------------------------------------------------
 
 function buildTorsoGeometry(): THREE.BufferGeometry {
-  const torso = new THREE.CylinderGeometry(0.185, 0.15, 0.58, 8, 1);
-  torso.scale(1, 1, 0.62); torso.translate(0, 1.18, 0);
+  const torso = new THREE.CylinderGeometry(0.176, 0.15, 0.56, 12, 1);
+  torso.scale(1, 1, 0.64); torso.translate(0, 1.17, 0);
   colorize(torso, new THREE.Color(1, 1, 1));
-  const hem = new THREE.CylinderGeometry(0.155, 0.175, 0.14, 8, 1);
-  hem.scale(1, 1, 0.66); hem.translate(0, 0.86, 0);
+  // Rounded shoulders: removes the flat cylinder top read at near-camera range.
+  const shoulders = new THREE.SphereGeometry(0.18, 10, 6);
+  shoulders.scale(1.02, 0.52, 0.64); shoulders.translate(0, 1.435, 0);
+  colorize(shoulders, new THREE.Color(1, 1, 1));
+  const hem = new THREE.CylinderGeometry(0.152, 0.172, 0.15, 12, 1);
+  hem.scale(1, 1, 0.68); hem.translate(0, 0.86, 0);
   colorize(hem, new THREE.Color(1, 1, 1));
-  return mergeParts([torso, hem]);
+  return mergeParts([torso, shoulders, hem]);
 }
 
 function buildHeadGeometry(): THREE.BufferGeometry {
-  const head = new THREE.SphereGeometry(0.105, 8, 6);
-  head.scale(0.9, 1.08, 0.95); head.translate(0, 1.62, 0);
+  const head = new THREE.SphereGeometry(0.105, 12, 8);
+  head.scale(0.92, 1.08, 0.98); head.translate(0, 1.62, 0);
   colorize(head, new THREE.Color(1, 1, 1));
-  const neck = new THREE.CylinderGeometry(0.05, 0.058, 0.12, 6, 1);
+  const neck = new THREE.CylinderGeometry(0.048, 0.058, 0.12, 8, 1);
   neck.translate(0, 1.49, 0);
   colorize(neck, new THREE.Color(1, 1, 1));
-  const nose = new THREE.ConeGeometry(0.018, 0.05, 4, 1);
-  nose.rotateX(Math.PI / 2); nose.translate(0, 1.615, 0.102);
+  const nose = new THREE.ConeGeometry(0.016, 0.045, 5, 1);
+  nose.rotateX(Math.PI / 2); nose.translate(0, 1.615, 0.105);
   colorize(nose, new THREE.Color(1, 1, 1));
-  return mergeParts([head, neck, nose]);
+  const earL = new THREE.SphereGeometry(0.022, 5, 4); earL.scale(0.55, 1, 0.75); earL.translate(-0.098, 1.62, 0.005);
+  const earR = earL.clone(); earR.translate(0.196, 0, 0);
+  colorize(earL, new THREE.Color(1, 1, 1)); colorize(earR, new THREE.Color(1, 1, 1));
+  return mergeParts([head, neck, nose, earL, earR]);
 }
 
 function buildHairGeometry(): THREE.BufferGeometry {
-  const cap = new THREE.SphereGeometry(0.114, 8, 4, 0, Math.PI * 2, 0, Math.PI * 0.56);
-  cap.scale(0.92, 1.06, 0.98); cap.translate(0, 1.625, -0.004);
+  const cap = new THREE.SphereGeometry(0.114, 12, 5, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  cap.scale(0.94, 1.07, 1.0); cap.translate(0, 1.625, -0.005);
   colorize(cap, new THREE.Color(1, 1, 1));
-  const back = new THREE.BoxGeometry(0.17, 0.13, 0.075);
-  back.translate(0, 1.565, -0.055);
+  const back = new THREE.SphereGeometry(0.105, 10, 5);
+  back.scale(0.86, 0.8, 0.6); back.translate(0, 1.575, -0.052);
   colorize(back, new THREE.Color(1, 1, 1));
   return mergeParts([cap, back]);
 }
 
 function buildArmGeometry(): THREE.BufferGeometry {
-  const sleeve = new THREE.CylinderGeometry(0.058, 0.044, 0.5, 6, 1);
-  sleeve.translate(0, -0.25, 0);
+  // Rounded capsule arm with a shoulder cap; reads as a sleeve, not a pipe.
+  const sleeve = new THREE.CapsuleGeometry(0.046, 0.4, 3, 8);
+  sleeve.translate(0, -0.255, 0);
   colorize(sleeve, new THREE.Color(1, 1, 1));
-  const shoulder = new THREE.SphereGeometry(0.064, 6, 4);
-  shoulder.translate(0, -0.01, 0);
+  const shoulder = new THREE.SphereGeometry(0.062, 10, 5);
+  shoulder.translate(0, -0.012, 0);
   colorize(shoulder, new THREE.Color(1, 1, 1));
   return mergeParts([sleeve, shoulder]);
 }
 
 function buildHandGeometry(): THREE.BufferGeometry {
-  const hand = new THREE.SphereGeometry(0.048, 6, 4);
-  hand.scale(0.9, 1.15, 0.82); hand.translate(0, -0.53, 0);
+  const hand = new THREE.SphereGeometry(0.045, 8, 5);
+  hand.scale(0.86, 1.18, 0.82); hand.translate(0, -0.535, 0);
   colorize(hand, new THREE.Color(1, 1, 1));
   return hand;
 }
 
 function buildLegGeometry(): THREE.BufferGeometry {
-  const trouser = new THREE.CylinderGeometry(0.074, 0.055, 0.78, 6, 1);
+  const trouser = new THREE.CylinderGeometry(0.072, 0.054, 0.78, 10, 1);
   trouser.translate(0, -0.39, 0);
   colorize(trouser, new THREE.Color(1, 1, 1));
-  const shoe = new THREE.BoxGeometry(0.105, 0.075, 0.24);
-  shoe.translate(0, -0.82, 0.045);
+  const shoe = new THREE.CapsuleGeometry(0.047, 0.12, 3, 6);
+  shoe.rotateX(Math.PI / 2); shoe.translate(0, -0.82, 0.045);
   colorize(shoe, new THREE.Color(0.16, 0.15, 0.14));
   return mergeParts([trouser, shoe]);
 }
@@ -304,6 +313,9 @@ export class PedestrianSystem {
   private squareCount = 0;
   private enabled = true;
   private disposed = false;
+  private viewerX = 0;
+  private viewerZ = 0;
+  private viewerSet = false;
   private readonly stats = { people: 0, squarePeople: 0, drawCalls: 0 };
 
   constructor(scene: THREE.Scene, terrain: TerrainSampler) {
@@ -380,6 +392,12 @@ export class PedestrianSystem {
     const visible = this.enabled && this.count > 0;
     this.root.visible = visible;
     this.stats.drawCalls = visible ? this.meshes.length : 0;
+  }
+
+  /** Camera/player position; people within a small radius are hidden so the view is never blocked. */
+  setViewer(x: number, z: number): void {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+    this.viewerX = x; this.viewerZ = z; this.viewerSet = true;
   }
 
   getStats(): { people: number; squarePeople: number; drawCalls: number } {
@@ -626,8 +644,29 @@ export class PedestrianSystem {
 
   private writeMatrices(): void {
     const dummy = this.dummy;
+    const hideSq = NEAR_VIEWER_HIDE_RADIUS * NEAR_VIEWER_HIDE_RADIUS;
     for (let i = 0; i < this.count; i++) {
       const p = this.people[i];
+      if (this.viewerSet) {
+        const vx = p.x - this.viewerX, vz = p.z - this.viewerZ;
+        if (vx * vx + vz * vz < hideSq) {
+          // Collapse this person's instances to zero scale (near-camera occlusion guard).
+          dummy.position.set(p.x, p.y, p.z);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.setScalar(0);
+          dummy.updateMatrix();
+          this.torsoMesh.setMatrixAt(i, dummy.matrix);
+          this.headMesh.setMatrixAt(i, dummy.matrix);
+          this.hairMesh.setMatrixAt(i, dummy.matrix);
+          this.packMesh.setMatrixAt(i, dummy.matrix);
+          for (let side = 0; side < 2; side++) {
+            this.legMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+            this.armMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+            this.handMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+          }
+          continue;
+        }
+      }
       const s = p.scale;
       const walking = p.mode !== 'idle';
       const sw = Math.sin(p.phase);

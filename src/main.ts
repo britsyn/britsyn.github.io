@@ -244,7 +244,7 @@ function frame(now: number): void {
   } else if (phase === 'wait') {
     input.enabled = false; if (now - lastFocusAt > 500) { lastFocusAt = now; world.updateFocus(landingFocus.x, landingFocus.z); }
   }
-  if (traffic) traffic.update(dt); if (pedestrians) pedestrians.update(dt);
+  if (traffic) traffic.update(dt); if (pedestrians) { pedestrians.setViewer(camera.position.x, camera.position.z); pedestrians.update(dt); }
   if (now - lastLifeSync > 650) { lastLifeSync = now; const ts = [...world.tiles.values()]; traffic?.syncTiles(ts); pedestrians?.syncTiles(ts); }
   if (atmosphere) atmosphere.update(dt, camera);
   updateTileGeometryTime(now / 1000);
