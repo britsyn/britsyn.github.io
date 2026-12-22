@@ -58,8 +58,8 @@ test('GUM exclusion box hides the OSM GUM centroid but not neighbouring building
   assert.equal(isLandmarkExcluded(121, 31), true, 'OSM Казанский собор replaced by kazanCathedral landmark');
   assert.equal(isLandmarkExcluded(49, 13), true, 'OSM Воскресенские ворота replaced by resurrectionGates landmark');
   assert.equal(isLandmarkExcluded(86, 13), false, 'building at (86,13) must stay');
-  // Middle Trading Rows remain OSM-built.
-  assert.equal(isLandmarkExcluded(415, 276), false);
+  // Middle Trading Rows (OSM 231+232) are replaced by the detailed middleRows landmark (bike-02).
+  assert.equal(isLandmarkExcluded(415, 276), true);
 });
 
 test('excluded OSM placeholders do not leave invisible colliders, while GUM remains solid', () => {

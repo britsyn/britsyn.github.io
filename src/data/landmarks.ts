@@ -11,6 +11,7 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'lenin-mausoleum', kind: 'leninMausoleum', ru: 'Мавзолей В. И. Ленина', en: "Lenin's Mausoleum", lat: 55.75378, lon: 37.61997, heading: 2.476, seed: 31, blurb: 'Чёрный лабрадор и красный гранит у Кремлёвской стены, 1930 год.', era: '1930' },
   { id: 'lobnoye-mesto', kind: 'lobnoyeMesto', ru: 'Лобное место', en: 'Lobnoye Mesto', lat: 55.75323, lon: 37.62250, heading: -0.635, seed: 32, blurb: 'Круглый белокаменный помост у собора Василия Блаженного.', era: 'XVI век' },
   { id: 'minin-pozharsky', kind: 'mininPozharsky', ru: 'Памятник Минину и Пожарскому', en: 'Monument to Minin and Pozharsky', lat: 55.75280, lon: 37.62262, heading: -2.304, seed: 33, blurb: 'Бронзовый монумент народным героям 1612 года, 1818 год.', era: '1818' },
+  { id: 'middle-rows', kind: 'middleRows', ru: 'Средние торговые ряды', en: 'Middle Trading Rows', lat: 55.753174, lon: 37.624300, heading: -0.948, seed: 34, blurb: 'Краснокирпичные торговые ряды в русском стиле на восточной стороне Красной площади, 1893 год.', era: '1889–1893' },
   { id: 'christ-saviour', kind: 'christSaviour', ru: 'Храм Христа Спасителя', en: 'Cathedral of Christ the Saviour', lat: 55.74452, lon: 37.60551, heading: 0, seed: 5, blurb: 'Белый собор и золотой купол над Москвой-рекой.', era: '1997' },
   { id: 'bolshoi', kind: 'bolshoi', ru: 'Большой театр', en: 'Bolshoi Theatre', lat: 55.76013, lon: 37.61861, heading: 0, seed: 6, blurb: 'Колоннада, квадрига Аполлона и Театральная площадь.', era: '1825' },
   { id: 'msu', kind: 'msu', ru: 'Главное здание МГУ', en: 'Moscow State University', lat: 55.70306, lon: 37.53056, heading: 0, seed: 7, blurb: 'Сталинская высотка на Воробьёвых горах со шпилем в небо.', era: '1953' },
@@ -70,6 +71,10 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // of the detailed wall. Their real structures belong to the Kremlin model.
   { cx: 108.9, cz: 188.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
   { cx: 212.6, cz: 277.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
+  // OSM buildings 231 + 232 (Средние торговые ряды) on the east side of Red Square:
+  // a 203 x 127 m trapezoid (principal axis ~70 deg from +x). Replaced by the detailed
+  // middleRows landmark; OSM colliders stay (no noCollision flag).
+  { cx: 415.2, cz: 275.7, halfU: 102, halfV: 64, ang: 70.2 * D },
   // OSM building 198 in tile 0_0: a 144 m x 4.4 m style-0 slab created from the
   // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
   // right in front of the Kremlin wall. Pedestrian square, so no collider.

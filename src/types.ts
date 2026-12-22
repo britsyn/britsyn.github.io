@@ -30,7 +30,7 @@ export type LandmarkKind =
   | 'saintBasil' | 'kremlin' | 'gum' | 'historicalMuseum' | 'christSaviour' | 'bolshoi'
   | 'msu' | 'moscowCity' | 'vdnkh' | 'ostankino' | 'sevenSisters' | 'luzhniki' | 'zaryadye' | 'genericChurch'
   | 'kazanCathedral' | 'resurrectionGates' | 'iberianChapel'
-  | 'leninMausoleum' | 'lobnoyeMesto' | 'mininPozharsky';
+  | 'leninMausoleum' | 'lobnoyeMesto' | 'mininPozharsky' | 'middleRows';
 export type ViewMode = 'first' | 'third';
 export type AppMode = 'loading' | 'cover' | 'landing' | 'ride';
 export interface PlaceDef { id: string; ru: string; en: string; lat: number; lon: number; heading: number; blurb: string }
