@@ -17,6 +17,7 @@ A playable, data-driven vertical slice of central Moscow on top of a full 1,404-
 - 14 original landmark kinds, including Saint Basil's, the Kremlin, GUM, Christ the Saviour, Bolshoi, MSU, Moscow City, VDNKh, Ostankino and Luzhniki.
 - Day, golden hour and night presets; procedurally generated city ambience, wind, birds, freewheel and bell audio.
 - Minimap, city overview map, place search, minimalist Russian UI, mobile touch controls, share-by-URL.
+- **Bike route planner:** Esc → «Построить маршрут» → choose a place. A* over a 249,944-node citywide bike-weighted graph returns distance and a route line on the minimap and city map, plus a route chip. It is waypoint guidance, not turn-by-turn navigation.
 
 ## Run it
 
@@ -25,7 +26,7 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # tsc --noEmit + Vite production build → dist/
 npm run preview    # http://localhost:4173
-npm test           # 30 unit tests (tsx + node:test)
+npm test           # 32 unit tests (tsx + node:test)
 ```
 
 Useful URL parameters: `?quality=low` (light mode for software WebGL / fast QA), `?time=golden|night`, `?view=first|third`, and `?lat=55.75373&lon=37.62076&h=180`.
@@ -39,8 +40,9 @@ On touch devices a joystick, brake and **R · с места** button appear; swi
 ## Data, accuracy and licensing
 
 - OpenStreetMap Moscow extract (BBBike, ODbL): 198,951 buildings, 479,461 road records, 2,548 water polygons, 86,566 green areas in 1,404 tiles; 0 validation errors.
-- SRTM 1-arc-second elevation (NASA, public domain): 257×257 resampled field, 108.4–280.5 m.
+- SRTM 1-arc-second elevation (NASA, public domain): 257×257 resampled field, 108.4–260.5 m.
 - Heights: 3,085 measured OSM heights (1.55%); 101,183 levels-derived; 94,683 deterministic fallback. 1.55% measured is an honest limitation, not hidden. Building holes are dropped; `tunnel=yes` roads are omitted.
+- Routing graph: `tools/geo/build_routing.py` → `public/world/routing.json` (11.5 MB, lazy-loaded): 249,944 nodes / 261,673 undirected edges in the largest connected component, classes 0–5,7,8,10 weighted for cycling. `tests/routing.test.ts` checks A* across five city destinations.
 - Coverage is the whole BBBike Moscow extract bbox, snapped to whole 1024 m tiles. A separate point-in-polygon MKAD boundary audit has not been completed.
 - All 3D landmark models, facade textures, UI graphics and audio are original/procedural code. No map tiles, photos, or third-party models are shipped.
 - Data provenance: [DATA_SOURCES.md](DATA_SOURCES.md), [ASSET_LICENSES.md](ASSET_LICENSES.md), [public/world/attribution.txt](public/world/attribution.txt).
@@ -49,7 +51,7 @@ On touch devices a joystick, brake and **R · с места** button appear; swi
 
 This is a working playable MVP, **not** a completed definition-of-done release. The current acceptance report is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and [docs/agent-reports/005-acceptance.md](docs/agent-reports/005-acceptance.md).
 
-Known gaps: performance on real mid-range GPUs has not been measured (headless SwiftShader gives 0.1–4 FPS and is not a benchmark); road-ribbon seam mismatches exist at some tile borders; some search entries needed tile-existence filtering (now handled in UI); remaining P2/P3 UI polish; full MKAD boundary audit; final independent evaluation still pending.
+Known gaps: real mid-range GPUs and real phones have not been measured. A hardware Apple M2 run gives ~60 FPS at idle for desktop default/low and mobile-emulated (3×10 s), but one 183–200 ms tile-streaming hitch after 20 s of movement reduced the following sample to ~56 FPS; SwiftShader is 0.1–4 FPS and is not a benchmark. Route planning exists but there is no turn-by-turn navigation. Seam mismatches, partial landmark fidelity, a bbox—not MKAD-audited—coverage, and P2/P3 polish remain. Independent evaluation: **NOT COMPLETE / PARTIAL, 6/10**.
 
 Performance numbers are in [BENCHMARKS.md](BENCHMARKS.md) only when actually measured. Reported counts are evidence from scripts in [tools/qa](tools/qa).
 
@@ -61,7 +63,7 @@ Performance numbers are in [BENCHMARKS.md](BENCHMARKS.md) only when actually mea
 - [src/render](src/render) — sky, water, atmosphere, facade materials
 - [src/ui](src/ui) — cover, HUD, modals, minimap, touch controls
 - [tools/geo](tools/geo) — reproducible OSM+SRTM world pipeline
-- [tests](tests) — coordinate, collision and bicycle-physics tests
+- [tests](tests) — coordinate, collision, bicycle-physics, routing and streaming tests (32)
 - [docs/agent-reports](docs/agent-reports) — per-specialist audits and partial QA reports
 - [AGENT_STATUS.md](AGENT_STATUS.md) · [agents/registry.json](agents/registry.json) · [TASKS.json](TASKS.json) — 100-role accountability registry and live execution ledger
 

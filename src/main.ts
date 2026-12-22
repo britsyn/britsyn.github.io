@@ -16,6 +16,7 @@ import { AtmosphereController, type AtmospherePresetName } from './render/atmosp
 import { updateTileGeometryTime } from './world/tileGeometry';
 import { setFacadeAnisotropy } from './render/facadeMaterials';
 import { CityAudio } from './audio/audio';
+import { loadRoutingGraph, findRoute, type RouteResult } from './gameplay/routing';
 import { GameUI, type BeginAtRequest } from './ui/ui';
 import { MinimapRenderer } from './ui/minimap';
 import { attachTouchControls } from './ui/touch';
@@ -38,6 +39,8 @@ const ui = new GameUI(uiRoot, {
   onShare: () => { void sharePlace(); },
   onRecover: () => recover(),
   onOpenMap: () => openMap(),
+  onRouteTo: (req) => { void buildRouteTo(req); },
+  onClearRoute: () => clearRoute(),
   onCycleTime: () => cycleTime(),
   onUserGesture: () => ensureAudio(),
 });
@@ -55,6 +58,7 @@ const rideCamera = new RideCamera(); const camera = rideCamera.camera;
 const physics = new BicyclePhysics(); const landing = new LandingTransition(); const flyover = new CoverFlyover();
 const minimap = new MinimapRenderer();
 let touchHandle: { dispose(): void } | null = null;
+let activeRoute: RouteResult | null = null; let activeRouteName = ''; let routeToken = 0;
 let currentPlaceName = 'Красная площадь'; let activeLandingName = '';
 let landingFocus = { x: 0, z: 0 }; let landingDoneResolve: (() => void) | null = null;
 let currentPixelRatio = Math.min(window.devicePixelRatio || 1, LOW_QUALITY ? 1 : 1.75);
@@ -94,6 +98,23 @@ function recover(): void {
   if (phase !== 'ride' || ui.isModalOpen()) return;
   if (physics.recover(collision)) { rideCamera.resetLook(); ui.toast('Вернулись на свободное место'); }
   else ui.toast('Свободное место не найдено — попробуйте ещё раз');
+}
+function clearRoute(): void {
+  routeToken++; activeRoute = null; activeRouteName = ''; minimap.setRoute(null); ui.setRoute(null);
+}
+async function buildRouteTo(req: BeginAtRequest): Promise<void> {
+  if (phase !== 'ride') return; const token = ++routeToken;
+  ui.toast('Строим маршрут до ' + req.name + '…', 1200);
+  try {
+    const graph = await loadRoutingGraph();
+    if (token !== routeToken || phase !== 'ride') return;
+    const [tx, tz] = latLonToWorld(req.lat, req.lon);
+    const res = findRoute(graph, physics.state.x, physics.state.z, tx, tz);
+    if (!res) { ui.toast('Не удалось построить маршрут до этого места'); return; }
+    activeRoute = res; activeRouteName = req.name; minimap.setRoute(res.path);
+    ui.setRoute({ name: req.name, distance: res.distance, snap: res.startSnap });
+    ui.toast('Маршрут: ' + (res.distance / 1000).toFixed(1) + ' км до «' + req.name + '» · линия на миникарте', 3200);
+  } catch (err) { console.warn('route planner', err); if (token === routeToken) ui.toast('Не удалось загрузить дорожный граф'); }
 }
 
 function nearestStartName(lat: number, lon: number, maxM: number): string | null {
@@ -158,7 +179,7 @@ function completeLanding(): void {
 
 async function beginAt(req: BeginAtRequest): Promise<void> {
   if (phase === 'wait' || phase === 'landing' || phase === 'boot') return;
-  const prevPhase = phase; const prevName = currentPlaceName; phase = 'wait'; input.enabled = false; input.exitLock(); ui.closeModal();
+  const prevPhase = phase; const prevName = currentPlaceName; phase = 'wait'; input.enabled = false; input.exitLock(); ui.closeModal(); clearRoute();
   landing.cancel(); ui.showLoader('Летим: ' + req.name + '…');
   const [wx, wz] = latLonToWorld(req.lat, req.lon); landingFocus = { x: wx, z: wz };
   await world.ensureLoadedAround(wx, wz, 1);
@@ -239,6 +260,9 @@ function installDebugApi(): void {
     isBlockedAt: (lat: number, lon: number, r = 0.45) => { const [x, z] = latLonToWorld(lat, lon); return collision.isBlocked(x, z, r); },
     recover: () => recover(),
     openMap: () => openMap(),
+    routeTo: async (lat: number, lon: number, name = 'QA route') => { await buildRouteTo({ lat, lon, name }); return window.__bikeMoscow.getRoute(); },
+    clearRoute: () => clearRoute(),
+    getRoute: () => activeRoute ? { name: activeRouteName, distance: activeRoute.distance, cost: activeRoute.cost, points: activeRoute.path.length, startSnap: activeRoute.startSnap, endSnap: activeRoute.endSnap, path: activeRoute.path } : null,
     advance: async (seconds = 5, ctrl: { throttle?: number; brake?: boolean; back?: boolean; steer?: number; sprint?: boolean } = {}) => {
       if (phase !== 'ride') return window.__bikeMoscow.getState();
       debugAdvancing = true;

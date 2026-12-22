@@ -22,3 +22,7 @@
 
 ## Prior checkpoint
 See [CHECKPOINT.md](CHECKPOINT.md) for the earlier pause snapshot (35 calls, 20 completed, public URL 404 at that time).
+## Round 4 additions — 16:11 MSK
+- Bike route planner: `tools/geo/build_routing.py` → 249,944-node/261,673-edge graph; menu route mode + A*; route chip + minimap/big-map line; tests/routing.test.ts and UI route-check.
+- Hardware-GPU benchmark (Apple M2 ANGLE Metal): 60.02 FPS default / 60.07 low / 60.03 mobile-emulated idle (3×10s); after movement 56.17/54.28/55.95 with one 200–300 ms hitch (data/benchmarks/gpu-run.json).
+- Tests 32/32. Live build moved to `index-B7Td6Qks.js` (deploy commit 62266b6). ACCEPTANCE and FINAL_EVALUATION got lead addenda; underlying verdict remains PARTIAL.

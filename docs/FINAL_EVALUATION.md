@@ -69,3 +69,8 @@
 ## Bottom line
 
 The strongest parts are real: a live, identical, error-free build; a large real OSM city; a recognisable Red Square opening; and a working end-to-end ride loop with credible tests and an unusually honest limitations record. The weakest parts are equally clear: no routing, no real-GPU performance evidence, incomplete geographic/landmark fidelity, and an over-broad 100-role ambition only partly realised. **Verdict: NOT COMPLETE / PARTIAL — 6/10.**
+
+## Lead addendum — 16:11 MSK (after agent 100's snapshot)
+- **Bike route planner added.** Esc → «Построить маршрут» → choose destination; A* over 249,944-node citywide graph (261,673 undirected edges), route line on minimap + city map, route chip; `tests/routing.test.ts` and `tools/qa/route-check.mjs` pass. No turn-by-turn or rerouting. This removes the “no route planner” gap noted in the evaluation; navigation score would rise modestly, not to full.
+- **Hardware GPU measured.** `data/benchmarks/gpu-run.json` on Apple M2 via ANGLE Metal: desktop default/low and mobile-emulated ~60.0 FPS idle (3×10 s); after 20 s deterministic movement 56.17 / 54.28 / 55.95 FPS with one 200–300 ms hitch. Real-GPU evidence exists now, but “stable 60 during movement” and mid-range/real-phone claims remain open.
+- Tests 32/32. The snapshot verdict **NOT COMPLETE / PARTIAL (6/10)** and the remaining gates (coverage/data fidelity, QA breadth, movement hitch, no turn-by-turn) still stand.

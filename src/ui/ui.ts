@@ -9,6 +9,8 @@ export interface UIHandlers {
   onShare(): void;
   onRecover(): void;
   onOpenMap(): void;
+  onRouteTo?(req: BeginAtRequest): void;
+  onClearRoute?(): void;
   onCycleTime?(): void;
   onUserGesture?(): void;
 }
@@ -37,6 +39,7 @@ export class GameUI {
   private handlers: UIHandlers;
   private mode: 'loader' | 'cover' | 'landing' | 'hud' = 'loader';
   modal: 'places' | 'menu' | 'map' | null = null;
+  private placeMode: 'go' | 'route' = 'go';
   private searchItems: SearchItem[] = [];
   private lastResults: Result[] = [];
   private query = '';
@@ -79,6 +82,15 @@ export class GameUI {
   setViewMode(v: ViewMode): void { this.currentView = v; const b = this.root.querySelector<HTMLElement>('[data-action="toggle-view"]'); if (b) b.title = v === 'first' ? 'Вид от первого лица — F' : 'Вид от третьего лица — F'; }
   setTimeLabel(t: string): void { this.currentTime = t; }
   setPointerHint(visible: boolean): void { if (this.hud.pointer) this.hud.pointer.hidden = !visible; }
+  setRoute(route: { name: string; distance: number; snap?: number } | null): void {
+    const chip = document.getElementById('route-chip'); if (!chip) return;
+    document.documentElement.classList.toggle('has-route', !!route);
+    if (!route) { chip.hidden = true; return; }
+    chip.hidden = false;
+    const de = document.getElementById('route-distance'); const te = document.getElementById('route-target');
+    const km = route.distance / 1000; if (de) de.textContent = 'Маршрут ' + (km >= 10 ? km.toFixed(0) : km.toFixed(1)) + ' км';
+    if (te) te.textContent = 'до ' + route.name + (route.snap && route.snap > 30 ? ' · старт в ' + Math.round(route.snap) + ' м' : '');
+  }
 
   showLoader(text = 'Соединяем кварталы…'): void {
     this.mode = 'loader'; this.closeModal();
@@ -108,6 +120,7 @@ export class GameUI {
     this.mode = 'hud'; this.closeModal(); this.currentPlace = placeName;
     this.shell.innerHTML = '<div class="hud"><div class="hud-top">' + brand(true) + '<div class="hud-place"><span class="pulse-dot"></span><span id="hud-place-name">' + esc(placeName) + '</span></div>' +
       '<div class="hud-actions"><button class="icon-btn" data-action="toggle-audio" aria-label="Звук" aria-pressed="false" title="Звук">' + ICONS.sound + '</button><button class="icon-btn" data-action="toggle-view" aria-label="Сменить вид — F" title="Сменить вид — F">' + ICONS.view + '</button><button class="icon-btn" data-action="open-map" aria-label="Карта — M" title="Карта — M">' + ICONS.map + '</button><button class="icon-btn" data-action="open-menu" aria-label="Меню — Esc" title="Меню — Esc">' + ICONS.menu + '</button></div></div>' +
+      '<div class="route-chip" id="route-chip" hidden><span class="route-glyph">↗</span><span class="route-copy"><b id="route-distance"></b><small id="route-target"></small></span><button class="route-clear" type="button" data-action="clear-route" aria-label="Убрать маршрут">×</button></div>' +
       '<div class="speedo"><div class="speedo-top"><span id="speedo-value">0</span><span class="speedo-unit">км/ч</span></div><div class="speedo-bar"><i id="speedo-fill"></i></div><div class="speedo-caption">BIKE MOSCOW · ЛЕТО</div></div>' +
       '<div class="minimap-card"><canvas id="minimap-canvas" aria-label="Миникарта"></canvas><span class="minimap-n">С</span></div>' +
       '<div class="ride-hints"><span><kbd>W A S D</kbd> ехать</span><span><kbd>Shift</kbd> быстрее</span><span><kbd>Пробел</kbd> тормоз</span><span><kbd>Мышь</kbd> осмотреться</span><span><kbd>F</kbd> вид</span><span><kbd>M</kbd> карта</span><span><kbd>R</kbd> с места</span></div>' +
@@ -130,11 +143,15 @@ export class GameUI {
     this.toastTimer = window.setTimeout(() => { this.toastRoot.innerHTML = ''; this.toastTimer = null; }, ms);
   }
 
-  openPlaces(): void {
-    this.captureOpener(); this.modal = 'places'; this.query = ''; this.beginModal('places');
-    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal places-modal" role="dialog" aria-modal="true" aria-label="Выбор места" tabindex="-1"><div class="modal-head"><div><p class="eyebrow">КУДА ПОЕДЕМ?</p><h2>Выберите место</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
-      '<form class="searchbox" data-search-form role="search"><span class="search-ico">⌕</span><input id="place-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Улица, площадь, парк, адрес…" aria-label="Поиск места"><kbd>Enter</kbd></form>' +
-      '<div id="place-results" class="place-results" aria-live="polite" aria-atomic="true"></div><div class="modal-foot">OSM-поиск по улицам, зданиям, станциям и паркам · нажмите на результат, чтобы полететь</div></section></div>';
+  openPlaces(mode: 'go' | 'route' = 'go'): void {
+    this.captureOpener(); this.modal = 'places'; this.placeMode = mode; this.query = ''; this.beginModal('places');
+    const route = mode === 'route';
+    const title = route ? 'Маршрут по Москве' : 'Выберите место';
+    const placeholder = route ? 'Куда построить маршрут?' : 'Улица, площадь, парк, адрес…';
+    const footer = route ? 'Велосипедный маршрут по дорожному графу Москвы · выберите точку назначения' : 'OSM-поиск по улицам, зданиям, станциям и паркам · нажмите на результат, чтобы полететь';
+    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal places-modal" role="dialog" aria-modal="true" aria-label="' + esc(title) + '" tabindex="-1"><div class="modal-head"><div><p class="eyebrow">КУДА ПОЕДЕМ?</p><h2>' + esc(title) + '</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
+      '<form class="searchbox" data-search-form role="search"><span class="search-ico">⌕</span><input id="place-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="' + esc(placeholder) + '" aria-label="Поиск места"><kbd>Enter</kbd></form>' +
+      '<div id="place-results" class="place-results" aria-live="polite" aria-atomic="true"></div><div class="modal-foot">' + esc(footer) + '</div></section></div>';
     this.refreshPlaceResults();
   }
 
@@ -142,7 +159,7 @@ export class GameUI {
     this.captureOpener(); this.modal = 'menu'; this.beginModal('menu');
     const tLabel = timeLabel || ({ afternoon: 'День', golden: 'Золотой час', night: 'Ночь' } as Record<string,string>)[this.currentTime] || 'День';
     this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal menu-modal" role="dialog" aria-modal="true" aria-label="Меню" tabindex="-1"><div class="modal-head"><div><p class="eyebrow">ПАУЗА</p><h2>Можно осмотреться</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
-      '<div class="menu-actions"><button class="btn primary ink" data-action="close-modal">Продолжить поездку <span>→</span></button><button class="btn line" data-action="open-places">Выбрать другое место</button><button class="btn line" data-action="share">' + ICONS.share + ' Поделиться этим местом</button>' + (this.handlers.onCycleTime ? '<button class="btn line" data-action="cycle-time">Время суток: ' + esc(tLabel) + ' ↻</button>' : '') + '</div>' +
+      '<div class="menu-actions"><button class="btn primary ink" data-action="close-modal">Продолжить поездку <span>→</span></button><button class="btn line" data-action="open-places">Выбрать другое место</button><button class="btn line" data-action="open-route">Построить маршрут</button><button class="btn line" data-action="share">' + ICONS.share + ' Поделиться этим местом</button>' + (this.handlers.onCycleTime ? '<button class="btn line" data-action="cycle-time">Время суток: ' + esc(tLabel) + ' ↻</button>' : '') + '</div>' +
       '<div class="menu-grid"><section><h3>Как управлять</h3><dl class="keys-list"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / стрелки</dt><dd>ехать и поворачивать</dd><dt><kbd>Shift</kbd></dt><dd>быстрее крутить педали</dd><dt><kbd>Пробел</kbd></dt><dd>тормозить</dd><dt><kbd>Мышь</kbd></dt><dd>смотреть по сторонам</dd><dt><kbd>F</kbd></dt><dd>первый / третий взгляд</dd><dt><kbd>M</kbd></dt><dd>карта</dd><dt><kbd>R</kbd></dt><dd>вернуться на свободное место</dd><dt><kbd>Esc</kbd></dt><dd>это меню</dd></dl></section>' +
       '<section><h3>О городе</h3><p>Геометрия улиц, домов, воды и парков — из открытых данных OpenStreetMap. Высоты — SRTM/NASA. Детали и модели ориентиров процедурные и авторские, а не обмерная реконструкция.</p><p class="fine">© OpenStreetMap contributors · ODbL · SRTM/NASA<br>BIKE MOSCOW — независимый проект о Москве, которую хочется объехать.</p></section></div></section></div>';
   }
@@ -154,7 +171,7 @@ export class GameUI {
   }
 
   closeModal(): void {
-    if (!this.modal) return; this.modal = null; this.modalRoot.hidden = true; this.modalRoot.innerHTML = ''; this.query = '';
+    if (!this.modal) return; this.modal = null; this.modalRoot.hidden = true; this.modalRoot.innerHTML = ''; this.query = ''; this.placeMode = 'go';
     this.shell.inert = false; const f = this.lastFocus; this.lastFocus = null; if (f && f.isConnected) f.focus();
   }
 
@@ -170,11 +187,16 @@ export class GameUI {
     else if (!e.shiftKey && idx === list.length - 1) { e.preventDefault(); list[0].focus(); }
   };
 
+  private choosePlace(req: BeginAtRequest): void {
+    const route = this.placeMode === 'route'; this.closeModal();
+    if (route) this.handlers.onRouteTo?.(req); else this.handlers.onBeginAt(req);
+  }
+
   private onSubmit = (e: Event): void => {
     if (this.modal !== 'places') return; e.preventDefault();
     if (!this.lastResults.length) return;
-    const r = this.lastResults[0]; this.handlers.onUserGesture?.(); this.closeModal();
-    this.handlers.onBeginAt({ lat: r.lat, lon: r.lon, name: r.n, heading: r.heading, blurb: r.blurb });
+    const r = this.lastResults[0]; this.handlers.onUserGesture?.();
+    this.choosePlace({ lat: r.lat, lon: r.lon, name: r.n, heading: r.heading, blurb: r.blurb });
   };
 
   private onClick = (e: Event): void => {
@@ -183,10 +205,11 @@ export class GameUI {
     this.handlers.onUserGesture?.();
     const action = el.dataset.action || '';
     if (action === 'go-start') { this.handlers.onBeginAt({ ...START_PLACES[0], name: START_PLACES[0].ru, heading: START_PLACES[0].heading }); return; }
-    if (action === 'quick-place') { const p = START_PLACES.find(x => x.id === el.dataset.placeId); if (p) { if (this.modal) this.closeModal(); this.handlers.onBeginAt({ lat: p.lat, lon: p.lon, name: p.ru, heading: p.heading, placeId: p.id, blurb: p.blurb }); } return; }
+    if (action === 'quick-place') { const p = START_PLACES.find(x => x.id === el.dataset.placeId); if (p) this.choosePlace({ lat: p.lat, lon: p.lon, name: p.ru, heading: p.heading, placeId: p.id, blurb: p.blurb }); return; }
     if (action === 'open-places') { this.openPlaces(); return; }
+    if (action === 'open-route') { this.openPlaces('route'); return; }
     if (action === 'close-modal') { this.closeModal(); return; }
-    if (action === 'go-result') { const r = this.lastResults[Number(el.dataset.i || 0)]; if (r) { this.closeModal(); this.handlers.onBeginAt({ lat: r.lat, lon: r.lon, name: r.n, heading: r.heading, blurb: r.blurb }); } return; }
+    if (action === 'go-result') { const r = this.lastResults[Number(el.dataset.i || 0)]; if (r) this.choosePlace({ lat: r.lat, lon: r.lon, name: r.n, heading: r.heading, blurb: r.blurb }); return; }
     if (action === 'toggle-audio') { this.handlers.onToggleAudio(); return; }
     if (action === 'toggle-view') { this.handlers.onToggleView(); return; }
     if (action === 'open-map') { this.handlers.onOpenMap(); return; }
@@ -194,6 +217,7 @@ export class GameUI {
     if (action === 'share') { this.handlers.onShare(); return; }
     if (action === 'cycle-time') { this.handlers.onCycleTime?.(); return; }
     if (action === 'recover') { this.handlers.onRecover(); return; }
+    if (action === 'clear-route') { this.handlers.onClearRoute?.(); return; }
   };
 
   private onInput = (e: Event): void => {

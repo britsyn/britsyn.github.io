@@ -15,7 +15,9 @@ export class MinimapRenderer {
   overviewReady = false;
   overviewExtent: { minX: number; minZ: number; maxX: number; maxZ: number } | null = null;
   private loading = false;
+  private route: Vec2[] | null = null;
   constructor() { /* overview.png (~4.4 MB) loads lazily only when the city map is opened */ }
+  setRoute(path: Vec2[] | null): void { this.route = path; }
   preloadOverview(): void { this.ensureOverview(); }
   private ensureOverview(): void {
     if (this.overview || this.loading) return; this.loading = true;
@@ -59,6 +61,13 @@ export class MinimapRenderer {
         }
       }
     }
+    // Active route: dark halo plus warm line, drawn before landmark diamonds and the rider arrow.
+    if (this.route && this.route.length > 1) {
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+      for (let i = 0; i < this.route.length; i++) { const p = toPx(this.route[i][0], this.route[i][1]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+      ctx.strokeStyle = 'rgba(7,20,15,.9)'; ctx.lineWidth = 5.4; ctx.stroke();
+      ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 2.7; ctx.stroke(); ctx.restore();
+    }
     // Landmark diamonds from real coordinates.
     for (const l of LANDMARKS) {
       const [lx, lz] = latLonToWorld(l.lat, l.lon); const px = cx + (lx - x) * scale, py = cy + (lz - z) * scale; if (px < -10 || py < -10 || px > w + 10 || py > h + 10) continue;
@@ -86,6 +95,11 @@ export class MinimapRenderer {
     else {
       // Fallback: coarse vector from loaded tiles, if the overview PNG is still loading.
       for (const t of world.tiles.values()) for (const wtr of t.data.water) { pathPoly(ctx, wtr, t.tx * 1024, t.tz * 1024, toPx); ctx.fillStyle = '#4b7889'; ctx.fill(); }
+    }
+    if (this.route && this.route.length > 1) {
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.beginPath();
+      for (let i = 0; i < this.route.length; i++) { const p = toPx(this.route[i][0], this.route[i][1]); if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+      ctx.strokeStyle = 'rgba(7,20,15,.9)'; ctx.lineWidth = 4.4; ctx.stroke(); ctx.strokeStyle = '#ffd86b'; ctx.lineWidth = 2.2; ctx.stroke(); ctx.restore();
     }
     // Landmark labels for the city-scale view; skip labels that would collide on small maps.
     ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif'; ctx.textBaseline = 'middle';

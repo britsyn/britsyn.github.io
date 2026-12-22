@@ -1,6 +1,6 @@
 # KNOWN ISSUES — BIKE MOSCOW
 
-Updated: 2026-12-22 after the resumed QA wave (final build `index-BvF87TzA.js`, live at https://britsyn.github.io/).
+Updated: 2026-12-22 after the resumed QA wave + route planner + hardware-GPU run (final build `index-B7Td6Qks.js`, live at https://britsyn.github.io/).
 Verdict: working playable MVP; acceptance is **PARTIAL**. See docs/ACCEPTANCE.md, docs/agent-reports/005-acceptance.md, and docs/FINAL_EVALUATION.md.
 
 ## Closed in this session
@@ -24,10 +24,10 @@ Verdict: working playable MVP; acceptance is **PARTIAL**. See docs/ACCEPTANCE.md
 | K-001 | S2 | Coverage | Released coverage is the BBBike OSM extract bbox (lat 55.566–55.916, lon 37.322–37.881; 1404 tiles), not an audited MKAD polygon. | Open; documented in manifest/ACCEPTANCE. |
 | K-002 | S2 | Landmarks | Procedural landmark models are stylised, not survey reconstructions; 17 curated LANDMARKS, 13 START_PLACES. Some authored landmark models sit at offsets from their real footprints; OSM colliders remain for excluded buildings (164 invisible collider issue reported by 068; 1/17 centres free). | Accepted by design; report 068. |
 | K-003 | S2 | Data | 1.55% of building heights measured; 101,183 levels-derived; 94,683 fallback. Building holes dropped; tunnels omitted; green areas overlap; tree placement 4.56% in road corridors; 250/tile cap flattens forest density. | Documented in DATA_SOURCES.md; reports 057/062. |
-| K-004 | S2 | Performance | No real-GPU FPS measured. Final benchmark is headless SwiftShader `?quality=low` on Apple M2: FCP 2072 ms, first playable 3592 ms, 1.91 FPS (20 frames/10.485 s), 188 draw calls / 867,501 tris, heap 36.2 MiB post-GC. Default quality not benchmarked; 60/30 FPS not claimed. | Honest limitation in BENCHMARKS.md. |
-| K-005 | S2 | Streaming | Abort/dispose and tree-buffer fixes landed, but no automated streaming or determinism test exists. | Open; ACCEPTANCE gate 5 PARTIAL. |
+| K-004 | S2 | Performance | Hardware Apple M2 via ANGLE Metal (final B7Td6Qks build): 60.02 / 60.07 / 60.03 FPS idle (3×10 s; desktop default / low / mobile-emulated); after 20 s movement 56.17 / 54.28 / 55.95 with one 200–300 ms streaming hitch. SwiftShader lab: 1.91 FPS; FCP 2072 ms; playable 3592 ms; 188 calls / 867,501 tris; heap 36.2 MiB. Real mid-range/real phone unmeasured; stable 60 across movement not fully established. | Measured with caveats; BENCHMARKS.md |
+| K-005 | S2 | Streaming | Abort/dispose and keepRadius unit tests exist (streaming 2, routing 2; 32/32 total). Browser-level streaming soak and dedicated determinism test still absent. | Open; ACCEPTANCE gate 5 PARTIAL. |
 | K-006 | S2 | Geography QA | geography.json 12/14: raw search.json still has 2/5000 out-of-extent rows (UI filters them at load); a '500+ landmark corpus' check was a mis-specified original QA request — only 30 curated entries exist. | Open; 095 report; clarify in next check. |
-| K-007 | S2 | Navigation | Free riding + minimap + city map + teleport/search exist; no route planner or turn-by-turn navigation. | Open (not claimed as present). |
+| K-007 | S2 | Navigation | Bike A* route planner delivered: 249,944-node graph, route chip + line on minimap and big map. No turn-by-turn, off-route rerouting, or step list. | Partially closed; see ACCEPTANCE addendum. |
 | K-008 | S2 | Architecture | No real LOD, no Web Workers, no traffic lights, bus stops, metro markers, street signs, shopfronts, balconies; only 2 tree species; no courtyard selection logic. | Missing/partial; reports 029–032, 048–052, 056–058, 077, 081. |
 | K-009 | S2 | Geometry | 451/47,766 cross-seam road endpoint pairs mismatched (359 <1 m stubs); sidewalks are flat widened ribbons without curbs; some apron vertices may poke through. | Open; 045/046/076 reports. |
 | K-010 | S2 | Search/landing | 9/13 curated starts lie inside buildings at nominal coordinates; beginAt shifts up to 122.5 m via findNearestFree. Works but not surfaced in UI. | Accepted behaviour; report 074. |
