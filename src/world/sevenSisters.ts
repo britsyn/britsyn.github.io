@@ -77,9 +77,9 @@ function getMaterials(): MSet {
     glass: std('lm_window', 0xffffff, { metalness: 0.2, roughness: 0.25 }),
     glassWarm: std('lm_windowWarm', 0xffffff, { metalness: 0.15, roughness: 0.28 }),
     roof: std('lm_roofDark', 0xffffff, { roughness: 0.78 }),
-    gold: std('hm_gold', 0xd8a83a, { metalness: 0.72, roughness: 0.28 }),
-    goldLight: std('hm_goldLight', 0xf0c85e, { metalness: 0.68, roughness: 0.25 }),
-    bronze: std('hm_bronze', 0x6a5942, { metalness: 0.42, roughness: 0.52 }),
+    gold: std('lm_gold', 0xd8a83a, { metalness: 0.72, roughness: 0.28 }),
+    goldLight: std('lm_goldLight', 0xf0c85e, { metalness: 0.68, roughness: 0.25 }),
+    bronze: std('lm_bronze', 0x6a5942, { metalness: 0.42, roughness: 0.52 }),
     dark: std('hm_dark', 0x2a2c2e, { roughness: 0.82 }),
   };
   return matCache;

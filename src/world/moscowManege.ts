@@ -84,8 +84,8 @@ function getMaterials(): MSet {
     glassWarm: std('lm_windowWarm', 0xffffff, { metalness: 0.15, roughness: 0.28 }),
     roof: std('lm_roofGreen', 0xffffff, { roughness: 0.7 }),
     roofDark: std('hm_roofDark', 0x4e5a57, { roughness: 0.72 }),
-    gold: std('hm_gold', 0xd6a63c, { metalness: 0.7, roughness: 0.3 }),
-    bronze: std('hm_bronze', 0x6b5a45, { metalness: 0.4, roughness: 0.55 }),
+    gold: std('lm_gold', 0xd6a63c, { metalness: 0.7, roughness: 0.3 }),
+    bronze: std('lm_bronze', 0x6b5a45, { metalness: 0.4, roughness: 0.55 }),
     dark: std('hm_dark', 0x24272a, { roughness: 0.8 }),
   };
   return matCache;
