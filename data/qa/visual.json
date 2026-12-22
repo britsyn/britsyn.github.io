@@ -1,0 +1,681 @@
+{
+  "schema": "bike-moscow/visual-baseline@1",
+  "generatedAt": "2026-12-22T12:31:38.328Z",
+  "tool": "tools/qa/visual-check.mjs",
+  "target": "http://127.0.0.1:4173/?quality=low",
+  "baseUrl": "http://127.0.0.1:4173",
+  "quality": "low",
+  "screenshotTimeoutMs": 120000,
+  "meanLuminanceTolerance": 8,
+  "luminanceDefinition": "Rec.709 luma 0.2126*R + 0.7152*G + 0.0722*B on 8-bit sRGB pixels, 0..255",
+  "hashPolicy": "sha256 recorded per screenshot; pixel hashes may vary between runs, so --check compares meanLuminance/blankness and reports hash equality informationally.",
+  "browser": "158.0.8127.37",
+  "playwrightCore": "1.66.1",
+  "platform": "darwin",
+  "node": "v24.8.0",
+  "chromePath": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "browserArgs": [
+    "--no-sandbox",
+    "--enable-webgl",
+    "--ignore-gpu-blocklist",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+    "--disable-gpu-sandbox"
+  ],
+  "conditions": {
+    "desktopViewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobileViewport": {
+      "width": 390,
+      "height": 844
+    },
+    "deviceScaleFactor": 1,
+    "mobileContext": {
+      "hasTouch": true,
+      "isMobile": true
+    },
+    "reducedMotion": "reduce",
+    "screenshotAnimations": "disabled",
+    "quality": "low"
+  },
+  "pageErrors": [],
+  "assertions": [
+    {
+      "name": "desktop-cover phase=cover 1440x900",
+      "pass": true
+    },
+    {
+      "name": "desktop-ride-first phase=ride viewMode=first",
+      "pass": true
+    },
+    {
+      "name": "desktop-ride-third viewMode=third",
+      "pass": true
+    },
+    {
+      "name": "desktop-moved moved > 1 m",
+      "pass": true
+    },
+    {
+      "name": "desktop-map modal=map",
+      "pass": true
+    },
+    {
+      "name": "desktop-places-arbat modal=places with results",
+      "pass": true
+    },
+    {
+      "name": "mobile-cover 390x844 hasTouch+isMobile",
+      "pass": true
+    },
+    {
+      "name": "mobile-ride phase=ride",
+      "pass": true
+    },
+    {
+      "name": "all screenshots non-blank (stdDev floor 4)",
+      "pass": true
+    }
+  ],
+  "shots": [
+    {
+      "id": "desktop-cover",
+      "label": "Desktop cover - aerial flyover",
+      "action": "goto ?quality=low; wait .cover; settle 2.5 s",
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "context": {
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "state": {
+        "phase": "cover",
+        "view": "first",
+        "x": 0,
+        "z": 0,
+        "lat": 55.7558,
+        "lon": 37.6173,
+        "yaw": 0,
+        "heading": 0,
+        "speed": 0,
+        "speedKmh": 0,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 0.16667222240741358,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.16667222240741358,
+        "rendererCalls": 165,
+        "rendererTriangles": 667164,
+        "pixelRatio": 0.8,
+        "phase": "cover",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "devicePixelRatio": 1,
+        "pointerCoarse": false,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 87.71,
+      "luminanceStdDev": 43.24,
+      "blankSuspect": false,
+      "width": 1440,
+      "height": 900,
+      "path": "research/qa/visual/01-desktop-cover.png",
+      "sha256": "c039f59ba49ead59401455e97aef8bd1cc74c7e9c7f86554f76ccd568d7779a9",
+      "bytes": 1251965,
+      "screenshotMs": 11599,
+      "capturedAt": "2026-12-22T12:28:18.453Z",
+      "url": "http://127.0.0.1:4173/?quality=low",
+      "extra": null
+    },
+    {
+      "id": "desktop-ride-first",
+      "label": "Desktop first-person ride after clicking start",
+      "action": "click [data-action=go-start]; wait phase=ride; settle 1.5 s",
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "context": {
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "state": {
+        "phase": "ride",
+        "view": "first",
+        "x": 216.4987427471355,
+        "z": 230.17404880460367,
+        "lat": 55.753729997907094,
+        "lon": 37.62076000312083,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 0.0020253083319550316,
+        "speedKmh": 0.007291109995038114,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 0.5405697605275968,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.5405697605275968,
+        "rendererCalls": 177,
+        "rendererTriangles": 790340,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "devicePixelRatio": 1,
+        "pointerCoarse": false,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 132.9,
+      "luminanceStdDev": 57.98,
+      "blankSuspect": false,
+      "width": 1440,
+      "height": 900,
+      "path": "research/qa/visual/02-desktop-ride-first.png",
+      "sha256": "1ca5474190e56fcac05f65c9d29aff4aff80645d6132bfd2b20c2edbafd2ae5b",
+      "bytes": 529892,
+      "screenshotMs": 13499,
+      "capturedAt": "2026-12-22T12:28:39.698Z",
+      "url": "http://127.0.0.1:4173/?quality=low&lat=55.75373&lon=37.62076&h=140.0&view=first",
+      "extra": null
+    },
+    {
+      "id": "desktop-ride-third",
+      "label": "Desktop third-person view after F",
+      "action": "keyboard F; wait viewMode=third; settle 1.2 s",
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "context": {
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "state": {
+        "phase": "ride",
+        "view": "third",
+        "x": 216.49921292015105,
+        "z": 230.17460913498405,
+        "lat": 55.753729992867925,
+        "lon": 37.62076001063496,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 0.0006764673799827292,
+        "speedKmh": 0.0024352825679378252,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "third",
+        "fps": 0.1530690341343946,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.1530690341343946,
+        "rendererCalls": 334,
+        "rendererTriangles": 875271,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "third",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "devicePixelRatio": 1,
+        "pointerCoarse": false,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 126.18,
+      "luminanceStdDev": 56.28,
+      "blankSuspect": false,
+      "width": 1440,
+      "height": 900,
+      "path": "research/qa/visual/03-desktop-ride-third.png",
+      "sha256": "55e7cdd5aa8cbb279e1b442d64b82fc970320df72f289f13572383d254a5bc5d",
+      "bytes": 602011,
+      "screenshotMs": 5161,
+      "capturedAt": "2026-12-22T12:29:02.743Z",
+      "url": "http://127.0.0.1:4173/?quality=low&lat=55.75373&lon=37.62076&h=140.0&view=third",
+      "extra": null
+    },
+    {
+      "id": "desktop-moved",
+      "label": "Desktop moved view after advance(8,{throttle:1})",
+      "action": "__bikeMoscow.advance(8,{throttle:1}); settle 1.2 s",
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "context": {
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "state": {
+        "phase": "ride",
+        "view": "third",
+        "x": 246.44995212279346,
+        "z": 265.86851018058525,
+        "lat": 55.75340899034722,
+        "lon": 37.62123867231122,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 7.02763507343042,
+        "speedKmh": 25.29948626434951,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "third",
+        "fps": 1.0909884355225852,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 1.0909884355225852,
+        "rendererCalls": 308,
+        "rendererTriangles": 747723,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "third",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "devicePixelRatio": 1,
+        "pointerCoarse": false,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 123.68,
+      "luminanceStdDev": 57.51,
+      "blankSuspect": false,
+      "width": 1440,
+      "height": 900,
+      "path": "research/qa/visual/04-desktop-moved.png",
+      "sha256": "cd31b934729e5d405b261fb5f4be897ce145067d7b627c8463197f17c8d6a068",
+      "bytes": 639557,
+      "screenshotMs": 8185,
+      "capturedAt": "2026-12-22T12:29:10.691Z",
+      "url": "http://127.0.0.1:4173/?quality=low&lat=55.75340&lon=37.62126&h=140.0&view=third",
+      "extra": {
+        "movedMeters": 45.53,
+        "from": {
+          "x": 216.5,
+          "z": 230.17
+        },
+        "to": {
+          "x": 245.77,
+          "z": 265.05
+        }
+      }
+    },
+    {
+      "id": "desktop-map",
+      "label": "Desktop big map after M",
+      "action": "keyboard M; wait #bigmap-canvas; settle 1.2 s",
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "context": {
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "state": {
+        "phase": "ride",
+        "view": "third",
+        "x": 248.11460922940546,
+        "z": 267.85237126782755,
+        "lat": 55.75339114908047,
+        "lon": 37.62126527624763,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 5.3898931332847315,
+        "speedKmh": 19.403615279825033,
+        "place": "Красная площадь",
+        "modal": "map",
+        "viewMode": "third",
+        "fps": 0.5769674590353113,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.5769674590353113,
+        "rendererCalls": 307,
+        "rendererTriangles": 747721,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "third",
+        "modal": "map",
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "devicePixelRatio": 1,
+        "pointerCoarse": false,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 98.25,
+      "luminanceStdDev": 81.3,
+      "blankSuspect": false,
+      "width": 1440,
+      "height": 900,
+      "path": "research/qa/visual/05-desktop-map.png",
+      "sha256": "98434d16d089002dd8ae773dbd393314fa5bd5f9d5516a0c72d4c57ebe112cb8",
+      "bytes": 650833,
+      "screenshotMs": 12666,
+      "capturedAt": "2026-12-22T12:29:24.472Z",
+      "url": "http://127.0.0.1:4173/?quality=low&lat=55.75338&lon=37.62128&h=140.0&view=third",
+      "extra": null
+    },
+    {
+      "id": "desktop-places-arbat",
+      "label": "Desktop places modal with search Арбат",
+      "action": "Escape map -> Escape menu -> click [data-action=open-places] -> #place-search=\"Арбат\" -> wait .result-row",
+      "device": "desktop",
+      "viewport": {
+        "width": 1440,
+        "height": 900
+      },
+      "context": {
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "state": {
+        "phase": "ride",
+        "view": "third",
+        "x": 249.13744522619564,
+        "z": 269.071339741637,
+        "lat": 55.753380186648755,
+        "lon": 37.62128162283558,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 2.3242497860573392,
+        "speedKmh": 8.367299229806422,
+        "place": "Красная площадь",
+        "modal": "places",
+        "viewMode": "third",
+        "fps": 0.10204498142781347,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.10204498142781347,
+        "rendererCalls": 307,
+        "rendererTriangles": 747721,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "third",
+        "modal": "places",
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 1440,
+        "innerHeight": 900,
+        "scrollWidth": 1440,
+        "scrollHeight": 900,
+        "devicePixelRatio": 1,
+        "pointerCoarse": false,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 137.74,
+      "luminanceStdDev": 94.48,
+      "blankSuspect": false,
+      "width": 1440,
+      "height": 900,
+      "path": "research/qa/visual/06-desktop-places-arbat.png",
+      "sha256": "94d11fc77ce0c495b51d96e4ca393fe4732bd9698732d711bed702fc18c16cef",
+      "bytes": 182001,
+      "screenshotMs": 41616,
+      "capturedAt": "2026-12-22T12:30:05.417Z",
+      "url": "http://127.0.0.1:4173/?quality=low&lat=55.75338&lon=37.62128&h=140.0&view=third",
+      "extra": {
+        "query": "Арбат",
+        "resultCount": 9
+      }
+    },
+    {
+      "id": "mobile-cover",
+      "label": "Mobile 390x844 cover (hasTouch, isMobile)",
+      "action": "mobile context; goto ?quality=low; wait .cover; settle 2.5 s",
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "context": {
+        "hasTouch": true,
+        "isMobile": true
+      },
+      "state": {
+        "phase": "cover",
+        "view": "first",
+        "x": 0,
+        "z": 0,
+        "lat": 55.7558,
+        "lon": 37.6173,
+        "yaw": 0,
+        "heading": 0,
+        "speed": 0,
+        "speedKmh": 0,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 0.2090650610469978,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.2090650610469978,
+        "rendererCalls": 135,
+        "rendererTriangles": 600090,
+        "pixelRatio": 0.8,
+        "phase": "cover",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "devicePixelRatio": 1,
+        "pointerCoarse": true,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 92.15,
+      "luminanceStdDev": 49.38,
+      "blankSuspect": false,
+      "width": 390,
+      "height": 844,
+      "path": "research/qa/visual/07-mobile-cover.png",
+      "sha256": "3ae0a3ef16f8fd59e9f8934f6a0c5ac0aeda2b7ee0e533929e8f55a714934aa6",
+      "bytes": 333903,
+      "screenshotMs": 3076,
+      "capturedAt": "2026-12-22T12:31:07.860Z",
+      "url": "http://127.0.0.1:4173/?quality=low",
+      "extra": null
+    },
+    {
+      "id": "mobile-ride",
+      "label": "Mobile 390x844 ride after tapping start",
+      "action": "tap [data-action=go-start]; wait phase=ride; settle 1.5 s",
+      "device": "mobile",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "context": {
+        "hasTouch": true,
+        "isMobile": true
+      },
+      "state": {
+        "phase": "ride",
+        "view": "first",
+        "x": 216.49880783946136,
+        "z": 230.17412637861688,
+        "lat": 55.753729997209454,
+        "lon": 37.620760004161106,
+        "yaw": -2.443460952792061,
+        "heading": 140,
+        "speed": 0.002025313645943143,
+        "speedKmh": 0.007291129125395315,
+        "place": "Красная площадь",
+        "modal": null,
+        "viewMode": "first",
+        "fps": 0.8108327252087899,
+        "audioMuted": false,
+        "loadedTiles": 9
+      },
+      "stats": {
+        "loaded": 9,
+        "pending": 0,
+        "queued": 0,
+        "buildings": 4219,
+        "trees": 1270,
+        "triangles": 376529,
+        "landmarks": 7,
+        "fps": 0.8108327252087899,
+        "rendererCalls": 128,
+        "rendererTriangles": 624381,
+        "pixelRatio": 0.8,
+        "phase": "ride",
+        "view": "first",
+        "modal": null,
+        "cars": 42,
+        "pedestrians": 120
+      },
+      "layout": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "scrollWidth": 390,
+        "scrollHeight": 844,
+        "devicePixelRatio": 1,
+        "pointerCoarse": true,
+        "fonts": "loaded"
+      },
+      "meanLuminance": 141.89,
+      "luminanceStdDev": 54.17,
+      "blankSuspect": false,
+      "width": 390,
+      "height": 844,
+      "path": "research/qa/visual/08-mobile-ride.png",
+      "sha256": "4abca47d5ed5d3eb02dd402ccb246f01140a127da2a3fd0969b9a222f4a03046",
+      "bytes": 163958,
+      "screenshotMs": 18682,
+      "capturedAt": "2026-12-22T12:31:19.464Z",
+      "url": "http://127.0.0.1:4173/?quality=low&lat=55.75373&lon=37.62076&h=140.0&view=first",
+      "extra": null
+    }
+  ],
+  "manualReview": {
+    "reviewedAt": "2026-12-22T12:41:05.817Z",
+    "reviewer": "agent 096 (qa-visual)",
+    "method": "read_image on all 8 baseline PNGs, plus 2x/3x crops of the map centre and mobile HUD",
+    "result": "all 8 frames populated (no blank frames); no UI-chrome overlap found",
+    "notes": {
+      "desktop-cover": "Aerial Kremlin/Red Square readable; title, CTAs, quick places intact. Text over scene is intentional.",
+      "desktop-ride-first": "First-person Red Square with St Basils and Kremlin tower; HUD, minimap and hints intact. Left side is a near beige facade (start position), not a blank frame or overlap.",
+      "desktop-ride-third": "Rider model visible from behind; HUD intact and no overlap.",
+      "desktop-moved": "Moved 45.53 m after advance(8,{throttle:1}); speedo reads 25 km/h; scene shifted, HUD intact.",
+      "desktop-map": "City overview modal, legend and close button fine. Minor: landmark captions sit directly on OSM basemap labels around the centre (no backing plate) - legible but noisy, polish only. Landmark-to-landmark collision filter holds.",
+      "desktop-places-arbat": "Search field shows Арбат; 9 result rows fit inside the modal; no overlap.",
+      "mobile-cover": "390x844 title and both CTAs fit; third quick-place chip is clipped by the intentional horizontal scroll strip (CSS overflow-x:auto), not a defect.",
+      "mobile-ride": "Touch pad, brake/recover, minimap, speedo and top icon row are all visible and not overlapping; touch hint is faint but spaced."
+    }
+  }
+}

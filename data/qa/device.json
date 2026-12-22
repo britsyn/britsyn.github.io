@@ -1,0 +1,1513 @@
+{
+  "meta": {
+    "agent": "098",
+    "task": "Cross-Browser and Device Testing",
+    "tool": "tools/qa/device-check.mjs",
+    "generatedAt": "2026-12-22T12:40:27.734Z",
+    "previewUrl": "http://127.0.0.1:4173",
+    "urlParams": "?quality=low",
+    "browser": "Chromium via playwright-core, headless, Chrome at /Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+    "browserVersion": "158.0.8127.37",
+    "launchArgs": [
+      "--no-sandbox",
+      "--enable-webgl",
+      "--ignore-gpu-blocklist",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--disable-gpu-sandbox"
+    ],
+    "timeoutMs": 120000,
+    "totalDurationMs": 53021,
+    "caveat": "Software WebGL (SwiftShader) — fps is not a GPU benchmark. Timings are wall-clock on this machine.",
+    "previewBefore": {
+      "status": 200,
+      "etag": "W/\"32e-D/j0fm6azYj+B5SvplEvni2jRhk\"",
+      "assets": [
+        "/assets/index-BvF87TzA.js",
+        "/assets/index-DV7YSGnn.css"
+      ],
+      "htmlLength": 737
+    },
+    "previewAfter": {
+      "status": 200,
+      "etag": "W/\"32e-D/j0fm6azYj+B5SvplEvni2jRhk\"",
+      "assets": [
+        "/assets/index-BvF87TzA.js",
+        "/assets/index-DV7YSGnn.css"
+      ],
+      "htmlLength": 737
+    },
+    "previewStable": true
+  },
+  "summary": {
+    "devices": 2,
+    "checks": 108,
+    "passed": 108,
+    "failed": 0,
+    "status": "pass",
+    "deviceStatus": {
+      "desktop-1280x800": {
+        "status": "pass",
+        "passed": 47,
+        "failed": 0,
+        "durationMs": 28557
+      },
+      "mobile-390x844": {
+        "status": "pass",
+        "passed": 61,
+        "failed": 0,
+        "durationMs": 23633
+      }
+    }
+  },
+  "issues": [],
+  "devices": [
+    {
+      "id": "desktop-1280x800",
+      "label": "Desktop Chromium 1280x800",
+      "url": "http://127.0.0.1:4173/?quality=low",
+      "contextOptions": {
+        "viewport": {
+          "width": 1280,
+          "height": 800
+        },
+        "deviceScaleFactor": 1,
+        "hasTouch": false,
+        "isMobile": false
+      },
+      "environment": {
+        "innerWidth": 1280,
+        "innerHeight": 800,
+        "dpr": 1,
+        "maxTouchPoints": 0,
+        "coarse": false,
+        "isTouchClass": false,
+        "screenPointer": true
+      },
+      "timeline": {
+        "bootMs": 6678,
+        "clickAt": 1797943182165,
+        "landingMs": 7763,
+        "rideMs": 9378
+      },
+      "checks": [
+        {
+          "id": "boot-to-cover",
+          "area": "boot",
+          "description": "preview boots to the cover within 120 s",
+          "pass": true,
+          "detail": {
+            "ms": 6678
+          }
+        },
+        {
+          "id": "env-viewport",
+          "area": "environment",
+          "description": "CSS viewport equals the requested device viewport",
+          "pass": true,
+          "detail": {
+            "innerWidth": 1280,
+            "innerHeight": 800,
+            "dpr": 1,
+            "maxTouchPoints": 0,
+            "coarse": false,
+            "isTouchClass": false,
+            "screenPointer": true
+          }
+        },
+        {
+          "id": "env-dpr",
+          "area": "environment",
+          "description": "devicePixelRatio equals requested deviceScaleFactor",
+          "pass": true,
+          "detail": {
+            "dpr": 1
+          }
+        },
+        {
+          "id": "env-coarse-pointer",
+          "area": "environment",
+          "description": "pointer:coarse matches touch expectation",
+          "pass": true,
+          "detail": {
+            "coarse": false,
+            "expected": false
+          }
+        },
+        {
+          "id": "env-touch-class",
+          "area": "environment",
+          "description": ".is-touch class matches touch expectation",
+          "pass": true,
+          "detail": {
+            "isTouchClass": false,
+            "expected": false
+          }
+        },
+        {
+          "id": "env-max-touch-points",
+          "area": "environment",
+          "description": "maxTouchPoints is positive on the touch device (0 on desktop)",
+          "pass": true,
+          "detail": {
+            "maxTouchPoints": 0
+          }
+        },
+        {
+          "id": "cover-present",
+          "area": "cover",
+          "description": "cover is present and visible",
+          "pass": true,
+          "detail": {
+            "present": true,
+            "visible": true
+          }
+        },
+        {
+          "id": "cover-h1",
+          "area": "cover",
+          "description": "cover headline is «Город под колёсами.»",
+          "pass": true,
+          "detail": {
+            "h1": "Город под колёсами."
+          }
+        },
+        {
+          "id": "cover-sub",
+          "area": "cover",
+          "description": "cover subtitle present",
+          "pass": true,
+          "detail": {
+            "sub": "Пролетите над Кремлём, выберите улицу — и окажитесь на велосипеде. Без установки и регистрации."
+          }
+        },
+        {
+          "id": "cover-brand",
+          "area": "cover",
+          "description": "cover shows the BIKE MOSCOW brand",
+          "pass": true,
+          "detail": {
+            "brand": "BIKE MOSCOW"
+          }
+        },
+        {
+          "id": "cover-cta",
+          "area": "cover",
+          "description": "primary start button is visible, enabled and labelled",
+          "pass": true,
+          "detail": {
+            "text": "Начать на Красной площади →",
+            "visible": true,
+            "disabled": false
+          }
+        },
+        {
+          "id": "cover-places-cta",
+          "area": "cover",
+          "description": "«Выбрать место» secondary action exists",
+          "pass": true,
+          "detail": {
+            "text": "Выбрать место",
+            "visible": true
+          }
+        },
+        {
+          "id": "cover-quick-places",
+          "area": "cover",
+          "description": "quick start places are rendered (>=4)",
+          "pass": true,
+          "detail": {
+            "count": 5
+          }
+        },
+        {
+          "id": "cover-cta-in-viewport",
+          "area": "cover",
+          "description": "cover start button is fully inside the viewport",
+          "pass": true,
+          "detail": {
+            "x": 38,
+            "y": 562.5,
+            "w": 261.7,
+            "h": 48,
+            "right": 299.7,
+            "bottom": 610.5
+          }
+        },
+        {
+          "id": "cover-h1-in-viewport",
+          "area": "cover",
+          "description": "cover headline is fully inside the viewport",
+          "pass": true,
+          "detail": {
+            "x": 38,
+            "y": 275.2,
+            "w": 730,
+            "h": 183.7,
+            "right": 768,
+            "bottom": 458.9
+          }
+        },
+        {
+          "id": "overflow-cover",
+          "area": "layout",
+          "description": "no horizontal overflow (cover)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 1280,
+            "clientWidth": 1280,
+            "docScrollWidth": 1280,
+            "bodyScrollWidth": 1280,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "start-click",
+          "area": "flow",
+          "description": "clicking [data-action=go-start] succeeds",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "id": "start-goes-to-landing",
+          "area": "flow",
+          "description": "go-start enters the landing phase",
+          "pass": true,
+          "detail": {
+            "msAfterClick": 7763
+          }
+        },
+        {
+          "id": "landing-overlay-content",
+          "area": "flow",
+          "description": "landing reveal names Красная площадь",
+          "pass": true,
+          "detail": {
+            "text": "ПРИЗЕМЛЯЕМСЯ Красная площадь",
+            "present": true,
+            "box": {
+              "w": 414.859375,
+              "h": 107
+            }
+          }
+        },
+        {
+          "id": "landing-reaches-hud",
+          "area": "flow",
+          "description": "landing ends in ride phase with .hud visible",
+          "pass": true,
+          "detail": {
+            "msAfterClick": 9378
+          }
+        },
+        {
+          "id": "hud-visible",
+          "area": "hud",
+          "description": "HUD element is visible after landing",
+          "pass": true,
+          "detail": {
+            "visible": true
+          }
+        },
+        {
+          "id": "hud-place-name",
+          "area": "hud",
+          "description": "HUD place name is populated",
+          "pass": true,
+          "detail": {
+            "place": "Красная площадь"
+          }
+        },
+        {
+          "id": "hud-speedo",
+          "area": "hud",
+          "description": "HUD speedometer shows a numeric value",
+          "pass": true,
+          "detail": {
+            "speed": "0"
+          }
+        },
+        {
+          "id": "hud-minimap-drawn",
+          "area": "hud",
+          "description": "HUD minimap canvas is sized and drawn (waits for first frame)",
+          "pass": true,
+          "detail": {
+            "waitedMs": 2153,
+            "canvas": {
+              "w": 196,
+              "h": 196,
+              "sampledPixels": 397
+            },
+            "firstSample": {
+              "size": {
+                "w": 196,
+                "h": 196
+              },
+              "sampledPixels": 397
+            }
+          }
+        },
+        {
+          "id": "hud-action-buttons",
+          "area": "hud",
+          "description": "HUD exposes audio, view, map and menu buttons",
+          "pass": true,
+          "detail": {
+            "toggle-audio": true,
+            "toggle-view": true,
+            "open-map": true,
+            "open-menu": true
+          }
+        },
+        {
+          "id": "landing-overlay-removed",
+          "area": "hud",
+          "description": "landing overlay is removed when HUD shows",
+          "pass": true,
+          "detail": {
+            "landingGone": true
+          }
+        },
+        {
+          "id": "hud-state",
+          "area": "hud",
+          "description": "state is ride, modal is null, view is a valid mode",
+          "pass": true,
+          "detail": {
+            "phase": "ride",
+            "modal": null,
+            "view": "first",
+            "place": "Красная площадь"
+          }
+        },
+        {
+          "id": "overflow-hud",
+          "area": "layout",
+          "description": "no horizontal overflow (hud)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 1280,
+            "clientWidth": 1280,
+            "docScrollWidth": 1280,
+            "bodyScrollWidth": 1280,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "keyboard-f-toggle",
+          "area": "keyboard",
+          "description": "F switches view mode",
+          "pass": true,
+          "detail": {
+            "from": "first",
+            "to": "third"
+          }
+        },
+        {
+          "id": "keyboard-f-toggle-back",
+          "area": "keyboard",
+          "description": "F switches view mode back",
+          "pass": true,
+          "detail": {
+            "view": "first"
+          }
+        },
+        {
+          "id": "keyboard-m-opens-map",
+          "area": "keyboard",
+          "description": "M opens the map modal",
+          "pass": true,
+          "detail": {
+            "modal": "map"
+          }
+        },
+        {
+          "id": "map-canvas-drawn",
+          "area": "modal",
+          "description": "big map canvas has non-empty painted pixels",
+          "pass": true,
+          "detail": {
+            "canvas": {
+              "w": 916,
+              "h": 464
+            },
+            "box": {
+              "w": 902,
+              "h": 457
+            }
+          }
+        },
+        {
+          "id": "overflow-map-keyboard",
+          "area": "layout",
+          "description": "no horizontal overflow (map-keyboard)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 1280,
+            "clientWidth": 1280,
+            "docScrollWidth": 1280,
+            "bodyScrollWidth": 1280,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "keyboard-m-closes-map",
+          "area": "keyboard",
+          "description": "M closes the map modal",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "keyboard-escape-opens-menu",
+          "area": "keyboard",
+          "description": "Escape opens the pause menu",
+          "pass": true,
+          "detail": {
+            "modal": "menu"
+          }
+        },
+        {
+          "id": "keyboard-escape-closes-menu",
+          "area": "keyboard",
+          "description": "Escape closes the open menu (no re-open)",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "keyboard-escape-closes-map",
+          "area": "keyboard",
+          "description": "Escape closes the open map",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "pointer-open-map",
+          "area": "modal",
+          "description": "map button opens the map",
+          "pass": true,
+          "detail": {
+            "modal": "map"
+          }
+        },
+        {
+          "id": "overflow-map-button",
+          "area": "layout",
+          "description": "no horizontal overflow (map-button)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 1280,
+            "clientWidth": 1280,
+            "docScrollWidth": 1280,
+            "bodyScrollWidth": 1280,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "pointer-close-map",
+          "area": "modal",
+          "description": ".modal-close closes the map",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "pointer-open-menu",
+          "area": "modal",
+          "description": "menu button opens the menu",
+          "pass": true,
+          "detail": {
+            "modal": "menu"
+          }
+        },
+        {
+          "id": "overflow-menu",
+          "area": "layout",
+          "description": "no horizontal overflow (menu)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 1280,
+            "clientWidth": 1280,
+            "docScrollWidth": 1280,
+            "bodyScrollWidth": 1280,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "pointer-close-menu",
+          "area": "modal",
+          "description": ".modal-close closes the menu",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "desktop-no-touch-controls",
+          "area": "touch",
+          "description": "desktop context does not get touch controls",
+          "pass": true,
+          "detail": {
+            "controls": 0,
+            "isTouch": false
+          }
+        },
+        {
+          "id": "no-page-errors",
+          "area": "runtime",
+          "description": "no uncaught page errors during the run",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "id": "no-console-errors",
+          "area": "runtime",
+          "description": "no console.error output during the run",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "id": "run-complete",
+          "area": "runtime",
+          "description": "all smoke steps completed",
+          "pass": true,
+          "detail": {
+            "durationMs": 28534
+          }
+        }
+      ],
+      "measurements": {
+        "stateAfterRide": {
+          "phase": "ride",
+          "view": "first",
+          "x": 216.4987427471355,
+          "z": 230.17404880460367,
+          "lat": 55.753729997907094,
+          "lon": 37.62076000312083,
+          "yaw": -2.443460952792061,
+          "heading": 140,
+          "speed": 0.0020253083319550316,
+          "speedKmh": 0.007291109995038114,
+          "place": "Красная площадь",
+          "modal": null,
+          "viewMode": "first",
+          "fps": 0.4762131530072857,
+          "audioMuted": false,
+          "loadedTiles": 9
+        },
+        "finalState": {
+          "phase": "ride",
+          "view": "first",
+          "x": 216.49906821047276,
+          "z": 230.17443667670506,
+          "lat": 55.753729994418876,
+          "lon": 37.62076000832226,
+          "yaw": -2.443460952792061,
+          "heading": 140,
+          "speed": 0,
+          "speedKmh": 0,
+          "place": "Красная площадь",
+          "modal": null,
+          "viewMode": "first",
+          "fps": 1.519064256418048,
+          "audioMuted": false,
+          "loadedTiles": 9
+        },
+        "finalStats": {
+          "fps": 1.519064256418048,
+          "rendererCalls": 188,
+          "rendererTriangles": 867501,
+          "pixelRatio": 0.8,
+          "cars": 42,
+          "pedestrians": 120
+        },
+        "navCount": 10,
+        "timings": {
+          "bootMs": 6678,
+          "clickAt": 1797943182165,
+          "landingMs": 7763,
+          "rideMs": 9378
+        }
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": []
+      },
+      "status": "pass",
+      "durationMs": 28557,
+      "finishedAt": "2026-12-22T12:40:03.719Z",
+      "passed": 47,
+      "failed": 0
+    },
+    {
+      "id": "mobile-390x844",
+      "label": "Mobile Chromium 390x844 (touch, DPR 2)",
+      "url": "http://127.0.0.1:4173/?quality=low",
+      "contextOptions": {
+        "viewport": {
+          "width": 390,
+          "height": 844
+        },
+        "deviceScaleFactor": 2,
+        "hasTouch": true,
+        "isMobile": true
+      },
+      "environment": {
+        "innerWidth": 390,
+        "innerHeight": 844,
+        "dpr": 2,
+        "maxTouchPoints": 1,
+        "coarse": true,
+        "isTouchClass": true,
+        "screenPointer": true
+      },
+      "timeline": {
+        "bootMs": 4767,
+        "clickAt": 1797943209403,
+        "landingMs": 1264,
+        "rideMs": 4022
+      },
+      "checks": [
+        {
+          "id": "boot-to-cover",
+          "area": "boot",
+          "description": "preview boots to the cover within 120 s",
+          "pass": true,
+          "detail": {
+            "ms": 4767
+          }
+        },
+        {
+          "id": "env-viewport",
+          "area": "environment",
+          "description": "CSS viewport equals the requested device viewport",
+          "pass": true,
+          "detail": {
+            "innerWidth": 390,
+            "innerHeight": 844,
+            "dpr": 2,
+            "maxTouchPoints": 1,
+            "coarse": true,
+            "isTouchClass": true,
+            "screenPointer": true
+          }
+        },
+        {
+          "id": "env-dpr",
+          "area": "environment",
+          "description": "devicePixelRatio equals requested deviceScaleFactor",
+          "pass": true,
+          "detail": {
+            "dpr": 2
+          }
+        },
+        {
+          "id": "env-coarse-pointer",
+          "area": "environment",
+          "description": "pointer:coarse matches touch expectation",
+          "pass": true,
+          "detail": {
+            "coarse": true,
+            "expected": true
+          }
+        },
+        {
+          "id": "env-touch-class",
+          "area": "environment",
+          "description": ".is-touch class matches touch expectation",
+          "pass": true,
+          "detail": {
+            "isTouchClass": true,
+            "expected": true
+          }
+        },
+        {
+          "id": "env-max-touch-points",
+          "area": "environment",
+          "description": "maxTouchPoints is positive on the touch device (0 on desktop)",
+          "pass": true,
+          "detail": {
+            "maxTouchPoints": 1
+          }
+        },
+        {
+          "id": "cover-present",
+          "area": "cover",
+          "description": "cover is present and visible",
+          "pass": true,
+          "detail": {
+            "present": true,
+            "visible": true
+          }
+        },
+        {
+          "id": "cover-h1",
+          "area": "cover",
+          "description": "cover headline is «Город под колёсами.»",
+          "pass": true,
+          "detail": {
+            "h1": "Город под колёсами."
+          }
+        },
+        {
+          "id": "cover-sub",
+          "area": "cover",
+          "description": "cover subtitle present",
+          "pass": true,
+          "detail": {
+            "sub": "Пролетите над Кремлём, выберите улицу — и окажитесь на велосипеде. Без установки и регистрации."
+          }
+        },
+        {
+          "id": "cover-brand",
+          "area": "cover",
+          "description": "cover shows the BIKE MOSCOW brand",
+          "pass": true,
+          "detail": {
+            "brand": "BIKE MOSCOW"
+          }
+        },
+        {
+          "id": "cover-cta",
+          "area": "cover",
+          "description": "primary start button is visible, enabled and labelled",
+          "pass": true,
+          "detail": {
+            "text": "Начать на Красной площади →",
+            "visible": true,
+            "disabled": false
+          }
+        },
+        {
+          "id": "cover-places-cta",
+          "area": "cover",
+          "description": "«Выбрать место» secondary action exists",
+          "pass": true,
+          "detail": {
+            "text": "Выбрать место",
+            "visible": true
+          }
+        },
+        {
+          "id": "cover-quick-places",
+          "area": "cover",
+          "description": "quick start places are rendered (>=4)",
+          "pass": true,
+          "detail": {
+            "count": 5
+          }
+        },
+        {
+          "id": "cover-cta-in-viewport",
+          "area": "cover",
+          "description": "cover start button is fully inside the viewport",
+          "pass": true,
+          "detail": {
+            "x": 17,
+            "y": 557.8,
+            "w": 219.3,
+            "h": 45,
+            "right": 236.3,
+            "bottom": 602.8
+          }
+        },
+        {
+          "id": "cover-h1-in-viewport",
+          "area": "cover",
+          "description": "cover headline is fully inside the viewport",
+          "pass": true,
+          "detail": {
+            "x": 17,
+            "y": 306.3,
+            "w": 356,
+            "h": 172.2,
+            "right": 373,
+            "bottom": 478.5
+          }
+        },
+        {
+          "id": "overflow-cover",
+          "area": "layout",
+          "description": "no horizontal overflow (cover)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 390,
+            "clientWidth": 390,
+            "docScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "start-click",
+          "area": "flow",
+          "description": "clicking [data-action=go-start] succeeds",
+          "pass": true,
+          "detail": null
+        },
+        {
+          "id": "start-goes-to-landing",
+          "area": "flow",
+          "description": "go-start enters the landing phase",
+          "pass": true,
+          "detail": {
+            "msAfterClick": 1264
+          }
+        },
+        {
+          "id": "landing-overlay-content",
+          "area": "flow",
+          "description": "landing reveal names Красная площадь",
+          "pass": true,
+          "detail": {
+            "text": "ПРИЗЕМЛЯЕМСЯ Красная площадь",
+            "present": true,
+            "box": {
+              "w": 248.921875,
+              "h": 80
+            }
+          }
+        },
+        {
+          "id": "landing-reaches-hud",
+          "area": "flow",
+          "description": "landing ends in ride phase with .hud visible",
+          "pass": true,
+          "detail": {
+            "msAfterClick": 4022
+          }
+        },
+        {
+          "id": "hud-visible",
+          "area": "hud",
+          "description": "HUD element is visible after landing",
+          "pass": true,
+          "detail": {
+            "visible": true
+          }
+        },
+        {
+          "id": "hud-place-name",
+          "area": "hud",
+          "description": "HUD place name is populated",
+          "pass": true,
+          "detail": {
+            "place": "Красная площадь"
+          }
+        },
+        {
+          "id": "hud-speedo",
+          "area": "hud",
+          "description": "HUD speedometer shows a numeric value",
+          "pass": true,
+          "detail": {
+            "speed": "0"
+          }
+        },
+        {
+          "id": "hud-minimap-drawn",
+          "area": "hud",
+          "description": "HUD minimap canvas is sized and drawn (waits for first frame)",
+          "pass": true,
+          "detail": {
+            "waitedMs": 1174,
+            "canvas": {
+              "w": 232,
+              "h": 232,
+              "sampledPixels": 555
+            },
+            "firstSample": {
+              "size": {
+                "w": 232,
+                "h": 232
+              },
+              "sampledPixels": 555
+            }
+          }
+        },
+        {
+          "id": "hud-action-buttons",
+          "area": "hud",
+          "description": "HUD exposes audio, view, map and menu buttons",
+          "pass": true,
+          "detail": {
+            "toggle-audio": true,
+            "toggle-view": true,
+            "open-map": true,
+            "open-menu": true
+          }
+        },
+        {
+          "id": "landing-overlay-removed",
+          "area": "hud",
+          "description": "landing overlay is removed when HUD shows",
+          "pass": true,
+          "detail": {
+            "landingGone": true
+          }
+        },
+        {
+          "id": "hud-state",
+          "area": "hud",
+          "description": "state is ride, modal is null, view is a valid mode",
+          "pass": true,
+          "detail": {
+            "phase": "ride",
+            "modal": null,
+            "view": "first",
+            "place": "Красная площадь"
+          }
+        },
+        {
+          "id": "overflow-hud",
+          "area": "layout",
+          "description": "no horizontal overflow (hud)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 390,
+            "clientWidth": 390,
+            "docScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "keyboard-f-toggle",
+          "area": "keyboard",
+          "description": "F switches view mode",
+          "pass": true,
+          "detail": {
+            "from": "first",
+            "to": "third"
+          }
+        },
+        {
+          "id": "keyboard-f-toggle-back",
+          "area": "keyboard",
+          "description": "F switches view mode back",
+          "pass": true,
+          "detail": {
+            "view": "first"
+          }
+        },
+        {
+          "id": "keyboard-m-opens-map",
+          "area": "keyboard",
+          "description": "M opens the map modal",
+          "pass": true,
+          "detail": {
+            "modal": "map"
+          }
+        },
+        {
+          "id": "map-canvas-drawn",
+          "area": "modal",
+          "description": "big map canvas has non-empty painted pixels",
+          "pass": true,
+          "detail": {
+            "canvas": {
+              "w": 656,
+              "h": 844
+            },
+            "box": {
+              "w": 323,
+              "h": 416
+            }
+          }
+        },
+        {
+          "id": "overflow-map-keyboard",
+          "area": "layout",
+          "description": "no horizontal overflow (map-keyboard)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 390,
+            "clientWidth": 390,
+            "docScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "keyboard-m-closes-map",
+          "area": "keyboard",
+          "description": "M closes the map modal",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "keyboard-escape-opens-menu",
+          "area": "keyboard",
+          "description": "Escape opens the pause menu",
+          "pass": true,
+          "detail": {
+            "modal": "menu"
+          }
+        },
+        {
+          "id": "keyboard-escape-closes-menu",
+          "area": "keyboard",
+          "description": "Escape closes the open menu (no re-open)",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "keyboard-escape-closes-map",
+          "area": "keyboard",
+          "description": "Escape closes the open map",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "pointer-open-map",
+          "area": "modal",
+          "description": "map button opens the map",
+          "pass": true,
+          "detail": {
+            "modal": "map"
+          }
+        },
+        {
+          "id": "overflow-map-button",
+          "area": "layout",
+          "description": "no horizontal overflow (map-button)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 390,
+            "clientWidth": 390,
+            "docScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "pointer-close-map",
+          "area": "modal",
+          "description": ".modal-close closes the map",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "pointer-open-menu",
+          "area": "modal",
+          "description": "menu button opens the menu",
+          "pass": true,
+          "detail": {
+            "modal": "menu"
+          }
+        },
+        {
+          "id": "overflow-menu",
+          "area": "layout",
+          "description": "no horizontal overflow (menu)",
+          "pass": true,
+          "detail": {
+            "innerWidth": 390,
+            "clientWidth": 390,
+            "docScrollWidth": 390,
+            "bodyScrollWidth": 390,
+            "overflowPx": 0,
+            "offenderCount": 0,
+            "offenders": []
+          }
+        },
+        {
+          "id": "pointer-close-menu",
+          "area": "modal",
+          "description": ".modal-close closes the menu",
+          "pass": true,
+          "detail": {
+            "modal": null
+          }
+        },
+        {
+          "id": "touch-controls-exists",
+          "area": "touch",
+          "description": "#touch-root .touch-controls exists and is displayed",
+          "pass": true,
+          "detail": {
+            "exists": true,
+            "display": "block"
+          }
+        },
+        {
+          "id": "touch-pad-exists",
+          "area": "touch",
+          "description": "touch pad exists and is visible",
+          "pass": true,
+          "detail": {
+            "x": 16,
+            "y": 584,
+            "w": 110,
+            "h": 110,
+            "right": 126,
+            "bottom": 694,
+            "display": "block",
+            "visibility": "visible"
+          }
+        },
+        {
+          "id": "touch-brake-exists",
+          "area": "touch",
+          "description": "touch brake exists and is visible",
+          "pass": true,
+          "detail": {
+            "x": 292,
+            "y": 634,
+            "w": 82,
+            "h": 60,
+            "right": 374,
+            "bottom": 694,
+            "display": "block",
+            "visibility": "visible"
+          }
+        },
+        {
+          "id": "touch-recover-exists",
+          "area": "touch",
+          "description": "touch recover control exists and is visible",
+          "pass": true,
+          "detail": {
+            "x": 292,
+            "y": 584,
+            "w": 82,
+            "h": 42,
+            "right": 374,
+            "bottom": 626,
+            "display": "block",
+            "visibility": "visible"
+          }
+        },
+        {
+          "id": "touch-labels",
+          "area": "touch",
+          "description": "touch pad and brake have Russian aria labels",
+          "pass": true,
+          "detail": {
+            "pad": "Руль и газ",
+            "brake": "Тормоз",
+            "recover": "Вернуться на свободное место"
+          }
+        },
+        {
+          "id": "touch-controls-fit",
+          "area": "touch",
+          "description": "pad, brake and recover are fully inside the viewport",
+          "pass": true,
+          "detail": {
+            "outside": [],
+            "viewport": {
+              "w": 390,
+              "h": 844
+            }
+          }
+        },
+        {
+          "id": "touch-hint-fits",
+          "area": "touch",
+          "description": "touch hint fits inside the viewport",
+          "pass": true,
+          "detail": {
+            "x": 57.4,
+            "y": 98,
+            "w": 275.3,
+            "h": 13.5,
+            "right": 332.6,
+            "bottom": 111.5,
+            "display": "block",
+            "visibility": "visible"
+          }
+        },
+        {
+          "id": "touch-no-overlap",
+          "area": "touch",
+          "description": "touch controls and hint do not overlap HUD panes or each other",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "id": "touch-pad-pointerdown",
+          "area": "touch",
+          "description": "touch pointerdown on the pad moves the stick knob",
+          "pass": true,
+          "detail": {
+            "transform": "translate(0px, -30.3px)",
+            "point": [
+              71,
+              609
+            ]
+          }
+        },
+        {
+          "id": "touch-throttle-accelerates",
+          "area": "touch",
+          "description": "holding the touch pad accelerates the bike",
+          "pass": true,
+          "detail": {
+            "speedBefore": 0.0020253484801439473,
+            "speedAfter": 0.31268812946408014,
+            "ms": 757
+          }
+        },
+        {
+          "id": "touch-pad-steers",
+          "area": "touch",
+          "description": "moving the touch stick changes the bike yaw",
+          "pass": true,
+          "detail": {
+            "transformBefore": "translate(0px, -30.3px)",
+            "transformAfter": "translate(27.5px, -27.5px)",
+            "yawBefore": -2.443460952792061,
+            "yawAfter": -2.471877906865908
+          }
+        },
+        {
+          "id": "touch-pad-pointerup",
+          "area": "touch",
+          "description": "touch pointerup resets the stick knob",
+          "pass": true,
+          "detail": {
+            "transform": ""
+          }
+        },
+        {
+          "id": "touch-brake-slows",
+          "area": "touch",
+          "description": "holding the touch brake reduces speed",
+          "pass": true,
+          "detail": {
+            "speedBefore": 0.9450150974219107,
+            "speedAfter": 0,
+            "preparedWithAdvance": false,
+            "point": [
+              333,
+              664
+            ]
+          }
+        },
+        {
+          "id": "touch-recover-toast",
+          "area": "touch",
+          "description": "tapping .touch-recover triggers a toast",
+          "pass": true,
+          "detail": {
+            "toast": "Вернулись на свободное место"
+          }
+        },
+        {
+          "id": "touch-look-pointer-path",
+          "area": "touch",
+          "description": "touch drag over the canvas reaches canvas pointer listeners",
+          "pass": true,
+          "detail": {
+            "probe": {
+              "down": 1,
+              "move": 2,
+              "up": 1,
+              "types": [
+                "touch"
+              ]
+            },
+            "hit": "view",
+            "point": [
+              195,
+              422
+            ]
+          }
+        },
+        {
+          "id": "no-page-errors",
+          "area": "runtime",
+          "description": "no uncaught page errors during the run",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "id": "no-console-errors",
+          "area": "runtime",
+          "description": "no console.error output during the run",
+          "pass": true,
+          "detail": []
+        },
+        {
+          "id": "run-complete",
+          "area": "runtime",
+          "description": "all smoke steps completed",
+          "pass": true,
+          "detail": {
+            "durationMs": 23587
+          }
+        }
+      ],
+      "measurements": {
+        "stateAfterRide": {
+          "phase": "ride",
+          "view": "first",
+          "x": 216.49877179289354,
+          "z": 230.17408341999013,
+          "lat": 55.75372999759579,
+          "lon": 37.620760003585026,
+          "yaw": -2.443460952792061,
+          "heading": 140,
+          "speed": 0.001352909515490005,
+          "speedKmh": 0.004870474255764018,
+          "place": "Красная площадь",
+          "modal": null,
+          "viewMode": "first",
+          "fps": 1.967148618078098,
+          "audioMuted": false,
+          "loadedTiles": 9
+        },
+        "touchLayout": {
+          "pad": {
+            "x": 16,
+            "y": 584,
+            "w": 110,
+            "h": 110,
+            "right": 126,
+            "bottom": 694,
+            "display": "block",
+            "visibility": "visible"
+          },
+          "brake": {
+            "x": 292,
+            "y": 634,
+            "w": 82,
+            "h": 60,
+            "right": 374,
+            "bottom": 694,
+            "display": "block",
+            "visibility": "visible"
+          },
+          "recover": {
+            "x": 292,
+            "y": 584,
+            "w": 82,
+            "h": 42,
+            "right": 374,
+            "bottom": 626,
+            "display": "block",
+            "visibility": "visible"
+          },
+          "hint": {
+            "x": 57.4,
+            "y": 98,
+            "w": 275.3,
+            "h": 13.5,
+            "right": 332.6,
+            "bottom": 111.5,
+            "display": "block",
+            "visibility": "visible"
+          },
+          "speedo": {
+            "x": 16,
+            "y": 756.8,
+            "w": 118,
+            "h": 71.2,
+            "right": 134,
+            "bottom": 828,
+            "display": "block",
+            "visibility": "visible"
+          },
+          "minimap": {
+            "x": 256,
+            "y": 710,
+            "w": 118,
+            "h": 118,
+            "right": 374,
+            "bottom": 828,
+            "display": "block",
+            "visibility": "visible"
+          },
+          "hudTop": {
+            "x": 16,
+            "y": 15,
+            "w": 358,
+            "h": 36,
+            "right": 374,
+            "bottom": 51,
+            "display": "flex",
+            "visibility": "visible"
+          }
+        },
+        "finalState": {
+          "phase": "ride",
+          "view": "first",
+          "x": 216.76585299422152,
+          "z": 230.52424583396325,
+          "lat": 55.75372684851389,
+          "lon": 37.62076427197836,
+          "yaw": -2.5308299945153045,
+          "heading": 145.00587735084423,
+          "speed": 0.001957813231448853,
+          "speedKmh": 0.00704812763321587,
+          "place": "Красная площадь",
+          "modal": null,
+          "viewMode": "first",
+          "fps": 5.217845030002603,
+          "audioMuted": false,
+          "loadedTiles": 9
+        },
+        "finalStats": {
+          "fps": 5.217845030002603,
+          "rendererCalls": 111,
+          "rendererTriangles": 493071,
+          "pixelRatio": 0.8,
+          "cars": 42,
+          "pedestrians": 120
+        },
+        "navCount": 13,
+        "timings": {
+          "bootMs": 4767,
+          "clickAt": 1797943209403,
+          "landingMs": 1264,
+          "rideMs": 4022
+        }
+      },
+      "errors": {
+        "pageErrors": [],
+        "consoleErrors": [],
+        "requestFailures": []
+      },
+      "status": "pass",
+      "durationMs": 23633,
+      "finishedAt": "2026-12-22T12:40:27.352Z",
+      "passed": 61,
+      "failed": 0
+    }
+  ]
+}

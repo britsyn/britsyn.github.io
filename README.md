@@ -1,0 +1,70 @@
+# BIKE MOSCOW
+
+**Москва с высоты седла.** An original browser-based 3D Moscow you can fly over, drop into and ride on a bicycle — no install, no registration.
+
+**Live:** <https://britsyn.github.io/>
+
+## What this is
+
+A playable, data-driven vertical slice of central Moscow on top of a full 1,404-tile Moscow OSM extract. Fly over the Kremlin in the opening aerial shot, pick a place, land on a bicycle and ride through real streets, across bridges, along embankments and through courtyards. Landmark silhouettes are original procedural models — not copied assets and not survey reconstructions.
+
+## What works
+
+- Opening 3D flyover around Red Square, Kremlin and Zaryadye, then place picker with 13 built-in starts and search over 5,000 OSM names.
+- Landing transition, HUD, first/third-person view, URL-shareable location (`lat`, `lon`, `h`, `view`).
+- Bicycle physics: throttle, coasting, braking, sprint, steering, lean, slope; collisions against buildings, water and bridges; `R` recovery.
+- Streaming 1024 m world tiles around the rider (5×5 at normal quality; 3×3 at `?quality=low`), generated streets, sidewalks, lane dashes, water, parks, trees, roofs, façades, Russian street labels, lamps, benches, railings, traffic and pedestrians.
+- 14 original landmark kinds, including Saint Basil's, the Kremlin, GUM, Christ the Saviour, Bolshoi, MSU, Moscow City, VDNKh, Ostankino and Luzhniki.
+- Day, golden hour and night presets; procedurally generated city ambience, wind, birds, freewheel and bell audio.
+- Minimap, city overview map, place search, minimalist Russian UI, mobile touch controls, share-by-URL.
+
+## Run it
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # tsc --noEmit + Vite production build → dist/
+npm run preview    # http://localhost:4173
+npm test           # 30 unit tests (tsx + node:test)
+```
+
+Useful URL parameters: `?quality=low` (light mode for software WebGL / fast QA), `?time=golden|night`, `?view=first|third`, and `?lat=55.75373&lon=37.62076&h=180`.
+
+## Controls
+
+`W A S D` / arrows — ride and steer · mouse — look · `Space` — brake · `Shift` — sprint · `F` — first/third person · `M` — map · `R` — recover to a safe spot · `Esc` — menu · `B` — bell.
+
+On touch devices a joystick, brake and **R · с места** button appear; swipe the city to look around.
+
+## Data, accuracy and licensing
+
+- OpenStreetMap Moscow extract (BBBike, ODbL): 198,951 buildings, 479,461 road records, 2,548 water polygons, 86,566 green areas in 1,404 tiles; 0 validation errors.
+- SRTM 1-arc-second elevation (NASA, public domain): 257×257 resampled field, 108.4–280.5 m.
+- Heights: 3,085 measured OSM heights (1.55%); 101,183 levels-derived; 94,683 deterministic fallback. 1.55% measured is an honest limitation, not hidden. Building holes are dropped; `tunnel=yes` roads are omitted.
+- Coverage is the whole BBBike Moscow extract bbox, snapped to whole 1024 m tiles. A separate point-in-polygon MKAD boundary audit has not been completed.
+- All 3D landmark models, facade textures, UI graphics and audio are original/procedural code. No map tiles, photos, or third-party models are shipped.
+- Data provenance: [DATA_SOURCES.md](DATA_SOURCES.md), [ASSET_LICENSES.md](ASSET_LICENSES.md), [public/world/attribution.txt](public/world/attribution.txt).
+
+## Status and honesty
+
+This is a working playable MVP, **not** a completed definition-of-done release. The current acceptance report is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and [docs/agent-reports/005-acceptance.md](docs/agent-reports/005-acceptance.md).
+
+Known gaps: performance on real mid-range GPUs has not been measured (headless SwiftShader gives 0.1–4 FPS and is not a benchmark); road-ribbon seam mismatches exist at some tile borders; some search entries needed tile-existence filtering (now handled in UI); remaining P2/P3 UI polish; full MKAD boundary audit; final independent evaluation still pending.
+
+Performance numbers are in [BENCHMARKS.md](BENCHMARKS.md) only when actually measured. Reported counts are evidence from scripts in [tools/qa](tools/qa).
+
+## Repository map
+
+- [src/main.ts](src/main.ts) — wiring, streaming, input, landing and frame loop
+- [src/world](src/world) — terrain, tile geometry, streaming, landmark models, bike, traffic, street furniture, labels
+- [src/gameplay](src/gameplay) — physics, camera, collisions, input, flyover, landing
+- [src/render](src/render) — sky, water, atmosphere, facade materials
+- [src/ui](src/ui) — cover, HUD, modals, minimap, touch controls
+- [tools/geo](tools/geo) — reproducible OSM+SRTM world pipeline
+- [tests](tests) — coordinate, collision and bicycle-physics tests
+- [docs/agent-reports](docs/agent-reports) — per-specialist audits and partial QA reports
+- [AGENT_STATUS.md](AGENT_STATUS.md) · [agents/registry.json](agents/registry.json) · [TASKS.json](TASKS.json) — 100-role accountability registry and live execution ledger
+
+## Attribution
+
+Map data © OpenStreetMap contributors, available under the Open Database License (ODbL). SRTM elevation: NASA/USGS, public domain. Three.js: MIT. BIKE MOSCOW is an independent, non-commercial project.

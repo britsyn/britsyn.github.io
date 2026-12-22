@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T12:12:53.237Z",
+  "updated_at": "2026-12-22T12:56:17.554Z",
   "harness_subagent_limit": 100,
   "nested_subagents": "supported via shared toolset (confirmed by orchestration-probe 002)",
   "lead": "lead",
@@ -274,11 +274,11 @@
       "roles": [
         "093"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "tools/qa/robot-cyclist.mjs + data/qa/robot-cyclist.json — seeded robot rides and failures",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:56:17.554Z"
     },
     {
       "seq": 22,
@@ -286,11 +286,11 @@
       "roles": [
         "095"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "tools/qa/geography-check.mjs + data/qa/geography.json — geography checks",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:49:07.049Z"
     },
     {
       "seq": 23,
@@ -298,11 +298,11 @@
       "roles": [
         "096"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "tools/qa/visual-check.mjs + research/qa/visual/ — baseline captures",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:49:07.049Z"
     },
     {
       "seq": 24,
@@ -310,11 +310,11 @@
       "roles": [
         "097"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "tools/qa/benchmark.mjs + data/benchmarks/first-run.json + BENCHMARKS.md",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:49:07.049Z"
     },
     {
       "seq": 25,
@@ -322,11 +322,11 @@
       "roles": [
         "098"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "tools/qa/device-check.mjs + data/qa/device.json — desktop/mobile smoke",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:49:07.049Z"
     },
     {
       "seq": 26,
@@ -334,11 +334,11 @@
       "roles": [
         "003"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "docs/agent-reports/003-integration.md — clean build/test audit",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:49:07.049Z"
     },
     {
       "seq": 27,
@@ -346,11 +346,11 @@
       "roles": [
         "005"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "docs/ACCEPTANCE.md + 005-acceptance.md — definition-of-done gate",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "completed_at": "2026-12-22T12:56:17.554Z"
     },
     {
       "seq": 28,
@@ -447,65 +447,489 @@
       "deliverable": "088-landing-review.md — landing timing/race review",
       "result_ref": "",
       "paused_at": "2026-12-22T12:12:53.237Z"
+    },
+    {
+      "seq": 36,
+      "name": "role-019",
+      "roles": [
+        "019"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.801Z",
+      "deliverable": "docs/agent-reports/019-soviet-khrushchyovka-buildings.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 37,
+      "name": "role-020",
+      "roles": [
+        "020"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/020-soviet-brezhnevka-buildings.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 38,
+      "name": "role-021",
+      "roles": [
+        "021"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/021-stalinist-architecture.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 39,
+      "name": "role-022",
+      "roles": [
+        "022"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/022-pre-revolutionary-moscow-architecture.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 40,
+      "name": "role-023",
+      "roles": [
+        "023"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/023-modern-residential-complexes.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 41,
+      "name": "role-024",
+      "roles": [
+        "024"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/024-moscow-city-skyscrapers.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 42,
+      "name": "role-025",
+      "roles": [
+        "025"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/025-industrial-buildings.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 43,
+      "name": "role-026",
+      "roles": [
+        "026"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/026-commercial-and-office-buildings.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 44,
+      "name": "role-028",
+      "roles": [
+        "028"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/028-building-facades-and-materials.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 45,
+      "name": "role-029",
+      "roles": [
+        "029"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/029-windows-and-balconies.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 46,
+      "name": "role-030",
+      "roles": [
+        "030"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/030-roofs-and-rooftop-structures.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 47,
+      "name": "role-031",
+      "roles": [
+        "031"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/031-ground-floor-shops-and-entrances.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 48,
+      "name": "role-032",
+      "roles": [
+        "032"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/032-courtyards-and-residential-spaces.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 49,
+      "name": "role-045",
+      "roles": [
+        "045"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/045-road-geometry-and-asphalt.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 50,
+      "name": "role-046",
+      "roles": [
+        "046"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/046-sidewalks-and-curbs.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 51,
+      "name": "role-047",
+      "roles": [
+        "047"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/047-road-markings-and-crosswalks.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 52,
+      "name": "role-048",
+      "roles": [
+        "048"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/048-russian-traffic-signs.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 53,
+      "name": "role-049",
+      "roles": [
+        "049"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/049-traffic-lights.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 54,
+      "name": "role-051",
+      "roles": [
+        "051"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/051-bus-stops-and-public-transport-infrastruct.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 55,
+      "name": "role-052",
+      "roles": [
+        "052"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/052-moscow-metro-entrances.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 56,
+      "name": "role-056",
+      "roles": [
+        "056"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/056-bicycle-infrastructure-and-rental-stations.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 57,
+      "name": "role-057",
+      "roles": [
+        "057"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/057-tree-placement-and-distribution.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 58,
+      "name": "role-058",
+      "roles": [
+        "058"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/058-procedural-tree-species.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 59,
+      "name": "role-059",
+      "roles": [
+        "059"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/059-grass-bushes-and-vegetation.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 60,
+      "name": "role-060",
+      "roles": [
+        "060"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/060-gorky-park-and-muzeon.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 61,
+      "name": "role-061",
+      "roles": [
+        "061"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/061-zaryadye-park.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 62,
+      "name": "role-062",
+      "roles": [
+        "062"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.802Z",
+      "deliverable": "docs/agent-reports/062-sokolniki-and-forest-parks.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 63,
+      "name": "role-068",
+      "roles": [
+        "068"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/068-collision-detection.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 64,
+      "name": "role-073",
+      "roles": [
+        "073"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/073-route-navigation-and-minimap.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 65,
+      "name": "role-074",
+      "roles": [
+        "074"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/074-location-search-and-teleportation.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 66,
+      "name": "role-075",
+      "roles": [
+        "075"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/075-core-rendering-engine.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 67,
+      "name": "role-077",
+      "roles": [
+        "077"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/077-level-of-detail-system.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 68,
+      "name": "role-079",
+      "roles": [
+        "079"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/079-geometry-optimization.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 69,
+      "name": "role-080",
+      "roles": [
+        "080"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/080-texture-compression-and-atlases.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 70,
+      "name": "role-081",
+      "roles": [
+        "081"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/081-web-workers-and-background-processing.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 71,
+      "name": "role-082",
+      "roles": [
+        "082"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/082-occlusion-and-frustum-culling.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 72,
+      "name": "role-083",
+      "roles": [
+        "083"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/083-lighting-and-shadows.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 73,
+      "name": "role-084",
+      "roles": [
+        "084"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/084-memory-management.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 74,
+      "name": "role-085",
+      "roles": [
+        "085"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:33:06.803Z",
+      "deliverable": "docs/agent-reports/085-startup-time-optimization.md — focused gap review",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:49:07.049Z"
+    },
+    {
+      "seq": 75,
+      "name": "final-evaluator",
+      "roles": [
+        "100"
+      ],
+      "status": "completed",
+      "started_at": "2026-12-22T12:54:01.951Z",
+      "deliverable": "docs/FINAL_EVALUATION.md — independent product evaluation",
+      "result_ref": "",
+      "completed_at": "2026-12-22T12:56:17.554Z"
     }
   ],
   "queue": [
-    "001",
-    "003",
-    "004",
-    "005",
-    "018",
-    "019",
-    "020",
-    "021",
-    "022",
-    "023",
-    "024",
-    "025",
-    "026",
-    "028",
-    "029",
-    "030",
-    "031",
-    "032",
-    "038",
-    "045",
-    "046",
-    "047",
-    "048",
-    "049",
-    "051",
-    "052",
-    "056",
-    "057",
-    "058",
-    "059",
-    "060",
-    "061",
-    "062",
-    "068",
-    "073",
-    "074",
-    "075",
-    "076",
-    "077",
-    "078",
-    "079",
-    "080",
-    "081",
-    "082",
-    "083",
-    "084",
-    "085",
-    "086",
-    "087",
-    "088",
-    "089",
-    "093",
-    "095",
-    "096",
-    "097",
-    "098",
     "100"
   ],
   "active_subagents": 0,

@@ -44,6 +44,7 @@ export class GameUI {
   private hud: { speed: HTMLElement | null; fill: HTMLElement | null; place: HTMLElement | null; pointer: HTMLElement | null } = { speed: null, fill: null, place: null, pointer: null };
   private lastSpeed = -1; private lastPlace = '';
   private toastTimer: number | null = null;
+  private lastFocus: HTMLElement | null = null;
   private staticDedupe = new Set<string>();
   private touchMode = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
 
@@ -54,7 +55,20 @@ export class GameUI {
     document.documentElement.classList.toggle('is-touch', this.touchMode);
     this.root.addEventListener('click', this.onClick);
     this.root.addEventListener('input', this.onInput);
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.modal) { e.preventDefault(); this.closeModal(); } });
+    this.root.addEventListener('submit', this.onSubmit);
+    window.addEventListener('keydown', this.onWindowKeyDown);
+  }
+
+  private captureOpener(): void { if (!this.modal) { const a = document.activeElement as HTMLElement | null; this.lastFocus = a && a !== document.body ? a : null; } }
+  private beginModal(kind: 'places' | 'menu' | 'map'): void {
+    this.shell.inert = true; this.modalRoot.hidden = false;
+    window.setTimeout(() => {
+      if (!this.modal) return; let target: HTMLElement | null = null;
+      if (kind === 'places' && !this.touchMode) target = document.getElementById('place-search');
+      if (!target) target = this.modalRoot.querySelector<HTMLElement>('.modal-close');
+      if (!target) target = this.modalRoot.querySelector<HTMLElement>('.modal');
+      target?.focus();
+    }, 0);
   }
 
   isModalOpen(): boolean { return this.modal !== null; }
@@ -96,7 +110,7 @@ export class GameUI {
       '<div class="hud-actions"><button class="icon-btn" data-action="toggle-audio" aria-label="Звук" aria-pressed="false" title="Звук">' + ICONS.sound + '</button><button class="icon-btn" data-action="toggle-view" aria-label="Сменить вид — F" title="Сменить вид — F">' + ICONS.view + '</button><button class="icon-btn" data-action="open-map" aria-label="Карта — M" title="Карта — M">' + ICONS.map + '</button><button class="icon-btn" data-action="open-menu" aria-label="Меню — Esc" title="Меню — Esc">' + ICONS.menu + '</button></div></div>' +
       '<div class="speedo"><div class="speedo-top"><span id="speedo-value">0</span><span class="speedo-unit">км/ч</span></div><div class="speedo-bar"><i id="speedo-fill"></i></div><div class="speedo-caption">BIKE MOSCOW · ЛЕТО</div></div>' +
       '<div class="minimap-card"><canvas id="minimap-canvas" aria-label="Миникарта"></canvas><span class="minimap-n">С</span></div>' +
-      '<div class="ride-hints"><span><kbd>W A S D</kbd> ехать</span><span><kbd>Shift</kbd> быстрее</span><span><kbd>Пробел</kbd> тормоз</span><span><kbd>Мышь</kbd> осмотреться</span><span><kbd>F</kbd> вид</span><span><kbd>M</kbd> карта</span><span><kbd>R</kbd> на дорогу</span></div>' +
+      '<div class="ride-hints"><span><kbd>W A S D</kbd> ехать</span><span><kbd>Shift</kbd> быстрее</span><span><kbd>Пробел</kbd> тормоз</span><span><kbd>Мышь</kbd> осмотреться</span><span><kbd>F</kbd> вид</span><span><kbd>M</kbd> карта</span><span><kbd>R</kbd> с места</span></div>' +
       '<div class="pointer-hint" id="pointer-hint">Кликните по городу, чтобы осмотреться</div><div id="touch-root"></div></div>';
     this.hud.speed = document.getElementById('speedo-value'); this.hud.fill = document.getElementById('speedo-fill'); this.hud.place = document.getElementById('hud-place-name'); this.hud.pointer = document.getElementById('pointer-hint');
     this.lastSpeed = -1; this.lastPlace = ''; this.setAudioMuted(this.audioMuted); this.setViewMode(this.currentView);
@@ -117,30 +131,51 @@ export class GameUI {
   }
 
   openPlaces(): void {
-    this.modal = 'places'; this.query = ''; this.modalRoot.hidden = false;
-    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal places-modal" role="dialog" aria-modal="true" aria-label="Выбор места"><div class="modal-head"><div><p class="eyebrow">КУДА ПОЕДЕМ?</p><h2>Выберите место</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
+    this.captureOpener(); this.modal = 'places'; this.query = ''; this.beginModal('places');
+    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal places-modal" role="dialog" aria-modal="true" aria-label="Выбор места" tabindex="-1"><div class="modal-head"><div><p class="eyebrow">КУДА ПОЕДЕМ?</p><h2>Выберите место</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
       '<form class="searchbox" data-search-form role="search"><span class="search-ico">⌕</span><input id="place-search" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Улица, площадь, парк, адрес…" aria-label="Поиск места"><kbd>Enter</kbd></form>' +
-      '<div id="place-results" class="place-results"></div><div class="modal-foot">OSM-поиск по улицам, зданиям, станциям и паркам · нажмите на результат, чтобы полететь</div></section></div>';
+      '<div id="place-results" class="place-results" aria-live="polite" aria-atomic="true"></div><div class="modal-foot">OSM-поиск по улицам, зданиям, станциям и паркам · нажмите на результат, чтобы полететь</div></section></div>';
     this.refreshPlaceResults();
-    if (!this.touchMode) requestAnimationFrame(() => { const el = document.getElementById('place-search') as HTMLInputElement | null; el?.focus(); });
   }
 
   openMenu(timeLabel?: string): void {
-    this.modal = 'menu'; this.modalRoot.hidden = false;
+    this.captureOpener(); this.modal = 'menu'; this.beginModal('menu');
     const tLabel = timeLabel || ({ afternoon: 'День', golden: 'Золотой час', night: 'Ночь' } as Record<string,string>)[this.currentTime] || 'День';
-    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal menu-modal" role="dialog" aria-modal="true" aria-label="Меню"><div class="modal-head"><div><p class="eyebrow">ПАУЗА</p><h2>Можно осмотреться</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
+    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal menu-modal" role="dialog" aria-modal="true" aria-label="Меню" tabindex="-1"><div class="modal-head"><div><p class="eyebrow">ПАУЗА</p><h2>Можно осмотреться</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
       '<div class="menu-actions"><button class="btn primary ink" data-action="close-modal">Продолжить поездку <span>→</span></button><button class="btn line" data-action="open-places">Выбрать другое место</button><button class="btn line" data-action="share">' + ICONS.share + ' Поделиться этим местом</button>' + (this.handlers.onCycleTime ? '<button class="btn line" data-action="cycle-time">Время суток: ' + esc(tLabel) + ' ↻</button>' : '') + '</div>' +
       '<div class="menu-grid"><section><h3>Как управлять</h3><dl class="keys-list"><dt><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> / стрелки</dt><dd>ехать и поворачивать</dd><dt><kbd>Shift</kbd></dt><dd>быстрее крутить педали</dd><dt><kbd>Пробел</kbd></dt><dd>тормозить</dd><dt><kbd>Мышь</kbd></dt><dd>смотреть по сторонам</dd><dt><kbd>F</kbd></dt><dd>первый / третий взгляд</dd><dt><kbd>M</kbd></dt><dd>карта</dd><dt><kbd>R</kbd></dt><dd>вернуться на свободное место</dd><dt><kbd>Esc</kbd></dt><dd>это меню</dd></dl></section>' +
       '<section><h3>О городе</h3><p>Геометрия улиц, домов, воды и парков — из открытых данных OpenStreetMap. Высоты — SRTM/NASA. Детали и модели ориентиров процедурные и авторские, а не обмерная реконструкция.</p><p class="fine">© OpenStreetMap contributors · ODbL · SRTM/NASA<br>BIKE MOSCOW — независимый проект о Москве, которую хочется объехать.</p></section></div></section></div>';
   }
 
   openMap(): void {
-    this.modal = 'map'; this.modalRoot.hidden = false;
-    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal map-modal" role="dialog" aria-modal="true" aria-label="Карта Москвы"><div class="modal-head"><div><p class="eyebrow">ВЕСЬ ГОРОД НА ОДНОЙ КАРТЕ</p><h2>Москва и её улицы</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
+    this.captureOpener(); this.modal = 'map'; this.beginModal('map');
+    this.modalRoot.innerHTML = '<div class="modal-backdrop"><section class="modal map-modal" role="dialog" aria-modal="true" aria-label="Карта Москвы" tabindex="-1"><div class="modal-head"><div><p class="eyebrow">ВЕСЬ ГОРОД НА ОДНОЙ КАРТЕ</p><h2>Москва и её улицы</h2></div><button class="modal-close" data-action="close-modal" aria-label="Закрыть">' + ICONS.close + '</button></div>' +
       '<div class="bigmap-wrap"><canvas id="bigmap-canvas" aria-label="Обзорная карта Москвы"></canvas></div><div class="map-foot"><span><i class="legend-dot landmark"></i>ориентиры</span><span><i class="legend-dot water"></i>вода</span><span><i class="legend-dot park"></i>зелень</span><span>Вы — светлый указатель</span><span class="map-credit">© OpenStreetMap contributors · ODbL</span></div></section></div>';
   }
 
-  closeModal(): void { if (!this.modal) return; this.modal = null; this.modalRoot.hidden = true; this.modalRoot.innerHTML = ''; this.query = ''; }
+  closeModal(): void {
+    if (!this.modal) return; this.modal = null; this.modalRoot.hidden = true; this.modalRoot.innerHTML = ''; this.query = '';
+    this.shell.inert = false; const f = this.lastFocus; this.lastFocus = null; if (f && f.isConnected) f.focus();
+  }
+
+  private onWindowKeyDown = (e: KeyboardEvent): void => {
+    if (!this.modal) return;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); this.closeModal(); return; }
+    if (e.key !== 'Tab') return;
+    const list = Array.from(this.modalRoot.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(el => el.offsetParent !== null);
+    if (!list.length) return; const active = document.activeElement as HTMLElement | null;
+    if (!active || !list.includes(active)) { e.preventDefault(); list[0].focus(); return; }
+    const idx = list.indexOf(active);
+    if (e.shiftKey && idx === 0) { e.preventDefault(); list[list.length - 1].focus(); }
+    else if (!e.shiftKey && idx === list.length - 1) { e.preventDefault(); list[0].focus(); }
+  };
+
+  private onSubmit = (e: Event): void => {
+    if (this.modal !== 'places') return; e.preventDefault();
+    if (!this.lastResults.length) return;
+    const r = this.lastResults[0]; this.handlers.onUserGesture?.(); this.closeModal();
+    this.handlers.onBeginAt({ lat: r.lat, lon: r.lon, name: r.n, heading: r.heading, blurb: r.blurb });
+  };
 
   private onClick = (e: Event): void => {
     const target = e.target as HTMLElement; const backdrop = target.classList?.contains('modal-backdrop') ? target : null; if (backdrop) { this.closeModal(); return; }
@@ -175,21 +210,22 @@ export class GameUI {
   }
 
   private placeCards(): string {
-    return '<div class="place-grid">' + START_PLACES.map(p => '<button class="place-card" data-action="quick-place" data-place-id="' + esc(p.id) + '"><span class="place-card-index">' + esc(p.id === 'red-square' ? '01' : '') + '</span><strong>' + esc(p.ru) + '</strong><em>' + esc(p.en) + '</em><span class="place-card-blurb">' + esc(p.blurb) + '</span><span class="place-card-go">Лететь сюда <i>↗</i></span></button>').join('') + '</div>';
+    return '<div class="place-grid">' + START_PLACES.map((p, i) => '<button class="place-card" data-action="quick-place" data-place-id="' + esc(p.id) + '"><span class="place-card-index">' + String(i + 1).padStart(2, '0') + '</span><strong>' + esc(p.ru) + '</strong><em>' + esc(p.en) + '</em><span class="place-card-blurb">' + esc(p.blurb) + '</span><span class="place-card-go">Лететь сюда <i>↗</i></span></button>').join('') + '</div>';
   }
 
   private searchPlaces(q: string): Result[] {
     const tokens = norm(q).split(' ').filter(Boolean); if (!tokens.length) return [];
     const rows: { r: Result; score: number }[] = []; const seen = new Set<string>();
+    const nq = norm(q);
     const add = (r: Result, base: number) => {
       const n = norm(r.n); const joined = n + ' ' + norm(r.sub || ''); if (!tokens.every(t => joined.includes(t))) return;
       const key = n + '|' + r.lat.toFixed(3) + '|' + r.lon.toFixed(3); if (seen.has(key)) return; seen.add(key);
-      let score = base; if (n === norm(q)) score = 0; else if (n.startsWith(norm(q))) score = Math.min(score, 1); else if (n.includes(norm(q))) score = Math.min(score, 2);
+      const score = n === nq ? 0 : n.startsWith(nq) ? 10 : n.includes(nq) ? 20 : 100 + base;
       rows.push({ r, score });
     };
     for (const p of START_PLACES) add({ n: p.ru, sub: p.en + ' ' + p.blurb, kind: 'place', lat: p.lat, lon: p.lon, heading: p.heading, blurb: p.blurb, placeId: p.id }, 1);
     for (const l of LANDMARKS) add({ n: l.ru, sub: l.en + ' ' + l.blurb, kind: 'landmark', lat: l.lat, lon: l.lon, heading: 0, blurb: l.blurb }, 1);
-    for (const it of this.searchItems) add({ n: it.n, sub: it.t || '', kind: it.k || 'place', lat: it.lat, lon: it.lon }, 4);
+    for (const it of this.searchItems) add({ n: it.n, sub: (it.t || '') + ' ' + (KIND_LABEL[it.k] || it.k || ''), kind: it.k || 'place', lat: it.lat, lon: it.lon }, 4);
     rows.sort((a, b) => a.score - b.score || a.r.n.length - b.r.n.length);
     return rows.slice(0, 40).map(x => x.r);
   }

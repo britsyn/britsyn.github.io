@@ -2,7 +2,14 @@
 
 **Agent 099 · Deployment and Infrastructure · checked 2026-12-22 ~15:00 MSK**
 
-## Status: no live URL yet
+> **LEAD UPDATE — 2026-12-22 ~15:22 MSK — LIVE.**
+> - Public URL: <https://britsyn.github.io/> → **HTTP 200** (GitHub Pages, enabled via `POST /repos/britsyn/britsyn.github.io/pages` → 201).
+> - Public repo: <https://github.com/britsyn/britsyn.github.io> (contains `dist/` only; source stays local).
+> - Deployed dist commit: `570e3dd`; live JS asset `assets/index-BvF87TzA.js`; manifest HTTP 200 (170,196 B).
+> - GitHub Pages build moves from the stale `87d0ba2` build to the new asset after ~30–40 s; poll the live `index.html` for the new hash, not just the HTTP code.
+> - The investigation below is historical and describes the pre-deployment state.
+
+## Pre-deployment investigation (superseded)
 
 This was an investigation only: no server was started, no deployment was created, and no candidate
 API was mutated. **There is no live URL.** BM-099's acceptance criterion — *“Live URL returns

@@ -25,7 +25,7 @@ export const LANDMARKS: LandmarkDef[] = [
 
 /** Real gateways for fly-to / teleport. Headings: 0 north, 90 east, 180 south, 270 west. */
 export const START_PLACES: PlaceDef[] = [
-  { id: 'red-square', ru: 'Красная площадь', en: 'Red Square', lat: 55.75373, lon: 37.62076, heading: 180, blurb: 'Сердце Москвы: Кремль слева, ГУМ справа, собор впереди.' },
+  { id: 'red-square', ru: 'Красная площадь', en: 'Red Square', lat: 55.75373, lon: 37.62076, heading: 140, blurb: 'Сердце Москвы: Кремль слева, ГУМ справа, собор впереди.' },
   { id: 'zaryadye', ru: 'Зарядье', en: 'Zaryadye Park', lat: 55.75121, lon: 37.62895, heading: 260, blurb: 'Парк с парящим мостом и видом на Кремль.' },
   { id: 'bolshoi', ru: 'Театральная площадь', en: 'Theatre Square', lat: 55.76013, lon: 37.61861, heading: 170, blurb: 'Большой театр и фонтан у колоннады.' },
   { id: 'christ-saviour', ru: 'Храм Христа Спасителя', en: 'Christ the Saviour', lat: 55.74455, lon: 37.60551, heading: 20, blurb: 'Патриарший мост, белые стены и золотой купол.' },

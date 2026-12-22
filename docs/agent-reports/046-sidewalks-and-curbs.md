@@ -1,0 +1,33 @@
+# 046 — Sidewalks and Curbs (Streets and Urban Environment) — review
+
+**Verdict: PARTIAL — flat widened apron ribbons exist and give colour contrast; there is no raised sidewalk and no curb, and coverage has large gaps.**
+
+Acceptance in AGENTS.md — *"Major roads show raised/sidewalk contrast, no z-fighting"* — is **not met as written**: contrast is colour-only, **raised = MISSING**, **curb = MISSING**. Static code review + read-only scans of all 1,404 `public/world/tiles/*.json` and `public/world/terrain.json`; no build, browser or Playwright runs (per instruction); no source files edited.
+
+## What is actually implemented
+
+1. **One extra flat ribbon per road, classes 0–5 only** — `src/world/tileGeometry.ts:239-248`. For `cls <= 5` it calls `addRoadRibbon(roads, pts, width + (cls <= 4 ? 4.8 : 2.5), SIDEWALK_LIFT, SIDEWALK_COLOR, terrain, ox, oz)` *under* the carriageway ribbon (`width`, `ROAD_LIFT`). Classes 0–4: +4.8 m (2.4 m each side); class 5: +2.5 m (1.25 m each side). Symmetric on both sides regardless of a real sidewalk. Both ribbons go into one vertex-coloured mesh with the shared `MeshLambertMaterial` (`getRoadMaterial`, `src/render/facadeMaterials.ts:164-168`); colours at `src/render/facadeMaterials.ts:188-193`: `SIDEWALK_COLOR = [0.63, 0.58, 0.50]` (beige) vs dark `ROAD_COLORS`. No texture, joints, tactile paving or side-specific placement.
+2. **The sidewalk is 30 mm LOWER than the road, not raised** — `src/world/tileGeometry.ts:13-17`: ground −0.30, sidewalk +0.035, road +0.065, markings +0.085 (metres above `terrain.heightAt`). `addRoadRibbon` (lines 106–138) emits only a flat top strip (2 vertices per centreline point, +Y normals, miter joins); there is no vertical face, no kerb stone, no end cap. `addBox` (156–172) is used only for rooftop blocks (288–293). Grep for `curb|kerb` over `src/` + `tools/` finds no implementation. No OSM `sidewalk:*`, `sidewalk:width` or `kerb` tag is ingested: `tools/geo/roads.py:16-46, 59-69` uses highway class, `width`, `lanes`, then class defaults; `RawRoad` is only `{p,c,w,n?,b?}` (`src/types.ts:3`).
+3. **Coverage counts (all 1,404 tiles, 479,461 road records)** — only **59,806 records (12.5%)** get an apron: c0 58, c1 1,791, c2 7,114, c3 16,869, c4 15,610, c5 18,364. Length 7.175 M m of 38.957 M m = **18.4%**. Classes 6–12 get nothing: 419,655 records (87.5%) — service c6 151,409; living_street 404; pedestrian 589; **footway c9 224,387 (46.8% of records, 14.45 M m = 37.1% of length)**; cycleway 2,442; path 22,000; other 18,424. The city's 224k OSM footways are therefore plain pale "road" ribbons (`ROAD_COLORS[9] = [0.65, 0.61, 0.53]`) with no apron/kerb, while 1,849 motorway/trunk records get a symmetric 2.4 m strip on both sides. Complete count reproduction: `byClass` = 0:58, 1:1791, 2:7114, 3:16869, 4:15610, 5:18364, 6:151409, 7:404, 8:589, 9:224387, 10:2442, 11:22000, 12:18424.
+4. **Z-fighting: not visually tested.** Code separation is 30 mm between apron and road in the same mesh; junction aprons are coplanar at the same y and same colour; 0.035 m above green, 0.335 m above the 16×16 ground. No automated or visual check exists.
+
+## Gaps (evidence)
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| Raised sidewalk | **MISSING** | sidewalk +0.035 < road +0.065; no vertical face section (`addRoadRibbon`) |
+| Kerb geometry | **MISSING** | no curb/kerb code; `addBox` only used for rooftop units |
+| Sidewalk contrast | **PARTIAL** | beige apron vs dark asphalt, but only 59,806/479,461 records (18.4% by length) |
+| No z-fighting | **UNVERIFIED** | 30 mm separation; no render run |
+
+- **GAP — semantic coverage.** A blanket class test replaces real sidewalks: footways (37.1% of network length) and service roads get no apron; motorways/trunks get fake ones; both sides always; no `sidewalk=*`; no connection between road aprons and the footway network. `SIDEWALK_COLOR` is used only in this one code path.
+- **GAP — terrain poke-through (geometric).** Ground is a 16×16 `PlaneGeometry` per 1,024 m tile (64 m cells) sampled from bilinear SRTM (`tileGeometry.ts:216-222`), while ribbon vertices sample `terrain.heightAt` at the centreline (`121-123`). Replaying the identical 16×16 triangulation for all 311,024 centreline vertices of classes 0–5: **7,009 (2.25%)** have ground >3.5 cm above the apron top, **5,783 (1.86%)** >6.5 cm above the road top; max **2.637 m**; p90 -0.169 m, p99 0.165 m, 1834 vertices >0.25 m. The ground can hide the apron/road on slopes. This is a computation from the code's own triangulation, not a screenshot.
+- **GAP — tile-boundary seams.** Ways are clipped per 1,024 m tile (`tools/geo/build_world.py:356` etc.), each tile computes endpoint normals independently, and `addRoadRibbon` has no end caps. Scanning all 95,512 boundary endpoints and matching same-world-point endpoints across different tiles with aligned normals (dot > 0.8; n=47,618): **5,130 (10.8%)** differ by >5 cm laterally, 780 by >25 cm, 84 by >1 m; median 0.007 m, p90 0.054 m, p99 0.37 m, max 10.288 m. (Upper-bound estimate: different ways meeting at a boundary point can be paired too; still shows the structural seam risk at bends on tile edges.)
+
+## Top 3 recommendations (priority order)
+
+1. **P0 — Make the kerb real.** Raise the sidewalk top above the carriageway (e.g. road +0.065 → sidewalk top ≈ +0.20 m) and emit a vertical kerb face (2 triangles per section) at both apron edges plus end caps. Keep the ribbon-and-miter batching, add the face to the same `roads` batch. This is the direct fix for the "raised/sidewalk contrast" acceptance item; verify visually that the 30 mm separation becomes a real step and that no z-fighting remains at junctions.
+2. **P1 — Make sidewalks data-driven and close the coverage gap.** Read `sidewalk=left|right|both|no`, `sidewalk:width`, `kerb` in `tools/geo/roads.py` and carry side flags on `RawRoad`; draw aprons only on tagged sides; at minimum stop aprons on motorway/trunk, and treat class 9 footways (224,387 records) as proper pedestrian surfaces rather than road ribbons. Report apron coverage per class in `stats.json`.
+3. **P2 — Kill the terrain/seam cracks and lock them with checks.** Sample ribbon height from the same 16×16 ground function (or lift above the local ground delta), stitch boundary normals across adjacent tiles or add caps; add `tools/geo/validate_world.py` checks for ground-above-apron vertices (target 0) and boundary lateral mismatch >5 cm (target 0).
+
+**Evidence:** static reads of `src/world/tileGeometry.ts`, `src/render/facadeMaterials.ts`, `src/world/terrain.ts`, `src/types.ts`, `tools/geo/roads.py`, `build_world.py`; read-only Node scans over all 1,404 tile JSONs (479,461 roads) and `terrain.json`; no tests/build/browser run.

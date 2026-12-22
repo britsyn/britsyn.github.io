@@ -7,7 +7,7 @@ import {
   GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
   getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
 } from '../render/facadeMaterials';
-import { isLandmarkExcluded } from '../data/landmarks';
+import { isLandmarkExcluded, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
 
 const GROUND_DROP = 0.3;
@@ -163,7 +163,7 @@ function addBox(batch: Batch, cx: number, baseY: number, cz: number, w: number, 
     const ids = ordered.map(p => batch.addVertex(p[0], p[1], p[2], n[0], n[1], n[2], 0, 0, null));
     batch.addTri(ids[0], ids[1], ids[2]); batch.addTri(ids[0], ids[2], ids[3]);
   };
-  face([x0,y0,z0],[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[0,1,0]);
+  face([x0,y0,z0],[x0,y0,z1],[x1,y0,z1],[x1,y0,z0],[0,-1,0]);
   face([x0,y1,z1],[x0,y1,z0],[x1,y1,z0],[x1,y1,z1],[0,1,0]);
   face([x0,y0,z0],[x1,y0,z0],[x1,y1,z0],[x0,y1,z0],[0,0,-1]);
   face([x1,y0,z1],[x0,y0,z1],[x0,y1,z1],[x1,y1,z1],[0,0,1]);
@@ -266,7 +266,9 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       const p = ring[i], q = ring[(i + 1) % ring.length];
       const dx = q[0] - p[0], dz = q[1] - p[1]; const len = Math.hypot(dx, dz); if (len < 0.05) continue;
       const nx = dz / len, nz = -dx / len;
-      const u0 = uOffset + cum / 12, u1 = uOffset + (cum + len) / 12, v0 = 0, v1 = h / 12;
+      // Align the top of the texture to a complete window row; otherwise 97% of buildings cut a row mid-window.
+      const v1 = Math.max(1, Math.round(h / 3)) / 4, v0 = v1 - h / 12;
+      const u0 = uOffset + cum / 12, u1 = uOffset + (cum + len) / 12;
       const i0 = batch.addVertex(p[0], bottom, p[1], nx, 0, nz, u0, v0, tint);
       const i1 = batch.addVertex(q[0], bottom, q[1], nx, 0, nz, u1, v0, tint);
       const i2 = batch.addVertex(q[0], top, q[1], nx, 0, nz, u1, v1, tint);
@@ -282,14 +284,17 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       addUpwardTriYZ(roofBatch, pts, [top, top, top], null);
     }
     // Sparse deterministic rooftop structures on larger buildings: the skyline detail seen in aerial view.
-    const bboxW = Math.max(...ring.map(p => p[0])) - Math.min(...ring.map(p => p[0]));
-    const bboxD = Math.max(...ring.map(p => p[1])) - Math.min(...ring.map(p => p[1]));
+    const minBX = Math.min(...ring.map(p => p[0])), maxBX = Math.max(...ring.map(p => p[0]));
+    const minBZ = Math.min(...ring.map(p => p[1])), maxBZ = Math.max(...ring.map(p => p[1]));
+    const bboxW = maxBX - minBX, bboxD = maxBZ - minBZ;
     const area = Math.abs(area2D(ring));
-    if (area > 420 && h > 12 && bboxW > 6 && bboxD > 6) {
+    if (area > 420 && h > 12 && bboxW > 6 && bboxD > 6 && area / (bboxW * bboxD) > 0.55) {
       const hsh = hash32(tx + 31, tz + 17, index);
       if ((hsh & 3) !== 0) {
         const w = Math.min(bboxW * 0.24, 5.5), d = Math.min(bboxD * 0.24, 5.5), bh = 1.6 + ((hsh >>> 8) % 24) / 10;
-        addBox(roofBatch, cx + (((hsh >>> 10) % 7) - 3) * 0.7, top, cz + (((hsh >>> 13) % 7) - 3) * 0.7, w, d, bh);
+        const bx = (minBX + maxBX) / 2, bz = (minBZ + maxBZ) / 2;
+        const inside = [[bx-w/2,bz-d/2],[bx+w/2,bz-d/2],[bx+w/2,bz+d/2],[bx-w/2,bz+d/2]].every(p => pointInPoly2D(p[0], p[1], ring));
+        if (inside) addBox(roofBatch, bx, top, bz, w, d, bh);
       }
     }
     stats.buildingsDrawn++;
@@ -338,7 +343,9 @@ function estimateTriangles(group: THREE.Group): number {
 
 export function disposeTileGroup(group: THREE.Group): void {
   group.traverse(o => {
-    const m = o as THREE.Mesh; if (m.isMesh && m.geometry && !m.userData.sharedGeometry) m.geometry.dispose();
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const inst = o as THREE.InstancedMesh; if (inst.isInstancedMesh) inst.dispose();
+    if (m.geometry && !m.userData.sharedGeometry) m.geometry.dispose();
   });
   group.removeFromParent();
 }

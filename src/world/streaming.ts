@@ -27,7 +27,8 @@ export class WorldStream {
   private hasManifest = false;
   private pending = new Map<string, Promise<LoadedTile | null>>();
   private queue: QueueTask[] = [];
-  private active = 0; private maxActive = 4; private viewRadius = STREAM_RADIUS;
+  private active = 0; private maxActive = 4; private viewRadius = STREAM_RADIUS; private keepRadius = STREAM_KEEP_RADIUS;
+  private disposed = false; private controllers = new Map<string, AbortController>();
   private landmarksByTile = new Map<string, LandmarkDef[]>();
   private scene: THREE.Scene;
   errors: string[] = [];
@@ -55,9 +56,10 @@ export class WorldStream {
   }
 
   setActive(n: number): void { this.maxActive = Math.max(1, Math.min(8, n | 0)); this.pump(); }
-  setViewRadius(r: number): void { this.viewRadius = Math.max(0, Math.min(4, Math.round(r))); }
+  setViewRadius(r: number): void { this.viewRadius = Math.max(0, Math.min(4, Math.round(r))); this.keepRadius = Math.min(STREAM_KEEP_RADIUS, this.viewRadius + 1); }
 
   requestTile(tx: number, tz: number): Promise<LoadedTile | null> {
+    if (this.disposed) return Promise.resolve(null);
     const key = tx + '_' + tz; const loaded = this.tiles.get(key); if (loaded) return Promise.resolve(loaded);
     const pending = this.pending.get(key); if (pending) return pending;
     if (this.hasManifest && !this.manifestTiles.has(key)) return Promise.resolve(null);
@@ -68,23 +70,27 @@ export class WorldStream {
   private sortQueue(): void { this.queue.sort((a, b) => (Math.abs(a.tx - this.centerTx) + Math.abs(a.tz - this.centerTz)) - (Math.abs(b.tx - this.centerTx) + Math.abs(b.tz - this.centerTz))); }
 
   private pump(): void {
+    if (this.disposed) return;
     while (this.active < this.maxActive && this.queue.length) {
       const task = this.queue.shift()!;
-      const stillWanted = Math.max(Math.abs(task.tx - this.centerTx), Math.abs(task.tz - this.centerTz)) <= STREAM_KEEP_RADIUS + 1;
+      const stillWanted = Math.max(Math.abs(task.tx - this.centerTx), Math.abs(task.tz - this.centerTz)) <= this.keepRadius + 1;
       if (!stillWanted) { this.pending.delete(task.key); task.resolve(null); continue; }
-      this.active++; this.fetchTile(task.tx, task.tz).then(tile => {
-        this.pending.delete(task.key);
-        if (tile) { if (Math.max(Math.abs(tile.tx - this.centerTx), Math.abs(tile.tz - this.centerTz)) <= STREAM_KEEP_RADIUS + 1) this.installTile(tile); else this.disposeLoadedTile(tile); }
+      const ctrl = new AbortController(); this.controllers.set(task.key, ctrl);
+      this.active++; this.fetchTile(task.tx, task.tz, ctrl.signal).then(tile => {
+        this.controllers.delete(task.key); this.pending.delete(task.key);
+        if (this.disposed) { if (tile) this.disposeLoadedTile(tile); task.resolve(null); return; }
+        if (tile) { if (Math.max(Math.abs(tile.tx - this.centerTx), Math.abs(tile.tz - this.centerTz)) <= this.keepRadius + 1) this.installTile(tile); else this.disposeLoadedTile(tile); }
         task.resolve(tile && this.tiles.has(task.key) ? tile : null);
-      }).catch(err => { this.pending.delete(task.key); this.errors.push(String(err)); task.resolve(null); }).finally(() => { this.active--; this.sortQueue(); this.pump(); });
+      }).catch(err => { this.controllers.delete(task.key); this.pending.delete(task.key); if (!(err && err.name === 'AbortError') && !this.disposed) this.errors.push(String(err)); task.resolve(null); }).finally(() => { this.active--; if (!this.disposed) { this.sortQueue(); this.pump(); } });
     }
   }
 
-  private async fetchTile(tx: number, tz: number): Promise<LoadedTile | null> {
+  private async fetchTile(tx: number, tz: number, signal?: AbortSignal): Promise<LoadedTile | null> {
     this.totalTileRequests++;
-    const res = await fetch('/world/tiles/' + tx + '_' + tz + '.json');
+    const res = await fetch('/world/tiles/' + tx + '_' + tz + '.json', signal ? { signal } : undefined);
     if (res.status === 404) return null; if (!res.ok) throw new Error('tile ' + tx + '_' + tz + ' HTTP ' + res.status);
     const data = await res.json() as RawTile; if (!data || data.v !== 1) throw new Error('bad tile ' + tx + '_' + tz);
+    if (this.disposed || Math.max(Math.abs(tx - this.centerTx), Math.abs(tz - this.centerTz)) > this.keepRadius + 1) return null;
     const built = buildTileGroup(data, this.terrain, tx, tz); built.group.position.set(tx * TILE_SIZE, 0, tz * TILE_SIZE);
     const key = tx + '_' + tz;
     let furniture: THREE.Group | undefined; let labels: THREE.Group | undefined;
@@ -117,12 +123,15 @@ export class WorldStream {
   updateFocus(x: number, z: number): void {
     this.centerX = x; this.centerZ = z; const [tx, tz] = tileOf(x, z); const changed = tx !== this.centerTx || tz !== this.centerTz;
     this.centerTx = tx; this.centerTz = tz; if (!this.hasManifest) return;
-    if (changed) this.sortQueue();
+    if (changed) {
+      this.sortQueue();
+      for (const [key, ctrl] of [...this.controllers]) { const [kx, kz] = key.split('_').map(Number); if (Math.max(Math.abs(kx - tx), Math.abs(kz - tz)) > this.keepRadius + 1) ctrl.abort(); }
+    }
     for (let dz = -this.viewRadius; dz <= this.viewRadius; dz++) for (let dx = -this.viewRadius; dx <= this.viewRadius; dx++) {
       const k = (tx + dx) + '_' + (tz + dz); if (!this.tiles.has(k) && !this.pending.has(k) && this.manifestTiles.has(k)) void this.requestTile(tx + dx, tz + dz);
     }
     for (const t of [...this.tiles.values()]) {
-      if (Math.max(Math.abs(t.tx - tx), Math.abs(t.tz - tz)) > STREAM_KEEP_RADIUS) {
+      if (Math.max(Math.abs(t.tx - tx), Math.abs(t.tz - tz)) > this.keepRadius) {
         this.disposeLoadedTile(t); this.tiles.delete(t.key); this.collision.removeTile(t.tx, t.tz);
       }
     }
@@ -145,5 +154,10 @@ export class WorldStream {
     this.root.traverse(o => { if (o.userData.landmarkId) landmarks++; });
     return { loaded: this.tiles.size, pending: this.pending.size, queued: this.queue.length, buildings, trees, triangles, landmarks };
   }
-  dispose(): void { for (const t of this.tiles.values()) this.disposeLoadedTile(t); this.tiles.clear(); this.collision.tiles.clear(); this.pending.clear(); this.queue.length = 0; this.root.removeFromParent(); }
+  dispose(): void {
+    if (this.disposed) return; this.disposed = true;
+    for (const ctrl of this.controllers.values()) ctrl.abort(); this.controllers.clear();
+    for (const task of this.queue) { this.pending.delete(task.key); task.resolve(null); } this.queue.length = 0;
+    for (const t of [...this.tiles.values()]) this.disposeLoadedTile(t); this.tiles.clear(); this.collision.tiles.clear(); this.pending.clear(); this.root.removeFromParent();
+  }
 }

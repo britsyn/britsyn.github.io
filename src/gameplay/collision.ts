@@ -94,16 +94,17 @@ export class CollisionWorld {
     return false;
   }
 
-  isWaterAt(x: number, z: number): boolean {
+  isWaterAt(x: number, z: number, r = 0): boolean {
     const tx = Math.floor(x / TILE_SIZE), tz = Math.floor(z / TILE_SIZE);
     const near: CollisionTile[] = [];
     for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) { const t = this.tiles.get((tx + dx) + '_' + (tz + dz)); if (t) near.push(t); }
     for (const t of near) for (let i = 0; i < t.water.length; i++) {
       const w = t.water[i], bb = t.waterBoxes[i];
-      if (x < bb[0] || x > bb[2] || z < bb[1] || z > bb[3]) continue;
-      // Water polygons are non-convex; a point is wet if in outer ring and not in any hole.
-      if (pointInPolygon(x, z, w.o)) {
-        let inHole = false; for (const h of w.h || []) if (pointInPolygon(x, z, h)) { inHole = true; break; }
+      if (x + r < bb[0] || x - r > bb[2] || z + r < bb[1] || z - r > bb[3]) continue;
+      // Water polygons are non-convex; wet if the footprint enters the outer ring and is not fully on an island hole.
+      const wet = r > 0 ? circleIntersectsPolygon(x, z, r, w.o) : pointInPolygon(x, z, w.o);
+      if (wet) {
+        let inHole = false; for (const h of w.h || []) if (r > 0 ? circleIntersectsPolygon(x, z, r, h) : pointInPolygon(x, z, h)) { inHole = true; break; }
         if (!inHole) return true;
       }
     }
@@ -123,7 +124,7 @@ export class CollisionWorld {
 
   isBlocked(x: number, z: number, r = 0.45): boolean {
     if (this.isInsideBuilding(x, z, r)) return true;
-    if (this.isWaterAt(x, z) && !this.isOnBridge(x, z)) return true;
+    if (this.isWaterAt(x, z, r) && !this.isOnBridge(x, z)) return true;
     return false;
   }
 

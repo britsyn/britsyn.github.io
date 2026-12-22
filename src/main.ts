@@ -58,7 +58,7 @@ let touchHandle: { dispose(): void } | null = null;
 let currentPlaceName = 'Красная площадь'; let activeLandingName = '';
 let landingFocus = { x: 0, z: 0 }; let landingDoneResolve: (() => void) | null = null;
 let currentPixelRatio = Math.min(window.devicePixelRatio || 1, LOW_QUALITY ? 1 : 1.75);
-let fps = 60; let framesThisSecond = 0; let fpsMark = performance.now(); let lastQualityDrop = 0;
+let fps = 60; let framesThisSecond = 0; let fpsMark = performance.now(); let lastQualityDrop = 0; let qualityAdaptAt = 0;
 let lastFrameAt = performance.now(); let lastFocusAt = 0; let lastPlaceCheck = 0; let lastUrlWrite = 0; let lastMiniMapAt = 0;
 let lastPointerHint = -1; let stuckSeconds = 0; let lastStuckToast = 0;
 let readyResolve!: () => void; const readyPromise = new Promise<void>(r => { readyResolve = r; });
@@ -81,7 +81,8 @@ function setViewMode(v: ViewMode): void { view = v; rideCamera.setView(view); ui
 
 function openMap(): void {
   if (phase !== 'ride' || ui.modal === 'map') return; input.exitLock(); ui.openMap();
-  requestAnimationFrame(() => { const c = document.getElementById('bigmap-canvas') as HTMLCanvasElement | null; if (c) minimap.drawBig(c, world, physics.state.x, physics.state.z, physics.state.yaw); });
+  const paint = () => { if (ui.modal !== 'map') return; const c = document.getElementById('bigmap-canvas') as HTMLCanvasElement | null; if (c) minimap.drawBig(c, world, physics.state.x, physics.state.z, physics.state.yaw); };
+  requestAnimationFrame(paint); window.setTimeout(paint, 900); window.setTimeout(paint, 2400);
 }
 function openMenu(): void { if (phase === 'ride' && !ui.modal) { input.exitLock(); ui.openMenu(timeLabel(atmosphere?.preset || 'afternoon')); } }
 function timeLabel(p: AtmospherePresetName | string): string { return p === 'golden' ? 'Золотой час' : p === 'night' ? 'Ночь' : 'День'; }
@@ -148,8 +149,9 @@ function updateBikeRig(): void {
 }
 
 function completeLanding(): void {
-  phase = 'ride'; input.enabled = true; currentPlaceName = activeLandingName || currentPlaceName; ui.showHud(currentPlaceName);
-  if (ui.isTouch()) { try { touchHandle?.dispose(); touchHandle = attachTouchControls(input, canvas); } catch (err) { console.warn('touch controls', err); } }
+  phase = 'ride'; input.enabled = true; currentPlaceName = activeLandingName || currentPlaceName; ui.showHud(currentPlaceName); minimap.preloadOverview();
+  { const mc = document.getElementById('minimap-canvas') as HTMLCanvasElement | null; if (mc) minimap.drawLocal(mc, world, physics.state.x, physics.state.z, physics.state.yaw, 430); }
+  if (ui.isTouch()) { try { touchHandle?.dispose(); touchHandle = attachTouchControls(input, canvas, { onRecover: () => recover() }); } catch (err) { console.warn('touch controls', err); } }
   bikeRig?.setVisibleRider?.(view === 'third'); writeShareUrl(); lastPlaceCheck = 0; lastUrlWrite = performance.now();
   const r = landingDoneResolve; landingDoneResolve = null; r?.();
 }
@@ -180,6 +182,7 @@ async function beginAt(req: BeginAtRequest): Promise<void> {
 }
 
 function maybeAdaptQuality(now: number): void {
+  if (now < qualityAdaptAt) return;
   if (fps < 28 && now - lastQualityDrop > 6000 && currentPixelRatio > 0.8) { currentPixelRatio = Math.max(0.8, currentPixelRatio - 0.22); lastQualityDrop = now; resize(); }
 }
 function resize(): void {
@@ -192,17 +195,17 @@ function frame(now: number): void {
   const rawDt = Math.max(0.001, (now - lastFrameAt) / 1000); const dt = Math.min(0.05, rawDt); const animDt = Math.min(2, rawDt); lastFrameAt = now;
   if (phase === 'cover') {
     flyover.update(animDt, camera, terrain); input.enabled = false; if (bikeRig) bikeRig.root.visible = false;
-    atmosphere?.setShadowFocus(flyover.centerX, flyover.centerZ);
+    atmosphere?.setShadowFocus(flyover.centerX, flyover.centerZ, terrain.heightAt(flyover.centerX, flyover.centerZ));
     if (now - lastFocusAt > 500) { world.updateFocus(flyover.centerX, flyover.centerZ); lastFocusAt = now; }
   } else if (phase === 'landing') {
     input.enabled = false; const done = landing.update(animDt, camera); updateBikeRig();
     if (now - lastFocusAt > 500) { world.updateFocus(landingFocus.x, landingFocus.z); lastFocusAt = now; }
     if (done) completeLanding();
   } else if (phase === 'ride') {
-    const modal = ui.isModalOpen(); input.enabled = !modal; const [ldx, ldy] = input.consumeLook(); if (ldx || ldy) rideCamera.addLook(ldx, ldy);
+    const modal = ui.isModalOpen(); input.enabled = true; const [ldx, ldy] = input.consumeLook(); if (ldx || ldy) rideCamera.addLook(ldx, ldy);
     const controls: DriveControls = modal ? { throttle: 0, brake: true, back: false, steer: 0, sprint: false } : { throttle: input.throttle, brake: input.brake, back: input.reverseOrBrake, steer: input.steer, sprint: input.sprint };
     const upd = debugAdvancing ? { collided: false, speedKmh: Math.abs(physics.state.speed) * 3.6, slope: 0, moved: 0 } : physics.update(dt, controls, collision, terrain, world.bounds); rideCamera.update(dt, physics.state, terrain, collision, !modal); updateBikeRig();
-    atmosphere?.setShadowFocus(physics.state.x, physics.state.z);
+    atmosphere?.setShadowFocus(physics.state.x, physics.state.z, terrain.heightAt(physics.state.x, physics.state.z));
     audio?.setRiding(Math.abs(physics.state.speed), input.sprint);
     if (now - lastPlaceCheck > 650) { lastPlaceCheck = now; const nm = locationLabelAt(physics.state.x, physics.state.z); if (nm !== currentPlaceName) currentPlaceName = nm; }
     ui.updateHud(upd.speedKmh, currentPlaceName);
@@ -282,8 +285,9 @@ async function init(): Promise<void> {
     window.addEventListener('pagehide', () => { audio?.dispose(); });
     flyover.update(0, camera, terrain);
     ui.showCover(); phase = 'cover';
+    fpsMark = performance.now(); framesThisSecond = 0; qualityAdaptAt = performance.now() + 6000;
     requestAnimationFrame(frame);
-    void world.loadSearch().then(sf => ui.setSearchItems(sf.items)).catch(() => {});
+    void world.loadSearch().then(sf => ui.setSearchItems(sf.items.filter(it => { const tx = Math.floor(latLonToWorld(it.lat, it.lon)[0] / 1024), tz = Math.floor(latLonToWorld(it.lat, it.lon)[1] / 1024); return world.manifestTiles.has(tx + '_' + tz); }))).catch(() => {});
     const req = initialRequestFromUrl(); if (req) window.setTimeout(() => { void beginAt(req); }, 650);
     readyResolve();
   } catch (err) {

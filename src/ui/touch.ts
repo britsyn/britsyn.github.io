@@ -3,21 +3,23 @@ import type { Input } from '../gameplay/input';
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
 /** Wires the on-screen joystick, brake button and canvas touch-look to an Input. */
-export function attachTouchControls(input: Input, canvas: HTMLCanvasElement): { dispose(): void } {
+export function attachTouchControls(input: Input, canvas: HTMLCanvasElement, options: { onRecover?: () => void } = {}): { dispose(): void } {
   const root = document.querySelector<HTMLElement>('#ui #touch-root');
   if (!root) return { dispose() {} };
 
   const wrap = document.createElement('div');
   wrap.className = 'touch-controls';
   wrap.innerHTML =
-    '<div class="touch-pad" aria-label="Руль и газ"><span class="touch-knob"></span></div>' +
+    '<div class="touch-pad" role="group" tabindex="0" aria-describedby="touch-hint" aria-label="Руль и газ"><span class="touch-knob"></span></div>' +
     '<button class="touch-brake" type="button" aria-label="Тормоз">Тормоз</button>' +
-    '<div class="touch-hint">Веди пальцем — руль и газ · свайп по городу — осмотр</div>';
+    '<button class="touch-recover" type="button" aria-label="Вернуться на свободное место">R · с места</button>' +
+    '<div class="touch-hint" id="touch-hint">Веди пальцем — руль и газ · свайп по городу — осмотр</div>';
   root.replaceChildren(wrap);
 
   const pad = wrap.querySelector<HTMLElement>('.touch-pad')!;
   const knob = wrap.querySelector<HTMLElement>('.touch-knob')!;
   const brake = wrap.querySelector<HTMLButtonElement>('.touch-brake')!;
+  const recoverBtn = wrap.querySelector<HTMLButtonElement>('.touch-recover')!;
 
   let padPointer: number | null = null;
   let brakePointer: number | null = null;
@@ -110,6 +112,7 @@ export function attachTouchControls(input: Input, canvas: HTMLCanvasElement): { 
   brake.addEventListener('pointerup', endBrake, opts);
   brake.addEventListener('pointercancel', endBrake, opts);
   brake.addEventListener('lostpointercapture', endBrake, opts);
+  recoverBtn.addEventListener('click', (e) => { e.preventDefault(); options.onRecover?.(); }, opts);
   canvas.addEventListener('pointerdown', onCanvasDown, opts);
   canvas.addEventListener('pointermove', onCanvasMove, opts);
   canvas.addEventListener('pointerup', endLook, opts);

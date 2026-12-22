@@ -132,6 +132,7 @@ export class AtmosphereController {
   private readonly previousShadowType: THREE.ShadowMapType;
   private focusX = 0;
   private focusZ = 0;
+  private focusY = 0;
   private disposed = false;
 
   constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {
@@ -246,12 +247,13 @@ export class AtmosphereController {
   }
 
   /** Move the 120 m half-extent shadow frustum (and sun target) to x/z. */
-  setShadowFocus(x: number, z: number): void {
+  setShadowFocus(x: number, z: number, y = this.focusY): void {
     if (this.disposed) return;
-    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
-    if (x === this.focusX && z === this.focusZ) return;
+    if (!Number.isFinite(x) || !Number.isFinite(z) || !Number.isFinite(y)) return;
+    if (x === this.focusX && z === this.focusZ && y === this.focusY) return;
     this.focusX = x;
     this.focusZ = z;
+    this.focusY = y;
     this.placeSun();
   }
 
@@ -275,10 +277,10 @@ export class AtmosphereController {
   /** Keep the DirectionalLight 600 m along sunDirection from the focus. */
   private placeSun(): void {
     const d = this.sunDirection;
-    this.sun.target.position.set(this.focusX, 0, this.focusZ);
+    this.sun.target.position.set(this.focusX, this.focusY, this.focusZ);
     this.sun.position.set(
       this.focusX + d.x * SUN_DISTANCE,
-      d.y * SUN_DISTANCE,
+      this.focusY + d.y * SUN_DISTANCE,
       this.focusZ + d.z * SUN_DISTANCE,
     );
     this.sun.target.updateMatrixWorld();

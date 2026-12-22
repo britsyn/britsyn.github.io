@@ -9,6 +9,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
+    "test": "tsx --test tests/*.test.ts",
+    "verify": "node scripts/verify.mjs",
     "geo:build": ".venv/bin/python tools/geo/build_world.py --pbf data/raw/Moscow.osm.pbf --dem data/raw/N55E037.hgt.gz --out public/world --report data/processed/stats.json",
     "agents:seed": "node tools/agents/seed.mjs"
   },

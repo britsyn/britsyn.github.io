@@ -119,11 +119,12 @@ function facadeTexture(style: number): THREE.CanvasTexture {
   const tex = new THREE.CanvasTexture(ctx.canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.anisotropy = 4;
+  tex.anisotropy = facadeAnisotropy;
   tex.needsUpdate = true;
   return tex;
 }
 
+let facadeAnisotropy = 4;
 const facadeMats = new Map<number, THREE.MeshStandardMaterial>();
 export function getFacadeMaterial(style: number): THREE.MeshStandardMaterial {
   const s = Math.max(0, Math.min(7, style | 0));
@@ -137,8 +138,8 @@ export function getFacadeMaterial(style: number): THREE.MeshStandardMaterial {
 }
 
 export function setFacadeAnisotropy(max: number): void {
-  const a = Math.max(1, Math.min(8, max));
-  facadeMats.forEach(m => { if (m.map) { m.map.anisotropy = a; m.map.needsUpdate = true; } });
+  facadeAnisotropy = Math.max(1, Math.min(8, Number.isFinite(max) ? max : 4));
+  facadeMats.forEach(m => { if (m.map) { m.map.anisotropy = facadeAnisotropy; m.map.needsUpdate = true; } });
 }
 
 let roofMat: THREE.MeshStandardMaterial | null = null;

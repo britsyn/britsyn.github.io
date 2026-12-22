@@ -15,7 +15,13 @@ export class MinimapRenderer {
   overviewReady = false;
   overviewExtent: { minX: number; minZ: number; maxX: number; maxZ: number } | null = null;
   private loading = false;
-  constructor() { this.overview = new Image(); this.overview.decoding = 'async'; this.overview.onload = () => { this.overviewReady = true; }; this.overview.onerror = () => { this.overviewReady = false; }; this.overview.src = '/world/overview.png'; }
+  constructor() { /* overview.png (~4.4 MB) loads lazily only when the city map is opened */ }
+  preloadOverview(): void { this.ensureOverview(); }
+  private ensureOverview(): void {
+    if (this.overview || this.loading) return; this.loading = true;
+    const img = new Image(); img.decoding = 'async'; img.onload = () => { this.overviewReady = true; this.overview = img; }; img.onerror = () => { this.overviewReady = false; this.loading = false; this.overview = null; }; img.src = '/world/overview.png'; this.overview = img;
+  }
+  private overviewArrived(): boolean { return this.overviewReady && !!this.overview && this.overview.naturalWidth > 0; }
   private prepare(canvas: HTMLCanvasElement): { ctx: CanvasRenderingContext2D; w: number; h: number; dpr: number } {
     const dpr = Math.min(2, window.devicePixelRatio || 1); const w = canvas.clientWidth || 220, h = canvas.clientHeight || 220;
     const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
@@ -68,6 +74,7 @@ export class MinimapRenderer {
 
   /** City-scale overview with labels, a current-location ring and a 'you are here' arrow. */
   drawBig(canvas: HTMLCanvasElement, world: WorldStream, x: number, z: number, yaw: number): void {
+    this.ensureOverview();
     const { ctx, w, h } = this.prepare(canvas); ctx.save();
     ctx.fillStyle = '#10251e'; ctx.fillRect(0, 0, w, h);
     const fallback = { minX: -18500, minZ: -17000, maxX: 18500, maxZ: 17500 };
@@ -75,18 +82,23 @@ export class MinimapRenderer {
     const spanX = ext.maxX - ext.minX, spanZ = ext.maxZ - ext.minZ; const pad = 18;
     const scale = Math.min((w - pad * 2) / spanX, (h - pad * 2) / spanZ); const ox = (w - spanX * scale) / 2, oy = (h - spanZ * scale) / 2;
     const toPx = (wx: number, wz: number): [number, number] => [ox + (wx - ext.minX) * scale, oy + (wz - ext.minZ) * scale];
-    if (this.overviewReady && this.overview) { ctx.globalAlpha = 0.97; ctx.drawImage(this.overview, ox, oy, spanX * scale, spanZ * scale); ctx.globalAlpha = 1; }
+    if (this.overviewArrived() && this.overview) { ctx.globalAlpha = 0.97; ctx.drawImage(this.overview, ox, oy, spanX * scale, spanZ * scale); ctx.globalAlpha = 1; }
     else {
       // Fallback: coarse vector from loaded tiles, if the overview PNG is still loading.
       for (const t of world.tiles.values()) for (const wtr of t.data.water) { pathPoly(ctx, wtr, t.tx * 1024, t.tz * 1024, toPx); ctx.fillStyle = '#4b7889'; ctx.fill(); }
     }
-    // Landmark labels for the city-scale view.
+    // Landmark labels for the city-scale view; skip labels that would collide on small maps.
     ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif'; ctx.textBaseline = 'middle';
-    for (const l of LANDMARKS) {
+    const placed: [number, number, number, number][] = [];
+    // Priority order keeps the most important labels on small maps (later labels skip if they collide).
+    const labelOrder = ['kremlin', 'moscowCity', 'msu', 'luzhniki', 'vdnkh', 'ostankino'];
+    for (const kind of labelOrder) { const l = LANDMARKS.find(x => x.kind === kind); if (!l) continue;
       const [lx, lz] = latLonToWorld(l.lat, l.lon); const [px, py] = toPx(lx, lz); if (px < 0 || py < 0 || px > w || py > h) continue;
-      const big = l.kind === 'kremlin' || l.kind === 'msu' || l.kind === 'moscowCity' || l.kind === 'vdnkh' || l.kind === 'ostankino' || l.kind === 'luzhniki';
-      if (!big) continue; ctx.fillStyle = '#f3cf6b'; ctx.beginPath(); ctx.arc(px, py, 3.1, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = 'rgba(246,239,220,.92)'; ctx.fillText(l.ru.length > 28 ? l.ru.slice(0, 27) + '…' : l.ru, px + 7, py - 7);
+      ctx.fillStyle = '#f3cf6b'; ctx.beginPath(); ctx.arc(px, py, 3.1, 0, Math.PI * 2); ctx.fill();
+      const label = l.ru.length > 28 ? l.ru.slice(0, 27) + '…' : l.ru; const tw = ctx.measureText(label).width; const tx = px + 7, ty = py - 7;
+      const rect: [number, number, number, number] = [tx - 2, ty - 7, tx + tw + 2, ty + 7];
+      if (placed.some(r => !(rect[2] < r[0] || rect[0] > r[2] || rect[3] < r[1] || rect[1] > r[3]))) continue;
+      placed.push(rect); ctx.fillStyle = 'rgba(246,239,220,.92)'; ctx.fillText(label, tx, ty);
     }
     const [px, py] = toPx(x, z);
     ctx.strokeStyle = '#f6efdc'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(px, py, 11, 0, Math.PI * 2); ctx.stroke();

@@ -1,64 +1,68 @@
-# 005 — Quality Control and Acceptance — paused report
+# 005 — Quality Control and Acceptance — final report
 
-**State: PAUSED 2026-12-22 15:09 MSK on lead instruction. This is not a release sign-off.**
-I got through file/data review, typecheck, unit tests, and a Playwright pass up to the place-search
-step at the moment the lead paused development. The ride phase was not reached. Nothing below
-is copied from another agent's assertions except where a document is explicitly cited.
+**Final verdict (2026-12-22 15:53 MSK, resumed after lead fixes): PARTIAL — no release-blocking defect was found on the tested paths, but the definition of done is not fully closed. Not a clean PASS.**
 
-## Evidence collected (22 Dec 2026, ~15:05–15:08 MSK)
+**Build verified:** local `dist/` and live <https://britsyn.github.io/> both serve `assets/index-BvF87TzA.js` (815,633 B, sha256 `25871e6bfec2fe198b9ca5338e1a759f011bb2c7878556b3886bf57ee7d5dd4e`) + `assets/index-DV7YSGnn.css` (18,549 B). `dist/index.html` 814 B sha256 `02e6fee8…`. Deployed dist commit 570e3dd (lead-reported).
 
-### Commands actually run
-- `NPM_CONFIG_CACHE=$PWD/.npm-cache npx tsc --noEmit` → exit 0.
-- `npx tsx --test tests/player.test.ts tests/collision.test.ts tests/coords.test.ts` → **26 tests, 26 pass, 0 fail** (~0.35 s).
-- `curl http://127.0.0.1:4173/` → 200 after the 15:05–15:06 rebuild (it 404'd for a moment while `dist/` was replaced).
-- Playwright script `.cache/005-acceptance-check.mjs` (Chrome headless, SwiftShader flags, 1280×800, URL `?quality=low`); partial JSON `.cache/005-acceptance-check.json`.
-- Read `GOAL.md`, `docs/ACCEPTANCE.md`, `KNOWN_ISSUES.md`, `BENCHMARKS.md`, `DATA_SOURCES.md`, `ASSET_LICENSES.md`, `docs/DEPLOYMENT.md`, `public/world/manifest.json`, `data/processed/stats.json`, `public/world/attribution.txt`, `src/main.ts`, `src/ui/ui.ts`.
+This report supersedes the paused mid-check report of 15:09. No source or config files were edited by agent 005; the two docs and the screenshots below are the deliverables.
 
-### Playwright pass — what succeeded before the pause
-- Cover reached after 30,235 ms from DOMContentLoaded; title “BIKE MOSCOW — Москва с высоты седла”.
-- Cover DOM credit: “3D-Москва по открытым данным · © OpenStreetMap contributors · SRTM/NASA”; 5 quick places + 2 CTAs.
-- Cover stats: loaded 9 tiles, 4,219 buildings, 1,270 trees, 376,529 triangles, **7 landmarks**, cars 42, pedestrians 120, **rendererCalls 165**, rendererTriangles 667,164, pixelRatio 0.8, fps ≈0.05.
-  - fps here is SwiftShader software GL with system load average ~33 (15 concurrent agents); this is NOT a benchmark and must not be quoted as one.
-- Places dialog opened: aria-label “Выбор места”, **13 place cards**; search input filled “Арбат” → **9 result rows**, first “место Арбат →”.
-- **Zero console errors, zero page errors, zero failed requests, zero responses ≥400** across load → cover → places → search.
-- Screenshots: `docs/agent-reports/005-cover.png`, `docs/agent-reports/005-places-search.png`.
-- A previous attempt timed out on a screenshot (30 s default) under load; the retry succeeded. The second run was killed by the harness timeout during the go-start/riding steps; the node process was no longer running when I checked after the pause message.
+## Commands run / evidence (15:48–15:53 MSK)
 
-### File/data facts
-- `public/world/manifest.json`: v1, generated 2026-12-22T11:59:41Z, 1,404 tiles, coverage lat 55.566–55.916 / lon 37.322–37.881, note says bbox-based, snapped to 1024 m tiles.
-- `data/processed/stats.json`: buildings 198,951; roads 479,461; water 2,548; green 86,566; trees 276,843; measuredHeights 3,085; inferredHeights 195,866 (levels 101,183, fallback 94,683); schemaErrors 0; validation ok, errorCount 0, warningCount 0; totalBytes 100,257,357.
-- `docs/DEPLOYMENT.md`: **no live URL**; investigation only. `BENCHMARKS.md`: “Status: to be measured.” `data/` has only `processed/` and `raw/` (no benchmarks).
-- **`README.md` is missing.** No `docs/FINAL_EVALUATION.md` at snapshot; no `tests/acceptance.mjs`.
-- `tools/qa/` at snapshot: only `_smoke.mjs`, `_smoke2.mjs`, `_smoke3.mjs`, `_smoke4.mjs` — no robot-cyclist, geography-check, visual-check, benchmark, device-check (their agents were still running).
-- `tests/`: collision, coords, player (3 files).
-- `src/world/landmarks.ts` 111,501 B; cover stats shows 7 landmarks loaded in the centre 9 tiles.
-- `src/ui/ui.ts`: OSM attribution on cover, menu About section, map; licence/provenance docs exist (`DATA_SOURCES.md`, `ASSET_LICENSES.md`, `public/world/attribution.txt`).
-
-### Verdict table (same as docs/ACCEPTANCE.md)
-| Gate | Verdict |
+| Check | Result |
 |---|---|
-| Working public URL | FAIL (no live URL) |
-| Production build | PARTIAL (tsc 0; dist present; I did not rerun the build) |
-| No console errors on load | PARTIAL (quoted clean until search; ride not reached) |
-| Real OSM geometry in coverage | PARTIAL (counts+validation good; bbox coverage, no independent PBF resample) |
-| Provenance / licence registry | PASS |
-| Recognisable central landmarks | PARTIAL (7 loaded; no visual/coordinate check) |
-| Streets, river, connected bike navigation | PARTIAL (counts + 26 tests; no in-browser ride) |
-| Flyover→place→landing→ride, views, minimap, search, sharing | PARTIAL (only cover, places, search observed) |
-| Collision, streaming, determinism, robot tests | PARTIAL (26 unit tests pass; no robot/streaming QA) |
-| Measured benchmarks | FAIL (BENCHMARKS says to be measured; none on disk) |
-| README / FINAL_EVALUATION | FAIL / missing |
+| `curl https://britsyn.github.io/` + `/assets/index-BvF87TzA.js` + `/world/manifest.json` | 200; JS 815,633 B with sha256 equal to `dist/`; manifest 170,196 B; same hash as local; `http://127.0.0.1:4173/` 200 same build |
+| `npx tsc --noEmit` | exit 0 |
+| `npx tsx --test tests/*.test.ts` | **28 pass, 0 fail** (collision 8, collision-seam 2, coords 9, player 9) |
+| Playwright 1280×800, `?quality=low`, SwiftShader, local final | **0 console errors, 0 page errors, 0 failed requests, 0 responses ≥400** (39.4 s run; cover at 3.3 s) |
+| Same flow against `https://britsyn.github.io/?quality=low` | identical pass, **0 errors**, cover at 7.2 s, total 43.3 s |
+| Mobile 390×844 (hasTouch, isMobile, DPR 2) local, `?quality=low` | **0 errors**, cover 6.4 s, total 24.0 s; touch + recover pass |
+| Pointer-lock / search filter re-check | lock engaged on canvas click; Esc from lock → menu; «Калужское» → 1 valid row (out-of-extent item filtered) |
+| Map redraw after waiting for a frame | canvas 916×464; modal opacity 1; screenshot 005-resume-map2-local.png |
 
-## What remains (blocked by the pause)
-1. Reach landing + ride and verify throttle/steer/brake via `advance`, F view toggle, M map modal, Esc menu, share URL, minimap, teleport, collision/recover; capture console/network over the whole journey.
-2. Run QA artifacts (robot cyclist, geography accuracy, visual regression, benchmark, device) when their agents deliver; check contents, not just existence.
-3. Validate 100-role registry + task ledger. Add the missing README and FINAL_EVALUATION. Confirm deployment/live URL (currently FAIL).
-4. Rerun this pass after the pause and update the verdict; the current verdict is **NOT PASSED — PARTIAL**.
+## Definition of done — final gate
 
-## Files written by agent 005 in this pause
-- `docs/ACCEPTANCE.md` (updated with this evidence table and verdict)
-- `docs/agent-reports/005-acceptance.md` (this report)
-- `docs/agent-reports/005-cover.png`, `docs/agent-reports/005-places-search.png` (screenshots)
-- `.cache/005-acceptance-check.mjs`, `.cache/005-acceptance-check.json` (temp script + partial results; not deliverables)
+| # | Gate | Verdict | Key evidence |
+|---|---|---|---|
+| 1 | Public URL, production build, no console errors on load | **PASS** | live + local same hash 200; tsc 0; 28/28 tests; 0 console/page/request errors over full local+live flow |
+| 2 | Real OSM geometry inside delivered coverage; provenance + licence registry | **PARTIAL** | 1,404 tiles, 198,951 buildings, 479,461 roads, 2,548 water; validation ok 0 errors; provenance docs + visible OSM/SRTM credit. Geography QA 12/14: 2/5,000 search items outside extent (UI filters them: src/main.ts:290); coverage is bbox, not MKAD polygon (K-001) |
+| 3 | Recognisable landmarks, real streets, river, connected bicycle navigation | **PARTIAL** | cover screenshot reads Kremlin/Spasskaya/St Basil's/GUM/Red Square; 7 landmarks in 9 loaded centre tiles; 30 curated entries in tiles; roads/water counts. No route planner/routing exists in src — navigation = free ride + minimap/map + search/teleport |
+| 4 | Flyover → place → landing → ride, look, views, minimap, search, URL sharing | **PASS** | full flow passed local+live: 13 places, Арбат→9 rows, Enter no reload, landing seen, HUD, minimap 196×196, map 916×464, Esc/M toggles, F first↔third, throttle/brake/steer, share URL has lat/lon/h/view, pointer lock on canvas click (angle not measured) |
+| 5 | Collision, streaming, determinism, automated robot tests | **PARTIAL** | 28/28 tests including seam regressions; robot QA verdict pass 52 specs (30 passed, 22 blocked-stop), 0 failures, 1,309.83 m. Streaming fixes in code (AbortController/disposed, instanced dispose) but no streaming test file; no dedicated determinism test |
+| 6 | Measured benchmarks with hardware/browser/limitations stated | **PASS** | `data/benchmarks/first-run.json` + rewritten BENCHMARKS.md, measured 15:45 on BvF87TzA; SwiftShader only; FCP 2,072 ms; first playable 3,592 ms; gzip initial 1,083,762 B; mean FPS 1.91 (not a GPU result; 60 FPS not claimed); heap 36.2 MiB; 188 draw calls / 867,501 tris |
 
-No source files changed. No git commit. No deployment attempted.
+### Supporting gates
+- Registry/tasks: `npm run verify` 15:33 → “registry 100 · tasks 100 · 1404 tiles · validation ok · typecheck · tests · build assets” — **PASS**.
+- QA JSON (spot-read, not re-run by me): device 108/108 pass, visual 9/9 assertions pass, robot-cyclist pass, geography 12/14 pass.
+- **README.md exists** (15:25, 5.2 KB) but still says “26 unit tests” — minor stale count.
+- **docs/FINAL_EVALUATION.md is missing** (15:53). **docs/DEPLOYMENT.md is stale** — still cites a96e866 / index-Crko0xdP.js, not 570e3dd / BvF87TzA. `KNOWN_ISSUES.md` unchanged since 14:31 (4 old entries).
+
+## Detailed observations from the final flow (local / live where apart)
+- Cover: `.cover` appeared in 3.3 s local / 7.2 s live; credit text “3D-Москва по открытым данным · © OpenStreetMap contributors · SRTM/NASA”; 5 quick places; stats loaded=9, buildings=4,219, trees=1,270, landmarks=7, rendererCalls=165, rendererTriangles=663,948 (live cover).
+- Places: dialog aria-label «Выбор места», 13 cards, focus inside `#place-search` on open, `#ui-shell.inert=true`. Search «Арбат» → 9 result rows. 25 Tab and 20 Shift+Tab stays inside the dialog; no focus escapes.
+- **Enter** in search: modal null, phase landing/wait, URL unchanged, `enterNavDelta=0`; landing phase observed; ride reached 26.8 s (local) / 21.6 s (live) after CTA. Ride state: place «Арбат», lat 55.74941038, lon 37.59386456, loadedTiles 12; HUD true; minimap canvas 196×196.
+- **Esc**: first press → modal=menu, focus `.modal-close`, shell inert true; 20 Tabs stay in dialog; second Esc → modal=null, focus BODY, inert false. **M**: map modal, canvas exists; second M → null; M then Esc → null. F: first→third→first.
+- Physics via `advance`: 2 s throttle → 5.756 m moved, 17.659 km/h; 1 s throttle+steer → heading 60→342.27; 1 s brake → 0 km/h. `shareUrl()` = `…?quality=low&lat=55.74949&lon=37.59396&h=332.7&view=first`. `isBlockedAt` false at rest.
+- `go('gorky')` → phase ride, place «Парк Горького», 55.7292 / 37.6008, loadedTiles 14. Live identical.
+- Mobile: `.is-touch` true; `.touch-pad`, `.touch-brake`, `.touch-recover` all present; hint (98–112 y) no longer overlaps `.hud-place` (57–91 y): overlap=false; innerWidth=scrollWidth=390. Clicking `.touch-recover` → toast «Вернулись на свободное место». M map → Esc → menu → Esc → null: all close, 0 errors.
+- Pointer lock: before click lock=null; after click on canvas `document.pointerLockElement.id === 'view'`; held through mouse moves; Esc released lock and set modal=menu.
+- Search filter: query «Калужское» returned 1 result — the valid «Калужское шоссе (дублёр)»; the out-of-extent «Калужское шоссе» was excluded. Code: `src/main.ts` line 290 filters `world.manifestTiles.has(tx+'_'+tz)`.
+
+## QA artifacts (read from disk, not re-executed by me)
+- `data/qa/robot-cyclist.json` (15:51): status completed, verdict pass; 1,040 generated, 52 executed (30 passed, 22 blocked-stop — predicted collision contact); 0 failed, 0 errored; 190 chunks; 491.18 sim s; 1,309.83 m; all 13 places; 0 page errors; build BvF87TzA.
+- `data/qa/device.json` (15:40): 108/108 checks pass (desktop 47, mobile 61) — after the earlier 2-failure run was fixed by waiting for the minimap animation frame.
+- `data/qa/visual.json` (15:41): 9/9 assertions pass; baseline screenshots `research/qa/visual/01…08`.
+- `data/qa/geography.json` (15:28): 12/14 pass. FAIL search_items_inside_coverage (4,998/5,000 inside; failures named in ACCEPTANCE) and the same root cause re-counted in georeferenced_landmark_corpus_500plus. Warning: 50/5,000 outside raw bbox but 48 inside snapped extent.
+- `data/benchmarks/first-run.json` (15:45, BvF87TzA): Apple M2 8 CPU/8 GB, macOS 26.5.2, Chrome 158.0.8127.37 headless SwiftShader, 1280×800, quality=low, n=1. Cold: FCP 2,072 ms, cover interactive 2,087 ms, first playable 3,592 ms; FPS 1.91 mean/20 frames/10.485 s; heap after flow 36.2 MiB; 3 teleports 2.33–2.51 s; gzip initial 1,083,762 B. Targets met: FCP, first playable, download. Not claimed: 60/30 FPS, default quality.
+
+## What still has to be closed for a clean PASS
+1. Write `docs/FINAL_EVALUATION.md` (missing); update `docs/DEPLOYMENT.md` to 570e3dd / index-BvF87TzA.js; correct README test count from 26 to 28; add new findings to `KNOWN_ISSUES.md`.
+2. Resolve or accept the 2/5,000 search-index coverage failures and confirm the released boundary definition (bbox vs MKAD audit, K-001).
+3. Add automated streaming + determinism tests (fixes are in code; no test exists); clarify whether a route planner is in scope for “connected bicycle navigation”.
+
+## Files written by agent 005
+- `docs/ACCEPTANCE.md` — final PASS/PARTIAL/FAIL gate table.
+- `docs/agent-reports/005-acceptance.md` — this report.
+- Screenshots: `005-resume-cover-final-local.png`, `005-resume-ride-final-local.png`, `005-resume-map-final-local.png`, `005-resume-cover-final-live.png`, `005-resume-ride-final-live.png`, `005-resume-map-final-live.png`, `005-resume-mobile-cover.png`, `005-resume-mobile-ride.png`, `005-resume-map2-local.png` (map drawn after rAF). Earlier paused-pass screenshots remain.
+- Raw runs (not deliverables): `.cache/005-resume-final-local.json`, `.cache/005-resume-final-live.json`, `.cache/005-resume-mobile.json`, `.cache/005-look-final.json`, `.cache/005-map-retry.json`; scripts `.cache/005-resume-*.mjs`, `.cache/005-map-retry.mjs`, `.cache/005-look-final.mjs`.
+
+No source edits, no commits, no deployment actions by agent 005.
