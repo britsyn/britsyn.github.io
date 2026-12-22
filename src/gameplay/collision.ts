@@ -3,6 +3,7 @@ import { TILE_SIZE } from '../config';
 import { KREMLIN_HULL_WORLD, isLandmarkExcludedNoCollision, MUSEUM_FOOTPRINT_WORLD, LANDMARK_COLLIDERS, LANDMARK_COLLIDER_SKIP_NAMES } from '../data/landmarks';
 import { RED_SQUARE_SOUTH_COLLIDERS, isRedSquareSouthReplacedBuilding } from '../world/redSquareSouth';
 import { HOTEL_MOSKVA_FOOTPRINT_WORLD, OKHOTNY_RYAD_FOOTPRINT_WORLD } from '../world/redSquareManezhnaya';
+import { MOSCOW_CITY_COLLIDERS } from '../world/moscowCity';
 
 const CELL = 64;
 const GRID = 16;
@@ -41,7 +42,7 @@ export function circleIntersectsPolygon(cx: number, cz: number, r: number, poly:
 export class CollisionWorld {
   readonly tiles = new Map<string, CollisionTile>();
   /** All loaded tiles plus optional hard world borders and landmark colliders. */
-  private extraPolys: Vec2[][] = [KREMLIN_HULL_WORLD, MUSEUM_FOOTPRINT_WORLD, HOTEL_MOSKVA_FOOTPRINT_WORLD, OKHOTNY_RYAD_FOOTPRINT_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS, ...LANDMARK_COLLIDERS];
+  private extraPolys: Vec2[][] = [KREMLIN_HULL_WORLD, MUSEUM_FOOTPRINT_WORLD, HOTEL_MOSKVA_FOOTPRINT_WORLD, OKHOTNY_RYAD_FOOTPRINT_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS, ...LANDMARK_COLLIDERS, ...MOSCOW_CITY_COLLIDERS];
   private extraBoxes = this.extraPolys.flat().reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
 
   addTile(tile: RawTile, tx: number, tz: number): CollisionTile {

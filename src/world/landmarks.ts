@@ -21,6 +21,7 @@ import { redSquareKremlinParts } from './redSquareKremlin';
 import { kremlinPerimeterParts } from './kremlinPerimeter';
 import { buildKremlinCathedrals } from './kremlinCathedrals';
 import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
+import { createMoscowCity, MOSCOW_CITY_APPROX_HEIGHT } from './moscowCity';
 import { createRedSquareGum } from './redSquareGum';
 import { createChristSaviour } from './christSaviour';
 import { createManege, MANEGE_APPROX_HEIGHT } from './moscowManege';
@@ -50,7 +51,7 @@ export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
   christSaviour: 105,
   bolshoi: 36,
   msu: MSU_APPROX_HEIGHT,
-  moscowCity: 380,
+  moscowCity: MOSCOW_CITY_APPROX_HEIGHT,
   vdnkh: 38,
   ostankino: 541,
   sevenSisters: SEVEN_SISTERS_APPROX_HEIGHT,
@@ -2569,6 +2570,8 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   // Manezhnaya Square edge: detailed Hotel Moskva + low Okhotny Ryad glass dome.
   if (kind === 'hotelMoskva') return createHotelMoskva(opts);
   if (kind === 'okhotnyRyad') return createOkhotnyRyad(opts);
+  // High-fidelity Moscow City skyscraper cluster (real OSM tower positions, glass curtain walls).
+  if (kind === 'moscowCity') return createMoscowCity(opts);
   if (kind === 'manege') return createManege(opts);
   if (kind === 'msu') return createMsu(opts);
   if (kind === 'sevenSisters') return createSevenSisters(opts);
@@ -2584,7 +2587,6 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
     case 'bolshoi': buildBolshoi(b); break;
-    case 'moscowCity': buildMoscowCity(b, rng); break;
     case 'vdnkh': buildVDNKH(b, rng); break;
     case 'ostankino': buildOstankino(b); break;
     case 'luzhniki': buildLuzhniki(b, rng); break;

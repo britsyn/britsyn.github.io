@@ -91,6 +91,19 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // an underground mall that was extruded to a 46 m glass tower; replaced by the
   // low glazed dome pavilion okhotnyRyad (own circular collider in collision.ts).
   { cx: -134.1, cz: -36.5, halfU: 73.1, halfV: 71.7, ang: -57.6 * D, noCollision: true },
+  // ---- Moscow City OSM towers outside the old r=270 exclusion circle: replaced by the
+  // detailed moscowCity module (own colliders in MOSCOW_CITY_COLLIDERS) so no OSM box
+  // remains next to the high-poly tower. Boxes are tight around each OSM footprint.
+  { cx: -5186, cz: 640, halfU: 44, halfV: 42, ang: 0, noCollision: true },   // ОКО Северная башня (245 m)
+  { cx: -5211, cz: 713, halfU: 28, halfV: 32, ang: 0, noCollision: true },   // ОКО Южная башня (354 m)
+  { cx: -5234, cz: 516, halfU: 26, halfV: 36, ang: 0, noCollision: true },   // Neva Towers 1 (302 m)
+  { cx: -5213, cz: 439, halfU: 72, halfV: 60, ang: 0, noCollision: true },   // Neva Towers 2 podium (254 m)
+  { cx: -5176, cz: 777, halfU: 56, halfV: 48, ang: 0, noCollision: true },   // Евразия (309 m)
+  { cx: -5042, cz: 983, halfU: 59, halfV: 41, ang: 0, noCollision: true },   // Башня на набережной (268 m)
+  { cx: -5305, cz: 430, halfU: 32, halfV: 97, ang: 0, noCollision: true },   // Северная башня (108 m)
+  { cx: -4451, cz: 1056, halfU: 30, halfV: 30, ang: 0, noCollision: true },  // Башня 2000 (105 m)
+  { cx: -5179, cz: 286, halfU: 27, halfV: 27, ang: 0, noCollision: true },   // СЗ башня (308 m)
+  { cx: -5106, cz: 328, halfU: 20, halfV: 25, ang: 0, noCollision: true },   // СЗ башня (267 m)
 ];
 
 /**
