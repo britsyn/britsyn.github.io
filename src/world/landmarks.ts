@@ -19,6 +19,7 @@ import { createHistoricalMuseum } from './redSquareMuseum';
 import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
 import { kremlinPerimeterParts } from './kremlinPerimeter';
+import { buildKremlinCathedrals } from './kremlinCathedrals';
 import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
 import { createRedSquareGum } from './redSquareGum';
 import { createChristSaviour } from './christSaviour';
@@ -2416,68 +2417,8 @@ function buildKremlin(b: Builder, rng: Rng): void {
   // Tsarskaya, Nabatnaya, Konstantino-Eleninskaya and Beklemishevskaya towers.
   for (const part of redSquareKremlinParts()) b.add(part.geo, part.mat);
 
-  // ---- Interior: yellow/cream palaces and white cathedrals with gold domes.
-  // Dormition Cathedral
-  addBox(b, C.white, 26, 27, 22, 20, 0, 110);
-  addBox(b, C.whiteWarm, 26.8, 0.8, 22.8, 20, 0, 110);
-  addBox(b, C.whiteWarm, 26.8, 0.45, 22.8, 20, 18.6, 110);
-  addBox(b, C.white, 27.2, 0.5, 23.2, 20, 26.4, 110);
-  for (const dx of [-8, -2.7, 2.7, 8]) addArchedWindow(b, C.whiteWarm, C.window, 1.8, 4.5, 20 + dx, 11.5, 121.0);
-  for (let k = 0; k < 5; k++) {
-    const isC = k === 0;
-    const dx = isC ? 0 : (k <= 2 ? (k === 1 ? -8 : 8) : (k === 3 ? -8 : 8));
-    const dz = isC ? 0 : (k <= 2 ? 0 : (k === 3 ? -5.3 : 5.3));
-    if (k > 2) { /* corner pair across depth */ }
-    const rr = isC ? 4.3 : 2.7, dh = isC ? 6.2 : 3.5, oh = isC ? 7.4 : 4.5;
-    addCyl(b, C.white, rr * 0.8, rr * 0.85, dh, 20 + dx, 27, 110 + dz, 8);
-    addOnion(b, C.gold, rr, oh, 20 + dx, 27 + dh, 110 + dz, 16);
-    addSphere(b, C.goldLight, 0.15, 20 + dx, 27 + dh + oh + 0.04, 110 + dz, 6, 5);
-    addCross(b, C.goldLight, 20 + dx, 27 + dh + oh + 0.1, 110 + dz, isC ? 2.4 : 1.7);
-  }
-  // Annunciation Cathedral
-  addBox(b, C.white, 22, 22, 17, -75, 0, 150);
-  addBox(b, C.whiteWarm, 22.7, 0.7, 17.7, -75, 0, 150);
-  addBox(b, C.whiteWarm, 22.7, 0.4, 17.7, -75, 18.2, 150);
-  addBox(b, C.white, 23.0, 0.45, 18.0, -75, 21.5, 150);
-  for (const dx of [-6.5, 0, 6.5]) addArchedWindow(b, C.whiteWarm, C.window, 1.9, 4.6, -75 + dx, 8.0, 158.5);
-  for (const dd of [[0, 0, 3.2, 5.0, 5.7], [-7, 0, 2.2, 3.4, 4.2], [7, 0, 2.2, 3.4, 4.2]] as number[][]) {
-    addCyl(b, C.white, dd[2] * 0.8, dd[2] * 0.85, dd[3], -75 + dd[0], 22, 150 + dd[1], 8);
-    addOnion(b, C.gold, dd[2], dd[4], -75 + dd[0], 22 + dd[3], 150 + dd[1], 16);
-    addSphere(b, C.goldLight, 0.13, -75 + dd[0], 22 + dd[3] + dd[4] + 0.04, 150 + dd[1], 6, 5);
-    addCross(b, C.goldLight, -75 + dd[0], 22 + dd[3] + dd[4] + 0.1, 150 + dd[1], 1.8);
-  }
-  // Archangel Cathedral
-  addBox(b, C.white, 22, 24, 17, 95, 0, 160);
-  addBox(b, C.whiteWarm, 22.7, 0.7, 17.7, 95, 0, 160);
-  addBox(b, C.whiteWarm, 22.7, 0.4, 17.7, 95, 20.0, 160);
-  addBox(b, C.white, 23.0, 0.45, 18.0, 95, 23.5, 160);
-  for (const dx of [-7, -2.3, 2.3, 7]) addArchedWindow(b, C.whiteWarm, C.window, 1.8, 4.6, 95 + dx, 10.0, 168.5);
-  for (let k = 0; k < 5; k++) {
-    const isC = k === 0;
-    const dx = isC ? 0 : (k === 1 ? -7 : k === 2 ? 7 : k === 3 ? -7 : 7);
-    const dz = isC ? 0 : (k < 3 ? 0 : (k === 3 ? -4.6 : 4.6));
-    const rr = isC ? 3.6 : 2.3, dh = isC ? 5.2 : 3.2, oh = isC ? 6.2 : 4.0;
-    addCyl(b, C.white, rr * 0.8, rr * 0.85, dh, 95 + dx, 24, 160 + dz, 8);
-    addOnion(b, C.gold, rr, oh, 95 + dx, 24 + dh, 160 + dz, 16);
-    addSphere(b, C.goldLight, 0.14, 95 + dx, 24 + dh + oh + 0.04, 160 + dz, 6, 5);
-    addCross(b, C.goldLight, 95 + dx, 24 + dh + oh + 0.1, 160 + dz, isC ? 2.2 : 1.6);
-  }
-  // Ivan the Great Bell Tower (82 m)
-  addBox(b, C.white, 10, 22, 10, 62, 0, 105);
-  addBox(b, C.whiteWarm, 10.6, 0.6, 10.6, 62, 0, 105);
-  addCyl(b, C.white, 4.8, 5.2, 14, 62, 22, 105, 8);
-  addCyl(b, C.white, 4.0, 4.2, 12, 62, 36, 105, 8);
-  addCyl(b, C.white, 3.4, 3.5, 12, 62, 48, 105, 8);
-  addCyl(b, C.white, 2.9, 3.0, 8, 62, 60, 105, 8);
-  addCyl(b, C.white, 2.4, 2.5, 5, 62, 68, 105, 8);
-  addCyl(b, C.gold, 2.6, 2.6, 0.4, 62, 72.4, 105, 8);
-  addOnion(b, C.gold, 3.0, 5.2, 62, 72.8, 105, 16);
-  addSphere(b, C.goldLight, 0.15, 62, 78.05, 105, 6, 5);
-  addCross(b, C.goldLight, 62, 78.2, 105, 4.0);
-  for (const yy of [49.0, 61.0]) for (let k = 0; k < 8; k++) {
-    const a = (k * PI) / 4;
-    addBox(b, C.window, 0.4, 2.4, 0.16, 62 + Math.sin(a) * 3.5, yy, 105 + Math.cos(a) * 3.5, a);
-  }
+  // ---- Interior: detailed Cathedral Square ensemble (Dormition, Annunciation, Archangel, Ivan the Great Bell Tower).
+  buildKremlinCathedrals(b);
 
   // Grand Kremlin Palace: long ochre facade with white pilasters and green roof.
   addBox(b, C.ochre, 140, 20, 20, 130, 0, 215);
