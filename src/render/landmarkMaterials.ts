@@ -20,22 +20,37 @@
 
 import * as THREE from 'three';
 
-type TexKey = 'brick' | 'stucco' | 'cobble' | 'granite' | 'greenmetal' | 'greyroof';
+type TexKey = 'brick' | 'stucco' | 'cobble' | 'granite' | 'greenmetal' | 'greyroof' | 'glass' | 'glasswarm';
 
 interface TexSet {
   diff: THREE.Texture;
-  nor: THREE.Texture;
-  arm: THREE.Texture;
+  nor?: THREE.Texture;
+  arm?: THREE.Texture;
+  rough?: THREE.Texture;
 }
+
+/** File stems per texture set (all inside public/textures/red-square/). */
+const TEX_FILES: Record<TexKey, { diff: string; nor?: string; arm?: string; rough?: string }> = {
+  brick: { diff: 'brick_diff', nor: 'brick_nor', arm: 'brick_arm' },
+  stucco: { diff: 'stucco_aged_diff', nor: 'stucco_aged_nor', arm: 'stucco_aged_arm' },
+  cobble: { diff: 'cobble_diff', nor: 'cobble_nor', arm: 'cobble_arm' },
+  granite: { diff: 'granite_diff', nor: 'granite_nor', arm: 'granite_arm' },
+  greenmetal: { diff: 'greenmetal_diff', nor: 'greenmetal_nor', arm: 'greenmetal_arm' },
+  greyroof: { diff: 'greyroof_diff', nor: 'greyroof_nor', arm: 'greyroof_arm' },
+  glass: { diff: 'glass_diff', rough: 'glass_rough' },
+  glasswarm: { diff: 'glass_warm_diff', rough: 'glass_warm_rough' },
+};
 
 /** Per-texture set (mean sRGB channel values, 0..1) for colour-preserving tints. */
 const TEX_MEAN: Record<TexKey, [number, number, number]> = {
   brick: [0.417, 0.328, 0.296],
-  stucco: [0.843, 0.822, 0.812],
+  stucco: [0.773, 0.749, 0.709],
   cobble: [0.509, 0.476, 0.403],
   granite: [0.306, 0.307, 0.309],
   greenmetal: [0.247, 0.302, 0.204],
   greyroof: [0.380, 0.361, 0.294],
+  glass: [0.226, 0.281, 0.321],
+  glasswarm: [0.317, 0.247, 0.157],
 };
 
 interface Spec {
@@ -58,22 +73,26 @@ const SPECS: Record<string, Spec> = {
   brickRose: { tex: 'brick', tile: 2.0, normal: 1.0 },
 
   // Painted / plastered masonry: GUM, St Basil's white details, Stalinist blocks.
-  white: { tex: 'stucco', tile: 3.2, normal: 0.55 },
-  whiteWarm: { tex: 'stucco', tile: 3.2, normal: 0.55 },
-  whiteCool: { tex: 'stucco', tile: 3.2, normal: 0.55 },
-  cream: { tex: 'stucco', tile: 3.2, normal: 0.6 },
-  creamLight: { tex: 'stucco', tile: 3.2, normal: 0.6 },
-  facadePale: { tex: 'stucco', tile: 3.2, normal: 0.6 },
-  stalin: { tex: 'stucco', tile: 3.4, normal: 0.6 },
-  stalinLight: { tex: 'stucco', tile: 3.4, normal: 0.6 },
-  ochre: { tex: 'stucco', tile: 3.2, normal: 0.65 },
-  ochreLight: { tex: 'stucco', tile: 3.2, normal: 0.65 },
-  concrete: { tex: 'stucco', tile: 3.6, normal: 0.45 },
-  concreteDark: { tex: 'stucco', tile: 3.6, normal: 0.45 },
+  white: { tex: 'stucco', tile: 4.2, normal: 0.85 },
+  whiteWarm: { tex: 'stucco', tile: 4.2, normal: 0.85 },
+  whiteCool: { tex: 'stucco', tile: 4.2, normal: 0.85 },
+  cream: { tex: 'stucco', tile: 4.2, normal: 0.9 },
+  creamLight: { tex: 'stucco', tile: 4.2, normal: 0.9 },
+  facadePale: { tex: 'stucco', tile: 4.2, normal: 0.9 },
+  stalin: { tex: 'stucco', tile: 4.4, normal: 0.9 },
+  stalinLight: { tex: 'stucco', tile: 4.4, normal: 0.9 },
+  ochre: { tex: 'stucco', tile: 4.2, normal: 0.95 },
+  ochreLight: { tex: 'stucco', tile: 4.2, normal: 0.95 },
+  concrete: { tex: 'stucco', tile: 4.4, normal: 0.7 },
+  concreteDark: { tex: 'stucco', tile: 4.4, normal: 0.7 },
 
   // Plinths, embankments, polished stone.
   granite: { tex: 'granite', tile: 2.4, normal: 0.7 },
   plaza: { tex: 'cobble', tile: 2.8, normal: 1.0 },
+
+  // Glazing: dark reflective glass / warm shop windows (GUM arcade, facades).
+  window: { tex: 'glass', tile: 4.2, normal: 0, fixedTint: 0xffffff },
+  windowWarm: { tex: 'glasswarm', tile: 4.2, normal: 0, fixedTint: 0xffffff },
 
   // Roofs.
   roofGreen: { tex: 'greenmetal', tile: 2.6, normal: 0.55, fixedTint: 0xf4fff6 },
@@ -84,7 +103,7 @@ const SPECS: Record<string, Spec> = {
   slate: { tex: 'greyroof', tile: 2.6, normal: 0.8, fixedTint: 0x9ebbf5 },
 };
 
-const TEX_BASE = '/textures/red-square/';
+const TEX_BASE = '/textures/red-square';
 
 const textureSets = new Map<TexKey, TexSet>();
 const photoMaterials = new Map<string, THREE.MeshStandardMaterial>();
@@ -93,15 +112,19 @@ const loader = new THREE.TextureLoader();
 function loadSet(key: TexKey): TexSet {
   const cached = textureSets.get(key);
   if (cached) return cached;
-  const make = (file: string, srgb: boolean): THREE.Texture => {
-    const t = loader.load(TEX_BASE + key + '_' + file + '.jpg');
-    t.name = 'lmtex_' + key + '_' + file;
+  const files = TEX_FILES[key];
+  const make = (stem: string, srgb: boolean): THREE.Texture => {
+    const t = loader.load(TEX_BASE + '/' + stem + '.jpg');
+    t.name = 'lmtex_' + stem;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     return t;
   };
-  const set: TexSet = { diff: make('diff', true), nor: make('nor', false), arm: make('arm', false) };
+  const set: TexSet = { diff: make(files.diff, true) };
+  if (files.nor) set.nor = make(files.nor, false);
+  if (files.arm) set.arm = make(files.arm, false);
+  if (files.rough) set.rough = make(files.rough, false);
   textureSets.set(key, set);
   return set;
 }
@@ -140,15 +163,17 @@ function photoMaterialFor(src: THREE.Material): THREE.MeshStandardMaterial | nul
     name,
     color: tint,
     map: tex.diff,
-    normalMap: tex.nor,
-    normalScale: new THREE.Vector2(spec.normal, spec.normal),
-    roughnessMap: tex.arm,
+    roughnessMap: tex.arm ?? tex.rough ?? null,
     roughness: spec.roughness ?? 1.0,
     metalness: 0,
-    aoMap: tex.arm,
+    aoMap: tex.arm ?? null,
     aoMapIntensity: 1.0,
     side: src.side,
   });
+  if (tex.nor && spec.normal > 0) {
+    mat.normalMap = tex.nor;
+    mat.normalScale = new THREE.Vector2(spec.normal, spec.normal);
+  }
   mat.shadowSide = src.shadowSide;
   mat.dithering = true;
   photoMaterials.set(name, mat);

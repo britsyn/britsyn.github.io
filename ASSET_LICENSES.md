@@ -20,3 +20,8 @@ BIKE MOSCOW ships no third-party 3D models, photographic textures or copied UI a
 - **Reference only, no asset shipped:** no Wikimedia Commons, Mapillary, KartaView or PastVu images/models are in the build; no rights are conveyed. Wikidata CC0 structured data and Commons links were consulted only as references (D13/D14).
 - **Not ingested into profiles:** Overture buildings (ODbL 1.0 with OpenStreetMap/Overture Foundation attribution if ever used), Moscow Open Data (CC BY 4.0 portal-wide, attribution + licence link + change notice; public CSV samples staged in `data/raw/mos_open`), Copernicus DEM GLO-30 (free licence with notices). No Overture/Moscow Open Data/Copernicus DEM contribution is claimed in v2 profiles.
 - **README/attribution source register** link: `docs/data/SOURCE_REGISTER_V2.md`. Visible runtime attribution copy must include © OpenStreetMap contributors, ODbL 1.0 link and the USGS SRTM credit (to be updated in the next runtime pass).
+
+## v2 landmark PBR textures (Red Square, `agent/bike-11`)
+
+- **Poly Haven CC0 textures** in `public/textures/red-square/` (`brick`, `stucco`, `cobble`, `granite`, `greenmetal`, `greyroof` sets; 1K JPG diffuse/normal/ARM): CC0 1.0 Universal (public domain dedication), https://polyhaven.com/license — assets `red_brick_03`, `white_stucco`, `cobblestone_square`, `granite_tile`, `green_metal_rust`, `grey_roof_tiles`, source URLs and MD5-verified provenance in `public/textures/red-square/README.md`.
+- **Derived textures** (`stucco_aged_*`, `glass_*`, `glass_warm_*`): generated deterministically by `tools/textures/gen_landmark_textures.py` from the CC0 `white_stucco` maps plus procedural noise; original to BIKE MOSCOW, no additional restrictions.

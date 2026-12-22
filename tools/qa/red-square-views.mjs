@@ -1,6 +1,7 @@
 import { chromium } from 'playwright-core';
 import fs from 'node:fs';
 const OUT = process.argv[2] || '/tmp/rs-shots';
+const ONLY = (process.argv[3] || '').split(',').map(s => s.trim()).filter(Boolean);
 const URL = process.env.BIKE_URL || 'http://127.0.0.1:4173/?quality=low';
 const views = [
   { name: 'start', lat: 55.75373, lon: 37.62076, heading: 140 },
@@ -24,7 +25,8 @@ await page.waitForSelector('.cover', { timeout: 90000 });
 await page.waitForFunction(() => window.__bikeMoscow && window.__bikeMoscow.getState().phase === 'cover', null, { timeout: 60000, polling: 100 });
 await page.evaluate(() => window.__bikeMoscow.ready);
 await page.addStyleTag({ content: '#ui { display: none !important; }' });
-for (const v of views) {
+const selected = ONLY.length ? views.filter(v => ONLY.some(o => v.name === o || v.name.startsWith(o))) : views;
+for (const v of selected) {
   await page.evaluate(({ lat, lon, heading }) => { window.__bikeMoscow.setView('first'); return window.__bikeMoscow.teleport(lat, lon, heading); }, v);
   await page.waitForFunction(() => window.__bikeMoscow.getState().phase === 'ride', null, { timeout: 90000, polling: 100 });
   await page.waitForFunction(() => { const s = window.__bikeMoscow.getStats(); return s.pending === 0 && s.queued === 0; }, null, { timeout: 30000, polling: 100 }).catch(() => {});
