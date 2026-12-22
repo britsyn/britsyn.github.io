@@ -70,10 +70,10 @@ const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
   afternoon: {
     sunLightScale: 3.25, // sky sunIntensity 1.0  -> 3.25
     hemiSky: 0xa9c8ee,
-    hemiGround: 0x8a7e66,
-    hemiIntensity: 0.72,
+    hemiGround: 0x9a8c72,
+    hemiIntensity: 0.88,
     ambientColor: 0xa9bdd4,
-    ambientIntensity: 0.06,
+    ambientIntensity: 0.08,
     exposure: 1.04,
     fogDensity: 0.00030,
     shadowMapSize: 2048,
