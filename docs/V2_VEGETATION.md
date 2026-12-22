@@ -44,3 +44,16 @@
   - `research/bike05/v9-vorobyovy.png` — Vorobyovy Gory / MSU across the river
   - `research/bike05/v9-red-square.png` — Red Square unchanged/clean (no stray trees/shrubs in square)
 - Render stats on those views (low quality): Gorky 2.06 M tris / 354 calls; Zaryadye 2.77 M / 506; Vorobyovy 1.57 M / 342; Red Square start 2.22 M / 428 (up from ~1.4 M before the vegetation pass; 12 tiles loaded). NOT MEASURED: hardware-GPU FPS.
+
+## Verification on merged main `89aa6ab` (@bike-12, independent; LOD commit `267116a` + Bolshoi rebuild)
+
+Same-build A/B via `?quality=low&trees=high` vs `?quality=low&trees=low`, headless Chrome/SwiftShader, 960×600, 0 console/page errors:
+
+| view | trees | world tris high→low | renderer tris high→low | renderer calls |
+|---|---:|---|---|---:|
+| cover (9 tiles) | 1549 | 1,153,264 → 571,214 (−50.5%) | 3,101,080 → 2,769,202 (−10.7%) | 317 → 317 |
+| Red Square start | 1549 | 1,153,264 → 571,214 (−50.5%) | 3,055,720 → 2,742,992 (−10.2%) | 292 → 292 |
+| Zaryadye | 1549 | 1,153,264 → 571,214 (−50.5%) | 3,199,869 → 2,836,343 (−11.4%) | 292 → 292 |
+| Gorky Park (12 tiles) | 1975 | 1,408,914 → 670,580 (−52.4%) | 2,795,060 → 2,397,072 (−14.2%) | 211 → 211 |
+
+`tsc` clean, 129/129 tests, `npm run build` OK. Renderer totals remain ~2.4–2.8M because landmarks (St Basil, Bolshoi, MSU, Christ the Saviour, Kremlin ensemble, Moscow City), OSM buildings and the 430-person crowd dominate the non-tree share; draw calls are unchanged by the LOD. Hardware-GPU FPS: NOT MEASURED (SwiftShader only).
