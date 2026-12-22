@@ -333,31 +333,40 @@ function buildTeremChurch(b: Builder, dy: number, foundationBottom: number): voi
   addCyl(b, C.roofGreen, 0.3, 2.6, 1.6, cx + W / 2 + 0.4, 10.5, cz, 18);
 }
 
+export interface SquareExtraPlacement {
+  name: string;
+  cx: number; cz: number;          // kremlin build-local centre
+  worldX: number; worldZ: number;  // OSM world centre
+  dy: number;                      // vertical shift of the model (local metres)
+  foundationBottom: number;        // local Y of the plinth bottom (relative to unshifted model)
+  groundCentre: number; groundMin: number; groundMax: number;
+}
+
+/**
+ * Terrain-fit plan for the three buildings (shared kGround datum: local y=0 is terrain at the
+ * kremlin anchor; world = local + (50.750, 465.691)). Each building is lifted by its local
+ * ground height minus a small 0.15 m embed, and its foundation plinth extends to 0.5 m below
+ * the lowest ground under its footprint so it can neither float on the downhill side nor be
+ * buried on the uphill side.
+ */
+export function kremlinSquareExtraPlacements(kg: (vx: number, vz: number) => number = makeGround()): SquareExtraPlacement[] {
+  const defs: [string, number, number, number, number][] = [
+    ['faceted-chamber', -90.65, 122.6, 27, 16],
+    ['patriarchs-palace', -89.05, 51.6, 38, 16],
+    ['saviour-on-bor', -119.25, 101.1, 8, 14],
+  ];
+  return defs.map(([name, cx, cz, hw, hd]) => {
+    const r = groundRange(kg, cx, cz, hw, hd);
+    const dy = kg(cx, cz) - 0.15;
+    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
+    return { name, cx, cz, worldX: cx + K_SHIFT_X, worldZ: cz + K_SHIFT_Z, dy, foundationBottom, groundCentre: kg(cx, cz), groundMin: r.min, groundMax: r.max };
+  });
+}
+
 /** Add Faceted Chamber, Patriarch's Palace and Saviour-on-Bor church to the kremlin Builder. */
 export function buildKremlinSquareExtra(b: Builder): void {
-  const kg = makeGround();
-  // Faceted Chamber: 42x26 m + Red Porch and stairs to the east (~54x32 m footprint).
-  {
-    const cx = -90.65, cz = 122.6;
-    const r = groundRange(kg, cx, cz, 27, 16);
-    const dy = kg(cx, cz) - 0.15;
-    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
-    buildFacetedChamber(b, dy, foundationBottom);
-  }
-  // Patriarch's Palace incl. church wing and south porch (~75x30 m footprint).
-  {
-    const cx = -89.05, cz = 51.6;
-    const r = groundRange(kg, cx, cz, 38, 16);
-    const dy = kg(cx, cz) - 0.15;
-    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
-    buildPatriarchsPalace(b, dy, foundationBottom);
-  }
-  // Saviour-on-Bor / Terem church (~14x26 m footprint + porch/apse).
-  {
-    const cx = -119.25, cz = 101.1;
-    const r = groundRange(kg, cx, cz, 8, 14);
-    const dy = kg(cx, cz) - 0.15;
-    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
-    buildTeremChurch(b, dy, foundationBottom);
-  }
+  const [faceted, patriarch, terem] = kremlinSquareExtraPlacements();
+  buildFacetedChamber(b, faceted.dy, faceted.foundationBottom);
+  buildPatriarchsPalace(b, patriarch.dy, patriarch.foundationBottom);
+  buildTeremChurch(b, terem.dy, terem.foundationBottom);
 }
