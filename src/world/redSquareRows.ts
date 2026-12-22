@@ -150,6 +150,7 @@ const M = {
   glass: paint('lm_window', 0x25323a, { roughness: 0.34, metalness: 0.28 }),
   shopGlass: paint('lm_windowWarm', 0x302f2a, { roughness: 0.38, metalness: 0.22 }),
   door: paint('door', 0x3c2a1d, { roughness: 0.72 }),
+  bronze: paint('bronze', 0x4a3f32, { roughness: 0.55, metalness: 0.35 }),
   roofGreen: paint('lm_roofGreen', 0x3a6150, { roughness: 0.66, map: TEX_ROOF }),
   roofDark: paint('lm_roofDark', 0x2f4c41, { roughness: 0.7, map: TEX_ROOF }),
   gold: paint('gold', 0xd9ad4c, { roughness: 0.3, metalness: 0.55 }),
@@ -398,18 +399,41 @@ function addFacadeWall(b: LayerBuilder, a: Pt, c: Pt, opts: FacadeOpts): void {
     if (skip.has(i)) continue;
     const t = bayW * (i + 0.5);
     const px = a[0] + ux * t + nx * 0.03, pz = a[1] + uz * t + nz * 0.03;
+    // Place a thin detail box at tangent offset dt from the bay centre, outward offset off.
+    const put = (mat: Mat, w: number, h: number, d: number, dt: number, y0: number, off: number): void => {
+      addBox(b, mat, w, h, d, a[0] + ux * (t + dt) + nx * off, y0, a[1] + uz * (t + dt) + nz * off, yaw);
+    };
     const isDoor = opts.doorBay === i;
     if (isDoor) {
-      addArchWindow(b, M.white, M.door, Math.min(bayW * 0.58, 5.2), 6.3, px, 1.25, pz, yaw);
+      const doorW = Math.min(bayW * 0.58, 5.2);
+      addArchWindow(b, M.white, M.door, doorW, 6.3, px, 1.25, pz, yaw);
+      // Double door: centre seam, transom bar, bronze kick plate and keystone.
+      put(M.bronze, 0.09, 4.55, 0.10, 0, 1.4, 0.56);
+      put(M.bronze, doorW * 0.86, 0.10, 0.10, 0, 4.0, 0.56);
+      put(M.bronze, doorW * 0.92, 0.34, 0.14, 0, 1.3, 0.56);
+      put(M.white, 0.52, 0.72, 0.42, 0, 6.55, 0.30);
     } else {
       addArchWindow(b, M.white, M.shopGlass, lowerW, lowerH, px, 1.55, pz, yaw);
+      // Shopfront depth: bronze stall riser, iron mullion grid (3 lights) + transoms, stone sill and keystone.
+      put(M.bronze, lowerW * 0.94, 0.52, 0.14, 0, 1.55, 0.57);
+      for (const dt of [-lowerW * 0.24, 0, lowerW * 0.24]) put(M.iron, 0.085, lowerH * 0.80, 0.10, dt, 1.75, 0.56);
+      for (const hy of [2.05, 3.35]) put(M.iron, lowerW * 0.84, 0.09, 0.10, 0, 1.55 + hy, 0.56);
+      put(M.white, lowerW + 1.05, 0.22, 0.68, 0, 1.29, 0.34);
+      put(M.white, 0.52, 0.74, 0.44, 0, 6.6, 0.30);
     }
-    // Paired upper-floor arched windows.
+    // Paired upper-floor arched windows with iron mullions, transoms, stone sills and keystones.
     const sep = bayW * 0.175;
     for (const s of [-1, 1]) {
       const tx = a[0] + ux * (t + s * sep) + nx * 0.03;
       const tz = a[1] + uz * (t + s * sep) + nz * 0.03;
       addArchWindow(b, M.white, M.glass, upperW, upperH, tx, 7.9, tz, yaw);
+      const uOff = (off: number): [number, number] => [a[0] + ux * (t + s * sep) + nx * off, a[1] + uz * (t + s * sep) + nz * off];
+      const [mx, mz] = uOff(0.56);
+      addBox(b, M.iron, 0.07, upperH * 0.86, 0.09, mx, 8.0, mz, yaw);
+      addBox(b, M.iron, upperW * 0.86, 0.07, 0.09, mx, 7.9 + upperH * 0.58, mz, yaw);
+      const [sx, sz] = uOff(0.30);
+      addBox(b, M.white, upperW + 0.95, 0.20, 0.46, sx, 7.58, sz, yaw);
+      addBox(b, M.white, 0.34, 0.42, 0.32, sx, 10.84, sz, yaw);
     }
     // Keel gable accent above selected bays.
     if (opts.gableEvery && i % opts.gableEvery === Math.floor(opts.gableEvery / 2)) {
