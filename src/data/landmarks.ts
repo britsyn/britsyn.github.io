@@ -21,6 +21,9 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'seven-leningradskaya', kind: 'sevenSisters', ru: 'Гостиница «Ленинградская»', en: 'Hotel Leningradskaya', lat: 55.77389, lon: 37.65111, heading: 0, seed: 24, scale: 0.84, blurb: 'Высотка на Комсомольской площади.', era: '1954' },
   { id: 'seven-mid', kind: 'sevenSisters', ru: 'Здание МИД России', en: 'Ministry of Foreign Affairs', lat: 55.74583, lon: 37.58417, heading: 0, seed: 25, scale: 0.95, blurb: 'Дом-высотка со шпилем на Смоленской-Сенной площади.', era: '1953' },
   { id: 'seven-redgates', kind: 'sevenSisters', ru: 'Высотка на Красных Воротах', en: 'Red Gates Building', lat: 55.769393, lon: 37.649534, heading: 0, seed: 26, scale: 0.86, blurb: 'Административное здание у станции метро «Красные Ворота».', era: '1952' },
+  { id: 'kazan-cathedral', kind: 'kazanCathedral', ru: 'Казанский собор', en: 'Kazan Cathedral', lat: 55.755471, lon: 37.619203, heading: -0.846, seed: 31, blurb: 'Воссозданный собор Казанской иконы Божией Матери на углу Красной площади и Никольской улицы.', era: '1630-е; 1993' },
+  { id: 'resurrection-gates', kind: 'resurrectionGates', ru: 'Воскресенские ворота', en: 'Resurrection Gates', lat: 55.755666, lon: 37.618038, heading: 0.699, seed: 32, blurb: 'Двухарочные Иверские ворота Китайгородской стены с шатровыми башнями.', era: '1535; 1680; 1995' },
+  { id: 'iberian-chapel', kind: 'iberianChapel', ru: 'Иверская часовня', en: 'Iberian Chapel', lat: 55.755721, lon: 37.617903, heading: 3.841, seed: 33, blurb: 'Часовня Иверской иконы Божией Матери у Воскресенских ворот.', era: 'кон. XVII в.; 1995' },
 ];
 
 /** Real gateways for fly-to / teleport. Headings: 0 north, 90 east, 180 south, 270 west. */
@@ -60,6 +63,9 @@ export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
   { lat: 55.77389, lon: 37.65111, r: 85 },
   { lat: 55.74583, lon: 37.58417, r: 90 },
   { lat: 55.769393, lon: 37.649534, r: 85 },
+  { lat: 55.755471, lon: 37.619203, r: 21 }, // Kazan Cathedral
+  { lat: 55.755666, lon: 37.618038, r: 20 }, // Resurrection Gates
+  { lat: 55.755721, lon: 37.617903, r: 8 }, // Iberian Chapel
 ];
 
 /** Convex hull of OSM relation 1360641 (Moscow Kremlin), [lat, lon]. Excludes the OSM buildings inside. */
@@ -86,6 +92,23 @@ export function isLandmarkExcluded(x: number, z: number): boolean {
   for (const c of EXCLUSION_CIRCLES_WORLD) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
   return pointInPoly2D(x, z, KREMLIN_HULL_WORLD);
 }
+
+/**
+ * Structured landmark colliders (world coordinates, x east / z south, metres).
+ * The OSM footprints of the buildings listed in LANDMARK_COLLIDER_SKIP_NAMES are skipped by
+ * CollisionWorld.addTile and replaced by these polygons, so buildings with passable arches
+ * (Resurrection Gates) have accurate collision instead of an invisible solid block.
+ */
+export const LANDMARK_COLLIDER_SKIP_NAMES: ReadonlySet<string> = new Set(['Воскресенские ворота']);
+
+export const LANDMARK_COLLIDERS: Vec2[][] = [
+  // Resurrection Gates: outer piers, central pier, low side wings (arch passages stay open)
+  [[33.11, 18.08], [36.25, 15.44], [43.97, 24.63], [40.83, 27.26]],
+  [[39.85, 12.42], [44.75, 8.30], [52.47, 17.48], [47.57, 21.60]],
+  [[48.35, 5.27], [51.48, 2.63], [59.21, 11.82], [56.07, 14.46]],
+  [[31.09, 23.44], [34.91, 20.22], [40.32, 26.65], [36.49, 29.87]],
+  [[53.29, 4.78], [57.11, 1.56], [62.52, 7.99], [58.69, 11.21]],
+];
 
 export const LANDMARK_HEADING_DEG = 0;
 export const DEG = D;

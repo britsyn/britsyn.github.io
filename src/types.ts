@@ -28,7 +28,8 @@ export interface LandmarkDef {
 }
 export type LandmarkKind =
   | 'saintBasil' | 'kremlin' | 'gum' | 'historicalMuseum' | 'christSaviour' | 'bolshoi'
-  | 'msu' | 'moscowCity' | 'vdnkh' | 'ostankino' | 'sevenSisters' | 'luzhniki' | 'zaryadye' | 'genericChurch';
+  | 'msu' | 'moscowCity' | 'vdnkh' | 'ostankino' | 'sevenSisters' | 'luzhniki' | 'zaryadye'
+  | 'kazanCathedral' | 'resurrectionGates' | 'iberianChapel' | 'genericChurch';
 export type ViewMode = 'first' | 'third';
 export type AppMode = 'loading' | 'cover' | 'landing' | 'ride';
 export interface PlaceDef { id: string; ru: string; en: string; lat: number; lon: number; heading: number; blurb: string }
