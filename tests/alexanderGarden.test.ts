@@ -100,7 +100,9 @@ test('memorial colliders block the tomb, flame slab, grotto and obelisk but not 
     assert.ok(poly.length >= 4);
     for (const [x, z] of poly) assert.ok(Number.isFinite(x) && Number.isFinite(z));
   }
-  assert.equal(pointInPolygon(ROMANOV_OBELISK.x, ROMANOV_OBELISK.z, LANDMARK_COLLIDERS[LANDMARK_COLLIDERS.length - 1]), true);
+  const obeliskPoly = LANDMARK_COLLIDERS.find(p => p.some(([x, z]) => Math.abs(x - (-156.9)) < 0.1 && Math.abs(z - 230.2) < 0.1));
+  assert.ok(obeliskPoly, 'obelisk collider present');
+  assert.equal(pointInPolygon(ROMANOV_OBELISK.x, ROMANOV_OBELISK.z, obeliskPoly!), true);
 });
 
 test('garden ring helpers are consistent', () => {
