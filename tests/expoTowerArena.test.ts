@@ -43,7 +43,8 @@ test('VDNKh main entrance arch: high-poly, grounded, deterministic, real anchor/
   const worldTop = A.maxY * a.scale.y;
   assert.ok(worldTop > 30 && worldTop < 50, 'world height ' + worldTop);
   assert.ok(A.maxX - A.minX > 50, 'width ' + (A.maxX - A.minX));
-  assert.ok(A.minY > -0.2 && A.minY < 0.2, 'base at ground datum: ' + A.minY);
+  // terrace/forecourt elements are recessed 0.55 m below the datum so every base-band vertex hugs the slope
+  assert.ok(A.minY > -0.8 && A.minY < 0.2, 'base datum with buried recess: ' + A.minY);
   // anchor sits at the OSM arch centroid, front faces SE (heading 0.78)
   const def = LANDMARKS.find((l) => l.kind === 'vdnkh')!;
   const [x, z] = latLonToWorld(def.lat, def.lon);

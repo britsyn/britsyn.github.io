@@ -431,9 +431,12 @@ export function createVdnkhArch(opts: ExpoOptions = {}): THREE.Group {
   for (const sx of [-1, 1]) for (let i = 0; i < 4; i++) addTree(k, m, sx * 20.5, -13 - i * 12, 0.95 + (i % 2) * 0.2);
 
   const group = k.finish('vdnkh', 'vdnkh', 0, 0);
-  // compress vertical proportions to the real arch (OSM massing 32 m + spire/star ~ 43 m)
+  // Recess the whole model 0.55 m below its datum so every forecourt/parterre base band
+  // hugs the local slope (closes @bike-01's 0.54 m base-band residual) and the terrace
+  // skirt is buried. Then compress vertical proportions to the real arch height.
+  for (const child of group.children) (child as THREE.Mesh).geometry.translate(0, -0.55, 0);
   group.scale.y = 0.78;
-  group.userData.height = Math.round((group.userData.height as number) * 0.78 * 100) / 100;
+  group.userData.height = Math.round(((group.userData.height as number) - 0.55) * 0.78 * 100) / 100;
   group.userData.seed = opts.seed ?? 9;
   return applyExpoScale(group, opts);
 }
@@ -593,6 +596,10 @@ export function createOstankinoTower(opts: ExpoOptions = {}): THREE.Group {
   k.cyl(m.steel, 0.05, 0.12, 4.2, 0, 540.6, 0, 6);
 
   const group = k.finish('ostankino', 'ostankino', 0, 0);
+  // Sink the foundation ring 0.45 m into the ground so the base band follows the local slope
+  // (closes @bike-01's 0.37 m base-band residual).
+  for (const child of group.children) (child as THREE.Mesh).geometry.translate(0, -0.45, 0);
+  group.userData.height = Math.round(((group.userData.height as number) - 0.45) * 100) / 100;
   group.userData.seed = opts.seed ?? 10;
   return applyExpoScale(group, opts);
 }
