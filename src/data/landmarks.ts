@@ -57,7 +57,7 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   { cx: 258.5, cz: 121.3, halfU: 134, halfV: 51, ang: 42 * D },
   // OSM State Historical Museum (detailed model replaces it; replaced circle
   // so neighbouring Kazan Cathedral / Resurrection Gate / Iberian Chapel are not erased).
-  { cx: 28.5, cz: 53.9, halfU: 60.3, halfV: 28.8, ang: 45 * D },
+  { cx: 28.5, cz: 53.9, halfU: 60.3, halfV: 28.8, ang: 45 * D, noCollision: true },
   // OSM Lenin Mausoleum (replaced by the planned detailed landmark).
   { cx: 163.0, cz: 228.0, halfU: 22, halfV: 18, ang: 42 * D, noCollision: true },
   // OSM Lobnoye Mesto (small stone platform; detailed landmark planned by south module).
