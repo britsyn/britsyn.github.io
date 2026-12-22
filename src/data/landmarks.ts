@@ -5,7 +5,7 @@ const D = Math.PI / 180;
 /** Curated landmark positions. Geometry is an original stylised model (inferred), placed at measured coordinates. */
 export const LANDMARKS: LandmarkDef[] = [
   { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75253, lon: 37.62314, heading: -0.2787, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
-  { id: 'kremlin', kind: 'kremlin', ru: 'Московский Кремль', en: 'Moscow Kremlin', lat: 55.75162, lon: 37.61812, heading: 0, seed: 2, blurb: 'Красные стены, башни и соборы на Боровицком холме.', era: 'XV–XIX века' },
+  { id: 'kremlin', kind: 'kremlin', ru: 'Московский Кремль', en: 'Moscow Kremlin', lat: 55.751615, lon: 37.617853, heading: 0, seed: 2, blurb: 'Красные стены, башни и соборы на Боровицком холме.', era: 'XV–XIX века' },
   { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.754515, lon: 37.621088, heading: -42 * D, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
   { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75526, lon: 37.61794, heading: 0.628, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
   { id: 'lenin-mausoleum', kind: 'leninMausoleum', ru: 'Мавзолей В. И. Ленина', en: "Lenin's Mausoleum", lat: 55.75378, lon: 37.61997, heading: 2.476, seed: 31, blurb: 'Чёрный лабрадор и красный гранит у Кремлёвской стены, 1930 год.', era: '1930' },
