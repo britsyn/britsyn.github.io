@@ -155,6 +155,10 @@ export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
   { lat: 55.752494, lon: 37.627267, r: 16 }, // Храм Максима Блаженного (OSM #225)
   { lat: 55.752605, lon: 37.630590, r: 18 }, // Церковь Георгия Победоносца (OSM #226)
   { lat: 55.753233, lon: 37.632253, r: 16 }, // Церковь Рождества Иоанна Предтечи (OSM #228)
+  // Kitay-Gorod built fabric (detailed module src/world/kitayGorod.ts)
+  { lat: 55.753628, lon: 37.625993, r: 45 }, // Гостиный двор (OSM #34)
+  { lat: 55.753770, lon: 37.629241, r: 20 }, // Храм Николы «Красный звон» (OSM #126)
+  { lat: 55.754057, lon: 37.631485, r: 22 }, // Церковь Троицы в Никитниках (OSM #21)
   { lat: 55.755471, lon: 37.619203, r: 21 }, // Kazan Cathedral
   { lat: 55.755646, lon: 37.617997, r: 23 }, // Resurrection Gates
   { lat: 55.755721, lon: 37.617903, r: 8 }, // Iberian Chapel
