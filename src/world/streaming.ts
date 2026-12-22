@@ -13,6 +13,7 @@ import { buildRedSquarePaving } from './redSquare';
 import { buildRedSquareProps, disposeRedSquareProps } from './redSquareProps';
 import { applyLandmarkPhotoMaterials } from '../render/landmarkMaterials';
 import { buildLandmarkFoundation } from './landmarkFoundation';
+import { conformGroupToGround } from './grounding';
 import { buildRedSquareNecropolis } from './redSquareNecropolis';
 import { buildZaryadyeVarvarka } from './zaryadyeVarvarka';
 
@@ -165,22 +166,38 @@ export class WorldStream {
         const m = createLandmark(landmark.kind, { seed: landmark.seed || 1, scale: landmark.scale || 1 });
         applyLandmarkPhotoMaterials(m);
         const [wx, wz] = latLonToWorld(landmark.lat, landmark.lon);
-        const baseY = landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, landmark.heading || 0, landmark.scale || 1, m.userData.followTerrain === true);
-        // Terrain-following stone plinth for flat-podium models on slopes. The Kremlin
-        // perimeter gets dedicated terrain-conforming walls instead (bike-10).
-        // On Red Square and other flat sites the skirt collapses to zero height.
+        const heading = landmark.heading || 0;
+        const followTerrain = m.userData.followTerrain === true;
+        const baseY = landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, heading, landmark.scale || 1, followTerrain);
+        // Conform every vertex's Y to the rendered ground at its world XZ, so
+        // landmark models follow slopes instead of hovering at their downhill
+        // edges. Delta depends only on XZ, so vertical edges stay vertical.
+        // The Kremlin perimeter meshes (kp_*) already sample terrain themselves
+        // and are skipped; the rest of the Kremlin (interior trees, lawns, halls)
+        // is conformed so nothing hovers down the hill.
+        try {
+          if (followTerrain) {
+            conformGroupToGround(m, wx, wz, heading, this.terrain, {
+              baseY, sink: 0.12, skip: (mesh) => (mesh.name || '').includes(':kp_'),
+            });
+          } else {
+            conformGroupToGround(m, wx, wz, heading, this.terrain, { baseY, sink: 0.15 });
+          }
+        } catch (err) { console.warn('landmark terrain conform failed', landmark.id, err); }
+        // Terrain-following stone plinth for flat-podium models on slopes (no-op
+        // once the base is conformed above; kept as a safety net for odd cases).
         let foundation: THREE.Mesh | null = null;
         if (landmark.kind !== 'kremlin') {
           try {
             foundation = buildLandmarkFoundation(m, {
               terrain: this.terrain, wx, wz, placeY: baseY,
-              heading: landmark.heading || 0, tileOx: tx * TILE_SIZE, tileOz: tz * TILE_SIZE,
+              heading, tileOx: tx * TILE_SIZE, tileOz: tz * TILE_SIZE,
               name: landmark.id,
             });
           } catch (err) { console.warn('landmark foundation failed', landmark.id, err); }
         }
         m.position.set(wx - tx * TILE_SIZE, baseY, wz - tz * TILE_SIZE);
-        m.rotation.y = landmark.heading || 0; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
+        m.rotation.y = heading; m.name = 'landmark_' + landmark.id; m.userData.landmarkId = landmark.id; built.group.add(m);
         if (foundation) built.group.add(foundation);
       } catch (err) { console.warn('landmark failed', landmark.id, err); this.errors.push('landmark ' + landmark.id + ': ' + String(err)); }
     }

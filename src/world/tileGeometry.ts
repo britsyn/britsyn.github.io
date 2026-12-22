@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { RawBuilding, RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
 import { TILE_SIZE } from '../config';
-import type { TerrainSampler } from './terrain';
+import { groundMeshHeight, type TerrainSampler } from './terrain';
 import {
   GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
   getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
@@ -191,20 +191,29 @@ export interface TileBuildStats { buildingsDrawn: number; buildingsReplaced: num
 export function buildingBaseY(
   terrain: TerrainSampler, ox: number, oz: number, ring: readonly [number, number][], gY: number,
 ): number {
-  let minH = gY;
-  for (const p of ring) { const hh = terrain.heightAt(ox + p[0], oz + p[1]); if (hh < minH) minH = hh; }
-  return Math.min(gY - 0.55, minH - 0.75);
+  // Sample the RENDERED ground mesh (not only exact terrain at vertices) along
+  // the whole footprint, including edge midpoints, so long walls on coarse-grid
+  // slopes cannot hover above the visible ground.
+  let minH = Infinity;
+  const n = ring.length;
+  for (let i = 0; i < n; i++) {
+    const p = ring[i], q = ring[(i + 1) % n];
+    const dx = q[0] - p[0], dz = q[1] - p[1];
+    const len = Math.hypot(dx, dz);
+    const steps = Math.max(1, Math.ceil(len / 10));
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const hh = groundMeshHeight(terrain, ox + p[0] + dx * t, oz + p[1] + dz * t);
+      if (hh < minH) minH = hh;
+    }
+  }
+  if (!Number.isFinite(minH)) minH = groundMeshHeight(terrain, ox + ring[0][0], oz + ring[0][1]);
+  return Math.min(gY - 0.55, minH - 0.45);
 }
 
 /** Rendered ground-mesh height (16x16 bilinear grid, GROUND_DROP below terrain) at world (x,z). */
 export function groundMeshHeightAt(terrain: TerrainSampler, x: number, z: number): number {
-  const tx = Math.floor(x / TILE_SIZE), tz = Math.floor(z / TILE_SIZE);
-  const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
-  const gx = Math.max(0, Math.min(15.999, (x - ox) / 64)), gz = Math.max(0, Math.min(15.999, (z - oz) / 64));
-  const ix = Math.floor(gx), iz = Math.floor(gz); const fx = gx - ix, fz = gz - iz;
-  const gh = (i: number, j: number): number => terrain.heightAt(ox + i * 64, oz + j * 64) - GROUND_DROP;
-  const a = gh(ix, iz), b = gh(ix + 1, iz), c = gh(ix, iz + 1), d = gh(ix + 1, iz + 1);
-  return (a + (b - a) * fx) * (1 - fz) + (c + (d - c) * fx) * fz;
+  return groundMeshHeight(terrain, x, z);
 }
 
 export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: number, tz: number): { group: THREE.Group; stats: TileBuildStats } {
@@ -335,8 +344,8 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       im.name = 'trees_' + TREE_SPECIES[sp]; im.userData.sharedGeometry = true;
       im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       arr.forEach((t, j) => {
-        const gy = terrain.heightAt(ox + t.x, oz + t.z);
-        dummy.position.set(t.x, gy - 0.3, t.z); dummy.rotation.set(0, t.rot, 0);
+        const gy = groundMeshHeightAt(terrain, ox + t.x, oz + t.z) + 0.02;
+        dummy.position.set(t.x, gy, t.z); dummy.rotation.set(0, t.rot, 0);
         dummy.scale.setScalar(Math.max(0.65, Math.min(1.65, t.scale))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
         const v = 0.9 + ((hash32(tx, tz, Math.round(t.x * 7 + t.z * 13) + 43) % 100) / 100) * 0.22;
         im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
@@ -353,8 +362,8 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
       im.name = 'shrubs_' + SHRUB_SPECIES[sp]; im.userData.sharedGeometry = true;
       im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       arr.forEach((t, j) => {
-        const gy = terrain.heightAt(ox + t.x, oz + t.z);
-        dummy.position.set(t.x, gy - 0.3, t.z); dummy.rotation.set(0, t.rot, 0);
+        const gy = groundMeshHeightAt(terrain, ox + t.x, oz + t.z) + 0.02;
+        dummy.position.set(t.x, gy, t.z); dummy.rotation.set(0, t.rot, 0);
         dummy.scale.setScalar(Math.max(0.55, Math.min(1.5, t.scale))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
         const v = 0.88 + ((hash32(tx, tz, Math.round(t.x * 5 + t.z * 11) + 17) % 100) / 100) * 0.24;
         im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
