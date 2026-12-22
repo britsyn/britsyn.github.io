@@ -18,6 +18,7 @@ import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquar
 import { createHistoricalMuseum } from './redSquareMuseum';
 import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
+import { kremlinPerimeterParts } from './kremlinPerimeter';
 import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
 import { createRedSquareGum } from './redSquareGum';
 
@@ -194,7 +195,7 @@ export class Builder {
     this.triangles += g.getAttribute('position').count / 3;
   }
 
-  finish(name: string): THREE.Group {
+  finish(name: string, preserveGround = false): THREE.Group {
     const group = new THREE.Group();
     group.name = 'landmark:' + name;
     for (const [material, geos] of this.layers) {
@@ -210,7 +211,9 @@ export class Builder {
     const box = new THREE.Box3().setFromObject(group);
     const cx = (box.min.x + box.max.x) / 2;
     const cz = (box.min.z + box.max.z) / 2;
-    const by = box.min.y;
+    // preserveGround keeps negative terrain-following bases (Kremlin walls/towers step down the hill)
+    // instead of lifting the whole model so its lowest point sits at y=0.
+    const by = preserveGround ? 0 : box.min.y;
     for (const child of group.children) {
       const mesh = child as THREE.Mesh;
       mesh.geometry.translate(-cx, -by, -cz);
@@ -2399,53 +2402,12 @@ function buildKremlin(b: Builder, rng: Rng): void {
   baseGeo.translate(0, 0.055, 0);
   b.add(baseGeo, C.plaza);
 
-  // Swallow-tail merlon prototype, reused for every wall segment.
-  const msh = new THREE.Shape();
-  msh.moveTo(-1.08, 0); msh.lineTo(1.08, 0); msh.lineTo(1.08, 2.55);
-  msh.lineTo(0, 1.35); msh.lineTo(-1.08, 2.55); msh.closePath();
-  const merlonProto = new THREE.ExtrudeGeometry(msh, { depth: 0.68, bevelEnabled: false, curveSegments: 1 });
-  merlonProto.translate(0, 0, -0.34);
-
-  // Red-brick walls: 5.6 m thick, ~18 m high, with dovetail crenellations.
-  // The Red Square-facing east wall (vertices V0..V8) is replaced by the detailed
-  // redSquareKremlin module below (real OSM tower coordinates, textures, embrasures).
-  for (let i = 8; i < V.length; i++) {
-    const a = V[i], c = V[(i + 1) % V.length];
-    const dx = c[0] - a[0], dz = c[1] - a[1];
-    const len = Math.sqrt(dx * dx + dz * dz);
-    const ang = Math.atan2(dx, dz);
-    const mx = (a[0] + c[0]) / 2, mz = (a[1] + c[1]) / 2;
-    addBox(b, C.brick, 5.6, 18.2, len, mx, 0, mz, ang);
-    addBox(b, C.brickDark, 5.95, 1.7, len, mx, 0, mz, ang);
-    addBox(b, C.brickLight, 6.25, 0.45, len, mx, 17.75, mz, ang);
-    addBox(b, C.brickDark, 6.15, 0.25, len, mx, 10.2, mz, ang);
-    const nm = Math.max(2, Math.round(len / 7.2));
-    const yawM = Math.atan2(-dz, dx);
-    for (let k = 0; k < nm; k++) {
-      const t = (k + 0.5) / nm;
-      addKremlinMerlon(b, a[0] + dx * t, 18.2, a[1] + dz * t, yawM, merlonProto);
-    }
-    const nx = dz / len, nz = -dx / len;
-    const nS = Math.max(1, Math.floor(len / 22));
-    for (let k = 0; k < nS; k++) {
-      const t = (k + 0.5) / nS;
-      addBox(b, C.brickDark, 0.46, 1.9, 0.16, a[0] + dx * t + nx * 2.86, 9.6, a[1] + dz * t + nz * 2.86, Math.atan2(nx, nz));
-    }
-  }
-
-  // Towers sampled around the real perimeter (even arc-length spacing), plus the Spasskaya gate tower.
-  const towerPts: Array<[number, number]> = [
-    [-71.3, -359.9], [24.3, -268.7], [147.7, -151.2], [231.5, -38.4], [292.6, 120.7],
-    [255.6, 221.1], [86.5, 242.5], [-81.7, 266.0], [-224.5, 359.0], [-348.6, 325.7],
-    [-316.1, 165.9], [-250.4, 8.7], [-204.1, -121.9], [-147.7, -282.6],
-  ];
-  // East-side towers (indices 0..5) are built by the detailed redSquareKremlin module;
-  // the remaining towers stand on the south/west/north wall segments.
-  towerPts.forEach(([tx, tz], i) => {
-    if (i < 6) return;
-    if (i === 0 || i === 5 || i === 10) addKremlinRoundTower(b, tx, tz, 7.0, 27, i === 5 ? C.starGold : null);
-    else addKremlinSquareTower(b, tx, tz, 9.4 + (i % 3) * 0.45, 21 + (i % 4) * 2, -1, i === 1 || i === 8 ? C.starGold : null);
-  });
+  // South / west / north perimeter wall (river side, Alexander Garden, north-west) and the
+  // 12 remaining towers (Troitskaya, Kutafya, Borovitskaya, Vodovzvodnaya, Srednyaya
+  // Arsenalnaya, Komendantskaya, Oruzheynaya, Blagoveshchenskaya, Taynitskaya, 1-ya/2-ya
+  // Bezymyannye, Petrovskaya) are built by the detailed, terrain-following kremlinPerimeter
+  // module below (same V-frame; bases follow the SRTM slope down to the Moskva River).
+  for (const part of kremlinPerimeterParts()) b.add(part.geo, part.mat);
 
   // Detailed Red Square-facing wall + Spasskaya, Nikolskaya, Senatskaya, Corner Arsenalnaya,
   // Tsarskaya, Nabatnaya, Konstantino-Eleninskaya and Beklemishevskaya towers.
@@ -2628,7 +2590,7 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
     case 'genericChurch': buildGenericChurch(b, rng); break;
     default: throw new Error('Unknown landmark kind: ' + String(kind));
   }
-  const group = b.finish(kind);
+  const group = b.finish(kind, kind === 'kremlin');
   group.userData.kind = kind;
   group.userData.seed = seed;
   const rawScale = opts.scale === undefined ? 1 : Number(opts.scale);
