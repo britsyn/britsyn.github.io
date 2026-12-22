@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { RawBuilding, RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
 import { TILE_SIZE } from '../config';
 import type { TerrainSampler } from './terrain';
@@ -9,6 +8,7 @@ import {
 } from '../render/facadeMaterials';
 import { isLandmarkExcluded, isRedSquarePavingGreen, isRingTouchingKremlinHull, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
+import { TREE_SPECIES, SHRUB_SPECIES, TREE_SPECIES_COUNT, SHRUB_SPECIES_COUNT, getTreeGeometry, getShrubGeometry, treeSpeciesFor, planVegetation, type VegPlacement } from './vegetation';
 import { pointInRedSquare, inStBasilApron, inKremlinWallStrip, inGumStrip } from './redSquare';
 
 const GROUND_DROP = 0.3;
@@ -172,32 +172,6 @@ function addBox(batch: Batch, cx: number, baseY: number, cz: number, w: number, 
   face([x1,y0,z0],[x1,y0,z1],[x1,y1,z1],[x1,y1,z0],[1,0,0]);
 }
 
-let broadleafGeo: THREE.BufferGeometry | null = null;
-let birchGeo: THREE.BufferGeometry | null = null;
-function colored(geom: THREE.BufferGeometry, c: RGB): THREE.BufferGeometry {
-  const count = geom.getAttribute('position').count; const arr = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) { arr[i * 3] = c[0]; arr[i * 3 + 1] = c[1]; arr[i * 3 + 2] = c[2]; }
-  geom.setAttribute('color', new THREE.BufferAttribute(arr, 3));
-  return geom;
-}
-function treeGeometry(species: number): THREE.BufferGeometry {
-  if (species === 0 && broadleafGeo) return broadleafGeo;
-  if (species === 1 && birchGeo) return birchGeo;
-  const trunk = new THREE.CylinderGeometry(species === 1 ? 0.12 : 0.19, 0.26, species === 1 ? 4.5 : 2.8, 5);
-  trunk.translate(0, species === 1 ? 2.25 : 1.4, 0); colored(trunk, [0.3, 0.25, 0.17]);
-  const crownParts: THREE.BufferGeometry[] = [];
-  if (species === 1) {
-    for (const [x, y, z, r] of [[0, 5.7, 0, 1.9], [0.7, 4.9, 0.2, 1.5], [-0.7, 5.0, -0.2, 1.5]] as [number, number, number, number][]) { const g = new THREE.IcosahedronGeometry(r, 0); g.scale(0.85, 1.35, 0.85); g.translate(x, y, z); crownParts.push(colored(g, [0.47, 0.6, 0.3])); }
-  } else {
-    for (const [x, y, z, r] of [[0, 4.9, 0, 2.35], [1.25, 4.3, 0.4, 1.65], [-1.15, 4.4, -0.4, 1.65], [0.1, 5.9, -0.2, 1.6]] as [number, number, number, number][]) { const g = new THREE.IcosahedronGeometry(r, 0); g.scale(1, 0.88, 1); g.translate(x, y, z); crownParts.push(colored(g, [0.3, 0.44, 0.22])); }
-  }
-  const parts = [trunk, ...crownParts].map(g => { const ng = g.index ? g.toNonIndexed() : g; return ng; });
-  const merged = mergeGeometries(parts, false) || parts[0];
-  merged.computeVertexNormals(); merged.computeBoundingSphere();
-  if (species === 0) broadleafGeo = merged; else birchGeo = merged;
-  return merged;
-}
-
 let sharedWater: THREE.ShaderMaterial | null = null;
 export function getSharedWaterMaterial(): THREE.ShaderMaterial {
   if (!sharedWater) sharedWater = createWaterMaterial();
@@ -207,7 +181,7 @@ export function updateTileGeometryTime(time: number): void {
   if (sharedWater && sharedWater.uniforms && sharedWater.uniforms.time) sharedWater.uniforms.time.value = time;
 }
 
-export interface TileBuildStats { buildingsDrawn: number; buildingsReplaced: number; roads: number; trees: number; triangles: number; }
+export interface TileBuildStats { buildingsDrawn: number; buildingsReplaced: number; roads: number; trees: number; shrubs: number; triangles: number; }
 
 /**
  * Wall bottom for one OSM building: lowest terrain height over the ring vertices minus 0.55 m.
@@ -236,7 +210,7 @@ export function groundMeshHeightAt(terrain: TerrainSampler, x: number, z: number
 export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: number, tz: number): { group: THREE.Group; stats: TileBuildStats } {
   const ox = tx * TILE_SIZE, oz = tz * TILE_SIZE;
   const group = new THREE.Group(); group.name = 'tile_' + tx + '_' + tz;
-  const stats: TileBuildStats = { buildingsDrawn: 0, buildingsReplaced: 0, roads: tile.roads.length, trees: 0, triangles: 0 };
+  const stats: TileBuildStats = { buildingsDrawn: 0, buildingsReplaced: 0, roads: tile.roads.length, trees: 0, shrubs: 0, triangles: 0 };
 
   // Ground mesh: 16×16 heightfield sampled from the SRTM bilinear surface.
   const ground = new THREE.PlaneGeometry(TILE_SIZE, TILE_SIZE, 16, 16);
@@ -342,26 +316,51 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
   }
   const roofMesh = roofBatch.build(getRoofMaterial(), false); if (roofMesh) { roofMesh.name = 'roofs'; roofMesh.castShadow = true; roofMesh.receiveShadow = true; group.add(roofMesh); }
 
-  // Trees: GPU-instanced broadleaf / birch, generated deterministically inside real OSM parks.
-  const trees = tile.trees || [];
-  if (trees.length) {
-    const groups: [number, number, number, number, number][][] = [[], []];
-    trees.forEach((t, i) => { const sp = hash32(tx, tz, i + 5000) & 1; groups[sp].push([t[0], t[1], t[2] || 1, i, 0]); });
+  // Trees + understory: 5 high-segment tree species, 2 shrub species, plus deterministic
+  // park-fill trees and shrubs on green polygons (denser Gorky/Zaryadye/Vorobyovy parks).
+  {
+    const planned = planVegetation(tile, tx, tz);
+    const allTrees: VegPlacement[] = [];
+    (tile.trees || []).forEach((t, i) => {
+      allTrees.push({ x: t[0], z: t[1], scale: t[2] || 1, species: treeSpeciesFor(tx, tz, i), rot: (hash32(tx, tz, i + 99) % 6283) / 1000 });
+    });
+    for (const t of planned.extraTrees) allTrees.push(t);
+    const treeGroups: VegPlacement[][] = Array.from({ length: TREE_SPECIES_COUNT }, () => []);
+    for (const t of allTrees) treeGroups[t.species % TREE_SPECIES_COUNT].push(t);
     const dummy = new THREE.Object3D();
-    for (let sp = 0; sp < 2; sp++) {
-      const arr = groups[sp]; if (!arr.length) continue;
-      const im = new THREE.InstancedMesh(treeGeometry(sp), getTreeMaterial(), arr.length);
-      im.name = sp === 0 ? 'trees_linden' : 'trees_birch'; im.userData.sharedGeometry = true;
+    for (let sp = 0; sp < TREE_SPECIES_COUNT; sp++) {
+      const arr = treeGroups[sp]; if (!arr.length) continue;
+      const im = new THREE.InstancedMesh(getTreeGeometry(sp), getTreeMaterial(), arr.length);
+      im.name = 'trees_' + TREE_SPECIES[sp]; im.userData.sharedGeometry = true;
       im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
       arr.forEach((t, j) => {
-        const gy = terrain.heightAt(ox + t[0], oz + t[1]);
-        dummy.position.set(t[0], gy - 0.3, t[1]); dummy.rotation.set(0, (hash32(tx, tz, t[3] + 99) % 6283) / 1000, 0);
-        dummy.scale.setScalar(Math.max(0.65, Math.min(1.65, t[2] || 1))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
-        const v = 0.88 + ((hash32(tx, tz, t[3] + 43) % 100) / 100) * 0.24; im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
+        const gy = terrain.heightAt(ox + t.x, oz + t.z);
+        dummy.position.set(t.x, gy - 0.3, t.z); dummy.rotation.set(0, t.rot, 0);
+        dummy.scale.setScalar(Math.max(0.65, Math.min(1.65, t.scale))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
+        const v = 0.9 + ((hash32(tx, tz, Math.round(t.x * 7 + t.z * 13) + 43) % 100) / 100) * 0.22;
+        im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
       });
       im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
       im.computeBoundingSphere(); im.castShadow = false; im.receiveShadow = true;
       group.add(im); stats.trees += arr.length;
+    }
+    const shrubGroups: VegPlacement[][] = Array.from({ length: SHRUB_SPECIES_COUNT }, () => []);
+    for (const s of planned.shrubs) shrubGroups[s.species % SHRUB_SPECIES_COUNT].push(s);
+    for (let sp = 0; sp < SHRUB_SPECIES_COUNT; sp++) {
+      const arr = shrubGroups[sp]; if (!arr.length) continue;
+      const im = new THREE.InstancedMesh(getShrubGeometry(sp), getTreeMaterial(), arr.length);
+      im.name = 'shrubs_' + SHRUB_SPECIES[sp]; im.userData.sharedGeometry = true;
+      im.instanceMatrix.setUsage(THREE.StaticDrawUsage);
+      arr.forEach((t, j) => {
+        const gy = terrain.heightAt(ox + t.x, oz + t.z);
+        dummy.position.set(t.x, gy - 0.3, t.z); dummy.rotation.set(0, t.rot, 0);
+        dummy.scale.setScalar(Math.max(0.55, Math.min(1.5, t.scale))); dummy.updateMatrix(); im.setMatrixAt(j, dummy.matrix);
+        const v = 0.88 + ((hash32(tx, tz, Math.round(t.x * 5 + t.z * 11) + 17) % 100) / 100) * 0.24;
+        im.setColorAt(j, new THREE.Color(v, v, v * 0.96));
+      });
+      im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true;
+      im.computeBoundingSphere(); im.castShadow = false; im.receiveShadow = true;
+      group.add(im); stats.shrubs += arr.length;
     }
   }
 
@@ -389,4 +388,4 @@ export function disposeTileGroup(group: THREE.Group): void {
 }
 
 // Keep tree geos from being GCed while InstancedMesh references them.
-export function getSharedTreeGeometryForDebug(): THREE.BufferGeometry[] { return [treeGeometry(0), treeGeometry(1)]; }
+export function getSharedTreeGeometryForDebug(): THREE.BufferGeometry[] { return [...TREE_SPECIES.map((_, i) => getTreeGeometry(i)), ...SHRUB_SPECIES.map((_, i) => getShrubGeometry(i))]; }
