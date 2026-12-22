@@ -14,6 +14,7 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'middle-rows', kind: 'middleRows', ru: 'Средние торговые ряды', en: 'Middle Trading Rows', lat: 55.753174, lon: 37.624300, heading: -0.948, seed: 34, blurb: 'Краснокирпичные торговые ряды в русском стиле на восточной стороне Красной площади, 1893 год.', era: '1889–1893' },
   { id: 'hotel-moskva', kind: 'hotelMoskva', ru: 'Гостиница «Москва»', en: 'Hotel Moskva (Four Seasons)', lat: 55.757453, lon: 37.617987, heading: 0, seed: 41, blurb: 'Монументальная сталинская гостиница А. В. Щусева на Манежной площади, 1935 год.', era: '1932–1935' },
   { id: 'okhotny-ryad-dome', kind: 'okhotnyRyad', ru: 'Купол «Охотного Ряда»', en: 'Okhotny Ryad Dome', lat: 55.756214, lon: 37.615142, heading: 0, seed: 42, blurb: 'Стеклянный купол подземного торгового комплекса на Манежной площади.', era: '1997' },
+  { id: 'manege', kind: 'manege', ru: 'Московский Манеж', en: 'Moscow Manege', lat: 55.753464, lon: 37.612326, heading: 1.295, seed: 51, blurb: 'Классицистический манеж с восьмиколонным портиком у западной стены Кремля, 1817–1825.', era: '1817; 1825; 2005' },
   { id: 'christ-saviour', kind: 'christSaviour', ru: 'Храм Христа Спасителя', en: 'Cathedral of Christ the Saviour', lat: 55.74452, lon: 37.60551, heading: 0, seed: 5, blurb: 'Белый собор и золотой купол над Москвой-рекой.', era: '1997' },
   { id: 'bolshoi', kind: 'bolshoi', ru: 'Большой театр', en: 'Bolshoi Theatre', lat: 55.76013, lon: 37.61861, heading: 0, seed: 6, blurb: 'Колоннада, квадрига Аполлона и Театральная площадь.', era: '1825' },
   { id: 'msu', kind: 'msu', ru: 'Главное здание МГУ', en: 'Moscow State University', lat: 55.70306, lon: 37.53056, heading: 0, seed: 7, blurb: 'Сталинская высотка на Воробьёвых горах со шпилем в небо.', era: '1953' },
@@ -77,6 +78,8 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // a 203 x 127 m trapezoid (principal axis ~70 deg from +x). Replaced by the detailed
   // middleRows landmark; OSM colliders stay (no noCollision flag).
   { cx: 415.2, cz: 275.7, halfU: 102, halfV: 64, ang: 70.2 * D },
+  // OSM Манеж (tile -1_0 #217, 176 x 54 m, h=24): replaced by the detailed neoclassical Manege.
+  { cx: -311.25, cz: 259.725, halfU: 89.5, halfV: 28.5, ang: -74.27 * D },
   // OSM building 198 in tile 0_0: a 144 m x 4.4 m style-0 slab created from the
   // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
   // right in front of the Kremlin wall. Pedestrian square, so no collider.

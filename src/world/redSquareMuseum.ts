@@ -217,23 +217,26 @@ let matCache: MSet | null = null;
 function getMaterials(): MSet {
   if (matCache) return matCache;
   const tx = getTextures();
-  const std = (name: string, color: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}): THREE.MeshStandardMaterial => {
+  const std = (name: string, color: number, o: Partial<THREE.MeshStandardMaterialParameters> = {}, pbrName?: string): THREE.MeshStandardMaterial => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.9, metalness: 0, ...o });
-    m.name = 'hm_' + name;
+    m.name = pbrName || ('hm_' + name);
     return m;
   };
+  // The lm_* material names opt the main masonry/glazing/roof materials into
+  // applyLandmarkPhotoMaterials() (CC0 Poly Haven brick/stucco/glass/greenmetal);
+  // mosaic, carved white work, gold and wood keep their bespoke procedural maps.
   matCache = {
-    brick: std('brick', 0xffffff, tx.brick ? { map: tx.brick } : { color: 0x9c3b2b }),
-    brickDark: std('brickDark', 0xffffff, tx.brickDark ? { map: tx.brickDark } : { color: 0x752a1d }),
-    brickWarm: std('brickWarm', 0xf3d9ce, tx.brick ? { map: tx.brick } : { color: 0xa8432f }),
-    white: std('white', 0xf2ebdc, tx.white ? { map: tx.white } : { color: 0xe8e0cf }),
-    whiteWarm: std('whiteWarm', 0xf4ecdc, { roughness: 0.84 }),
-    roof: std('roof', 0xffffff, tx.roof ? { map: tx.roof } : { color: 0x557468 }),
+    brick: std('brick', 0xffffff, tx.brick ? { map: tx.brick } : { color: 0x9c3b2b }, 'lm_brick'),
+    brickDark: std('brickDark', 0xffffff, tx.brickDark ? { map: tx.brickDark } : { color: 0x752a1d }, 'lm_brickDark'),
+    brickWarm: std('brickWarm', 0xf3d9ce, tx.brick ? { map: tx.brick } : { color: 0xa8432f }, 'lm_brickLight'),
+    white: std('white', 0xf2ebdc, tx.white ? { map: tx.white } : { color: 0xe8e0cf }, 'lm_white'),
+    whiteWarm: std('whiteWarm', 0xf4ecdc, { roughness: 0.84 }, 'lm_whiteWarm'),
+    roof: std('roof', 0xffffff, tx.roof ? { map: tx.roof } : { color: 0x557468 }, 'lm_roofGreen'),
     roofDark: std('roofDark', 0x47645a, { roughness: 0.72 }),
     gold: std('gold', 0xd9a93e, { metalness: 0.72, roughness: 0.28 }),
     goldLight: std('goldLight', 0xf2cc63, { metalness: 0.65, roughness: 0.25 }),
-    glass: std('glass', 0x1a262d, { metalness: 0.2, roughness: 0.22 }),
-    glassWarm: std('glassWarm', 0x4a3a28, { metalness: 0.15, roughness: 0.26 }),
+    glass: std('glass', 0x1a262d, { metalness: 0.2, roughness: 0.22 }, 'lm_window'),
+    glassWarm: std('glassWarm', 0x4a3a28, { metalness: 0.15, roughness: 0.26 }, 'lm_windowWarm'),
     mosaic: std('mosaic', 0xffffff, tx.mosaic ? { map: tx.mosaic } : { color: 0xb14a32 }),
     wood: std('wood', 0xffffff, tx.wood ? { map: tx.wood } : { color: 0x3a251b }),
     dark: std('dark', 0x241d19, { roughness: 0.85 }),
@@ -337,14 +340,14 @@ function addCone(b: LB, mat: Mat, r: number, h: number, x: number, y0: number, z
 }
 
 function addSphere(b: LB, mat: Mat, r: number, x: number, y: number, z: number): void {
-  const g = new THREE.SphereGeometry(r, 10, 8);
+  const g = new THREE.SphereGeometry(r, 16, 12);
   g.translate(x, y, z);
   b.add(g, mat);
 }
 
 /** Half-round dome/cap. */
 function addDome(b: LB, mat: Mat, r: number, x: number, y: number, z: number, sy = 1): void {
-  const g = new THREE.SphereGeometry(r, 14, 7, 0, TAU, 0, PI / 2);
+  const g = new THREE.SphereGeometry(r, 24, 12, 0, TAU, 0, PI / 2);
   if (sy !== 1) g.scale(1, sy, 1);
   g.translate(x, y, z);
   b.add(g, mat);
@@ -372,7 +375,7 @@ function archShape(w: number, h: number): THREE.Shape {
 }
 
 function addArch(b: LB, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.35): void {
-  const g = new THREE.ExtrudeGeometry(archShape(w, h), { depth, bevelEnabled: false, curveSegments: 6 });
+  const g = new THREE.ExtrudeGeometry(archShape(w, h), { depth, bevelEnabled: false, curveSegments: 10 });
   if (yaw !== 0) g.rotateY(yaw);
   g.translate(x, y0, z);
   b.add(g, mat);
@@ -403,7 +406,7 @@ function addKokoshnik(b: LB, mat: Mat, w: number, h: number, x: number, y0: numb
   sh.quadraticCurveTo(w * 0.32, h * 0.72, w / 2, h * 0.45);
   sh.lineTo(w / 2, 0);
   sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: 5 });
+  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 1, curveSegments: 8 });
   g.translate(x, y0, z);
   b.add(g, mat);
 }
@@ -421,7 +424,18 @@ function addEagle(b: LB, M: MSet, x: number, y: number, z: number, s = 1): void 
     wg2.translate(x + sx * 0.5 * s, y + 0.2 * s, z);
     b.add(wg2, M.goldLight);
   }
+  for (const sx of [-1, 1]) {
+    const wg3 = new THREE.BoxGeometry(0.7 * s, 0.12 * s, 0.18 * s);
+    wg3.rotateZ(sx * 1.05);
+    wg3.translate(x + sx * 0.95 * s, y + 0.85 * s, z);
+    b.add(wg3, M.gold);
+    const wg4 = new THREE.BoxGeometry(0.55 * s, 0.11 * s, 0.18 * s);
+    wg4.rotateZ(sx * 0.18);
+    wg4.translate(x + sx * 0.32 * s, y - 0.08 * s, z);
+    b.add(wg4, M.goldLight);
+  }
   addBox(b, M.gold, 0.14 * s, 0.6 * s, 0.14 * s, x, y - 0.55 * s, z, 1);
+  addBox(b, M.goldLight, 0.42 * s, 0.1 * s, 0.16 * s, x, y + 1.12 * s, z, 1);
 }
 
 /** Small gold two-bar cross with slanted foot bar. */
@@ -568,14 +582,14 @@ function buildMuseum(b: LB, seed: number): void {
     addArchWindow(b, M, 1.3, 3.6, tx + sx * 4.62, 14.4, tz, sx * PI / 2);
     // Upper ribbed drum transitioning to the tent.
     addBox(b, M.white, 8.2, 0.6, 8.2, tx, 32.9, tz, 2.5);
-    addCyl(b, M.brick, 3.7, 4.35, 3.4, tx, 33.5, tz, 8, 3);
+    addCyl(b, M.brick, 3.7, 4.35, 3.4, tx, 33.5, tz, 16, 3);
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * TAU + PI / 8;
-      addCyl(b, M.white, 0.16, 0.2, 3.0, tx + Math.sin(a) * 4.0, 33.6, tz + Math.cos(a) * 4.0, 6, 2);
+      addCyl(b, M.white, 0.16, 0.2, 3.0, tx + Math.sin(a) * 4.0, 33.6, tz + Math.cos(a) * 4.0, 8, 2);
     }
-    addCyl(b, M.white, 3.9, 4.0, 0.5, tx, 36.9, tz, 8, 2.5);
+    addCyl(b, M.white, 3.9, 4.0, 0.5, tx, 36.9, tz, 20, 2.5);
     // Octagonal green tent roof with gold ribs and spire.
-    const tent = new THREE.ConeGeometry(4.15, 11.2, 8, 1, false);
+    const tent = new THREE.ConeGeometry(4.15, 11.2, 16, 1, false);
     const uv = tent.getAttribute('uv');
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 6, uv.getY(i) * 3.2);
     tent.translate(tx, 37.4 + 5.6, tz);
@@ -587,7 +601,7 @@ function buildMuseum(b: LB, seed: number): void {
       rib.translate(tx + Math.sin(a) * 2.35, 43.0, tz + Math.cos(a) * 2.35);
       b.add(rib, M.whiteWarm);
     }
-    addCyl(b, M.gold, 0.14, 0.26, 3.4, tx, 48.6, tz, 8, 2);
+    addCyl(b, M.gold, 0.14, 0.26, 3.4, tx, 48.6, tz, 12, 2);
     addSphere(b, M.gold, 0.32, tx, 50.6, tz);
     addEagle(b, M, tx, 53.6, tz, 1.0);
   }
@@ -604,9 +618,9 @@ function buildMuseum(b: LB, seed: number): void {
     addArcadeBand(b, M, tx - 3.1, tx + 3.1, 25.0, tz + 3.33, 1.35);
     addArchWindow(b, M, 1.75, 4.6, tx, 4.0, tz + 3.32, 0, true);
     addArchWindow(b, M, 1.35, 3.2, tx, 14.6, tz + 3.32, 0);
-    addCyl(b, M.brick, 2.65, 3.1, 2.4, tx, 27.0, tz, 8, 3);
-    addCyl(b, M.white, 2.85, 2.9, 0.45, tx, 29.2, tz, 8, 2.5);
-    addCone(b, M.roof, 3.05, 7.4, tx, 29.5, tz, 8, 3);
+    addCyl(b, M.brick, 2.65, 3.1, 2.4, tx, 27.0, tz, 16, 3);
+    addCyl(b, M.white, 2.85, 2.9, 0.45, tx, 29.2, tz, 20, 2.5);
+    addCone(b, M.roof, 3.05, 7.4, tx, 29.5, tz, 16, 3);
     addSpire(b, M, tx, 36.7, tz, 2.6, 0.11);
     addEagle(b, M, tx, 39.9, tz, 0.6);
   }
@@ -661,6 +675,57 @@ function buildMuseum(b: LB, seed: number): void {
   addBox(b, M.brick, 12, 12, 5, 0, 0, BACK - 30.5, 3.5);
   addBox(b, M.white, 12.6, 0.5, 5.5, 0, 11.8, BACK - 30.5, 2.5);
   addGableRoof(b, M.roof, 12.6, 5.8, 3.0, 0, 12.3, BACK - 30.5);
+
+  // ---- ornamental v2 details: hoods, dentils, roof dormers, cresting -------
+  // Keel kokoshnik hoods over the upper-tier windows on both wings.
+  for (const sx of [-1, 1]) {
+    for (const [wx, w] of [[26.1, 1.85], [30.9, 1.85], [24.0, 1.35], [28.1, 1.35]] as [number, number][]) {
+      addKokoshnik(b, M.white, w + 0.95, 1.15, sx * wx, 19.35, FRONT + 0.26, 0.34);
+      addKokoshnik(b, M.brickWarm, w + 0.55, 0.8, sx * wx, 19.45, FRONT + 0.58, 0.2);
+    }
+    // White string course below the ground-tier windows.
+    addBox(b, M.white, 12.2, 0.28, 0.35, sx * 27.4, 2.95, FRONT + 0.16, 2.5);
+  }
+  // Dentil rows under the main cornice and the risalit cornice.
+  for (let x = -W2 + 1.2; x <= W2 - 1.2; x += 0.82) {
+    addBox(b, M.white, 0.34, 0.4, 0.3, x, 21.78, FRONT + 0.24, 2.5);
+  }
+  for (let x = -9.4; x <= 9.4; x += 0.82) {
+    addBox(b, M.white, 0.34, 0.42, 0.34, x, 26.45, FRONT + 2.42, 2.5);
+  }
+  for (const sx of [-1, 1]) {
+    for (let z = FRONT - 1.5; z >= BACK + 1.5; z -= 0.9) {
+      addBox(b, M.white, 0.3, 0.4, 0.34, sx * (W2 + 0.3), 21.78, z, 2.5);
+    }
+  }
+  // Four extra roof dormers with kokoshnik gables and green tent caps.
+  for (const dx of [-25.0, -8.0, 8.0, 25.0]) {
+    addBox(b, M.brick, 3.3, 3.0, 2.4, dx, 25.0, FRONT - 2.6, 3.5);
+    addBox(b, M.white, 3.6, 0.35, 2.7, dx, 27.85, FRONT - 2.6, 2.5);
+    addKokoshnik(b, M.white, 3.5, 1.6, dx, 28.15, FRONT - 1.35, 0.3);
+    const cap = new THREE.ConeGeometry(2.35, 4.4, 4, 1, false);
+    cap.rotateY(PI / 4);
+    cap.translate(dx, 28.3 + 2.2, FRONT - 2.6);
+    b.add(cap, M.roof);
+    addSpire(b, M, dx, 32.6, FRONT - 2.6, 1.7, 0.09);
+  }
+  // Ridge cresting: pale metal bars and small finials along the main roof ridge.
+  const ridgeZ = (FRONT + BACK) / 2;
+  for (let x = -24; x <= 24; x += 4) {
+    addBox(b, M.whiteWarm, 0.16, 0.85, 0.16, x, 34.55, ridgeZ, 1.5);
+  }
+  addBox(b, M.whiteWarm, 49, 0.16, 0.24, 0, 34.95, ridgeZ, 2);
+  for (const x of [-32, -16, 0, 16, 32]) addSpire(b, M, x, 34.7, ridgeZ, 1.6, 0.12);
+  // Portal door furniture: bronze handles and panel bands on the oak doors.
+  for (const sx of [-1, 1]) {
+    addBox(b, M.wood, 1.5, 5.2, 0.08, sx * 0.85, 0.5, FRONT + 3.3, 1.4);
+    addCyl(b, M.gold, 0.06, 0.06, 0.7, sx * 0.32, 2.2, FRONT + 3.42, 8, 1);
+    addBox(b, M.gold, 0.28, 0.12, 0.16, sx * 0.32, 2.85, FRONT + 3.4, 1);
+  }
+  // Brick-and-white window surrounds on the rear wing upper windows.
+  for (const x of [-16, -8, 0, 8, 16]) {
+    addKokoshnik(b, M.white, 2.5, 1.1, x, 15.55, BACK - 28.15, 0.3);
+  }
 
   // ---- small details: flagpole? none. Bollards handled elsewhere. ---------
 }

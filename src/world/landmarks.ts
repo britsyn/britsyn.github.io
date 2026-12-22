@@ -20,6 +20,7 @@ import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
 import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
 import { createRedSquareGum } from './redSquareGum';
+import { createManege, MANEGE_APPROX_HEIGHT } from './moscowManege';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -39,6 +40,7 @@ export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
   middleRows: 24,
   hotelMoskva: HOTEL_MOSKVA_APPROX_HEIGHT,
   okhotnyRyad: OKHOTNY_RYAD_APPROX_HEIGHT,
+  manege: MANEGE_APPROX_HEIGHT,
   christSaviour: 105,
   bolshoi: 36,
   msu: 300,
@@ -2604,6 +2606,7 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   // Manezhnaya Square edge: detailed Hotel Moskva + low Okhotny Ryad glass dome.
   if (kind === 'hotelMoskva') return createHotelMoskva(opts);
   if (kind === 'okhotnyRyad') return createOkhotnyRyad(opts);
+  if (kind === 'manege') return createManege(opts);
   // Detailed textured GUM arcade (east side of Red Square).
   if (kind === 'gum') return createRedSquareGum(opts);
   if (kind === 'middleRows') return createMiddleRows(opts);
