@@ -150,11 +150,25 @@ function addGoldDome(b: Builder, cx: number, cz: number, y0: number, drumR: numb
   return top + 0.18 - y0;
 }
 
+// ---------------------------------------------------------------- placement
+
+/** Proxy Builder: rotate geometry around Y, then translate into the V-frame position. */
+function placed(outer: Builder, tx: number, tz: number, yaw: number): Builder {
+  return {
+    add(geo: THREE.BufferGeometry, mat: THREE.Material) {
+      geo.rotateY(yaw);
+      geo.translate(tx, 0, tz);
+      outer.add(geo, mat);
+    },
+  } as unknown as Builder;
+}
+
 // ---------------------------------------------------------------- cathedrals
 
-/** Dormition Cathedral (Успенский собор) centred at (20, 110). */
+/** Dormition Cathedral (Успенский собор) at its OSM footprint centre (-69.3, 74.9), 41x29 m axis -16 deg. */
 function buildDormition(b: Builder): void {
-  const cx = 20, cz = 110, w = 32, d = 26, H = 24;
+  b = placed(b, -69.3, 74.9, 0.279); // +16 deg yaw maps local +X to world -16 deg
+  const cx = 0, cz = 0, w = 36, d = 28, H = 24;
   // Plinth + white-stone walls.
   addBox(b, C.whiteWarm, w + 1.4, 1.3, d + 1.4, cx, 0, cz);
   addBox(b, C.white, w, H, d, cx, 0, cz);
@@ -168,7 +182,7 @@ function buildDormition(b: Builder): void {
   addZakomary(b, cx, cz, w, d, H - 0.35, 4, 3, 3.3);
   // Low roof + three eastern apses.
   addBox(b, C.roofGreen, w - 1.4, 0.5, d - 1.4, cx, H + 0.1, cz);
-  for (const az of [-8.2, 0, 8.2]) {
+  for (const az of [-8.8, 0, 8.8]) {
     const r = az === 0 ? 3.5 : 2.9;
     addCyl(b, C.white, r, r * 1.04, 13.5, cx + w / 2 + 0.6, 0, cz + az, 20);
     addCyl(b, C.whiteWarm, r + 0.28, r + 0.28, 0.42, cx + w / 2 + 0.6, 5.6, cz + az, 20);
@@ -178,13 +192,14 @@ function buildDormition(b: Builder): void {
   // Five gold domes: central + four corner.
   addGoldDome(b, cx, cz, H + 0.55, 3.85, 7.2, 5.2, 8.6, 26);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    addGoldDome(b, cx + sx * 9.6, cz + sz * 7.2, H + 0.55, 2.0, 4.2, 2.85, 5.2, 20);
+    addGoldDome(b, cx + sx * 11.2, cz + sz * 8.2, H + 0.55, 2.0, 4.2, 2.85, 5.2, 20);
   }
 }
 
-/** Annunciation Cathedral (Благовещенский собор) centred at (-75, 150). */
+/** Annunciation Cathedral (Благовещенский собор) at its OSM centre (-71.5, 176.6), axis -15 deg. */
 function buildAnnunciation(b: Builder): void {
-  const cx = -75, cz = 150, w = 24, d = 19, H = 20;
+  b = placed(b, -71.5, 176.6, 0.262);
+  const cx = 0, cz = 0, w = 26, d = 21, H = 20;
   addBox(b, C.whiteWarm, w + 1.2, 1.2, d + 1.2, cx, 0, cz);
   addBox(b, C.white, w, H, d, cx, 0, cz);
   addBox(b, C.whiteWarm, w + 0.8, 0.45, d + 0.8, cx, 5.4, cz);
@@ -197,7 +212,7 @@ function buildAnnunciation(b: Builder): void {
   addBox(b, C.roofGreen, w - 1.2, 0.45, d - 1.2, cx, H + 0.08, cz);
   // Three gold domes (central larger, two flanking).
   addGoldDome(b, cx, cz, H + 0.5, 2.95, 5.4, 3.7, 6.0, 24);
-  for (const sx of [-1, 1]) addGoldDome(b, cx + sx * 7.4, cz, H + 0.5, 1.9, 3.9, 2.45, 4.3, 20);
+  for (const sx of [-1, 1]) addGoldDome(b, cx + sx * 7.9, cz, H + 0.5, 1.9, 3.9, 2.45, 4.3, 20);
   // South gallery / porch with arcade and green tent roof.
   addBox(b, C.whiteWarm, 12, 6.2, 4.6, cx, 0, cz + d / 2 + 2.3);
   addBox(b, C.white, 12.6, 0.45, 5.2, cx, 6.1, cz + d / 2 + 2.3);
@@ -214,9 +229,10 @@ function buildAnnunciation(b: Builder): void {
   addCyl(b, C.roofGreen, 0.5, 2.8, 1.5, cx + w / 2 + 0.4, 11.5, cz, 20);
 }
 
-/** Archangel Cathedral (Архангельский собор) centred at (95, 160). */
+/** Archangel Cathedral (Архангельский собор) at its OSM centre (-17.5, 155.6), axis -7 deg. */
 function buildArchangel(b: Builder): void {
-  const cx = 95, cz = 160, w = 24, d = 19, H = 22;
+  b = placed(b, -17.5, 155.6, 0.122);
+  const cx = 0, cz = 0, w = 28, d = 21, H = 22;
   addBox(b, C.whiteWarm, w + 1.3, 1.25, d + 1.3, cx, 0, cz);
   addBox(b, C.white, w, H, d, cx, 0, cz);
   addBox(b, C.whiteWarm, w + 0.8, 0.48, d + 0.8, cx, 6.0, cz);
@@ -234,13 +250,15 @@ function buildArchangel(b: Builder): void {
   // Five gold domes.
   addGoldDome(b, cx, cz, H + 0.55, 3.2, 5.8, 4.05, 6.7, 26);
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
-    addGoldDome(b, cx + sx * 7.4, cz + sz * 5.5, H + 0.55, 1.92, 3.55, 2.55, 4.3, 20);
+    addGoldDome(b, cx + sx * 8.7, cz + sz * 6.2, H + 0.55, 1.92, 3.55, 2.55, 4.3, 20);
   }
 }
 
-/** Ivan the Great Bell Tower (82 m) + Assumption Belfry. */
+/** Ivan the Great Bell Tower (82 m) + Assumption Belfry: OSM footprint centre (-7.6, 84.2), 28x45 m, axis -18 deg.
+ *  Real layout: octagonal tower at the northern end, E-W Assumption Belfry wing at the southern end. */
 function buildBellTower(b: Builder): void {
-  const cx = 62, cz = 105;
+  b = placed(b, -7.6, 84.2, 0.31);
+  const cx = 0, cz = -15;
   // Six tapering octagonal tiers: [y0, y1, rBottom, rTop].
   const tiers: Array<[number, number, number, number]> = [
     [0, 17, 5.65, 5.25],
@@ -287,20 +305,27 @@ function buildBellTower(b: Builder): void {
   addCyl(b, C.goldLight, 0.08, 0.16, 1.1, cx, 77.45, cz, 8);
   addCross(b, C.goldLight, cx, 78.25, cz, 4.0);
 
-  // Assumption Belfry (adjacent west): rectangular white block with three bell arches.
-  const bx = 46.5, bz = 105, bw = 15.5, bd = 9.6, bh = 17.5;
+  // Linking gallery between the tower and the belfry (lower white block).
+  addBox(b, C.whiteWarm, 14.2, 1.2, 16.5, 0, 0, 0.5);
+  addBox(b, C.white, 13.0, 12.5, 15.5, 0, 0, 0.5);
+  addBox(b, C.whiteWarm, 13.8, 0.5, 16.2, 0, 12.1, 0.5);
+  addBox(b, C.roofGreen, 13.2, 1.4, 15.6, 0, 12.6, 0.5);
+  for (const sx of [-1, 1]) for (const wz of [-3.5, 0.5, 4.5]) addArchedWindow(b, C.whiteWarm, C.window, 1.5, 3.8, sx * 6.55, 6.8, wz, sx * PI / 2);
+
+  // Assumption Belfry (southern E-W wing): rectangular white block with three bell arches facing south.
+  const bx = 0, bz = 15, bw = 26, bd = 11, bh = 17.5;
   addBox(b, C.whiteWarm, bw + 1.0, 1.1, bd + 1.0, bx, 0, bz);
   addBox(b, C.white, bw, bh, bd, bx, 0, bz);
   addBox(b, C.whiteWarm, bw + 0.9, 0.55, bd + 0.9, bx, bh - 1.05, bz);
   addBox(b, C.whiteWarm, bw + 0.6, 0.4, bd + 0.6, bx, 7.0, bz);
-  // Three tall arched bell openings on the south (Cathedral Square) side + two on the north.
-  for (const ax of [-4.8, 0, 4.8]) {
-    addArchedWindow(b, C.whiteWarm, C.window, 2.9, 6.6, bx + ax, 1.4, bz + bd / 2 + 0.02, 0);
-    addArchedWindow(b, C.whiteWarm, C.window, 2.4, 4.4, bx + ax, 1.6, bz - bd / 2 - 0.02, PI);
+  // Three tall arched bell openings on the south (Cathedral Square) side + three on the north.
+  for (const ax of [-8.4, 0, 8.4]) {
+    addArchedWindow(b, C.whiteWarm, C.window, 3.4, 7.0, bx + ax, 1.4, bz + bd / 2 + 0.02, 0);
+    addArchedWindow(b, C.whiteWarm, C.window, 2.6, 4.6, bx + ax, 1.6, bz - bd / 2 - 0.02, PI);
   }
-  for (const ax of [-4.8, 0, 4.8]) addBox(b, C.white, 0.7, bh - 1.4, 0.44, bx + ax - 2.4, 1.2, bz + bd / 2 + 0.18);
-  addBox(b, C.white, 0.8, bh - 1.4, 0.5, bx + bw / 2 - 0.3, 1.2, bz + bd / 2 + 0.16);
-  addBox(b, C.white, 0.8, bh - 1.4, 0.5, bx - bw / 2 + 0.3, 1.2, bz + bd / 2 + 0.16);
+  for (const ax of [-12.4, -4.4, 4.4, 12.4]) addBox(b, C.white, 0.8, bh - 1.4, 0.46, bx + ax, 1.2, bz + bd / 2 + 0.18);
+  addBox(b, C.white, 0.8, bh - 1.4, 0.5, bx + bw / 2 - 0.25, 1.2, bz + bd / 2 + 0.16);
+  addBox(b, C.white, 0.8, bh - 1.4, 0.5, bx - bw / 2 + 0.25, 1.2, bz + bd / 2 + 0.16);
   addGableRoof(b, C.roofGreen, bw + 0.8, bd + 1.6, 4.6, bx, bh - 0.25, bz);
   addBox(b, C.whiteWarm, bw + 0.2, 0.25, 0.3, bx, bh - 0.25 + 4.6 - 0.1, bz);
   addSphere(b, C.gold, 0.25, bx, bh + 4.6, bz, 8, 6);
