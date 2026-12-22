@@ -2,7 +2,7 @@
 
 **Verdict, 2026-12-22 15:53 MSK (resumed after lead fixes; lead reconciliation 15:57): PARTIAL — no release-blocking defect was found on the tested paths, but the definition of done is not fully closed. This is not a clean PASS.**
 
-Snapshot build (15:53): local `dist/` and live both served **`index-BvF87TzA.js`** (815,633 B, sha256 `25871e6b…d5dd4e`) + `index-DV7YSGnn.css` (18,549 B), deploy commit 570e3dd. **Lead follow-up 16:11:** live now serves **`index-B7Td6Qks.js`** (820,695 B) + routing graph (deploy commit 62266b6); see addendum. All gate evidence below describes the 15:53 snapshot except where marked. All evidence below was collected 15:48–15:53 MSK by agent 005 on that build; 'QA JSON' facts are labelled as such and were not re-tested independently.
+Snapshot build (15:53): local `dist/` and live both served **`index-BvF87TzA.js`** (815,633 B, sha256 `25871e6b…d5dd4e`) + `index-DV7YSGnn.css` (18,549 B), deploy commit 570e3dd. **Lead follow-up 16:11:** route build `index-B7Td6Qks.js`; **final 16:23 build `index-BNva3umS.js`** (820,690 B, deploy commit 584732d; only GUM/Bolshoi heading fix after spot-check); routing graph live. All gate evidence below describes the 15:53 snapshot except where marked. All evidence below was collected 15:48–15:53 MSK by agent 005 on that build; 'QA JSON' facts are labelled as such and were not re-tested independently.
 
 ## Definition of done (GOAL.md) — final evidence
 

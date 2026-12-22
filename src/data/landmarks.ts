@@ -6,10 +6,10 @@ const D = Math.PI / 180;
 export const LANDMARKS: LandmarkDef[] = [
   { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75247, lon: 37.62316, heading: 0, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
   { id: 'kremlin', kind: 'kremlin', ru: 'Московский Кремль', en: 'Moscow Kremlin', lat: 55.75162, lon: 37.61812, heading: 0, seed: 2, blurb: 'Красные стены, башни и соборы на Боровицком холме.', era: 'XV–XIX века' },
-  { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.75470, lon: 37.62144, heading: Math.PI / 2, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
+  { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.75470, lon: 37.62144, heading: -Math.PI / 2, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
   { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75532, lon: 37.61788, heading: Math.PI, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
   { id: 'christ-saviour', kind: 'christSaviour', ru: 'Храм Христа Спасителя', en: 'Cathedral of Christ the Saviour', lat: 55.74452, lon: 37.60551, heading: 0, seed: 5, blurb: 'Белый собор и золотой купол над Москвой-рекой.', era: '1997' },
-  { id: 'bolshoi', kind: 'bolshoi', ru: 'Большой театр', en: 'Bolshoi Theatre', lat: 55.76013, lon: 37.61861, heading: Math.PI, seed: 6, blurb: 'Колоннада, квадрига Аполлона и Театральная площадь.', era: '1825' },
+  { id: 'bolshoi', kind: 'bolshoi', ru: 'Большой театр', en: 'Bolshoi Theatre', lat: 55.76013, lon: 37.61861, heading: 0, seed: 6, blurb: 'Колоннада, квадрига Аполлона и Театральная площадь.', era: '1825' },
   { id: 'msu', kind: 'msu', ru: 'Главное здание МГУ', en: 'Moscow State University', lat: 55.70306, lon: 37.53056, heading: 0, seed: 7, blurb: 'Сталинская высотка на Воробьёвых горах со шпилем в небо.', era: '1953' },
   { id: 'moscow-city', kind: 'moscowCity', ru: 'Москва-Сити', en: 'Moscow City', lat: 55.74950, lon: 37.53899, heading: 0, seed: 8, blurb: 'Стеклянный деловой кластер на Пресненской набережной.', era: '2000–наши дни' },
   { id: 'vdnkh', kind: 'vdnkh', ru: 'ВДНХ, главный вход', en: 'VDNKh Main Entrance', lat: 55.826276, lon: 37.637609, heading: 0, seed: 9, blurb: 'Триумфальная арка и сталинские павильоны Выставки достижений.', era: '1939' },

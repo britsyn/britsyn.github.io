@@ -1,8 +1,8 @@
 # TASKS — reconciled assignment ledger
 
-Updated: 2026-12-22T12:56:17.606Z
+Updated: 2026-12-22T13:24:37.046Z
 
-Status: done 92 · in_progress 8 (includes paused/partial) · planned 0. Machine-readable acceptance, dependencies, ownership, test results and reports are in TASKS.json.
+Status: done 100 · in_progress 0 (includes paused/partial) · planned 0. Machine-readable acceptance, dependencies, ownership, test results and reports are in TASKS.json.
 
 | Task | Agent | Status | Dependencies | Acceptance |
 |---|---|---|---|---|
@@ -23,7 +23,7 @@ Status: done 92 · in_progress 8 (includes paused/partial) · planned 0. Machine
 | BM-015 | Rivers and Water Geometry | done | 006, 009 | Water rings closed and clipped to tiles; river/canal coverage verified. |
 | BM-016 | Geographic Tile Generation | done | 010, 011, 012, 013, 014, 015 | Every non-empty tile validates; feature count variance acceptable. |
 | BM-017 | Data Validation and Deduplication | done | 016 | Zero schema errors; known dedupe limitations documented. |
-| BM-018 | Procedural Building Engine | in_progress | 010, 011, 012, 016 | Extrusions watertight; roofs triangulated; deterministic. |
+| BM-018 | Procedural Building Engine | done | 010, 011, 012, 016 | Extrusions watertight; roofs triangulated; deterministic. |
 | BM-019 | Soviet Khrushchyovka Buildings | done | 018 | Panel style has low-rise facade, district context and roof parapet. |
 | BM-020 | Soviet Brezhnevka Buildings | done | 018 | Tall panel style distinct from Khrushchyovka. |
 | BM-021 | Stalinist Architecture | done | 018 | Stalin style applied near Garden Ring and major avenues. |
@@ -43,7 +43,7 @@ Status: done 92 · in_progress 8 (includes paused/partial) · planned 0. Machine
 | BM-035 | GUM and Historical Museum | done | 006, 009, 018, 028 | Long GUM arcade and red-brick museum facade present. |
 | BM-036 | Cathedral of Christ the Saviour | done | 006, 009, 018, 028 | White massing, four gold domes and tall central silhouettes. |
 | BM-037 | Moscow State University | done | 006, 009, 018, 028 | Stalinist tiered main building with spire on Vorobyovy Gory. |
-| BM-038 | Moscow City Business District | in_progress | 006, 009, 018, 028 | All principal City towers placed at real coordinates. |
+| BM-038 | Moscow City Business District | done | 006, 009, 018, 028 | All principal City towers placed at real coordinates. |
 | BM-039 | Bolshoi Theatre and Theatre Square | done | 006, 009, 018, 028 | Portico columns, pediment and Apollo quadriga silhouette. |
 | BM-040 | VDNKh | done | 006, 009, 018, 028 | Triumphal arch and central pavilion recognizable. |
 | BM-041 | Ostankino Tower | done | 006, 009, 018, 028 | Tower silhouette over 500 m high with observation deck. |
@@ -81,9 +81,9 @@ Status: done 92 · in_progress 8 (includes paused/partial) · planned 0. Machine
 | BM-073 | Route Navigation and Minimap | done | 018, 045 | M toggles map; player and heading shown accurately. |
 | BM-074 | Location Search and Teleportation | done | 018, 045 | Search by Russian/English name lands at valid coordinate. |
 | BM-075 | Core Rendering Engine | done | 018 | Renderer starts WebGL2, handles resize/visibility. |
-| BM-076 | World Streaming | in_progress | 075 | No all-city load; far tiles disposed; seams closed. |
+| BM-076 | World Streaming | done | 075 | No all-city load; far tiles disposed; seams closed. |
 | BM-077 | Level of Detail System | done | 076 | Near tiles full geometry, far tiles reduce decorative instances. |
-| BM-078 | GPU Instancing | in_progress | 075, 076 | Repeated props use InstancedMesh; instance counts reported. |
+| BM-078 | GPU Instancing | done | 075, 076 | Repeated props use InstancedMesh; instance counts reported. |
 | BM-079 | Geometry Optimization | done | 075, 076 | One merged mesh per material family; draw calls bounded. |
 | BM-080 | Texture Compression and Atlases | done | 075, 076 | No oversized textures; texture bytes budget respected. |
 | BM-081 | Web Workers and Background Processing | done | 075, 076 | Worker path optional and falls back safely. |
@@ -91,10 +91,10 @@ Status: done 92 · in_progress 8 (includes paused/partial) · planned 0. Machine
 | BM-083 | Lighting and Shadows | done | 075, 076 | Shadows follow player; low quality can disable them. |
 | BM-084 | Memory Management | done | 075, 076 | Steady-state memory after 5 minutes bounded in benchmark. |
 | BM-085 | Startup Time Optimization | done | 075, 076 | First interactive cover under target on test connection. |
-| BM-086 | Mobile GPU Optimization | in_progress | 075, 076 | Mobile preset lowers DPR/shadow/vegetation. |
-| BM-087 | Opening Aerial Cinematic | in_progress | 075 | Aerial view clearly reads Red Square/Kremlin at load. |
-| BM-088 | Landing and Bicycle Transition | in_progress | 087 | Transition ends in valid bike pose with no camera jump. |
-| BM-089 | Minimalist User Interface | in_progress | 075 | Clean usable UI with no sign-up or installation. |
+| BM-086 | Mobile GPU Optimization | done | 075, 076 | Mobile preset lowers DPR/shadow/vegetation. |
+| BM-087 | Opening Aerial Cinematic | done | 075 | Aerial view clearly reads Red Square/Kremlin at load. |
+| BM-088 | Landing and Bicycle Transition | done | 087 | Transition ends in valid bike pose with no camera jump. |
+| BM-089 | Minimalist User Interface | done | 075 | Clean usable UI with no sign-up or installation. |
 | BM-090 | Moscow Ambient Audio | done | 089 | Audio starts only after gesture; mute works. |
 | BM-091 | Bicycle and Environmental Sound Effects | done | 089 | Sounds respond to speed; no assets required. |
 | BM-092 | Time of Day and Weather | done | 089 | Warm afternoon default; presets documented and switchable. |

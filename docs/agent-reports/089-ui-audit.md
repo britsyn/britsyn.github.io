@@ -1,104 +1,48 @@
-# 089 — Minimalist User Interface audit
+# 089 — Minimalist User Interface audit (final)
 
-**Status: PARTIAL — paused by lead mid-review. No source files were edited.**
+**Status: FINAL.** Rechecked against the served production build `index-B7Td6Qks.js` + `index-D6ZIhDrB.css` (confirmed in the HTTP response) at `http://127.0.0.1:4173/?quality=low`, 2026-12-22. No source edits by agent 089.
 
-Scope: `src/ui/ui.ts` (196 lines), `src/style.css` (192 lines), `src/ui/touch.ts` (127 lines),
-plus read-only checks of `index.html`, `src/main.ts`, `src/gameplay/input.ts`, `src/ui/minimap.ts`
-for line references and integration context. Screenshots: `research/qa/089/`.
+Read: `src/ui/ui.ts` (256 lines), `src/style.css` (205), `src/ui/touch.ts` (130), plus read-only context in `index.html`, `src/main.ts`, `src/ui/minimap.ts`.
 
-## Evidence actually run
+## Final verification summary
 
-- `node research/qa/089/capture.mjs` (Playwright, Chrome headless SwiftShader, `http://127.0.0.1:4173/?quality=low`), exit 0; 17 PNG + `audit.json` in `research/qa/089/`.
-- Desktop context 1280x800 (no touch) and mobile context 390x844 (`isMobile`, `hasTouch`, DPR 1). `matchMedia('(pointer: coarse)')` = true on mobile and `.is-touch` was set (`audit.json`).
-- Console/page errors: `[]` on both.
-- Caveat: SwiftShader is ~1 fps; screenshots were taken with `animations:'disabled'` and timeouts up to 180 s. No performance claim.
-- Not done before the pause: contrast measurements, landscape, night-preset cover, real screen-reader (VoiceOver) pass, touch-drag pointer simulation.
+| Item (from paused report) | Final | Evidence |
+|---|---|---|
+| P1-1 modal focus moved / trapped / restored + inert | **FIXED** | places focus `INPUT#place-search`, `#ui-shell.inert=true`; 40 Tab presses → 0 escapes; Escape restores focus to `button.btn.ghost` «Выбрать место». Menu: active `.modal-close`, 30 Tabs → 0 escapes, Shift+Tab inside; Escape → opener `.icon-btn` «Меню — Esc», inert false. Map: same, Escape → «Карта — M». |
+| P1-2 Enter in search reloads app | **FIXED** | After 8 «Тверская» results, Enter → `navAfterEnter: 0`, `modal:null`, `phase:'ride'`, `place:'Тверская'` (first result chosen). New `onSubmit` at ui.ts:195-200. |
+| P1-3 mobile touch hint overlaps place chip | **FIXED** | 390x844: `.hud-place` ends y=91, `.touch-hint` is (57,98)-(333,112) → 7px gap. `final-m04-hud.png`. |
+| P1-4 touch has no recover control | **FIXED** | `.touch-recover` (292,584)-(374,626), ariaSnapshot has `button "Вернуться на свободное место": R · с места`; wired via touch.ts:115 → main.ts:175. |
+| P2-1 touch pad missing from a11y tree | **FIXED** | touch.ts:13 now `role="group" tabindex="0" aria-describedby="touch-hint" aria-label="Руль и газ"`; ariaSnapshot shows `group "Руль и газ"`. |
+| P2-2 viewport disables zoom | **FIXED** | meta now `width=device-width, initial-scale=1.0, viewport-fit=cover` (index.html:5); `user-scalable=no` gone. |
+| P2-3 big-map label collisions | **FIXED** | `minimap.ts:104-116` collision rects + priority order. Re-measured: `Москва-Сити` and `Останкинская башня` are now skipped; visible desktop labels are separated (smallest gap ~1.1px between rect boxes; glyph boxes ~6.3px apart). Mobile shows 3 clean labels. `final-d06-map*.png`, `final-m06-map*.png`. |
+| P2-4 search announcements + mobile dialog focus | **FIXED** | ui.ts:154 `#place-results aria-live="polite" aria-atomic="true"`; on mobile opening places focuses `.modal-close`; Escape returns to «Выбрать место». |
+| P2-5 #view tab stop with outline:none | **FIXED** | index.html:12 `tabindex="-1"`; first Tab now lands on `button.btn.primary` «Начать на Красной площади». |
 
-## Prioritized defects
+Re-run: `node research/qa/089/capture-final.mjs` → exit 0; 12 final screenshots; `audit-final.json`; console/page errors `[]` in both contexts. `node research/qa/089/label-check.mjs` → exit 0 (collision rect audit).
 
-### P1-1 — Modal focus is not moved, trapped, or restored; focus stays on the HUD button behind the dialog
+## Fixed details (line references after the fixes)
 
-- Reproduced: after opening the menu, `document.activeElement` = `BUTTON.icon-btn | Меню — Esc` (the background button); 6 Tab presses then moved focus to `BODY` (`audit.json` → `menuActiveAfterOpen`, `menuTabEscapesAfter: 6`). The places dialog also escapes after 9 tabs (`modalTabEscapesAfter: 9`).
-- On mobile the untouched background button is visibly highlighted as a blue square at top-right while a dialog is open: [m06-menu.png](../../research/qa/089/m06-menu.png), [m07-map.png](../../research/qa/089/m07-map.png).
-- After Escape, focus is `BODY`, not the opener (`afterMenuEscape.active: "BODY."`). `closeModal()` (ui.ts:143) clears the DOM without restoring focus. `openMenu`/`openMap` (ui.ts:128-141) never move focus; `openPlaces` (ui.ts:125) only focuses the search field on desktop and explicitly skips it on touch. There is no Tab trap and `#ui-shell` is never `inert`, so background controls remain in the tab order behind `aria-modal="true"`.
-- Refs: ui.ts:52-58 (only Escape is handled), 119-143, style.css:98-100. Patch: in the constructor keydown listener add a Tab cycle over focusable descendants of `this.modalRoot`; on open store `this.opener = document.activeElement as HTMLElement`, set `this.shell.inert = true`, focus the dialog's first control (for menu/map focus `.modal-close`); on `closeModal()` set `this.shell.inert = false` and call `this.opener?.focus(); this.opener = null`.
+- Focus: `captureOpener` + `beginModal` ui.ts:65-75 (`shell.inert=true`, focus input on desktop places, else `.modal-close`); `closeModal` ui.ts:173-176 restores `lastFocus` and clears inert; Tab trap ui.ts:178-188; `onSubmit` ui.ts:195-200.
+- Touch: `touch.ts:13-16` adds role/describedby group and `.touch-recover` button; `main.ts:175` passes `onRecover`; CSS `.touch-hint{top:98px}` at style.css:168 (was 82), hover-overlap gone.
+- Map: `minimap.ts:104-116`; aria-live ui.ts:154; `#view` tabindex=-1 in index.html:12; viewport index.html:5.
+- Also fixed from P3: every place card now numbered 01.. (ui.ts:237; `final-d02-places.png`); HUD hint shortened to «R с места» (ui.ts:126).
 
-```ts
-// add to the existing window keydown listener (ui.ts:57)
-if (e.key === 'Tab' && this.modal) {
-  const f = [...this.modalRoot.querySelectorAll<HTMLElement>('button,[href],input,[tabindex]:not([tabindex="-1"])')];
-  if (f.length) { const i = f.indexOf(document.activeElement as HTMLElement);
-    if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
-    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
-}
-// open*: this.opener = document.activeElement as HTMLElement; this.shell.inert = true; after innerHTML: (this.modalRoot.querySelector('.modal-close') as HTMLElement)?.focus();
-// closeModal(): this.shell.inert = false; this.opener?.focus(); this.opener = null;
-```
+## Remaining (still open, low priority)
 
-### P1-2 — Pressing Enter in the place search reloads the whole app (form has no submit handler)
+1. **Touch target sizes still small** — mobile `.icon-btn` 36x36 (style.css:186), `.modal-close` 38x38 (style.css:105), `.quick-place` min-height 34 (style.css:185, 37 at :47), `.touch-recover` min-height 42 (style.css:166). Below the 44 pt guideline; WCAG 2.5.8 24px still passes. Enlarging icon buttons needs `.hud-place{top:42px}` adjustment (style.css:186).
+2. **Places dialog still scrolls without a cue** — 13 `START_PLACES` cards exist; at 1280x800 the final screenshot shows only 01–09 before the fold (`final-d02-places.png`), at 390x844 the modal is 768px high with `scrollHeight≈1930` (paused audit). `.modal-head` (close button/search) scrolls out of view; consider `position:sticky` head / `dvh` height (`91vh` at style.css:179).
+3. **Copy: weatherLine is still hard-coded** — `ui.ts:30` always «ЛЕТО · 17:30 · +24°», so `?time=night` can show a 17:30 summer pill. Derive from the time preset or hide at night.
+4. **Copy: touch still says «Нажмите R»** — `main.ts:236` stuck toast is not touch-aware even though a touch recover button exists; change to «Меню → Вернуться на свободное место» or name the button. HUD/menu recover wording also differs («R с места» vs «вернуться на свободное место»).
+5. Not re-measured in this final pass: contrast, landscape, real screen-reader speech; new route-planner flows (`open-route`, route-chip) were not exercised by this audit.
 
-- `ui.ts:122` renders `<form class="searchbox" data-search-form role="search">` with an `<kbd>Enter</kbd>` hint, but the constructor binds only click/input/keydown (ui.ts:55-57); there is no `submit` listener anywhere, and `[data-search-form]` is never read.
-- Reproduced: after typing «Тверская», Enter produced a full boot loader («Москва загружается»): [d06-after-enter-no-reload.png](/Users/artembritsyn/Downloads/bike_msc/research/qa/089/d06-after-enter-no-reload.png). `audit.json` `enterReload:false` only because the 4 s `waitForNavigation` timed out before the slow reload finished; the screenshot taken afterwards is the loader, so the query/dialog state is lost.
-- Patch (ui.ts constructor): `this.root.addEventListener('submit', (e) => { e.preventDefault(); const first = this.modalRoot.querySelector<HTMLElement>('.result-row'); if (first) first.click(); });` — or drop the Enter `<kbd>` hint.
+## Correction to the paused report
 
-### P1-3 — 390x844: touch hint overlaps the place-name chip
-
-- Measured boxes: `.hud-place` (125,57)-(265,91); `.touch-hint` (98,82)-(293,110) → a 140x9 px overlap. Visible in [m05-hud.png](../../research/qa/089/m05-hud.png): "Веди пальцем — руль и газ · свайп по городу — осмотр" is drawn across «Красная площадь».
-- Refs: style.css:166 `.touch-hint{top:82px}`; style.css:173 `.hud-place{top:44px}` inside `.hud-top{top:15px}` → 57px; mobile `.hud-place` is at style.css:183.
-- Patch: inside `@media (max-width:560px)` add `.touch-hint { top: 100px; }` (hud-place bottom is 91) — or move the hint below the chip/`.hud-top` flow. Verify at 390x844 afterwards.
-
-### P1-4 — Touch users cannot recover: the only trigger is the R key, and the toast says «нажмите R»
-
-- `src/main.ts:212` shows `Застряли? Нажмите R — вернуться на свободное место` unconditionally; touch UI has only pad + brake (`touch.ts:10-16`) and the menu has no recover action (ui.ts:132 buttons: continue / choose place / share / time). `ui` already handles `data-action="recover"` at ui.ts:161, but `main.ts:93` returns early when `ui.isModalOpen()` is true, so a menu item needs the modal closed first.
-- Patch: add `<button class="btn line" data-action="recover">Вернуться на свободное место</button>` to the menu-actions in ui.ts:132; in onClick change the recover branch to `{ this.closeModal(); this.handlers.onRecover(); return; }`. In main.ts:212 use `ui.isTouch() ? 'Застряли? Меню → «Вернуться на свободное место»' : 'Застряли? Нажмите R — вернуться на свободное место'`.
-
-### P2-1 — Touch pad is absent from the accessibility tree (label on a plain div, no role, not focusable)
-
-- `touch.ts:13`: `<div class="touch-pad" aria-label="Руль и газ">`. The `.hud` ariaSnapshot (audit.json → `mobile.aria`) contains the sound/view/map/menu buttons, the brake button and the hint text, but no «Руль и газ» entry: generic divs are not exposed with a name. It cannot be focused or operated by keyboard / switch control.
-- Patch: give it `role="group" tabindex="0"` (name is then exposed) and arrow-key handlers mirroring `setPad`, or replace with two accessible controls; connect the hint via `aria-describedby` (and give `.touch-hint` an id).
-
-### P2-2 — Viewport meta disables zoom
-
-- `index.html:5` has `user-scalable=no` (also no maximum-scale allowance). This is a WCAG 1.4.4 failure, aggravated by 9–10px labels (style.css:88, 94, 144, 166).
-- Patch: `<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />` (drop `user-scalable=no`).
-
-### P2-3 — Big-map labels collide (desktop and mobile)
-
-- [d10-map.png](../../research/qa/089/d10-map.png) and [m07-map.png](../../research/qa/089/m07-map.png): «ВДНХ · главный вход» / «Останкинская башня» overlap, and the central cluster (Кремль / Москва-Сити / Большой театр / МГУ) is unreadable at 390 px. `src/ui/minimap.ts:84-90` draws every `big` landmark label with no collision test or width breakpoint (on mobile the canvas is 328x422).
-- Patch sketch in `drawBig`: keep a `placed: number[][]` rect array; compute `const tw = ctx.measureText(label).width` and skip the label if its `[px+7, py-15, px+7+tw, py+5]` box intersects one already placed (then draw the dot only). Optionally skip labels when `w < 480`.
-
-### P2-4 — Search result changes are never announced; mobile dialog focus remains on a background button
-
-- `ui.ts:173-174` rewrites `#place-results` (counts, «Ничего не нашлось») with no live region; `#place-results` has no `aria-live`/`role=status`. The only live region is `#ui-toasts` (ui.ts:52).
-- On mobile `openPlaces` deliberately skips the focus call (ui.ts:125 `if (!this.touchMode)`), so `document.activeElement` is still the tapped cover button (`mobile.placesActive = 'BUTTON#'`).
-- Patch: `<div id="place-results" class="place-results" aria-live="polite" aria-atomic="true">` for the empty/summary state (or a visually-hidden `role=status` node set to `Найдено: N`); focus the dialog container (`tabindex="-1"` on `.modal`) on touch instead of the input so the mobile keyboard does not pop.
-
-### P2-5 — `#view` is a tab stop with its focus outline removed
-
-- index.html:12 `tabindex="0"` on the canvas plus style.css:7 `#view { outline: none }`. `coverTabOrder[0]` = CANVAS#view with `outline: none` → first Tab press lands on an invisible focus target. Keyboard shortcuts are window-level (`input.ts`), so the canvas does not need to be tabbable.
-- Patch: set `tabindex="-1"` on `#view`, or add `#view:focus-visible { outline: 2px solid var(--gold); outline-offset: -4px; }`.
-
-### P3 — Touch target sizing and modal reachability (390x844)
-
-- 36x36 icon buttons on mobile (style.css:183), 38x38 `.modal-close` (style.css:105), quick-place 34px min-height (style.css:182, also 37px at style.css:47), menu actions 45px: below the 44 pt guideline. Enlarging `.icon-btn` to 44 px needs `.hud-place` moved from top:42px to ~48px.
-- The places dialog is 768 px tall with `scrollHeight 1930` at 390x844 (audit.json): the heading, close button and search field scroll away. Patch: make `.modal-head` `position: sticky; top: 0; background: #f3eedf; z-index: 1` (with padding), or use a `dvh`-based max-height; `91vh` includes mobile browser chrome.
-
-### P3 — Copy / consistency
-
-- Recover wording is inconsistent: HUD hint «R на дорогу» (ui.ts:99), menu «R вернуться на свободное место» (ui.ts:133), toast «вернуться на свободное место» (main.ts:212). Use one phrase; «на дорогу» promises more than recover() does.
-- `ui.ts:178` sets `place-card-index` to «01» only for red-square; every other card has an empty 12px index row (visible in [d03-places.png](../../research/qa/089/d03-places.png)). Number all cards or drop the element.
-- `weatherLine()` is hard-coded «ЛЕТО · 17:30 · +24°» (ui.ts:28) and ignores `?time=night` (atmosphere applies before `showCover`, main.ts:276-284), so the cover claims 17:30 in a night scene. Derive the pill from the chosen preset or hide it for night.
-- At 1280x800 the places dialog shows only 3 of 4 card rows and needs scrolling (clientHeight 704, scrollHeight 1081) with no scroll cue; the footer is below the fold.
-
-## Passed / no defect found
-
-- No horizontal page scroll or clipping at 1280x800 or 390x844 (`docScroll` equals viewport).
-- Icon buttons have aria-labels + titles; audio toggle has `aria-pressed`; dialogs have `role=dialog`, `aria-modal`, `aria-label`; Escape closes all three dialogs; `aria-live` toasts exist.
-- Buttons get a visible Chrome default focus ring (`outline: auto 1px rgb(0,95,204)`, `coverTabOrder`), contrast of body text on cream is fine by inspection; `prefers-reduced-motion` rule exists (style.css:192).
-- Search: 8 results for «Тверская», empty state copy is correct; mobile search results list and empty state render without clipping (d04, d05, m03, m04).
+- The blue square at top-right in mobile screenshots is **not** evidence of focus staying on the background button: after the fix `document.activeElement` is `.modal-close`, yet the square still appears in `animations:'disabled'` screenshots. Treat it as a frozen Chrome tap highlight from the tap that opened the dialog, not a focus leak.
+- The paused `enterReload:false` field was a 4 s `waitForNavigation` timeout, not evidence that Enter did nothing; the old screenshot showed the boot loader. The final run measures `navAfterEnter: 0` with the fixed submit path.
 
 ## Files
 
-- `research/qa/089/capture.mjs` — reproducible capture script
-- `research/qa/089/audit.json` — measurements / tab order / aria snapshot
-- `research/qa/089/d01..d10-*.png` (10 desktop), `m01..m07-*.png` (7 mobile)
+- `research/qa/089/capture-final.mjs`, `audit-final.json` — final measurements (tab order, focus, aria, boxes).
+- `research/qa/089/final-d01..d06-*.png` (1280x800), `final-m01..m06-*.png` (390x844), plus `final-d06-map-crop*.png`, `final-m06-map-crop.png`.
+- `research/qa/089/label-check.mjs` — map-label collision measurement.
+- Paused-state evidence retained: `capture.mjs`, `audit.json`, `d01..d10-*.png`, `m01..m07-*.png`.

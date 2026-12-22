@@ -1,25 +1,33 @@
-# 087 — Opening Aerial Cinematic — PARTIAL (paused by lead)
+# 087 — Opening Aerial Cinematic — Final review (build B7Td6Qks)
 
-**Status:** STOPPED on lead instruction (user pause). No source edits made. 1440×900 screenshot capture did not complete — see Blocker.
+**Verdict: PASS** for the cover (no source edits). Final 1440×900 `?quality=low` capture on GPU: city is visible, framing is central Moscow (Kremlin + St Basil + Red Square + GUM), and the city stays loaded through the sampled orbit. Minor suggestions only.
 
-## What was done before the pause
-- Read `docs/AGENT_BRIEF.md`, `src/gameplay/flyover.ts` (23 lines), cover wiring in `src/main.ts` (lines 54–55, 193–196, 263–288), `src/world/streaming.ts`, `src/config.ts`.
-- Passed analytic camera/landmark projection: imported the real `latLonToWorld`, `TerrainSampler` and `terrain.json` under tsx and projected the named landmarks through the CoverFlyover camera at t=0,5,15,30,60,120 s.
-- Note: `src/ui/cover.ts` named in the assignment does not exist; cover UI lives in `src/ui/ui.ts` + `src/style.css`, 3D orbit only in `src/gameplay/flyover.ts`.
+## Final evidence (build B7Td6Qks, 1440×900, `?quality=low`)
 
-## Blocker — screenshot not captured
-Playwright run at **1440×900**, `http://127.0.0.1:4173/?quality=low`, SwiftShader flags: `.cover` appeared and `window.__bikeMoscow.ready` resolved, but the first `page.screenshot()` timed out at 30 s (after 'fonts loaded'). The run aborted; `docs/agent-reports/087-shots/` exists but is EMPTY (no PNG, no run.json). So the required 1440×900 cover capture and the first-frame load-timing numbers were NOT obtained. Retry suggestion after resume: CDP `Page.captureScreenshot` or `animations: 'disabled'` / longer screenshot timeout, possibly two rAF waits are expensive at 1440×900 in SwiftShader.
-Reference only (not mine, 1024×640, prior): `research/cover-low3.png` shows the cover has visible Kremlin walls, St Basil domes at centre and GUM/Red Square at right under the title overlay.
+![BIKE MOSCOW cover, 1440×900, quality=low, build B7Td6Qks](087-shots/087-cover-1440x900.png)
 
-## Source review (static)
-- Centre: lat 55.75215, lon 37.6210 → world (231.52, 405.86), tile `0_0`, terrain height 150.25 m. Camera at t=0 sits ~(403, 779) at y≈395, looking bearing ≈338° (NNW-ish) toward centre+(8, 26, −24).
-- `cover` phase calls `flyover.update(animDt, camera, terrain)` every frame; `animDt = min(2, rawDt)` (main.ts:192–194). `world.updateFocus(center)` every 500 ms (main.ts:196). LOW_QUALITY sets viewRadius=1 → only a 3×3 tile ring is requested; STREAM_KEEP_RADIUS=3 (config.ts).
-- `init()` awaits `world.ensureLoadedAround(center,1)` BEFORE `ui.showCover()` (main.ts:272, 284), so cover is only shown after the core 3×3 is hydrated — source supports "not blank at cover". Actual ms-to-first-frame was not measured.
-- Orbit: angle = 1.14 + sin(0.025t)·0.16 + 0.004t; radius 410 ± 46; height 245 ± 18; fov 49; lookAt fixed offset. Angular speed 0.23–0.46°/s — very slow drift. Elapsed is never reset and keeps growing while cover phase lasts (fine for one visit).
-- Tile coverage vs camera: orbit keeps the camera within ~456 m of centre, inside the loaded 3×3 (x −1024..2048, z −1024..2048). But the 49° fov, 245 m height and 27° downward pitch put the top screen edge only ~2.5° below horizon (~5.6 km look distance), while all-loaded geometry ends ~1.5 km away — likely hazy/empty far band to verify in the screenshot (3×3 was enough for the 1024×640 sample at left).
-- Streamed tiles only requested within viewRadius (updateFocus loops ±1); keep-ring only prunes. No request pattern changes during orbit because centre is fixed → count should stay at 9 loaded tiles for quality=low. Confirm live on resume via getStats().loaded.
+- **Screenshot:** `docs/agent-reports/087-shots/087-cover-1440x900.png` — 6 s after `.cover` appeared. Also `087-shots/087-cover-orbit-50s.png` (same run, after 50 s of orbit) and raw numbers in `087-shots/run.json`.
+- **GPU:** headless Chrome via playwright-core, **no SwiftShader flags** (`headless: true, args: ['--no-sandbox']`); renderer `ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)`, canvas 1440×900, DPR 1.
+- **Timing:** `goto` start → `.cover` visible **2218 ms**; `__bikeMoscow.ready` at ~2223 ms; screenshot at performance.now 9308 ms (≈7.1 s after cover), screenshot call 673 ms with a 120 s timeout (no retry).
+- **Load at cover:** 9 tile requests → 9 HTTP 200, loaded 9 / pending 0 / queued 0, buildings 4219, trees 1270, loaded triangles 369197, landmarks 7 (sample taken right after `ready`, before first rAF; calls 0 at that instant).
+- **After 6 s of orbit:** phase `cover`, `.cover` visible, h1 `Город под колёсами.`; fps 57, rendererCalls 170, rendererTriangles 694061, pixelRatio 1, cars 42, pedestrians 120. **0 console errors, 0 warnings, 0 page errors, 0 failed requests.**
+- **Not blank (PIL):** 1440×900 RGB, 80,073 unique colours; grayscale mean 87.3, stddev 43.9; a 660×200 lower-right city crop (no HUD text) has mean 98.6, sd 34.5.
+- **Orbit stability (separate 50 s sample, same GPU setup):** at perf 13.4 / 29.3 / 46.6 / 64.2 s: loaded **9** each time, pending 0, queued 0, buildings **4219**, landmarks **7**, fps 60. rendererCalls 171→178→188→190 and rendererTriangles 695,893→777,487→837,393→839,586 rose as the camera turned (frustum culling), not from reloading.
+- **Motion (PIL diff of those 4 frames):** sha256 changed every sample; 15 s pixel diffs mean-abs 12.2–13.1 / ~31% of pixels changed >12/255; t5→t50 mean-abs 16.25 / 39.4%. The orbit visibly moves and the orbit-50 s screenshot still shows Kremlin wall, Spasskaya, St Basil, Red Square and GUM.
 
-## Analytic landmark projection (NDC x, y; in-frame if both in [−1,1]; point 20 m above ground)
+## Composition (final screenshot, 1440×900)
+- **Spasskaya Tower** (clockface, red star) sits almost exactly centre (~x 770), with the red **Kremlin wall** running from upper-left through centre to bottom-centre.
+- **St Basil’s** multicoloured onion domes are clearly readable just right of centre (~x 995, y ~440–560), against the plaza — hero silhouette preserved.
+- **Red Square** is the open plaza between the wall and **GUM** (long blue-roof arcade, ~x 690–930 / y 250–390); both read cleanly. The very large dark-roof block on the right is the Gostiny Dvor side; adds context.
+- The serif headline **«Город под колёсами.»** ends at x≈750, about 15 px before Spasskaya, so it covers the west wall but not the tower or St Basil. Subtitle/CTA over the lower-left plaza. No overlap loss.
+- City fills the frame to the top; only ~55 px of sky. **No tile-edge void or haze band** is visible at 1440×900 — the earlier 3×3-coverage concern did not materialise. Left gradient is dark but acceptable.
+- Camera at t=0: centre world (231.52, 405.86) = 55.75215 N 37.6210 E (tile 0_0, terrain 150.25 m); radius 410, height 245, fov 49, **bearing 338°** from the SE looking NNW. This matches central Moscow.
+
+## Motion / orbit (CoverFlyover)
+- `angle = 1.14 + 0.16·sin(0.025t) + 0.004t` rad, `radius = 410 ± 46`, `height = 245 ± 18`, fov 49, fixed `lookAt(center+8, cy+26, center−24)` → 0.23–0.46°/s drift (~27° over 120 s).
+- `main.ts:216–220` uses `animDt = min(2, rawDt)` for `flyover.update`; `world.updateFocus(center)` every 500 ms; `main.ts:298–299` sets viewRadius 1 in low quality and awaits `ensureLoadedAround(center,1)` before `ui.showCover()` (lines ~310–311) — so cover is only shown with the 3×3 hydrated.
+- **Analytic projection** (points 20 m above ground; NDC in [−1,1] = in frame at 1440×900):
+
 | t (s) | angle° | radius | height | bearing° | Kremlin | St Basil | Red Square | GUM |
 |---|---|---|---|---|---|---|---|---|
 | 0 | 65.3 | 410 | 245 | 338 | −0.59, −0.04 | 0.37, −0.13 | 0.08, 0.23 | 0.23, 0.33 |
@@ -28,18 +36,24 @@ Reference only (not mine, 1024×640, prior): `research/cover-low3.png` shows the
 | 60 | 88.2 | 452 | 253 | 359 | −0.57, −0.19 | 0.32, −0.02 | −0.04, 0.21 | 0.04, 0.31 |
 | 120 | 94.1 | 376 | 231 | 5 | −0.68, −0.30 | 0.36, 0.01 | −0.08, 0.24 | −0.01, 0.37 |
 
-All named landmarks remain in frame through 120 s of orbit; Kremlin drops toward the lower-left and St Basil rises toward centre while GUM leaves the right edge after ~60 s. St Basil's margin at t=0 is thinnest vertically (y=−0.13 at 20 m; dome height helps) — acceptable, but lowering lookAt y (26) slightly or widening fov would add safety.
+All four stay in frame through 120 s: Kremlin drifts lower-left, St Basil rises toward centre, GUM leaves the right edge after ~60 s. St Basil’s vertical margin at t=0 is thinnest (y=−0.13 at 20 m, dome height helps) — acceptable, the dome was visible in the screenshot.
 
 ## Concrete improvements (proposed, NOT applied)
-1. Keep the framing but add ~4–6° more upward tilt (lookAt y 26 → ~34) or fov 49 → 51 so St Basil's silhouette does not hug the lower-centre edge at t=0 and throughout the drift.
-2. Reduce/limit the fixed `world.updateFocus` cadence during cover — centre is constant, so after the initial ensureLoadedAround the 500 ms call is redundant (minor CPU). More importantly, with viewRadius=1 the far top of the frame likely falls outside 3×3 coverage: request the next ring for the cover phase (viewRadius 2 in cover) OR cap the camera pitch / add horizon haze so the tile boundary never reads as void when the 1440×900 screenshot is taken.
-3. Motion is safe but very slow: 0.23–0.46°/s over 120 s only drifts ~27°. Optionally make the pan responsive to reduced-motion (`prefers-reduced-motion`) and pause `elapsed` when the document is hidden; right now a long backgrounded tab returns with a 2 s-clamped jump (main.ts:192) that is a visible teleport.
-4. `flyover.update` sets fov only when `|fov−49| > 0.01` (good); but there is no reset of the cover camera fov when landing begins — checked: beginAt sets its own fov 51 then RideCamera; fine.
+1. Slight safety margin for St Basil: raise lookAt y 26 → ~32–34 (or fov 49 → 51). Current framing is acceptable; this is optional and would give more clearance at t=0 and through the drift.
+2. The headline stops ~15 px from Spasskaya at 1440 — recheck other aspect ratios/mobile; cap the h1 width so a different type wrap cannot cross the tower (CSS is 089’s scope).
+3. Pause `elapsed` on `visibilitychange` (hidden) so a tab left open for minutes does not return with a `min(2, rawDt)`-limited jump; optionally honor `prefers-reduced-motion`.
+4. The 500 ms `world.updateFocus(center)` during cover is redundant after hydration (center fixed, viewRadius 1); harmless, could stop after first confirm.
+5. Do not raise camera height/pitch without re-testing: 3×3 tiles already reach the visible horizon at this framing (no void observed); a higher view would expose the tile edge.
+6. Consider a subtle vignette/haze band behind the right skyline? Not needed — background haze already reads well.
 
-## Evidence
-- `NPM_CONFIG_CACHE=$PWD/.npm-cache npx tsx /tmp/cover-proj.ts` → table above (ran successfully).
-- `node /tmp/087-capture.mjs` (1440×900, ?quality=low) → FAILED: `page.screenshot: Timeout 30000ms exceeded`, no PNG written.
-- Preview server curl: HTTP 200 (832 B index); dist build timestamp 15:06 newer than flyover source 14:51.
+## Historical note (superseded)
+An earlier SwiftShader 1440×900 attempt (15:07, prior build) failed at the first `page.screenshot` after 30 s (`Timeout 30000ms exceeded`) and produced no PNG. The GPU run above clears that blocker. The previously cited 1024×640 `research/cover-low3.png` is superseded by the final screenshot.
 
-## Remaining on resume
-- Retry the 1440×900 capture and store PNGs in `docs/agent-reports/087-shots/`; record time-to-cover, loaded tile count at 0/6/15/30/60 s, renderer calls/triangles, screenshot diff for motion, and verify far-band/tile-edge visibility and that loaded stays 9.
+## Commands run (evidence)
+- `node /tmp/087-capture-final.mjs` → exit 0: final 1440×900 screenshot + `run.json` (build B7Td6Qks).
+- `node /tmp/087-orbit-sample.mjs` → exit 0: 4 orbit samples over 50 s (loaded 9 constant, 0 errors).
+- `NPM_CONFIG_CACHE=$PWD/.npm-cache npx tsx /tmp/cover-proj.ts` → landmark projection table above.
+- Python 3 + Pillow: screenshot dimensions, luminance stats, pixel-diff motion (above).
+- Preview `http://127.0.0.1:4173/` HTTP 200; `dist/assets/index-B7Td6Qks.js` (16:11), i.e. the tested build.
+
+No source files were edited. Files written: this report, `087-shots/087-cover-1440x900.png`, `087-shots/087-cover-orbit-50s.png`, `087-shots/run.json`.

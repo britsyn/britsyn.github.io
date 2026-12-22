@@ -1,0 +1,3670 @@
+{
+ "when": "2026-12-22T13:17:06.734Z",
+ "results": {
+  "low": {
+   "base": {
+    "calls": 181,
+    "triangles": 796019
+   },
+   "leavesVisible": 434,
+   "fam": {
+    "ground": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 6,
+     "triangles": 3072
+    },
+    "green": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 6,
+     "triangles": 25688
+    },
+    "water": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 6,
+     "triangles": 1303
+    },
+    "roads": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 6,
+     "triangles": 63692
+    },
+    "markings": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 5,
+     "triangles": 8568
+    },
+    "walls_0": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 6,
+     "triangles": 31614
+    },
+    "walls_1": {
+     "objects": 6,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 3,
+     "triangles": 342
+    },
+    "walls_2": {
+     "objects": 8,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 4,
+     "triangles": 780
+    },
+    "walls_3": {
+     "objects": 8,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 5,
+     "triangles": 824
+    },
+    "walls_4": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 5,
+     "triangles": 2098
+    },
+    "walls_5": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 4,
+     "triangles": 1978
+    },
+    "walls_6": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 5,
+     "triangles": 1702
+    },
+    "roofs": {
+     "objects": 9,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 6,
+     "triangles": 17405
+    },
+    "trees:trees_linden": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 639,
+     "calls": 5,
+     "triangles": 33200
+    },
+    "trees:trees_birch": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 631,
+     "calls": 5,
+     "triangles": 25920
+    },
+    "furniture:lamps": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 1080,
+     "calls": 5,
+     "triangles": 314400
+    },
+    "furniture:benches": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 427,
+     "calls": 7,
+     "triangles": 59580
+    },
+    "furniture:bins": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 259,
+     "calls": 6,
+     "triangles": 29568
+    },
+    "furniture:railings": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 1441,
+     "calls": 4,
+     "triangles": 75520
+    },
+    "furniture:bollards": {
+     "objects": 9,
+     "instancedMeshes": 9,
+     "instances": 139,
+     "calls": 4,
+     "triangles": 6588
+    },
+    "labels": {
+     "objects": 72,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 28,
+     "triangles": 56
+    },
+    "landmarks": {
+     "objects": 82,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 45,
+     "triangles": 53913
+    },
+    "sky": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 2208
+    },
+    "other:seat-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:top-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:down-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:head-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:bottom-bracket:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:(unnamed):Mesh": {
+     "objects": 84,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:seat-post:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:saddle-rear:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:saddle-nose:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:rear-fender:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:rear-light:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:fork-crown:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:front-fender:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:handlebar:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:bell:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:crank-arm-right:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "other:crank-arm-left:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 0,
+     "triangles": 0
+    },
+    "traffic_cars": {
+     "objects": 1,
+     "instancedMeshes": 1,
+     "instances": 42,
+     "calls": 1,
+     "triangles": 10920
+    },
+    "pedestrians": {
+     "objects": 3,
+     "instancedMeshes": 3,
+     "instances": 600,
+     "calls": 3,
+     "triangles": 25080
+    }
+   },
+   "tileInfo": [
+    {
+     "key": "0_-1",
+     "tx": 0,
+     "tz": -1,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_-1": 1,
+      "street_labels_0_-1": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 37,
+     "calls": 3,
+     "triangles": 29080,
+     "stats": {
+      "buildingsDrawn": 472,
+      "buildingsReplaced": 6,
+      "roads": 1704,
+      "trees": 227,
+      "triangles": 46872
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 160,
+      "bollards": 15,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Мясницкая улица",
+      "Лубянская площадь",
+      "Театральный проезд",
+      "Новая площадь",
+      "улица Большая Лубянка",
+      "Лубянский проезд",
+      "Старая площадь",
+      "Никольская улица"
+     ],
+     "landmarkChildren": [
+      "bolshoi"
+     ]
+    },
+    {
+     "key": "-1_-1",
+     "tx": -1,
+     "tz": -1,
+     "children": 16,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_-1": 1,
+      "street_labels_-1_-1": 1
+     },
+     "leavesInTile": 27,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 560,
+      "buildingsReplaced": 0,
+      "roads": 1744,
+      "trees": 206,
+      "triangles": 49001
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 160,
+      "bollards": 11,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Тверская улица",
+      "Большая Никитская улица",
+      "Тверской бульвар",
+      "Моховая улица",
+      "улица Охотный Ряд",
+      "Пушкинская площадь",
+      "Вознесенский переулок",
+      "Леонтьевский переулок"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-1_0",
+     "tx": -1,
+     "tz": 0,
+     "children": 14,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_0": 1,
+      "street_labels_-1_0": 1
+     },
+     "leavesInTile": 25,
+     "calls": 8,
+     "triangles": 38434,
+     "stats": {
+      "buildingsDrawn": 374,
+      "buildingsReplaced": 39,
+      "roads": 1459,
+      "trees": 146,
+      "triangles": 41102
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 161,
+      "bollards": 12,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Моховая улица",
+      "улица Знаменка",
+      "Боровицкая площадь",
+      "Манежная улица",
+      "улица Воздвиженка",
+      "Кремлёвская набережная",
+      "Арбатская площадь",
+      "Большая Никитская улица"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "1_-1",
+     "tx": 1,
+     "tz": -1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_-1": 1,
+      "street_labels_1_-1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 730,
+      "buildingsReplaced": 0,
+      "roads": 1645,
+      "trees": 181,
+      "triangles": 51600
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 22,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Покровка",
+      "Чистопрудный бульвар",
+      "Покровский бульвар",
+      "Мясницкая улица",
+      "улица Маросейка",
+      "Архангельский переулок",
+      "улица Чаплыгина",
+      "Потаповский переулок"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "0_0",
+     "tx": 0,
+     "tz": 0,
+     "children": 20,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_0": 1,
+      "street_labels_0_0": 1,
+      "landmark": 4
+     },
+     "leavesInTile": 88,
+     "calls": 63,
+     "triangles": 199515,
+     "stats": {
+      "buildingsDrawn": 193,
+      "buildingsReplaced": 54,
+      "roads": 1640,
+      "trees": 210,
+      "triangles": 54590
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 160,
+      "bollards": 9,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Москворецкая набережная",
+      "Китайгородский проезд",
+      "Кремлёвская набережная",
+      "Старая площадь",
+      "Раушская набережная",
+      "Москворецкая улица",
+      "Софийская набережная",
+      "улица Варварка"
+     ],
+     "landmarkChildren": [
+      "st-basil",
+      "kremlin",
+      "gum",
+      "history-museum"
+     ]
+    },
+    {
+     "key": "1_0",
+     "tx": 1,
+     "tz": 0,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_0": 1,
+      "street_labels_1_0": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 35,
+     "calls": 34,
+     "triangles": 141677,
+     "stats": {
+      "buildingsDrawn": 508,
+      "buildingsReplaced": 3,
+      "roads": 1437,
+      "trees": 137,
+      "triangles": 37631
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 25,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Покровский бульвар",
+      "Яузский бульвар",
+      "Москворецкая набережная",
+      "Яузская улица",
+      "улица Солянка",
+      "Устьинский проезд",
+      "Раушская набережная",
+      "Николоямская улица"
+     ],
+     "landmarkChildren": [
+      "seven-kotelnicheskaya"
+     ]
+    },
+    {
+     "key": "0_1",
+     "tx": 0,
+     "tz": 1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_1": 1,
+      "street_labels_0_1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 27,
+     "triangles": 132629,
+     "stats": {
+      "buildingsDrawn": 656,
+      "buildingsReplaced": 0,
+      "roads": 1443,
+      "trees": 76,
+      "triangles": 36207
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 28,
+      "railingPosts": 160,
+      "bollards": 10,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Пятницкая улица",
+      "улица Большая Ордынка",
+      "Кадашёвская набережная",
+      "улица Большая Полянка",
+      "Овчинниковская набережная",
+      "Садовническая набережная",
+      "Болотная улица",
+      "Болотная площадь"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-1_1",
+     "tx": -1,
+     "tz": 1,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_1": 1,
+      "street_labels_-1_1": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 33,
+     "calls": 13,
+     "triangles": 102416,
+     "stats": {
+      "buildingsDrawn": 335,
+      "buildingsReplaced": 6,
+      "roads": 1546,
+      "trees": 81,
+      "triangles": 33358
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 18,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Серафимовича",
+      "улица Большая Якиманка",
+      "улица Большая Полянка",
+      "улица Остоженка",
+      "Якиманский проезд",
+      "улица Волхонка",
+      "Пречистенская набережная",
+      "Соймоновский проезд"
+     ],
+     "landmarkChildren": [
+      "christ-saviour"
+     ]
+    },
+    {
+     "key": "1_1",
+     "tx": 1,
+     "tz": 1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_1": 1,
+      "street_labels_1_1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 28,
+     "triangles": 114060,
+     "stats": {
+      "buildingsDrawn": 391,
+      "buildingsReplaced": 1,
+      "roads": 1030,
+      "trees": 6,
+      "triangles": 18836
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 43,
+      "bins": 22,
+      "railingPosts": 160,
+      "bollards": 17,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Котельническая набережная",
+      "Гончарная набережная",
+      "Садовническая улица",
+      "Космодамианская набережная",
+      "Озерковская набережная",
+      "Садовническая набережная",
+      "Верхняя Радищевская улица",
+      "Гончарный проезд"
+     ],
+     "landmarkChildren": []
+    }
+   ],
+   "instanced": [
+    {
+     "name": "trees_linden",
+     "count": 114,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 113,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 15,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 102,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 104,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 11,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 72,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 74,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 161,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 12,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 92,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 89,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 22,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 105,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 105,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 9,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 69,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 68,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 25,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 40,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 36,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 28,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 10,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 41,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 40,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 18,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 4,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 2,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 43,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 22,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 17,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "traffic_cars",
+     "count": 42,
+     "family": "traffic_cars"
+    },
+    {
+     "name": "pedestrians_body",
+     "count": 120,
+     "family": "pedestrians"
+    },
+    {
+     "name": "pedestrians_arms",
+     "count": 240,
+     "family": "pedestrians"
+    },
+    {
+     "name": "pedestrians_legs",
+     "count": 240,
+     "family": "pedestrians"
+    }
+   ],
+   "tileCount": 9,
+   "statsBefore": {
+    "loaded": 9,
+    "pending": 0,
+    "queued": 0,
+    "buildings": 4219,
+    "trees": 1270,
+    "triangles": 369197,
+    "landmarks": 7,
+    "fps": 1.9047619047619047,
+    "rendererCalls": 181,
+    "rendererTriangles": 796019,
+    "pixelRatio": 1,
+    "phase": "ride",
+    "view": "first",
+    "modal": null,
+    "cars": 42,
+    "pedestrians": 120
+   },
+   "logs": []
+  },
+  "default": {
+   "base": {
+    "calls": 484,
+    "triangles": 1694262
+   },
+   "leavesVisible": 874,
+   "fam": {
+    "ground": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 12,
+     "triangles": 6144
+    },
+    "green": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 12,
+     "triangles": 32841
+    },
+    "roads": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 12,
+     "triangles": 120720
+    },
+    "markings": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 11,
+     "triangles": 20938
+    },
+    "walls_0": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 15,
+     "triangles": 66680
+    },
+    "walls_1": {
+     "objects": 20,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 9,
+     "triangles": 1152
+    },
+    "walls_2": {
+     "objects": 24,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 10,
+     "triangles": 8184
+    },
+    "walls_4": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 14,
+     "triangles": 5712
+    },
+    "walls_5": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 13,
+     "triangles": 7166
+    },
+    "walls_6": {
+     "objects": 24,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 14,
+     "triangles": 3642
+    },
+    "walls_7": {
+     "objects": 5,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 110
+    },
+    "roofs": {
+     "objects": 25,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 15,
+     "triangles": 42763
+    },
+    "trees:trees_linden": {
+     "objects": 25,
+     "instancedMeshes": 25,
+     "instances": 2028,
+     "calls": 12,
+     "triangles": 88200
+    },
+    "trees:trees_birch": {
+     "objects": 25,
+     "instancedMeshes": 25,
+     "instances": 2028,
+     "calls": 11,
+     "triangles": 66640
+    },
+    "furniture:lamps": {
+     "objects": 25,
+     "instancedMeshes": 25,
+     "instances": 3000,
+     "calls": 12,
+     "triangles": 754560
+    },
+    "furniture:benches": {
+     "objects": 25,
+     "instancedMeshes": 25,
+     "instances": 1182,
+     "calls": 13,
+     "triangles": 109080
+    },
+    "furniture:bins": {
+     "objects": 25,
+     "instancedMeshes": 25,
+     "instances": 733,
+     "calls": 12,
+     "triangles": 59664
+    },
+    "labels": {
+     "objects": 200,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 67,
+     "triangles": 134
+    },
+    "landmarks": {
+     "objects": 98,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 80,
+     "triangles": 95246
+    },
+    "walls_3": {
+     "objects": 22,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 11,
+     "triangles": 4560
+    },
+    "water": {
+     "objects": 17,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 9,
+     "triangles": 1550
+    },
+    "furniture:railings": {
+     "objects": 17,
+     "instancedMeshes": 17,
+     "instances": 2616,
+     "calls": 7,
+     "triangles": 132160
+    },
+    "furniture:bollards": {
+     "objects": 17,
+     "instancedMeshes": 17,
+     "instances": 235,
+     "calls": 7,
+     "triangles": 10800
+    },
+    "sky": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 2208
+    },
+    "other:seat-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:top-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:down-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:head-tube:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:bottom-bracket:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:(unnamed):Mesh": {
+     "objects": 84,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 84,
+     "triangles": 3748
+    },
+    "other:seat-post:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:saddle-rear:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 80
+    },
+    "other:saddle-nose:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 80
+    },
+    "other:rear-fender:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 176
+    },
+    "other:rear-light:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 12
+    },
+    "other:fork-crown:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:front-fender:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 176
+    },
+    "other:handlebar:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 360
+    },
+    "other:bell:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 80
+    },
+    "other:crank-arm-right:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "other:crank-arm-left:Mesh": {
+     "objects": 1,
+     "instancedMeshes": 0,
+     "instances": 0,
+     "calls": 1,
+     "triangles": 24
+    },
+    "traffic_cars": {
+     "objects": 1,
+     "instancedMeshes": 1,
+     "instances": 90,
+     "calls": 1,
+     "triangles": 23400
+    },
+    "pedestrians": {
+     "objects": 3,
+     "instancedMeshes": 3,
+     "instances": 600,
+     "calls": 3,
+     "triangles": 25080
+    }
+   },
+   "tileInfo": [
+    {
+     "key": "1_-2",
+     "tx": 1,
+     "tz": -2,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "walls_7": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_-2": 1,
+      "street_labels_1_-2": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 33,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 471,
+      "buildingsReplaced": 2,
+      "roads": 1693,
+      "trees": 201,
+      "triangles": 45648
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 25,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Садовая-Спасская улица",
+      "Мясницкая улица",
+      "проспект Академика Сахарова",
+      "Садовая-Черногрязская улица",
+      "улица Маши Порываевой",
+      "Большая Сухаревская площадь",
+      "Орликов переулок",
+      "Чистопрудный бульвар"
+     ],
+     "landmarkChildren": [
+      "seven-redgates"
+     ]
+    },
+    {
+     "key": "-2_-2",
+     "tx": -2,
+     "tz": -2,
+     "children": 15,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-2_-2": 1,
+      "street_labels_-2_-2": 1
+     },
+     "leavesInTile": 24,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 567,
+      "buildingsReplaced": 0,
+      "roads": 1872,
+      "trees": 151,
+      "triangles": 44808
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Большая Садовая улица",
+      "1-я Тверская-Ямская улица",
+      "Тверская улица",
+      "Садовая-Триумфальная улица",
+      "Садовая-Кудринская улица",
+      "Садовая-Триумфальная улица (дублёр)",
+      "Триумфальная площадь",
+      "2-я Тверская-Ямская улица"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-1_-2",
+     "tx": -1,
+     "tz": -2,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "walls_7": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_-2": 1,
+      "street_labels_-1_-2": 1
+     },
+     "leavesInTile": 28,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 638,
+      "buildingsReplaced": 0,
+      "roads": 1862,
+      "trees": 193,
+      "triangles": 55108
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 160,
+      "bollards": 16,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Садовая-Каретная улица",
+      "Тверская улица",
+      "Садовая-Триумфальная улица",
+      "Садовая-Самотёчная улица",
+      "Оружейный переулок",
+      "улица Петровка",
+      "Страстной бульвар",
+      "Долгоруковская улица"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "0_-2",
+     "tx": 0,
+     "tz": -2,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_-2": 1,
+      "street_labels_0_-2": 1
+     },
+     "leavesInTile": 28,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 630,
+      "buildingsReplaced": 0,
+      "roads": 1955,
+      "trees": 236,
+      "triangles": 56341
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 55,
+      "bollards": 4,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Цветной бульвар",
+      "улица Сретенка",
+      "проспект Мира",
+      "Садовая-Сухаревская улица",
+      "Малая Сухаревская площадь",
+      "Самотёчная эстакада",
+      "Садовая-Самотёчная улица",
+      "Рождественский бульвар"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "0_0",
+     "tx": 0,
+     "tz": 0,
+     "children": 20,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_0": 1,
+      "street_labels_0_0": 1,
+      "landmark": 4
+     },
+     "leavesInTile": 88,
+     "calls": 104,
+     "triangles": 246594,
+     "stats": {
+      "buildingsDrawn": 193,
+      "buildingsReplaced": 54,
+      "roads": 1640,
+      "trees": 210,
+      "triangles": 54590
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 160,
+      "bollards": 9,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Москворецкая набережная",
+      "Китайгородский проезд",
+      "Кремлёвская набережная",
+      "Старая площадь",
+      "Раушская набережная",
+      "Москворецкая улица",
+      "Софийская набережная",
+      "улица Варварка"
+     ],
+     "landmarkChildren": [
+      "st-basil",
+      "kremlin",
+      "gum",
+      "history-museum"
+     ]
+    },
+    {
+     "key": "0_-1",
+     "tx": 0,
+     "tz": -1,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_-1": 1,
+      "street_labels_0_-1": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 37,
+     "calls": 10,
+     "triangles": 104596,
+     "stats": {
+      "buildingsDrawn": 472,
+      "buildingsReplaced": 6,
+      "roads": 1704,
+      "trees": 227,
+      "triangles": 46872
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 160,
+      "bollards": 15,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Мясницкая улица",
+      "Лубянская площадь",
+      "Театральный проезд",
+      "Новая площадь",
+      "улица Большая Лубянка",
+      "Лубянский проезд",
+      "Старая площадь",
+      "Никольская улица"
+     ],
+     "landmarkChildren": [
+      "bolshoi"
+     ]
+    },
+    {
+     "key": "-1_0",
+     "tx": -1,
+     "tz": 0,
+     "children": 14,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_0": 1,
+      "street_labels_-1_0": 1
+     },
+     "leavesInTile": 25,
+     "calls": 13,
+     "triangles": 48543,
+     "stats": {
+      "buildingsDrawn": 374,
+      "buildingsReplaced": 39,
+      "roads": 1459,
+      "trees": 146,
+      "triangles": 41102
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 161,
+      "bollards": 12,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Моховая улица",
+      "улица Знаменка",
+      "Боровицкая площадь",
+      "Манежная улица",
+      "улица Воздвиженка",
+      "Кремлёвская набережная",
+      "Арбатская площадь",
+      "Большая Никитская улица"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "1_0",
+     "tx": 1,
+     "tz": 0,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_0": 1,
+      "street_labels_1_0": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 35,
+     "calls": 34,
+     "triangles": 141677,
+     "stats": {
+      "buildingsDrawn": 508,
+      "buildingsReplaced": 3,
+      "roads": 1437,
+      "trees": 137,
+      "triangles": 37631
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 25,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Покровский бульвар",
+      "Яузский бульвар",
+      "Москворецкая набережная",
+      "Яузская улица",
+      "улица Солянка",
+      "Устьинский проезд",
+      "Раушская набережная",
+      "Николоямская улица"
+     ],
+     "landmarkChildren": [
+      "seven-kotelnicheskaya"
+     ]
+    },
+    {
+     "key": "0_1",
+     "tx": 0,
+     "tz": 1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_1": 1,
+      "street_labels_0_1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 27,
+     "triangles": 132629,
+     "stats": {
+      "buildingsDrawn": 656,
+      "buildingsReplaced": 0,
+      "roads": 1443,
+      "trees": 76,
+      "triangles": 36207
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 28,
+      "railingPosts": 160,
+      "bollards": 10,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Пятницкая улица",
+      "улица Большая Ордынка",
+      "Кадашёвская набережная",
+      "улица Большая Полянка",
+      "Овчинниковская набережная",
+      "Садовническая набережная",
+      "Болотная улица",
+      "Болотная площадь"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-1_-1",
+     "tx": -1,
+     "tz": -1,
+     "children": 16,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_-1": 1,
+      "street_labels_-1_-1": 1
+     },
+     "leavesInTile": 27,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 560,
+      "buildingsReplaced": 0,
+      "roads": 1744,
+      "trees": 206,
+      "triangles": 49001
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 160,
+      "bollards": 11,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Тверская улица",
+      "Большая Никитская улица",
+      "Тверской бульвар",
+      "Моховая улица",
+      "улица Охотный Ряд",
+      "Пушкинская площадь",
+      "Вознесенский переулок",
+      "Леонтьевский переулок"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "1_-1",
+     "tx": 1,
+     "tz": -1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_-1": 1,
+      "street_labels_1_-1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 730,
+      "buildingsReplaced": 0,
+      "roads": 1645,
+      "trees": 181,
+      "triangles": 51600
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 22,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Покровка",
+      "Чистопрудный бульвар",
+      "Покровский бульвар",
+      "Мясницкая улица",
+      "улица Маросейка",
+      "Архангельский переулок",
+      "улица Чаплыгина",
+      "Потаповский переулок"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-2_0",
+     "tx": -2,
+     "tz": 0,
+     "children": 15,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-2_0": 1,
+      "street_labels_-2_0": 1
+     },
+     "leavesInTile": 24,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 610,
+      "buildingsReplaced": 0,
+      "roads": 1573,
+      "trees": 241,
+      "triangles": 52197
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Новый Арбат",
+      "улица Арбат",
+      "Арбатская площадь",
+      "Гоголевский бульвар",
+      "Никитский бульвар",
+      "Кривоарбатский переулок",
+      "Арбатский переулок",
+      "Поварская улица"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "2_0",
+     "tx": 2,
+     "tz": 0,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_2_0": 1,
+      "street_labels_2_0": 1
+     },
+     "leavesInTile": 28,
+     "calls": 25,
+     "triangles": 138449,
+     "stats": {
+      "buildingsDrawn": 449,
+      "buildingsReplaced": 0,
+      "roads": 1251,
+      "trees": 204,
+      "triangles": 41895
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 30,
+      "railingPosts": 160,
+      "bollards": 8,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Земляной Вал",
+      "Николоямская улица",
+      "Костомаровский переулок",
+      "Николоямская набережная",
+      "Верхняя Сыромятническая улица",
+      "3-й Сыромятнический переулок",
+      "Серебряническая набережная",
+      "Полуярославская набережная"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-1_1",
+     "tx": -1,
+     "tz": 1,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_1": 1,
+      "street_labels_-1_1": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 33,
+     "calls": 14,
+     "triangles": 106516,
+     "stats": {
+      "buildingsDrawn": 335,
+      "buildingsReplaced": 6,
+      "roads": 1546,
+      "trees": 81,
+      "triangles": 33358
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 18,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Серафимовича",
+      "улица Большая Якиманка",
+      "улица Большая Полянка",
+      "улица Остоженка",
+      "Якиманский проезд",
+      "улица Волхонка",
+      "Пречистенская набережная",
+      "Соймоновский проезд"
+     ],
+     "landmarkChildren": [
+      "christ-saviour"
+     ]
+    },
+    {
+     "key": "1_1",
+     "tx": 1,
+     "tz": 1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_1": 1,
+      "street_labels_1_1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 28,
+     "triangles": 114060,
+     "stats": {
+      "buildingsDrawn": 391,
+      "buildingsReplaced": 1,
+      "roads": 1030,
+      "trees": 6,
+      "triangles": 18836
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 43,
+      "bins": 22,
+      "railingPosts": 160,
+      "bollards": 17,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Котельническая набережная",
+      "Гончарная набережная",
+      "Садовническая улица",
+      "Космодамианская набережная",
+      "Озерковская набережная",
+      "Садовническая набережная",
+      "Верхняя Радищевская улица",
+      "Гончарный проезд"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "0_2",
+     "tx": 0,
+     "tz": 2,
+     "children": 16,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_0_2": 1,
+      "street_labels_0_2": 1
+     },
+     "leavesInTile": 25,
+     "calls": 25,
+     "triangles": 128518,
+     "stats": {
+      "buildingsDrawn": 620,
+      "buildingsReplaced": 0,
+      "roads": 1526,
+      "trees": 233,
+      "triangles": 51526
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 31,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Садовое кольцо",
+      "Пятницкая улица",
+      "Валовая улица",
+      "Житная улица",
+      "улица Коровий Вал",
+      "улица Большая Полянка",
+      "улица Большая Ордынка",
+      "Серпуховская площадь"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-2_-1",
+     "tx": -2,
+     "tz": -1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-2_-1": 1,
+      "street_labels_-2_-1": 1
+     },
+     "leavesInTile": 28,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 651,
+      "buildingsReplaced": 0,
+      "roads": 1720,
+      "trees": 183,
+      "triangles": 49936
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 26,
+      "railingPosts": 160,
+      "bollards": 8,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Садовая-Кудринская улица",
+      "Большая Никитская улица",
+      "Тверской бульвар",
+      "Малая Бронная улица",
+      "Кудринская площадь",
+      "Никитский бульвар",
+      "Малая Никитская улица",
+      "улица Спиридоновка"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "2_-1",
+     "tx": 2,
+     "tz": -1,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "walls_7": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_2_-1": 1,
+      "street_labels_2_-1": 1
+     },
+     "leavesInTile": 26,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 545,
+      "buildingsReplaced": 0,
+      "roads": 1368,
+      "trees": 153,
+      "triangles": 38452
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Земляной Вал",
+      "Садовая-Черногрязская улица",
+      "улица Покровка",
+      "Старая Басманная улица",
+      "улица Казакова",
+      "площадь Курского Вокзала",
+      "Лялин переулок",
+      "Подсосенский переулок"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-2_1",
+     "tx": -2,
+     "tz": 1,
+     "children": 15,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-2_1": 1,
+      "street_labels_-2_1": 1
+     },
+     "leavesInTile": 24,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 720,
+      "buildingsReplaced": 0,
+      "roads": 1602,
+      "trees": 196,
+      "triangles": 49592
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 28,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Остоженка",
+      "улица Пречистенка",
+      "Смоленский бульвар",
+      "Зубовский бульвар",
+      "Зубовская площадь",
+      "Гоголевский бульвар",
+      "Зубовская улица",
+      "Гагаринский переулок"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "2_1",
+     "tx": 2,
+     "tz": 1,
+     "children": 16,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_2_1": 1,
+      "street_labels_2_1": 1
+     },
+     "leavesInTile": 25,
+     "calls": 25,
+     "triangles": 122378,
+     "stats": {
+      "buildingsDrawn": 548,
+      "buildingsReplaced": 0,
+      "roads": 1360,
+      "trees": 210,
+      "triangles": 45738
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Таганская площадь",
+      "Таганская улица",
+      "улица Земляной Вал",
+      "Марксистская улица",
+      "улица Большие Каменщики",
+      "Народная улица",
+      "улица Александра Солженицына",
+      "Воронцовская улица"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "-1_2",
+     "tx": -1,
+     "tz": 2,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-1_2": 1,
+      "street_labels_-1_2": 1
+     },
+     "leavesInTile": 28,
+     "calls": 17,
+     "triangles": 110349,
+     "stats": {
+      "buildingsDrawn": 233,
+      "buildingsReplaced": 0,
+      "roads": 1029,
+      "trees": 176,
+      "triangles": 33652
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 30,
+      "railingPosts": 160,
+      "bollards": 10,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Садовое кольцо",
+      "Ленинский проспект",
+      "улица Большая Якиманка",
+      "улица Крымский Вал",
+      "Житная улица",
+      "Калужская площадь",
+      "Мытная улица",
+      "Пречистенская набережная"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "1_2",
+     "tx": 1,
+     "tz": 2,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "walls_7": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_1_2": 1,
+      "street_labels_1_2": 1
+     },
+     "leavesInTile": 29,
+     "calls": 29,
+     "triangles": 130500,
+     "stats": {
+      "buildingsDrawn": 322,
+      "buildingsReplaced": 0,
+      "roads": 1124,
+      "trees": 153,
+      "triangles": 33252
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 29,
+      "railingPosts": 160,
+      "bollards": 16,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Зацепский Вал",
+      "Кожевническая улица",
+      "Космодамианская набережная",
+      "Валовая улица",
+      "Нижняя Краснохолмская улица",
+      "Шлюзовая набережная",
+      "Краснохолмская набережная",
+      "Гончарная набережная"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "2_-2",
+     "tx": 2,
+     "tz": -2,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_2_-2": 1,
+      "street_labels_2_-2": 1,
+      "landmark": 1
+     },
+     "leavesInTile": 33,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 484,
+      "buildingsReplaced": 2,
+      "roads": 1438,
+      "trees": 196,
+      "triangles": 41878
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 0,
+      "bollards": 0,
+      "drawCalls": 3
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Садовая-Черногрязская улица",
+      "Каланчёвская улица",
+      "Новая Басманная улица",
+      "Старая Басманная улица",
+      "Орликов переулок",
+      "Новорязанская улица",
+      "Рязанский проезд",
+      "Красноворотский проезд"
+     ],
+     "landmarkChildren": [
+      "seven-leningradskaya"
+     ]
+    },
+    {
+     "key": "-2_2",
+     "tx": -2,
+     "tz": 2,
+     "children": 18,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "walls_7": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_-2_2": 1,
+      "street_labels_-2_2": 1
+     },
+     "leavesInTile": 29,
+     "calls": 0,
+     "triangles": 0,
+     "stats": {
+      "buildingsDrawn": 336,
+      "buildingsReplaced": 0,
+      "roads": 973,
+      "trees": 18,
+      "triangles": 19962
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 48,
+      "bins": 32,
+      "railingPosts": 160,
+      "bollards": 19,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "Комсомольский проспект",
+      "Комсомольский проспект (дублёр)",
+      "улица Остоженка",
+      "Зубовский бульвар",
+      "Пречистенская набережная",
+      "Фрунзенская набережная",
+      "Крымский проезд",
+      "улица Льва Толстого"
+     ],
+     "landmarkChildren": []
+    },
+    {
+     "key": "2_2",
+     "tx": 2,
+     "tz": 2,
+     "children": 17,
+     "names": {
+      "ground": 1,
+      "green": 1,
+      "water": 1,
+      "roads": 1,
+      "markings": 1,
+      "walls_0": 1,
+      "walls_1": 1,
+      "walls_2": 1,
+      "walls_3": 1,
+      "walls_4": 1,
+      "walls_5": 1,
+      "walls_6": 1,
+      "roofs": 1,
+      "trees": 2,
+      "street_furniture_2_2": 1,
+      "street_labels_2_2": 1
+     },
+     "leavesInTile": 28,
+     "calls": 28,
+     "triangles": 113837,
+     "stats": {
+      "buildingsDrawn": 274,
+      "buildingsReplaced": 0,
+      "roads": 961,
+      "trees": 42,
+      "triangles": 20269
+     },
+     "furnitureStats": {
+      "lamps": 120,
+      "benches": 35,
+      "bins": 22,
+      "railingPosts": 160,
+      "bollards": 15,
+      "drawCalls": 5
+     },
+     "labelCount": 8,
+     "labelNames": [
+      "улица Большие Каменщики",
+      "улица Симоновский Вал",
+      "Новоспасский проезд",
+      "Марксистская улица",
+      "3-й Крутицкий переулок",
+      "Воронцовская улица",
+      "Шлюзовая набережная",
+      "Краснохолмская набережная"
+     ],
+     "landmarkChildren": []
+    }
+   ],
+   "instanced": [
+    {
+     "name": "trees_linden",
+     "count": 98,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 103,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 25,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 76,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 75,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 97,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 96,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 16,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 117,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 119,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 55,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 4,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 105,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 105,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 9,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 114,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 113,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 15,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 72,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 74,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 161,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 12,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 69,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 68,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 25,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 40,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 36,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 28,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 10,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 102,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 104,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 11,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 92,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 89,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 22,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 119,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 122,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 100,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 104,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 30,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 8,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 41,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 40,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 18,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 4,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 2,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 43,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 22,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 17,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 117,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 116,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 31,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 92,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 91,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 26,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 8,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 76,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 77,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 97,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 99,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 28,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 106,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 104,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 88,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 88,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 30,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 10,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 77,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 76,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 29,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 16,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 99,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 97,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "trees_linden",
+     "count": 9,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 9,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 48,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 32,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 19,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "trees_linden",
+     "count": 21,
+     "family": "trees:trees_linden"
+    },
+    {
+     "name": "trees_birch",
+     "count": 21,
+     "family": "trees:trees_birch"
+    },
+    {
+     "name": "street_furniture_lamps",
+     "count": 120,
+     "family": "furniture:lamps"
+    },
+    {
+     "name": "street_furniture_benches",
+     "count": 35,
+     "family": "furniture:benches"
+    },
+    {
+     "name": "street_furniture_bins",
+     "count": 22,
+     "family": "furniture:bins"
+    },
+    {
+     "name": "street_furniture_railings",
+     "count": 160,
+     "family": "furniture:railings"
+    },
+    {
+     "name": "street_furniture_bollards",
+     "count": 15,
+     "family": "furniture:bollards"
+    },
+    {
+     "name": "traffic_cars",
+     "count": 90,
+     "family": "traffic_cars"
+    },
+    {
+     "name": "pedestrians_body",
+     "count": 120,
+     "family": "pedestrians"
+    },
+    {
+     "name": "pedestrians_arms",
+     "count": 240,
+     "family": "pedestrians"
+    },
+    {
+     "name": "pedestrians_legs",
+     "count": 240,
+     "family": "pedestrians"
+    }
+   ],
+   "tileCount": 25,
+   "statsBefore": {
+    "loaded": 25,
+    "pending": 0,
+    "queued": 0,
+    "buildings": 12317,
+    "trees": 4056,
+    "triangles": 1049451,
+    "landmarks": 9,
+    "fps": 2,
+    "rendererCalls": 475,
+    "rendererTriangles": 1613230,
+    "pixelRatio": 0.8,
+    "phase": "ride",
+    "view": "first",
+    "modal": null,
+    "cars": 90,
+    "pedestrians": 120
+   },
+   "logs": []
+  }
+ }
+}

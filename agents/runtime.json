@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T12:56:17.554Z",
+  "updated_at": "2026-12-22T13:24:36.993Z",
   "harness_subagent_limit": 100,
   "nested_subagents": "supported via shared toolset (confirmed by orchestration-probe 002)",
   "lead": "lead",
@@ -358,11 +358,12 @@
       "roles": [
         "089"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "docs/agent-reports/089-ui-audit.md — UI/a11y defect list",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.992Z"
     },
     {
       "seq": 29,
@@ -370,11 +371,12 @@
       "roles": [
         "038"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "research/qa/landmarks/ + 038-landmark-spotcheck.md",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 30,
@@ -382,11 +384,12 @@
       "roles": [
         "018"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "research/qa/018/ + 018-building-audit.md",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 31,
@@ -394,11 +397,12 @@
       "roles": [
         "076"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "076-streaming-audit.md (+ tests) — streaming/memory review",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 32,
@@ -406,11 +410,12 @@
       "roles": [
         "078"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "078-instancing-audit.md — measured draw-call audit",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 33,
@@ -418,11 +423,12 @@
       "roles": [
         "086"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "086-mobile-gpu-audit.md — mobile quality path review",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 34,
@@ -430,11 +436,12 @@
       "roles": [
         "087"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "087-opening-review.md — cover flyover review",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 35,
@@ -442,11 +449,12 @@
       "roles": [
         "088"
       ],
-      "status": "paused",
+      "status": "completed",
       "started_at": "2026-12-22T12:05:57.333Z",
       "deliverable": "088-landing-review.md — landing timing/race review",
       "result_ref": "",
-      "paused_at": "2026-12-22T12:12:53.237Z"
+      "paused_at": "2026-12-22T12:12:53.237Z",
+      "completed_at": "2026-12-22T13:24:36.993Z"
     },
     {
       "seq": 36,

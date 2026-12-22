@@ -1,6 +1,6 @@
 # KNOWN ISSUES — BIKE MOSCOW
 
-Updated: 2026-12-22 after the resumed QA wave + route planner + hardware-GPU run (final build `index-B7Td6Qks.js`, live at https://britsyn.github.io/).
+Updated: 2026-12-22 after the resumed QA wave + route planner + hardware-GPU run (final build `index-BNva3umS.js`, live at https://britsyn.github.io/; hardware benchmark measured prior route build B7Td6Qks).
 Verdict: working playable MVP; acceptance is **PARTIAL**. See docs/ACCEPTANCE.md, docs/agent-reports/005-acceptance.md, and docs/FINAL_EVALUATION.md.
 
 ## Closed in this session

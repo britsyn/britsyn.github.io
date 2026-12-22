@@ -1,6 +1,6 @@
 # BENCHMARKS
 
-**Status:** measured 2026-12-22 — headless Chrome with SwiftShader software WebGL (lab run) **and** a separate hardware-GPU run (Apple M2 via ANGLE Metal). See both sections; no claim for an actual phone.
+**Status:** measured 2026-12-22 — headless Chrome with SwiftShader software WebGL (lab run) **and** a separate hardware-GPU run (Apple M2 via ANGLE Metal). See both sections; no claim for an actual phone. The hardware-GPU run measured route build `index-B7Td6Qks.js`; the final build `index-BNva3umS.js` only fixes GUM/Bolshoi headings and was not re-benchmarked.
 
 ## Required protocol
 Record machine, CPU/GPU, browser version, viewport, DPR, network throttling, quality preset, commit, route and timestamp. Measure: first contentful paint, cover interactive, first playable, tile fetch bytes, mean/p5 FPS over 30 s, JS heap before/after, draw calls, triangles.

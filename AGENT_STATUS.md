@@ -1,12 +1,12 @@
 # AGENT_STATUS — live execution dashboard
 
-Updated: 2026-12-22T12:56:17.554Z
+Updated: 2026-12-22T13:24:36.993Z
 
 ## Orchestration facts
 
 - Harness-reported subagent concurrency limit: **100** (live `list_agents` result).
 - Active subagents now: **0** ().
-- Actual subagent calls launched: **75**; completed: **67**.
+- Actual subagent calls launched: **75**; completed: **75**.
 - Nested subagents: **supported via shared toolset (confirmed by orchestration-probe 002)**.
 - 100-role registry: `agents/registry.json`; task ledger: `TASKS.json`.
 - This dashboard separates actual worker execution from the 100-role accountability roster.
@@ -14,8 +14,7 @@ Updated: 2026-12-22T12:56:17.554Z
 ## Coverage summary
 
 - lead-active: 2
-- completed: 90
-- paused: 8
+- completed: 98
 
 ## Actual subagent calls
 
@@ -48,14 +47,14 @@ Updated: 2026-12-22T12:56:17.554Z
 | 25 | qa-device | 098 | completed | tools/qa/device-check.mjs + data/qa/device.json — desktop/mobile smoke |
 | 26 | integration-audit | 003 | completed | docs/agent-reports/003-integration.md — clean build/test audit |
 | 27 | acceptance-qc | 005 | completed | docs/ACCEPTANCE.md + 005-acceptance.md — definition-of-done gate |
-| 28 | ui-audit | 089 | paused | docs/agent-reports/089-ui-audit.md — UI/a11y defect list |
-| 29 | landmark-spotcheck | 038 | paused | research/qa/landmarks/ + 038-landmark-spotcheck.md |
-| 30 | building-spotcheck | 018 | paused | research/qa/018/ + 018-building-audit.md |
-| 31 | streaming-audit | 076 | paused | 076-streaming-audit.md (+ tests) — streaming/memory review |
-| 32 | instancing-audit | 078 | paused | 078-instancing-audit.md — measured draw-call audit |
-| 33 | mobile-gpu-audit | 086 | paused | 086-mobile-gpu-audit.md — mobile quality path review |
-| 34 | opening-review | 087 | paused | 087-opening-review.md — cover flyover review |
-| 35 | landing-review | 088 | paused | 088-landing-review.md — landing timing/race review |
+| 28 | ui-audit | 089 | completed | docs/agent-reports/089-ui-audit.md — UI/a11y defect list |
+| 29 | landmark-spotcheck | 038 | completed | research/qa/landmarks/ + 038-landmark-spotcheck.md |
+| 30 | building-spotcheck | 018 | completed | research/qa/018/ + 018-building-audit.md |
+| 31 | streaming-audit | 076 | completed | 076-streaming-audit.md (+ tests) — streaming/memory review |
+| 32 | instancing-audit | 078 | completed | 078-instancing-audit.md — measured draw-call audit |
+| 33 | mobile-gpu-audit | 086 | completed | 086-mobile-gpu-audit.md — mobile quality path review |
+| 34 | opening-review | 087 | completed | 087-opening-review.md — cover flyover review |
+| 35 | landing-review | 088 | completed | 088-landing-review.md — landing timing/race review |
 | 36 | role-019 | 019 | completed | docs/agent-reports/019-soviet-khrushchyovka-buildings.md — focused gap review |
 | 37 | role-020 | 020 | completed | docs/agent-reports/020-soviet-brezhnevka-buildings.md — focused gap review |
 | 38 | role-021 | 021 | completed | docs/agent-reports/021-stalinist-architecture.md — focused gap review |
@@ -122,7 +121,7 @@ Updated: 2026-12-22T12:56:17.554Z
 | 015 | Rivers and Water Geometry | Geographic Data | geodata | completed | delivered | OSM/SRTM pipeline → public/world tiles, terrain, search, overview, validation |
 | 016 | Geographic Tile Generation | Geographic Data | geodata | completed | delivered | OSM/SRTM pipeline → public/world tiles, terrain, search, overview, validation |
 | 017 | Data Validation and Deduplication | Geographic Data | geodata | completed | delivered | OSM/SRTM pipeline → public/world tiles, terrain, search, overview, validation |
-| 018 | Procedural Building Engine | Buildings and Architecture | building-spotcheck | paused | executing | research/qa/018/ + 018-building-audit.md |
+| 018 | Procedural Building Engine | Buildings and Architecture | building-spotcheck | completed | delivered | research/qa/018/ + 018-building-audit.md |
 | 019 | Soviet Khrushchyovka Buildings | Buildings and Architecture | role-019 | completed | delivered | docs/agent-reports/019-soviet-khrushchyovka-buildings.md — focused gap review |
 | 020 | Soviet Brezhnevka Buildings | Buildings and Architecture | role-020 | completed | delivered | docs/agent-reports/020-soviet-brezhnevka-buildings.md — focused gap review |
 | 021 | Stalinist Architecture | Buildings and Architecture | role-021 | completed | delivered | docs/agent-reports/021-stalinist-architecture.md — focused gap review |
@@ -142,7 +141,7 @@ Updated: 2026-12-22T12:56:17.554Z
 | 035 | GUM and Historical Museum | Moscow Landmarks | landmarks | completed | delivered | Original procedural 3D landmark models in src/world/landmarks.ts |
 | 036 | Cathedral of Christ the Saviour | Moscow Landmarks | landmarks | completed | delivered | Original procedural 3D landmark models in src/world/landmarks.ts |
 | 037 | Moscow State University | Moscow Landmarks | landmarks | completed | delivered | Original procedural 3D landmark models in src/world/landmarks.ts |
-| 038 | Moscow City Business District | Moscow Landmarks | landmark-spotcheck | paused | executing | research/qa/landmarks/ + 038-landmark-spotcheck.md |
+| 038 | Moscow City Business District | Moscow Landmarks | landmark-spotcheck | completed | delivered | research/qa/landmarks/ + 038-landmark-spotcheck.md |
 | 039 | Bolshoi Theatre and Theatre Square | Moscow Landmarks | landmarks | completed | delivered | Original procedural 3D landmark models in src/world/landmarks.ts |
 | 040 | VDNKh | Moscow Landmarks | landmarks | completed | delivered | Original procedural 3D landmark models in src/world/landmarks.ts |
 | 041 | Ostankino Tower | Moscow Landmarks | landmarks | completed | delivered | Original procedural 3D landmark models in src/world/landmarks.ts |
@@ -180,9 +179,9 @@ Updated: 2026-12-22T12:56:17.554Z
 | 073 | Route Navigation and Minimap | Gameplay and Simulation | role-073 | completed | delivered | docs/agent-reports/073-route-navigation-and-minimap.md — focused gap review |
 | 074 | Location Search and Teleportation | Gameplay and Simulation | role-074 | completed | delivered | docs/agent-reports/074-location-search-and-teleportation.md — focused gap review |
 | 075 | Core Rendering Engine | Rendering and Performance | role-075 | completed | delivered | docs/agent-reports/075-core-rendering-engine.md — focused gap review |
-| 076 | World Streaming | Rendering and Performance | streaming-audit | paused | executing | 076-streaming-audit.md (+ tests) — streaming/memory review |
+| 076 | World Streaming | Rendering and Performance | streaming-audit | completed | delivered | 076-streaming-audit.md (+ tests) — streaming/memory review |
 | 077 | Level of Detail System | Rendering and Performance | role-077 | completed | delivered | docs/agent-reports/077-level-of-detail-system.md — focused gap review |
-| 078 | GPU Instancing | Rendering and Performance | instancing-audit | paused | executing | 078-instancing-audit.md — measured draw-call audit |
+| 078 | GPU Instancing | Rendering and Performance | instancing-audit | completed | delivered | 078-instancing-audit.md — measured draw-call audit |
 | 079 | Geometry Optimization | Rendering and Performance | role-079 | completed | delivered | docs/agent-reports/079-geometry-optimization.md — focused gap review |
 | 080 | Texture Compression and Atlases | Rendering and Performance | role-080 | completed | delivered | docs/agent-reports/080-texture-compression-and-atlases.md — focused gap review |
 | 081 | Web Workers and Background Processing | Rendering and Performance | role-081 | completed | delivered | docs/agent-reports/081-web-workers-and-background-processing.md — focused gap review |
@@ -190,10 +189,10 @@ Updated: 2026-12-22T12:56:17.554Z
 | 083 | Lighting and Shadows | Rendering and Performance | role-083 | completed | delivered | docs/agent-reports/083-lighting-and-shadows.md — focused gap review |
 | 084 | Memory Management | Rendering and Performance | role-084 | completed | delivered | docs/agent-reports/084-memory-management.md — focused gap review |
 | 085 | Startup Time Optimization | Rendering and Performance | role-085 | completed | delivered | docs/agent-reports/085-startup-time-optimization.md — focused gap review |
-| 086 | Mobile GPU Optimization | Rendering and Performance | mobile-gpu-audit | paused | executing | 086-mobile-gpu-audit.md — mobile quality path review |
-| 087 | Opening Aerial Cinematic | Experience and Audio | opening-review | paused | executing | 087-opening-review.md — cover flyover review |
-| 088 | Landing and Bicycle Transition | Experience and Audio | landing-review | paused | executing | 088-landing-review.md — landing timing/race review |
-| 089 | Minimalist User Interface | Experience and Audio | ui-audit | paused | executing | docs/agent-reports/089-ui-audit.md — UI/a11y defect list |
+| 086 | Mobile GPU Optimization | Rendering and Performance | mobile-gpu-audit | completed | delivered | 086-mobile-gpu-audit.md — mobile quality path review |
+| 087 | Opening Aerial Cinematic | Experience and Audio | opening-review | completed | delivered | 087-opening-review.md — cover flyover review |
+| 088 | Landing and Bicycle Transition | Experience and Audio | landing-review | completed | delivered | 088-landing-review.md — landing timing/race review |
+| 089 | Minimalist User Interface | Experience and Audio | ui-audit | completed | delivered | docs/agent-reports/089-ui-audit.md — UI/a11y defect list |
 | 090 | Moscow Ambient Audio | Experience and Audio | audio | completed | delivered | WebAudio city ambience, freewheel, wind, birds, bell in src/audio/audio.ts |
 | 091 | Bicycle and Environmental Sound Effects | Experience and Audio | audio | completed | delivered | WebAudio city ambience, freewheel, wind, birds, bell in src/audio/audio.ts |
 | 092 | Time of Day and Weather | Experience and Audio | atmosphere-controller | completed | delivered | src/render/atmosphere.ts — lights, fog, three time presets |
