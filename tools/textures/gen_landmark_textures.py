@@ -146,10 +146,114 @@ def build_glass(name: str, seed: int, warm: bool) -> None:
     save_rgb(name + "_rough.jpg", rgb, quality=90)
 
 
+def build_gold() -> None:
+    """Hammered pale-gold maps; the landmark tint supplies the final gold hue."""
+    h = w = 512
+    dent = periodic_noise(h, w, 34, 34, 71)
+    dents = periodic_noise(h, w, 16, 16, 72)
+    micro = periodic_noise(h, w, 2.4, 2.4, 73)
+    fine = periodic_noise(h, w, 1.0, 1.0, 74)
+    height = 0.55 * dent + 0.35 * dents + 0.10 * micro
+    base = np.array([0.93, 0.86, 0.68], dtype=np.float32)
+    shade = 0.86 + 0.22 * height + 0.05 * (fine - 0.5)
+    img = base[None, None, :] * shade[..., None]
+    save_rgb("gold_diff.jpg", img, quality=90)
+
+    # normal map from the height field (periodic central differences)
+    gy = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
+    gx = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
+    strength = 22.0
+    nx, ny, nz = -gx * strength, -gy * strength, np.ones_like(gx)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nor = np.stack([(nx / ln) * 0.5 + 0.5, (ny / ln) * 0.5 + 0.5, (nz / ln) * 0.5 + 0.5], axis=-1)
+    save_rgb("gold_nor.jpg", nor, quality=92)
+
+    rough = 0.15 + 0.16 * dent + 0.10 * (dents - 0.5) + 0.04 * (micro - 0.5)
+    rough = np.clip(rough, 0.08, 0.46)
+    save_rgb("gold_rough.jpg", np.repeat(rough[..., None], 3, axis=2), quality=90)
+
+
+def build_metal() -> None:
+    """Neutral brushed/aged metal maps (tinted to bronze, steel, iron or copper)."""
+    h = w = 512
+    streak = periodic_noise(h, w, 120, 3.0, 81)
+    blotch = periodic_noise(h, w, 55, 55, 82)
+    micro = periodic_noise(h, w, 3.0, 3.0, 83)
+    height = 0.5 * streak + 0.35 * blotch + 0.15 * micro
+    base = np.array([0.76, 0.76, 0.75], dtype=np.float32)
+    shade = 0.78 + 0.30 * height + 0.10 * (micro - 0.5)
+    img = base[None, None, :] * shade[..., None]
+    # faint oxide patches
+    oxide = np.clip(blotch - 0.58, 0, 1) * 2.2
+    img = img * (1.0 - 0.22 * oxide[..., None]) + np.array([0.42, 0.36, 0.28])[None, None, :] * (0.22 * oxide[..., None])
+    save_rgb("metal_diff.jpg", img, quality=90)
+
+    gy = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
+    gx = np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1)
+    strength = 14.0
+    nx, ny, nz = -gx * strength, -gy * strength, np.ones_like(gx)
+    ln = np.sqrt(nx * nx + ny * ny + nz * nz)
+    nor = np.stack([(nx / ln) * 0.5 + 0.5, (ny / ln) * 0.5 + 0.5, (nz / ln) * 0.5 + 0.5], axis=-1)
+    save_rgb("metal_nor.jpg", nor, quality=92)
+
+    rough = 0.26 + 0.20 * blotch + 0.16 * streak + 0.12 * oxide
+    rough = np.clip(rough, 0.12, 0.78)
+    save_rgb("metal_rough.jpg", np.repeat(rough[..., None], 3, axis=2), quality=90)
+
+
+def build_curtain() -> None:
+    """Glazed curtain-wall / large window grid: cool sky reflection, panes and mullions."""
+    h = w = 512
+    soft = periodic_noise(h, w, 80, 80, 91)
+    band = periodic_noise(h, w, 24, 140, 92)
+    fine = periodic_noise(h, w, 2.0, 2.0, 93)
+    yy = np.linspace(0.0, 1.0, h, dtype=np.float32)[:, None]
+    top = np.array([0.46, 0.58, 0.68], dtype=np.float32)
+    bottom = np.array([0.10, 0.15, 0.20], dtype=np.float32)
+    grad = top[None, None, :] * (1.0 - yy[..., None]) + bottom[None, None, :] * yy[..., None]
+    img = np.broadcast_to(grad, (h, w, 3)).astype(np.float32).copy()
+    img *= (0.78 + 0.40 * band + 0.14 * (soft - 0.5))[..., None]
+    img += (0.015 * (fine - 0.5))[..., None]
+
+    # per-pane reflection variation (8 columns x 5 rows of glazing bays)
+    cols, rows = 8, 5
+    pw, ph = w / cols, h / rows
+    rng = np.random.default_rng(94)
+    pane_var = rng.uniform(0.82, 1.18, size=(rows, cols))
+    for r in range(rows):
+        for c in range(cols):
+            y0, y1 = int(r * ph), int((r + 1) * ph)
+            x0, x1 = int(c * pw), int((c + 1) * pw)
+            img[y0:y1, x0:x1] *= pane_var[r, c]
+
+    # mullions / spandrels
+    bar = np.zeros((h, w), dtype=np.float32)
+    for c in range(cols + 1):
+        xc = int(round(c * pw)) % w
+        xs = [(xc + d) % w for d in (-2, -1, 0, 1, 2)]
+        bar[:, xs] = 1.0
+    for r in range(rows + 1):
+        yc = int(round(r * ph)) % h
+        ys = [y % h for y in range(yc - 4, yc + 5)]
+        bar[ys, :] = 1.0
+    bar_col = np.array([0.12, 0.14, 0.16], dtype=np.float32)
+    alpha = (bar * (0.9 + 0.1 * fine))[..., None]
+    img = img * (1.0 - alpha) + bar_col[None, None, :] * alpha
+    save_rgb("curtain_diff.jpg", img, quality=90)
+
+    rough = 0.06 + 0.10 * soft + 0.04 * fine
+    rough = rough * (1.0 - bar) + 0.55 * bar
+    rough = np.clip(rough, 0.04, 0.62)
+    save_rgb("curtain_rough.jpg", np.repeat(rough[..., None], 3, axis=2), quality=90)
+
+
 def main() -> None:
     build_stucco()
     build_glass("glass", 21, warm=False)
     build_glass("glass_warm", 41, warm=True)
+    build_gold()
+    build_metal()
+    build_curtain()
     print("wrote derived landmark textures to", TEX)
 
 

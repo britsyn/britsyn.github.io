@@ -20,7 +20,7 @@
 
 import * as THREE from 'three';
 
-type TexKey = 'brick' | 'stucco' | 'cobble' | 'granite' | 'greenmetal' | 'greyroof' | 'glass' | 'glasswarm';
+type TexKey = 'brick' | 'stucco' | 'cobble' | 'granite' | 'greenmetal' | 'greyroof' | 'glass' | 'glasswarm' | 'gold' | 'metal' | 'curtain';
 
 interface TexSet {
   diff: THREE.Texture;
@@ -39,6 +39,9 @@ const TEX_FILES: Record<TexKey, { diff: string; nor?: string; arm?: string; roug
   greyroof: { diff: 'greyroof_diff', nor: 'greyroof_nor', arm: 'greyroof_arm' },
   glass: { diff: 'glass_diff', rough: 'glass_rough' },
   glasswarm: { diff: 'glass_warm_diff', rough: 'glass_warm_rough' },
+  gold: { diff: 'gold_diff', nor: 'gold_nor', rough: 'gold_rough' },
+  metal: { diff: 'metal_diff', nor: 'metal_nor', rough: 'metal_rough' },
+  curtain: { diff: 'curtain_diff', rough: 'curtain_rough' },
 };
 
 /** Per-texture set (mean sRGB channel values, 0..1) for colour-preserving tints. */
@@ -51,6 +54,9 @@ const TEX_MEAN: Record<TexKey, [number, number, number]> = {
   greyroof: [0.380, 0.361, 0.294],
   glass: [0.226, 0.281, 0.321],
   glasswarm: [0.317, 0.247, 0.157],
+  gold: [0.903, 0.835, 0.661],
+  metal: [0.701, 0.700, 0.690],
+  curtain: [0.259, 0.334, 0.403],
 };
 
 interface Spec {
@@ -63,6 +69,8 @@ interface Spec {
   roughness?: number;
   /** Use a fixed tint instead of the colour derived from the original paint. */
   fixedTint?: number;
+  /** Keep the source material metalness (gold, bronze, steel, tinted glass). */
+  keepMetalness?: boolean;
 }
 
 const SPECS: Record<string, Spec> = {
@@ -93,6 +101,29 @@ const SPECS: Record<string, Spec> = {
   // Glazing: dark reflective glass / warm shop windows (GUM arcade, facades).
   window: { tex: 'glass', tile: 4.2, normal: 0, fixedTint: 0xffffff },
   windowWarm: { tex: 'glasswarm', tile: 4.2, normal: 0, fixedTint: 0xffffff },
+
+  // Precious metals: hammered gold (domes, crosses, spires) keeps its paint hue via tint.
+  gold: { tex: 'gold', tile: 1.6, normal: 0.35, keepMetalness: true },
+  goldLight: { tex: 'gold', tile: 1.6, normal: 0.32, keepMetalness: true },
+  goldDark: { tex: 'gold', tile: 1.6, normal: 0.38, keepMetalness: true },
+
+  // Patinated / brushed structural metals: bronze monuments, steel, iron, copper roofs.
+  bronze: { tex: 'metal', tile: 2.2, normal: 0.4, keepMetalness: true },
+  bronzeLight: { tex: 'metal', tile: 2.2, normal: 0.36, keepMetalness: true },
+  bronzeGreen: { tex: 'metal', tile: 2.2, normal: 0.42, keepMetalness: true },
+  steel: { tex: 'metal', tile: 2.0, normal: 0.3, keepMetalness: true },
+  iron: { tex: 'metal', tile: 1.8, normal: 0.34, keepMetalness: true },
+  copper: { tex: 'metal', tile: 2.2, normal: 0.38, keepMetalness: true },
+
+  // Glazed curtain walls and large tinted architectural glazing.
+  glassBlue: { tex: 'curtain', tile: 4.4, normal: 0, keepMetalness: true },
+  glassLight: { tex: 'curtain', tile: 4.4, normal: 0, keepMetalness: true },
+  glassDark: { tex: 'curtain', tile: 4.0, normal: 0, keepMetalness: true },
+  glassTeal: { tex: 'curtain', tile: 4.2, normal: 0, keepMetalness: true },
+  glassSilver: { tex: 'curtain', tile: 4.4, normal: 0, keepMetalness: true },
+
+  // White-stone trim/frames of dedicated modules painted via paint('cs_trim', …).
+  cs_trim: { tex: 'stucco', tile: 2.4, normal: 0.6 },
 
   // Roofs.
   roofGreen: { tex: 'greenmetal', tile: 2.6, normal: 0.55, fixedTint: 0xf4fff6 },
@@ -140,8 +171,9 @@ function loadSet(key: TexKey): TexSet {
   const cached = textureSets.get(key);
   if (cached) return cached;
   const files = TEX_FILES[key];
+  const canLoad = typeof document !== 'undefined';
   const make = (stem: string, srgb: boolean): THREE.Texture => {
-    const t = loader.load(TEX_BASE + '/' + stem + '.jpg');
+    const t = canLoad ? loader.load(TEX_BASE + '/' + stem + '.jpg') : new THREE.Texture();
     t.name = 'lmtex_' + stem;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = 8;
@@ -256,7 +288,7 @@ if (!(src instanceof THREE.MeshStandardMaterial)) return null;
     map: tex.diff,
     roughnessMap: tex.arm ?? tex.rough ?? null,
     roughness: spec.roughness ?? 1.0,
-    metalness: 0,
+    metalness: spec.keepMetalness ? src.metalness : 0,
     aoMap: tex.arm ?? null,
     aoMapIntensity: 1.0,
     side: src.side,
