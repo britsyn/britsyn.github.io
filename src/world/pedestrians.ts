@@ -33,6 +33,7 @@ const MAX_DT = 0.1;
 const ARM_X = 0.225;
 const LEG_X = 0.088;
 const SHOULDER_HEIGHT = 1.40;
+const NEAR_VIEWER_HIDE_RADIUS = 2.4;
 
 interface PathRec {
   pts: Float32Array;
@@ -312,6 +313,9 @@ export class PedestrianSystem {
   private squareCount = 0;
   private enabled = true;
   private disposed = false;
+  private viewerX = 0;
+  private viewerZ = 0;
+  private viewerSet = false;
   private readonly stats = { people: 0, squarePeople: 0, drawCalls: 0 };
 
   constructor(scene: THREE.Scene, terrain: TerrainSampler) {
@@ -388,6 +392,12 @@ export class PedestrianSystem {
     const visible = this.enabled && this.count > 0;
     this.root.visible = visible;
     this.stats.drawCalls = visible ? this.meshes.length : 0;
+  }
+
+  /** Camera/player position; people within a small radius are hidden so the view is never blocked. */
+  setViewer(x: number, z: number): void {
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+    this.viewerX = x; this.viewerZ = z; this.viewerSet = true;
   }
 
   getStats(): { people: number; squarePeople: number; drawCalls: number } {
@@ -634,8 +644,29 @@ export class PedestrianSystem {
 
   private writeMatrices(): void {
     const dummy = this.dummy;
+    const hideSq = NEAR_VIEWER_HIDE_RADIUS * NEAR_VIEWER_HIDE_RADIUS;
     for (let i = 0; i < this.count; i++) {
       const p = this.people[i];
+      if (this.viewerSet) {
+        const vx = p.x - this.viewerX, vz = p.z - this.viewerZ;
+        if (vx * vx + vz * vz < hideSq) {
+          // Collapse this person's instances to zero scale (near-camera occlusion guard).
+          dummy.position.set(p.x, p.y, p.z);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.setScalar(0);
+          dummy.updateMatrix();
+          this.torsoMesh.setMatrixAt(i, dummy.matrix);
+          this.headMesh.setMatrixAt(i, dummy.matrix);
+          this.hairMesh.setMatrixAt(i, dummy.matrix);
+          this.packMesh.setMatrixAt(i, dummy.matrix);
+          for (let side = 0; side < 2; side++) {
+            this.legMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+            this.armMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+            this.handMesh.setMatrixAt(i * 2 + side, dummy.matrix);
+          }
+          continue;
+        }
+      }
       const s = p.scale;
       const walking = p.mode !== 'idle';
       const sw = Math.sin(p.phase);
