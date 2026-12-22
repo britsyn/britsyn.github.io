@@ -1,6 +1,6 @@
 import type { RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
 import { TILE_SIZE } from '../config';
-import { KREMLIN_HULL_WORLD } from '../data/landmarks';
+import { KREMLIN_HULL_WORLD, isLandmarkExcludedNoCollision } from '../data/landmarks';
 import { RED_SQUARE_SOUTH_COLLIDERS, isRedSquareSouthReplacedBuilding } from '../world/redSquareSouth';
 
 const CELL = 64;
@@ -50,9 +50,11 @@ export class CollisionWorld {
     const buildings: BuildingCollider[] = [];
     for (const b of tile.buildings) {
       if (!b.p || b.p.length < 3) continue;
-      let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity;
-      for (const p of b.p) { const x = p[0] + ox, z = p[1] + oz; if (x < minX) minX = x; if (x > maxX) maxX = x; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; }
-      // The detailed Red Square models replace these OSM extrusions; skip their coarse colliders.
+      let minX = Infinity, minZ = Infinity, maxX = -Infinity, maxZ = -Infinity, sx = 0, sz = 0;
+      for (const p of b.p) { const x = p[0] + ox, z = p[1] + oz; if (x < minX) minX = x; if (x > maxX) maxX = x; if (z < minZ) minZ = z; if (z > maxZ) maxZ = z; sx += x; sz += z; }
+      // Excluded OSM placeholders leave no invisible collider.
+      if (isLandmarkExcludedNoCollision(sx / b.p.length, sz / b.p.length)) continue;
+      // The detailed Red Square south models replace these OSM extrusions; skip their coarse colliders.
       if (isRedSquareSouthReplacedBuilding((minX + maxX) / 2, (minZ + maxZ) / 2)) continue;
       const idx = buildings.length;
       buildings.push({ p: b.p.map(p => [p[0] + ox, p[1] + oz] as Vec2), minX, minZ, maxX, maxZ });
