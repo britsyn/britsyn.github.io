@@ -61,24 +61,28 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
   return m;
 }
 
+// Slightly lifted albedo and low metalness: the square scene has no env map, and the Mausoleum's
+// Red-Square-facing side is mostly in afternoon shade. High metalness / near-black albedo made the
+// whole building read as a black silhouette; these values keep polished-granite character while
+// remaining legible under ambient + hemisphere light.
 const M = {
-  blackGranite: paint('blackGranite', 0x17161a, { roughness: 0.24, metalness: 0.28 }),
-  blackGraniteSoft: paint('blackGraniteSoft', 0x232228, { roughness: 0.4, metalness: 0.15 }),
-  redGranite: paint('redGranite', 0x571d20, { roughness: 0.3, metalness: 0.14 }),
-  redGraniteDark: paint('redGraniteDark', 0x3a1316, { roughness: 0.34, metalness: 0.12 }),
-  redGraniteLight: paint('redGraniteLight', 0x74282a, { roughness: 0.32, metalness: 0.12 }),
-  letterRed: paint('letterRed', 0xc22a20, { roughness: 0.35, metalness: 0.1, emissive: 0x2a0503, emissiveIntensity: 0.35 }),
-  whiteStone: paint('whiteStone', 0xd8d2c2, { roughness: 0.88 }),
-  whiteStoneShade: paint('whiteStoneShade', 0xbcb5a3, { roughness: 0.9 }),
-  whiteStoneWarm: paint('whiteStoneWarm', 0xe6dfcd, { roughness: 0.86 }),
-  bronze: paint('bronze', 0x3e4c40, { roughness: 0.46, metalness: 0.6 }),
-  bronzeLight: paint('bronzeLight', 0x5d6f5c, { roughness: 0.42, metalness: 0.55 }),
-  bronzeDark: paint('bronzeDark', 0x27312b, { roughness: 0.55, metalness: 0.5 }),
-  pedestalGranite: paint('pedestalGranite', 0x5b3b38, { roughness: 0.34, metalness: 0.1 }),
-  pedestalTop: paint('pedestalTop', 0x6a4642, { roughness: 0.32, metalness: 0.1 }),
-  gold: paint('gold', 0xc8a24a, { roughness: 0.35, metalness: 0.6 }),
-  door: paint('door', 0x0d1012, { roughness: 0.42, metalness: 0.2 }),
-  plaque: paint('plaque', 0x141316, { roughness: 0.38, metalness: 0.3 }),
+  blackGranite: paint('blackGranite', 0x3a3842, { roughness: 0.42, metalness: 0.08 }),
+  blackGraniteSoft: paint('blackGraniteSoft', 0x4e4c57, { roughness: 0.5, metalness: 0.05 }),
+  redGranite: paint('redGranite', 0x7c2b2c, { roughness: 0.42, metalness: 0.05 }),
+  redGraniteDark: paint('redGraniteDark', 0x5b2022, { roughness: 0.46, metalness: 0.04 }),
+  redGraniteLight: paint('redGraniteLight', 0x9f3d38, { roughness: 0.42, metalness: 0.05 }),
+  letterRed: paint('letterRed', 0xdc3a2c, { roughness: 0.4, metalness: 0.05, emissive: 0x8a140c, emissiveIntensity: 0.85 }),
+  whiteStone: paint('whiteStone', 0xe2dccb, { roughness: 0.88 }),
+  whiteStoneShade: paint('whiteStoneShade', 0xcac3b0, { roughness: 0.9 }),
+  whiteStoneWarm: paint('whiteStoneWarm', 0xefe8d6, { roughness: 0.86 }),
+  bronze: paint('bronze', 0x55695b, { roughness: 0.52, metalness: 0.32 }),
+  bronzeLight: paint('bronzeLight', 0x78906f, { roughness: 0.48, metalness: 0.3 }),
+  bronzeDark: paint('bronzeDark', 0x37453c, { roughness: 0.58, metalness: 0.28 }),
+  pedestalGranite: paint('pedestalGranite', 0x7d5351, { roughness: 0.42, metalness: 0.05 }),
+  pedestalTop: paint('pedestalTop', 0x8f615d, { roughness: 0.4, metalness: 0.05 }),
+  gold: paint('gold', 0xe0b858, { roughness: 0.36, metalness: 0.45 }),
+  door: paint('door', 0x1a1f24, { roughness: 0.48, metalness: 0.1 }),
+  plaque: paint('plaque', 0x242229, { roughness: 0.45, metalness: 0.1 }),
 };
 
 // ---------------------------------------------------------------- builder

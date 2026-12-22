@@ -46,6 +46,10 @@ test('GUM exclusion box hides the OSM GUM centroid but not neighbouring building
   assert.equal(isLandmarkExcluded(162, 225), true);
   assert.equal(isLandmarkExcluded(325, 288), true);
   assert.equal(isLandmarkExcluded(48, 68), true);
+  // OSM building 196 (Никольская башня, h=70.4): cleaned-ring centroid lies just outside the
+  // Kremlin hull, so the explicit box must hide it (and its tiny overlapping annex 153).
+  assert.equal(isLandmarkExcluded(33.13, 141.70), true, 'OSM Nikolskaya tower extrusion must be replaced');
+  assert.equal(isLandmarkExcludedNoCollision(33.13, 141.70), true);
   // Stray 4 m style-5 boxes along the Kremlin wall are excluded.
   assert.equal(isLandmarkExcluded(106, 185), true);
   assert.equal(isLandmarkExcluded(210, 274), true);
