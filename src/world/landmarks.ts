@@ -20,6 +20,7 @@ import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
 import { kremlinPerimeterParts } from './kremlinPerimeter';
 import { buildKremlinCathedrals } from './kremlinCathedrals';
+import { buildKremlinSquareExtra } from './kremlinSquareExtra';
 import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
 import { createMoscowCity, MOSCOW_CITY_APPROX_HEIGHT } from './moscowCity';
 import { createRedSquareGum } from './redSquareGum';
@@ -2486,6 +2487,8 @@ function buildKremlin(b: Builder, rng: Rng): void {
 
   // ---- Interior: detailed Cathedral Square ensemble (Dormition, Annunciation, Archangel, Ivan the Great Bell Tower).
   buildKremlinCathedrals(b);
+  // Faceted Chamber, Patriarch's Palace and the Saviour-on-Bor (Terem) church.
+  buildKremlinSquareExtra(b);
 
   // Grand Kremlin Palace: long ochre facade with white pilasters and green roof.
   // Terrain-seated on the Borovitsky hill (8.6 m drop across its 140 m length) and shifted
