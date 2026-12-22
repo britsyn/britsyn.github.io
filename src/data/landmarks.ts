@@ -269,12 +269,6 @@ export const LANDMARK_COLLIDERS: Vec2[][] = [
   [[-5396.5, 5739.4], [-5356.5, 5739.4], [-5356.5, 5833.9], [-5396.5, 5833.9]], // east rear wing
   [[-5498.5, 5739.4], [-5458.5, 5739.4], [-5458.5, 5833.9], [-5498.5, 5833.9]], // west rear wing
   [[-5452.0, 5784.4], [-5403.0, 5784.4], [-5403.0, 5819.4], [-5452.0, 5819.4]], // rear central block
-  // Alexander Garden memorials (src/world/alexanderGarden.ts, tile -1_0):
-  // Tomb of the Unknown Soldier wall (left/right), eternal-flame slab, Grotto «Ruins», Romanov Obelisk base.
-  [[-75.29, 102.7], [-79.7, 112.34], [-80.7, 111.88], [-76.29, 102.24]],
-  [[-78.38, 105.13], [-79.88, 108.4], [-83.15, 106.91], [-81.65, 103.63]],
-  [[-115.89, 222.08], [-121.38, 234.08], [-126.11, 231.92], [-120.62, 219.92]],
-  [[-156.9, 230.2], [-151.5, 230.2], [-151.5, 235.6], [-156.9, 235.6]],
 ];
 
 export const LANDMARK_HEADING_DEG = 0;

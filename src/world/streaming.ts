@@ -15,9 +15,9 @@ import { applyLandmarkPhotoMaterials } from '../render/landmarkMaterials';
 import { buildLandmarkFoundation } from './landmarkFoundation';
 import { conformGroupToGround } from './grounding';
 import { buildRedSquareNecropolis } from './redSquareNecropolis';
+import { buildAlexanderGarden, inAlexanderGarden, isAlexanderGardenPath, isAlexanderGardenGreen } from './alexanderGarden';
 import { buildZaryadyeVarvarka } from './zaryadyeVarvarka';
 import { buildKitayGorod } from './kitayGorod';
-import { buildAlexanderGarden, inAlexanderGarden, isAlexanderGardenPath, isAlexanderGardenGreen } from './alexanderGarden';
 
 export interface LoadedTile { key: string; tx: number; tz: number; group: THREE.Group; data: RawTile; stats: TileBuildStats; loadedAt: number; furniture?: THREE.Group; labels?: THREE.Group; props?: THREE.Group; furnitureStats?: Record<string, number>; }
 export interface WorldStats { loaded: number; pending: number; queued: number; buildings: number; trees: number; triangles: number; landmarks: number; }
