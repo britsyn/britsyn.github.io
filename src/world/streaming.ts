@@ -102,7 +102,7 @@ export class WorldStream {
     try { labels = buildStreetLabels(data, this.terrain, tx, tz); if (labels.children.length) built.group.add(labels); else labels = undefined; } catch (err) { console.warn('labels failed', tx, tz, err); }
     // Red Square granite paving (OSM relation 1577673). The whole square lies in tile 0_0.
     if (tx === 0 && tz === 0) {
-      try { built.group.add(buildRedSquarePaving(this.terrain, data.green, data.water)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
+      try { built.group.add(buildRedSquarePaving(this.terrain, data.water)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
       try { built.group.add(buildRedSquareNecropolis(this.terrain)); } catch (err) { console.warn('red square necropolis failed', err); this.errors.push('red square necropolis: ' + String(err)); }
     }
     try { const builtProps = buildRedSquareProps(tx, tz, this.terrain); if (builtProps && builtProps.children.length) { props = builtProps; built.group.add(builtProps); } } catch (err) { console.warn('red square props failed', tx, tz, err); }

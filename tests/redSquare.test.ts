@@ -90,7 +90,7 @@ test('buildRedSquarePaving returns cobble + macro meshes at terrain height', () 
   assert.ok(bb.max.x - bb.min.x > 300 && bb.max.z - bb.min.z > 300);
 });
 
-test('Saint Basil apron covers the podium surround, road loop and suppresses green', () => {
+test('Saint Basil apron covers the podium surround, road loop and grass slivers', () => {
   assert.deepEqual([Math.round(ST_BASIL_CENTER[0]), Math.round(ST_BASIL_CENTER[1])], [365, 364]);
   assert.equal(inStBasilApron(365, 364), true); // centre
   assert.equal(inStBasilApron(365 + 70, 364), true); // annulus around cathedral
@@ -101,11 +101,11 @@ test('Saint Basil apron covers the podium surround, road loop and suppresses gre
   const full = buildApronGeometry(terrain, uv);
   const fullTris = (full.index?.count || 0) / 3;
   assert.ok(fullTris > 1500, 'apron triangles: ' + fullTris);
-  // A green polygon covering part of the annulus must remove those triangles.
-  const green = [{ o: [[300, 320], [440, 320], [440, 440], [300, 440]] as [number, number][] }];
-  const masked = buildApronGeometry(terrain, uv, green);
+  // OSM grass slivers around the podium are paved over (no masking); water bodies are skipped.
+  const water = [{ o: [[310, 320], [420, 320], [420, 420], [310, 420]] as [number, number][] }];
+  const masked = buildApronGeometry(terrain, uv, water);
   const maskedTris = (masked.index?.count || 0) / 3;
-  assert.ok(maskedTris < fullTris * 0.8, `green masking reduced triangles ${fullTris} -> ${maskedTris}`);
+  assert.ok(maskedTris < fullTris, `water masking reduced triangles ${fullTris} -> ${maskedTris}`);
   const pos = full.getAttribute('position') as import('three').BufferAttribute;
   for (let i = 0; i < pos.count; i++) {
     assert.ok(Number.isFinite(pos.getX(i)) && Number.isFinite(pos.getY(i)) && Number.isFinite(pos.getZ(i)));

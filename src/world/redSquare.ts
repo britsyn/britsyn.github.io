@@ -46,8 +46,8 @@ const APRON_LIFT = PAVING_LIFT + 0.001;
 // ------------------------------------------------------------------ St Basil apron
 /** World centre of Saint Basil's Cathedral (matches src/data/landmarks.ts st-basil). */
 export const ST_BASIL_CENTER: [number, number] = latLonToWorld(55.75253, 37.62314);
-const APRON_INNER = 38; // hidden under the 64x54 m podium
-const APRON_OUTER = 78; // granite surround around the cathedral
+const APRON_INNER = 24; // safely under the 64x54 m podium (inscribed radius ~27 m)
+const APRON_OUTER = 82; // granite surround around the cathedral
 const CORRIDOR_HALF = 16; // corridor covering the Красная площадь loop road facing the cathedral
 /** OSM road 7 ("Красная площадь", cls 4) centreline around the north/east side of the cathedral. */
 const APRON_CORRIDOR: [number, number][] = [
@@ -535,7 +535,7 @@ export interface RingPoly { o: Ring }
 /** Build the granite apron around Saint Basil's podium + the Красная площадь loop road corridor. */
 export function buildApronGeometry(
   terrain: TerrainSampler, uvCobble: (x: number, z: number) => [number, number],
-  green: ReadonlyArray<RingPoly> = [], water: ReadonlyArray<RingPoly> = [],
+  water: ReadonlyArray<RingPoly> = [],
 ): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
   let vcount = 0;
@@ -545,8 +545,9 @@ export function buildApronGeometry(
     const [u, v] = uvCobble(x, z); uv.push(u, v);
     return i;
   };
+  // OSM grass polygons inside the apron (small slivers around the podium) are paved
+  // over: this terrace is granite in reality. Only water bodies are left uncovered.
   const blocked = (x: number, z: number): boolean => {
-    for (const g of green) if (g.o.length >= 3 && pointInRing(x, z, g.o)) return true;
     for (const w of water) if (w.o.length >= 3 && pointInRing(x, z, w.o)) return true;
     return false;
   };
@@ -636,7 +637,7 @@ export function buildApronGeometry(
  * apron) in world coordinates. Intended for tile 0_0, which covers the whole square.
  */
 export function buildRedSquarePaving(
-  terrain: TerrainSampler, green: ReadonlyArray<RingPoly> = [], water: ReadonlyArray<RingPoly> = [],
+  terrain: TerrainSampler, water: ReadonlyArray<RingPoly> = [],
 ): THREE.Group {
   const group = new THREE.Group();
   group.name = 'red_square_paving';
@@ -659,7 +660,7 @@ export function buildRedSquarePaving(
   overlay.name = 'red_square_cobble_macro'; overlay.renderOrder = 1;
   group.add(overlay);
 
-  const apron = new THREE.Mesh(buildApronGeometry(terrain, uvCobble, green, water), pavingMaterial());
+  const apron = new THREE.Mesh(buildApronGeometry(terrain, uvCobble, water), pavingMaterial());
   apron.name = 'red_square_apron_stbasil'; apron.receiveShadow = true; apron.castShadow = false;
   group.add(apron);
 
