@@ -17,6 +17,7 @@ import { buildKazanCathedral, buildResurrectionGates, buildIberianChapel } from 
 import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
 import { createHistoricalMuseum } from './redSquareMuseum';
 import { redSquareKremlinParts } from './redSquareKremlin';
+import { createRedSquareGum } from './redSquareGum';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -2478,13 +2479,14 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   if (kind === 'leninMausoleum' || kind === 'lobnoyeMesto' || kind === 'mininPozharsky') return createRedSquareSouth(kind, opts);
   // Detailed, textured, self-contained module for the State Historical Museum (Red Square north end).
   if (kind === 'historicalMuseum') return createHistoricalMuseum(opts);
+  // Detailed textured GUM arcade (east side of Red Square).
+  if (kind === 'gum') return createRedSquareGum(opts);
   const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
   const rng = mulberry32(seed);
   const b = new Builder();
   switch (kind) {
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
-    case 'gum': buildGum(b, rng); break;
     case 'christSaviour': buildChristSaviour(b); break;
     case 'bolshoi': buildBolshoi(b); break;
     case 'msu': buildMSU(b, rng); break;
