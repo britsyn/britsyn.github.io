@@ -24,4 +24,4 @@ BIKE MOSCOW ships no third-party 3D models, photographic textures or copied UI a
 ## v2 landmark PBR textures (Red Square, `agent/bike-11`)
 
 - **Poly Haven CC0 textures** in `public/textures/red-square/` (`brick`, `stucco`, `cobble`, `granite`, `greenmetal`, `greyroof` sets; 1K JPG diffuse/normal/ARM): CC0 1.0 Universal (public domain dedication), https://polyhaven.com/license — assets `red_brick_03`, `white_stucco`, `cobblestone_square`, `granite_tile`, `green_metal_rust`, `grey_roof_tiles`, source URLs and MD5-verified provenance in `public/textures/red-square/README.md`.
-- **Derived textures** (`stucco_aged_*`, `glass_*`, `glass_warm_*`, `gold_*`, `metal_*`, `curtain_*`): generated deterministically by `tools/textures/gen_landmark_textures.py` from the CC0 `white_stucco` maps plus procedural noise; original to BIKE MOSCOW, no additional restrictions.
+- **Derived textures** (`stucco_aged_*`, `limestone_*`, `glass_*`, `glass_warm_*`, `gold_*`, `metal_*`, `curtain_*`): generated deterministically by `tools/textures/gen_landmark_textures.py` from the CC0 `white_stucco` maps plus procedural noise; original to BIKE MOSCOW, no additional restrictions.

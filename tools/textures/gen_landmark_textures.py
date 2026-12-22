@@ -247,8 +247,46 @@ def build_curtain() -> None:
     save_rgb("curtain_rough.jpg", np.repeat(rough[..., None], 3, axis=2), quality=90)
 
 
+def build_limestone() -> None:
+    """Clean pale limestone / white-stone trim: subtle mottling, no heavy weathering.
+
+    Derived from the CC0 white_stucco maps at much lower contrast than the aged
+    plaster set, so large white walls (Christ the Saviour, white-stone dressings)
+    read as pale stone/marble instead of mottled grey patches.
+    """
+    diff = np.asarray(Image.open(TEX / "stucco_diff.jpg").convert("RGB"), dtype=np.float32) / 255.0
+    nor = np.asarray(Image.open(TEX / "stucco_nor.jpg").convert("RGB"), dtype=np.float32) / 255.0
+    arm = np.asarray(Image.open(TEX / "stucco_arm.jpg").convert("RGB"), dtype=np.float32) / 255.0
+    h, w = diff.shape[:2]
+
+    blotch = periodic_noise(h, w, 130, 130, 31)
+    mid = periodic_noise(h, w, 26, 26, 32)
+    fine = periodic_noise(h, w, 3.0, 3.0, 33)
+    streak = periodic_noise(h, w, 180, 4.5, 34)
+
+    # very gentle limestone mottling: +/-4% large patches, faint streaks, fine grain
+    shade = 0.97 + 0.055 * (blotch - 0.5) + 0.035 * (mid - 0.5) + 0.030 * (fine - 0.5)
+    shade -= 0.030 * np.clip(streak - 0.60, 0.0, 1.0) / 0.40
+    out = diff * shade[..., None]
+    # nudge slightly warm/white (limewash)
+    out[..., 0] *= 1.015
+    out[..., 1] *= 1.010
+    out[..., 2] *= 0.985
+    save_rgb("limestone_diff.jpg", np.clip(out, 0.0, 1.0), quality=90)
+
+    n = (nor - 0.5) * 1.10 + 0.5
+    save_rgb("limestone_nor.jpg", n, quality=92)
+
+    aged = arm.copy()
+    aged[..., 0] = np.clip(0.97 + 0.02 * (blotch - 0.5), 0.9, 1.0)
+    aged[..., 1] = np.clip(0.64 + 0.12 * mid + 0.08 * blotch, 0.5, 0.85)
+    aged[..., 2] = 0.0
+    save_rgb("limestone_arm.jpg", aged)
+
+
 def main() -> None:
     build_stucco()
+    build_limestone()
     build_glass("glass", 21, warm=False)
     build_glass("glass_warm", 41, warm=True)
     build_gold()

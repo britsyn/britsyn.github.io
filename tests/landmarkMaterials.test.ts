@@ -47,6 +47,7 @@ test('Christ the Saviour mesh materials are upgraded by the photo-PBR pass', () 
   const wm = walls!.material as THREE.MeshStandardMaterial;
   assert.ok(wm.map && wm.normalMap && wm.roughnessMap, 'aged stucco maps should be attached to the cathedral walls');
   assert.ok(wm.aoMap, 'ambient occlusion map should be attached');
+  assert.equal(wm.map && wm.map.name, 'lmtex_limestone_diff', 'white walls should use the clean limestone map, not the contrasty aged plaster');
 });
 
 

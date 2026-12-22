@@ -20,7 +20,7 @@
 
 import * as THREE from 'three';
 
-type TexKey = 'brick' | 'stucco' | 'cobble' | 'granite' | 'greenmetal' | 'greyroof' | 'glass' | 'glasswarm' | 'gold' | 'metal' | 'curtain';
+type TexKey = 'brick' | 'stucco' | 'limestone' | 'cobble' | 'granite' | 'greenmetal' | 'greyroof' | 'glass' | 'glasswarm' | 'gold' | 'metal' | 'curtain';
 
 interface TexSet {
   diff: THREE.Texture;
@@ -33,6 +33,7 @@ interface TexSet {
 const TEX_FILES: Record<TexKey, { diff: string; nor?: string; arm?: string; rough?: string }> = {
   brick: { diff: 'brick_diff', nor: 'brick_nor', arm: 'brick_arm' },
   stucco: { diff: 'stucco_aged_diff', nor: 'stucco_aged_nor', arm: 'stucco_aged_arm' },
+  limestone: { diff: 'limestone_diff', nor: 'limestone_nor', arm: 'limestone_arm' },
   cobble: { diff: 'cobble_diff', nor: 'cobble_nor', arm: 'cobble_arm' },
   granite: { diff: 'granite_diff', nor: 'granite_nor', arm: 'granite_arm' },
   greenmetal: { diff: 'greenmetal_diff', nor: 'greenmetal_nor', arm: 'greenmetal_arm' },
@@ -48,6 +49,7 @@ const TEX_FILES: Record<TexKey, { diff: string; nor?: string; arm?: string; roug
 const TEX_MEAN: Record<TexKey, [number, number, number]> = {
   brick: [0.417, 0.328, 0.296],
   stucco: [0.773, 0.749, 0.709],
+  limestone: [0.823, 0.810, 0.774],
   cobble: [0.509, 0.476, 0.403],
   granite: [0.306, 0.307, 0.309],
   greenmetal: [0.247, 0.302, 0.204],
@@ -80,12 +82,15 @@ const SPECS: Record<string, Spec> = {
   brickLight: { tex: 'brick', tile: 2.0, normal: 1.0 },
   brickRose: { tex: 'brick', tile: 2.0, normal: 1.0 },
 
-  // Painted / plastered masonry: GUM, St Basil's white details, Stalinist blocks.
-  white: { tex: 'stucco', tile: 4.2, normal: 0.85 },
-  whiteWarm: { tex: 'stucco', tile: 4.2, normal: 0.85 },
-  whiteCool: { tex: 'stucco', tile: 4.2, normal: 0.85 },
-  cream: { tex: 'stucco', tile: 4.2, normal: 0.9 },
-  creamLight: { tex: 'stucco', tile: 4.2, normal: 0.9 },
+  // Clean pale limestone / white stone: Christ the Saviour walls, Bolshoi, white dressings.
+  // (Aged plaster stays on the coloured plaster keys below; GUM uses its own gum_stucco path.)
+  white: { tex: 'limestone', tile: 4.0, normal: 0.5 },
+  whiteWarm: { tex: 'limestone', tile: 4.0, normal: 0.5 },
+  whiteCool: { tex: 'limestone', tile: 4.0, normal: 0.5 },
+  cream: { tex: 'limestone', tile: 4.0, normal: 0.55 },
+  creamLight: { tex: 'limestone', tile: 4.0, normal: 0.55 },
+
+  // Painted / plastered masonry: Stalinist blocks, ochre/cream facades, concrete.
   facadePale: { tex: 'stucco', tile: 4.2, normal: 0.9 },
   stalin: { tex: 'stucco', tile: 4.4, normal: 0.9 },
   stalinLight: { tex: 'stucco', tile: 4.4, normal: 0.9 },
@@ -123,7 +128,7 @@ const SPECS: Record<string, Spec> = {
   glassSilver: { tex: 'curtain', tile: 4.4, normal: 0, keepMetalness: true },
 
   // White-stone trim/frames of dedicated modules painted via paint('cs_trim', …).
-  cs_trim: { tex: 'stucco', tile: 2.4, normal: 0.6 },
+  cs_trim: { tex: 'limestone', tile: 2.6, normal: 0.5 },
 
   // Roofs.
   roofGreen: { tex: 'greenmetal', tile: 2.6, normal: 0.55, fixedTint: 0xf4fff6 },

@@ -22,6 +22,7 @@ checksums.
 | Local set | Derivation |
 |---|---|
 | `stucco_aged_{diff,nor,arm}.jpg` | `white_stucco` + periodic weathering/run-off streaks, boosted relief, patchy roughness |
+| `limestone_{diff,nor,arm}.jpg` | `white_stucco` at low weather contrast: clean pale limestone/white stone for Christ the Saviour, Bolshoi, white dressings |
 | `glass_{diff,rough}.jpg` | procedural cool window glass: sky/building reflection gradient, subtle interior glows, glossy roughness map |
 | `glass_warm_{diff,rough}.jpg` | procedural warm shop-window glass (lit interior blobs) |
 | `gold_{diff,nor,rough}.jpg` | procedural hammered pale-gold maps (final hue via landmark tint) |
