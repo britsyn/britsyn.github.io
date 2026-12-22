@@ -1,7 +1,9 @@
 # KNOWN ISSUES — BIKE MOSCOW
 
-Updated: 2026-12-22 after the resumed QA wave + route planner + hardware-GPU run (final build `index-CGB0d1Ed.js`, live at https://britsyn.github.io/).
-Verdict: working playable MVP; acceptance is **PARTIAL**. See docs/ACCEPTANCE.md, docs/agent-reports/005-acceptance.md, and docs/FINAL_EVALUATION.md.
+Updated: 2026-12-22 after the round-5 re-check (final build `index-CGB0d1Ed.js`, live at https://britsyn.github.io/).
+Verdict: **ACCEPTANCE PASS — DoD 6/6 gates, with residual caveats**; independent final evaluation **PASS WITH CAVEATS, 7.5/10**. See docs/ACCEPTANCE.md, docs/agent-reports/005-acceptance.md, and docs/FINAL_EVALUATION.md.
+
+Residual caveats: movement frame drop + 200–417 ms hitch, bbox boundary not cadastral MKAD polygon, no turn-by-turn, fidelity/QA breadth limits.
 
 ## Closed in this session
 

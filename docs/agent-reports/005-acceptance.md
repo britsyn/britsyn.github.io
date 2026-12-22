@@ -1,6 +1,17 @@
 # 005 — Quality Control and Acceptance — final report
 
-**Final verdict (2026-12-22 15:53 MSK, resumed after lead fixes): PARTIAL — no release-blocking defect was found on the tested paths, but the definition of done is not fully closed. Not a clean PASS.**
+**FINAL VERDICT (2026-12-22 16:35 MSK, after lead follow-up): PASS — the definition of done is now met on final build index-CGB0d1Ed.js (deploy c007275), with the residual caveats below. Supersedes the 15:53 PARTIAL verdict; sections after the next divider are the 15:53 snapshot evidence.**
+
+## Final re-check 16:34–16:36 MSK — build index-CGB0d1Ed.js
+
+- **Build:** local `dist/` and live https://britsyn.github.io/ serve the same `assets/index-CGB0d1Ed.js` (821,724 B, sha256 `8c56617a…3aa8ee6`) + `index-D6ZIhDrB.css` 19,477 B; dist/index.html sha256 `9e3c1cf4…c888cb85`; deploy commit c007275. `npx tsx --test tests/*.test.ts` → **32 pass, 0 fail** (adds routing.test.ts + streaming.test.ts); `npx tsc --noEmit` exit 0.
+- **005 quick smoke on final build (16:34, 16.0 s):** `?quality=low` → cover 3.7 s → click start → ride 9.6 s at «Красная площадь»; Esc menu contains «Построить маршрут»; route dialog «Маршрут по Москве»; search «ВДНХ» → 8 rows; selecting it shows **route chip «Маршрут 11 км до ВДНХ · старт в 110 м»**; modal closed. **0 console errors, 0 page errors, 0 failed requests, 0 HTTP≥400**. Raw: `.cache/005-final-recheck.json`.
+- **Lead-supplied QA JSONs I spot-read (not re-executed):** geography **14/14 PASS** (search.json fixed at source, 5000/5000 in tiles); coverage **4/4 PASS** (declared snapped bbox boundary, 1,472.2 km², all 922 MKAD-named road records / 3,353 vertices inside, margin ≥1,046 m; docs/COVERAGE.md); determinism PASS at CGB0d1Ed (Red Square hash 13df5cfd across fresh loads: 9 tiles, 257 meshes, 2,634,623 vertices; Gorky de93244b: 12 tiles, 299 meshes, 2,682,962 vertices, 0 errors); streaming soak PASS (13/13 starts, max 15 tiles, pending/queued 0, 0 errors, idle heap 53.4 MB); hardware GPU benchmark on CGB0d1Ed (Apple M2 ANGLE Metal): idle 59.98 / 60.03 / 60.05 FPS, after 20 s movement 56.22 / 55.75 / 52.98 FPS with a 200–417 ms hitch.
+- **Gate change vs 15:53:** gate 2 (geography/coverage) → PASS; gate 3 (route planner) → PASS; gate 5 (streaming/determinism/tests) → PASS; gate 6 → PASS with the movement-hitch caveat. Gate 1 and 4 remain PASS. All six DoD gates now PASS.
+- **Residual caveats (not gate failures):** movement FPS drops to 53–56 with a 200–417 ms hitch on Apple M2 (only hardware; phones only emulated); boundary is declared bbox, not a cadastral MKAD polygon; no turn-by-turn navigation; full-flow acceptance at 15:53 was on BvF87TzA — the final CGB0d1Ed build received only the 16 s independent smoke plus tsc/tests/hash checks; other new QA JSONs are lead-supplied and spot-read.
+
+---
+
 
 **Build verified:** local `dist/` and live <https://britsyn.github.io/> both serve `assets/index-BvF87TzA.js` (815,633 B, sha256 `25871e6bfec2fe198b9ca5338e1a759f011bb2c7878556b3886bf57ee7d5dd4e`) + `assets/index-DV7YSGnn.css` (18,549 B). `dist/index.html` 814 B sha256 `02e6fee8…`. Deployed dist commit 570e3dd (lead-reported).
 

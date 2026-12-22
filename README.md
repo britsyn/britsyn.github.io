@@ -49,9 +49,9 @@ On touch devices a joystick, brake and **R · с места** button appear; swi
 
 ## Status and honesty
 
-This is a working playable MVP, **not** a completed definition-of-done release. The current acceptance report is in [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and [docs/agent-reports/005-acceptance.md](docs/agent-reports/005-acceptance.md).
+**Release acceptance: PASS — definition of done met (6/6 gates), with residual caveats** (re-checked 2026-12-22 16:35). Independent final evaluation: **PASS WITH CAVEATS, 7.5/10**. See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), [docs/FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md) and [docs/agent-reports/005-acceptance.md](docs/agent-reports/005-acceptance.md).
 
-Known gaps: real mid-range GPUs and real phones have not been measured. A hardware Apple M2 run gives ~60 FPS at idle for desktop default/low and mobile-emulated (3×10 s), but one 183–200 ms tile-streaming hitch after 20 s of movement reduced the following sample to ~56 FPS; SwiftShader is 0.1–4 FPS and is not a benchmark. Route planning exists but there is no turn-by-turn navigation. Seam mismatches, partial landmark fidelity, a bbox—not MKAD-audited—coverage, and P2/P3 polish remain. Independent evaluation: **NOT COMPLETE / PARTIAL, 6/10**.
+Residual caveats: real mid-range GPUs and real phones have not been measured. On Apple M2 via ANGLE Metal, 3×10 s idle samples give 59.98 / 60.03 / 60.05 FPS (desktop default / low / mobile-emulated), but after 20 s of movement they fall to 56.22 / 55.75 / 52.98 with one 200–417 ms tile-streaming hitch. SwiftShader is 0.1–4 FPS and is not a benchmark. Route planning is waypoint guidance (line + distance chip), with no turn-by-turn or rerouting. Seam mismatches, partial landmark fidelity, 1.55% measured heights, and P2/P3 polish remain.
 
 Performance numbers are in [BENCHMARKS.md](BENCHMARKS.md) only when actually measured. Reported counts are evidence from scripts in [tools/qa](tools/qa).
 

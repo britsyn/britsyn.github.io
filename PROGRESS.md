@@ -1,24 +1,24 @@
 # PROGRESS — BIKE MOSCOW
 
-## Current state — 2026-12-22 15:58 MSK
+## Current state — 2026-12-22 16:36 MSK (round 5)
 
-**Live:** <https://britsyn.github.io/> — final build `index-BvF87TzA.js`, deployed from repo commit `570e3dd`; live JS matches local `dist/` sha256.
-**Verdict:** working playable MVP; acceptance **PARTIAL**; independent final evaluation **NOT COMPLETE / PARTIAL — 6/10**. See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and [docs/FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md).
+**Live:** <https://britsyn.github.io/> — final build `index-CGB0d1Ed.js`, deployed from repo commit `c007275`; live JS matches local `dist/` sha256.
+**Verdict:** **ACCEPTANCE PASS — DoD 6/6 gates with residual caveats** (16:35 MSK); independent final evaluation **PASS WITH CAVEATS, 7.5/10**. See [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md) and [docs/FINAL_EVALUATION.md](docs/FINAL_EVALUATION.md).
 
 ### Completed
 - [x] Repository initialized, Vite + TS + Three.js build, 1404 OSM/SRTM-derived tiles, SRTM heights, search, overview, attribution, validation.
 - [x] Playable cover → choose place/search → landing → ride loop; URL share; first/third view; map/minimap; Esc/M/F/R; pointer lock; touch controls incl. R.
 - [x] 14 procedural landmark kinds, street furniture, labels, traffic, pedestrians, audio, day/golden/night, lazy overview.
-- [x] 30/30 unit tests (coords 9, collision 8, collision-seam 2, player 9, streaming 2); `npm run verify`; 0 console/page errors in QA flows (local + live).
-- [x] QA: robot-cyclist 52 executed specs/1040 generated, 30 pass + 22 blocked-stop, 0 failures; device 108/108; visual 9/9; benchmark measured; geography 12/14.
-- [x] 100-role registry fully assigned: 75 actual subagent calls (67 completed, 8 paused partial), 100 roles covered; task ledger with dependencies/report links reconciled.
+- [x] 32/32 unit tests (coords 9, collision 8, collision-seam 2, player 9, streaming 2, routing 2); `npm run verify`; 0 console/page errors in QA flows (local + live).
+- [x] QA: robot-cyclist 52 executed specs/1040 generated, 30 pass + 22 blocked-stop, 0 failures; device 108/108; visual 9/9; benchmark measured; **geography 14/14**; coverage 4/4; determinism PASS; streaming soak 13/13.
+- [x] 100-role registry fully assigned: 75 actual subagent calls (75 completed), 100 roles covered; task ledger with dependencies/report links reconciled.
 - [x] Public GitHub Pages deployment enabled and verified; README, KNOWN_ISSUES, DEPLOYMENT, ACCEPTANCE, FINAL_EVALUATION delivered.
 
-### Remaining gaps (see KNOWN_ISSUES)
-- No player route planner / turn-by-turn navigation (free ride + maps + teleport only).
-- Real-GPU/mobile-GPU FPS and default-quality performance unmeasured; SwiftShader 1.91 FPS is not a performance claim.
-- Coverage is OSM extract bbox (not audited MKAD polygon); 1.55% measured heights; seam mismatches; landmark fidelity offsets; limited QA scope (Chromium, 5% robot specs).
-- Missing breadth: LOD, Web Workers, traffic lights, signs, metro markers, bus stops, shopfronts, balconies; only 2 tree species; 8 paused partial audits.
+### Remaining caveats (see KNOWN_ISSUES)
+- Route planner exists (A* waypoint guidance + line/distance chip), but no turn-by-turn or rerouting.
+- Hardware Apple M2: ~60 FPS idle; after 20 s movement 53–56 FPS with a 200–417 ms tile-streaming hitch; mid-range GPU/real phones unmeasured.
+- Released boundary is bbox (not cadastral MKAD polygon); 1.55% measured heights; seam mismatches; landmark fidelity offsets; limited QA breadth (Chromium, 5% robot specs).
+- Missing breadth: LOD, Web Workers, traffic lights, signs, metro markers, bus stops, shopfronts, balconies; only 2 tree species.
 
 ## Prior checkpoint
 See [CHECKPOINT.md](CHECKPOINT.md) for the earlier pause snapshot (35 calls, 20 completed, public URL 404 at that time).
