@@ -32,7 +32,10 @@ test('Zaryadye + Varvarka ensemble builds deterministically within budget', () =
 
 test('Zaryadye/Varvarka exclusion circles each hide exactly one target OSM building', () => {
   const tile = JSON.parse(fs.readFileSync(new URL('../public/world/tiles/0_0.json', import.meta.url), 'utf8'));
+  // Kitay-Gorod circles (kitayGorod.ts) share this area; exclude them here (covered by kitayGorod.test.ts).
+  const KITAY: [number, number][] = [[55.753628, 37.625993], [55.753770, 37.629241], [55.754057, 37.631485]];
   const zc = EXCLUSION_CIRCLES.filter(c => {
+    if (KITAY.some(([la, lo]) => Math.abs(c.lat - la) < 1e-5 && Math.abs(c.lon - lo) < 1e-5)) return false;
     const [x, z] = latLonToWorld(c.lat, c.lon);
     return x > 480 && x < 1000 && z > 230 && z < 750 && c.r < 80;
   });
