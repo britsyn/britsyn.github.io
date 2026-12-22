@@ -18,7 +18,7 @@ test("Kremlin interior cathedral ensemble is detailed, scaled and finite", () =>
   const g = createLandmark('kremlin', { seed: 2 });
   const tris = g.userData.triangles as number;
   assert.ok(tris > 100000, 'Kremlin should include the detailed Cathedral Square geometry, got ' + tris + ' tris');
-  assert.ok(tris < 240000, 'Kremlin triangle budget stays bounded, got ' + tris);
+  assert.ok(tris < 280000, 'Kremlin triangle budget stays bounded, got ' + tris);
   const h = g.userData.height as number;
   assert.ok(h > 80 && h < 86, 'Ivan the Great Bell Tower cross should reach ~82 m, got ' + h);
   const box = new THREE.Box3().setFromObject(g);
