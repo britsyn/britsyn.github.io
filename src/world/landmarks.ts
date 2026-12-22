@@ -85,6 +85,7 @@ type PaintOpts = {
   emissiveIntensity?: number;
   side?: THREE.Side;
   flatShading?: boolean;
+  map?: THREE.Texture | null;
 };
 
 const materialCache = new Map<string, THREE.MeshStandardMaterial>();
@@ -102,6 +103,7 @@ export function paint(name: string, color: number, o: PaintOpts = {}): THREE.Mes
     flatShading: o.flatShading ?? false,
     side: o.side ?? THREE.FrontSide,
   });
+  if (o.map) m.map = o.map;
   m.name = 'lm_' + name;
   materialCache.set(name, m);
   return m;
@@ -226,8 +228,21 @@ export class Builder {
 
 type Mat = THREE.Material;
 
+function scaleBoxUV(g: THREE.BoxGeometry, w: number, h: number, d: number): void {
+  // Scale BoxGeometry uvs from 0..1 to metres so tiled landmark textures keep a constant scale.
+  const uv = g.getAttribute('uv');
+  if (!uv) return;
+  const spans: Array<[number, number]> = [[d, h], [d, h], [w, d], [w, d], [w, h], [w, h]];
+  for (let f = 0; f < 6; f++) for (let k = 0; k < 4; k++) {
+    const i = f * 4 + k;
+    uv.setXY(i, uv.getX(i) * spans[f][0], uv.getY(i) * spans[f][1]);
+  }
+  uv.needsUpdate = true;
+}
+
 export function addBox(b: Builder, mat: Mat, w: number, h: number, d: number, x: number, y0: number, z: number, ry = 0): void {
   const g = new THREE.BoxGeometry(w, h, d);
+  scaleBoxUV(g, w, h, d);
   if (ry !== 0) g.rotateY(ry);
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
@@ -235,6 +250,12 @@ export function addBox(b: Builder, mat: Mat, w: number, h: number, d: number, x:
 
 export function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 12, open = false): void {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, open);
+  const uv = g.getAttribute('uv');
+  if (uv) {
+    const circ = Math.max(0.5, TAU * Math.max(rTop, rBot));
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * circ, uv.getY(i) * h);
+    uv.needsUpdate = true;
+  }
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
 }
@@ -452,26 +473,102 @@ function addTowerStar(b: Builder, mat: Mat, r: number, x: number, y: number, z: 
 
 // ---------------------------------------------------------------- Saint Basil
 
+// Procedural textures for Saint Basil's (DOM only; plain colours in Node unit tests).
+function sbCanvasTex(draw: (ctx: CanvasRenderingContext2D, S: number) => void, size = 256): THREE.Texture | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d'); if (!ctx) return null;
+  draw(ctx, size);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.5, 0.5);
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return t;
+}
+
+const SB_TEX_BRICK = sbCanvasTex((ctx, S) => {
+  let seed = 0x51a7c0de;
+  const rnd = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  ctx.fillStyle = 'rgb(224,224,224)'; ctx.fillRect(0, 0, S, S);
+  const rows = 16, cols = 8, rh = S / rows, cw = S / cols;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * cw * 0.5;
+    for (let c = -1; c <= cols; c++) {
+      const v = 230 + Math.round((rnd() - 0.5) * 36);
+      ctx.fillStyle = `rgb(${v},${Math.round(v * 0.95)},${Math.round(v * 0.9)})`;
+      ctx.fillRect(c * cw + off + 1, r * rh + 1, cw - 2, rh - 2);
+    }
+    ctx.fillStyle = 'rgba(150,150,150,0.55)'; ctx.fillRect(0, r * rh, S, 1);
+  }
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * cw * 0.5;
+    ctx.fillStyle = 'rgba(170,170,170,0.45)';
+    for (let c = 0; c <= cols; c++) ctx.fillRect(c * cw + off, r * rh, 1, rh);
+  }
+  for (let i = 0; i < 700; i++) {
+    const g = 180 + Math.round(rnd() * 60);
+    ctx.fillStyle = `rgba(${g},${g},${g},0.10)`;
+    ctx.fillRect(rnd() * S, rnd() * S, 1 + rnd() * 2, 1);
+  }
+});
+
+const SB_TEX_STONE = sbCanvasTex((ctx, S) => {
+  let seed = 0x2c1d39ab;
+  const rnd = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  ctx.fillStyle = 'rgb(241,241,241)'; ctx.fillRect(0, 0, S, S);
+  const rows = 6, rh = S / rows;
+  for (let r = 0; r < rows; r++) {
+    const cw = S / 3, off = (r % 2) * cw * 0.5;
+    for (let c = -1; c <= 3; c++) {
+      const v = 238 + Math.round((rnd() - 0.5) * 24);
+      ctx.fillStyle = `rgb(${v},${v},${Math.round(v * 0.97)})`;
+      ctx.fillRect(c * cw + off + 1, r * rh + 1, cw - 2, rh - 2);
+    }
+    ctx.fillStyle = 'rgba(165,160,150,0.5)'; ctx.fillRect(0, r * rh, S, 1);
+  }
+  for (let i = 0; i < 600; i++) {
+    const g = 190 + Math.round(rnd() * 55);
+    ctx.fillStyle = `rgba(${g},${g},${g},0.10)`;
+    ctx.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 3, 2);
+  }
+});
+
+const SB_TEX_ROOF = sbCanvasTex((ctx, S) => {
+  let seed = 0x77c0ffee;
+  const rnd = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  ctx.fillStyle = 'rgb(238,238,238)'; ctx.fillRect(0, 0, S, S);
+  const cols = 12, cw = S / cols;
+  for (let c = 0; c < cols; c++) {
+    const v = 232 + Math.round((rnd() - 0.5) * 20);
+    ctx.fillStyle = `rgb(${v},${v},${v})`; ctx.fillRect(c * cw + 1, 0, cw - 2, S);
+    ctx.fillStyle = 'rgba(140,140,140,0.45)'; ctx.fillRect(c * cw, 0, 1, S);
+  }
+  for (let i = 0; i < 400; i++) {
+    const g = 190 + Math.round(rnd() * 50);
+    ctx.fillStyle = `rgba(${g},${g},${g},0.10)`;
+    ctx.fillRect(rnd() * S, rnd() * S, 3 + rnd() * 4, 1 + rnd() * 2);
+  }
+});
+
 // Materials local to Saint Basil's (prefixed sb; cached through paint()).
 const SB = {
-  brick: paint('sbBrick', 0x9c3f2c, { roughness: 0.93 }),
-  brickDeep: paint('sbBrickDeep', 0x7a2d20, { roughness: 0.94 }),
-  brickWarm: paint('sbBrickWarm', 0xb4553c, { roughness: 0.92 }),
-  white: paint('sbWhite', 0xf1ebdd, { roughness: 0.82 }),
-  cream: paint('sbCream', 0xe4d8bf, { roughness: 0.86 }),
-  green: paint('sbGreen', 0x2f6b4e, { roughness: 0.42, metalness: 0.18 }),
-  greenLight: paint('sbGreenLight', 0x4d9a70, { roughness: 0.4, metalness: 0.18 }),
+  brick: paint('sbBrick', 0x9c3f2c, { roughness: 0.93, map: SB_TEX_BRICK }),
+  brickDeep: paint('sbBrickDeep', 0x7a2d20, { roughness: 0.94, map: SB_TEX_BRICK }),
+  brickWarm: paint('sbBrickWarm', 0xb4553c, { roughness: 0.92, map: SB_TEX_BRICK }),
+  white: paint('sbWhite', 0xf1ebdd, { roughness: 0.82, map: SB_TEX_STONE }),
+  cream: paint('sbCream', 0xe4d8bf, { roughness: 0.86, map: SB_TEX_STONE }),
+  green: paint('sbGreen', 0x2f6b4e, { roughness: 0.42, metalness: 0.18, map: SB_TEX_ROOF }),
+  greenLight: paint('sbGreenLight', 0x4d9a70, { roughness: 0.4, metalness: 0.18, map: SB_TEX_ROOF }),
   gold: paint('sbGold', 0xe2ae3f, { roughness: 0.3, metalness: 0.55 }),
   goldLight: paint('sbGoldLight', 0xf7d47c, { roughness: 0.26, metalness: 0.5 }),
   blue: paint('sbBlue', 0x2a6b9f, { roughness: 0.42, metalness: 0.16 }),
   red: paint('sbRed', 0xb32b28, { roughness: 0.44, metalness: 0.12 }),
-  whiteGlaze: paint('sbWhiteGlaze', 0xf4f0e5, { roughness: 0.34, metalness: 0.05 }),
+  whiteGlaze: paint('sbWhiteGlaze', 0xf4f0e5, { roughness: 0.34, metalness: 0.05, map: SB_TEX_STONE }),
   ochre: paint('sbOchre', 0xdca434, { roughness: 0.44, metalness: 0.15 }),
   glass: paint('sbGlass', 0x1e2a31, { roughness: 0.34, metalness: 0.25 }),
   arcade: paint('sbArcade', 0x303c42, { roughness: 0.38, metalness: 0.32 }),
   door: paint('sbDoor', 0x3b2b1e, { roughness: 0.72 }),
-  roof: paint('sbRoof', 0x35594a, { roughness: 0.78 }),
-  stoneGrey: paint('sbStoneGrey', 0x8f8a7c, { roughness: 0.92 }),
+  roof: paint('sbRoof', 0x35594a, { roughness: 0.78, map: SB_TEX_ROOF }),
+  stoneGrey: paint('sbStoneGrey', 0x8f8a7c, { roughness: 0.92, map: SB_TEX_STONE }),
 };
 
 /** Interpolated onion profile point: [radius fraction, height fraction]. */
