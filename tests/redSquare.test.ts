@@ -74,6 +74,10 @@ test('macro overlay only darkens inside the square and is transparent outside', 
     if (ov.data[i + 3] > 0) opaque++; else transparent++;
   }
   assert.ok(opaque > 1000 && transparent > 1000, `opaque=${opaque} transparent=${transparent}`);
+  // Weathering overlay must stay subtle: high-alpha contact bands washed out the setts.
+  let maxA = 0;
+  for (let i = 3; i < ov.data.length; i += 4) maxA = Math.max(maxA, ov.data[i]);
+  assert.ok(maxA <= 46, 'overlay max alpha ' + maxA + '/255');
 });
 
 test('buildRedSquarePaving returns cobble + macro meshes at terrain height', () => {

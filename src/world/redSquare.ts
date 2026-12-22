@@ -215,18 +215,6 @@ function distToSegment(px: number, pz: number, ax: number, az: number, bx: numbe
   return Math.hypot(px - (ax + dx * t), pz - (az + dz * t));
 }
 
-function distToRings(x: number, z: number): number {
-  let d = Infinity;
-  const visit = (ring: Ring): void => {
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i], b = ring[(i + 1) % ring.length];
-      d = Math.min(d, distToSegment(x, z, a[0], a[1], b[0], b[1]));
-    }
-  };
-  visit(RED_SQUARE_OUTER); for (const h of RED_SQUARE_HOLES) visit(h);
-  return d;
-}
-
 // ------------------------------------------------------------- textures
 
 interface PavingTextures { map: THREE.DataTexture; normalMap: THREE.DataTexture; roughnessMap: THREE.DataTexture; }
@@ -354,7 +342,7 @@ export function generatePavingTextures(): PavingTextures {
     const t = new THREE.DataTexture(data, TEX_SIZE, TEX_SIZE, THREE.RGBAFormat, THREE.UnsignedByteType);
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.generateMipmaps = true; t.anisotropy = 8;
+    t.generateMipmaps = true; t.anisotropy = 16;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.needsUpdate = true;
     return t;
@@ -386,27 +374,25 @@ export function generateMacroOverlay(outsideOnly: boolean = false): OverlayData 
       // mask for the apron strips (GUM arcade / wall strip / St Basil) so overlays never stack.
       if (outsideOnly ? inside : !inside) { data[idx + 3] = 0; continue; }
 
-      // Contact shade near walls/edges: 5–7 m falloff, darker along the north-east (GUM) side.
-      const d = distToRings(x, z);
-      const contact = 1 - smoothstep(0.4, 7.5, d);
-      // Micro-occlusion in joints/pits baked as gentle grime (fbm, two scales).
-      const grime = fbm(x / 26, z / 26, 301, 3);
-      const patch = fbm(x / 7, z / 7, 419, 2);
+      // Subtle large-scale weathering only. Deliberately NO contact-AO band along the
+      // OSM polygon boundary: paving continues beyond it (GUM arcade strip, St Basil
+      // apron, Kremlin-wall strip), so an edge band reads as an artificial dark stripe.
+      const grime = fbm(x / 34, z / 34, 301, 3);
+      const patch = fbm(x / 9, z / 9, 419, 2);
 
-      // Trodden lane: slightly lighter, slightly polished-looking wear along the axis.
+      // Trodden lane along the square axis: very slight wear, never enough to wash out setts.
       const t = Math.max(0, Math.min(1, ((x - ax0x) * alx + (z - ax0z) * alz) / al2));
       const qx = ax0x + alx * t, qz = ax0z + alz * t;
       const laneDist = Math.hypot(x - qx, z - qz);
       const lane = (1 - smoothstep(8, 34, laneDist)) * smoothstep(0, 0.12, t) * (1 - smoothstep(0.88, 1, t));
 
-      // Compose one RGBA overlay: dark grime/contact (rgb dark), wear lane (rgb warm light).
-      const dark = contact * 0.72 + (grime > 0.54 ? (grime - 0.54) * 0.9 : 0) + (patch > 0.62 ? (patch - 0.62) * 0.45 : 0);
-      const light = lane * 0.16 + (patch < 0.36 ? (0.36 - patch) * 0.3 : 0);
+      // Slate-dark grime patches and a faint pale wear; low alpha keeps setts continuous.
+      const dark = grime > 0.58 ? (grime - 0.58) * 0.42 + (patch > 0.64 ? (patch - 0.64) * 0.22 : 0) : 0;
+      const light = lane * 0.035 + (patch < 0.35 ? (0.35 - patch) * 0.09 : 0);
 
-      let r = 34, g = 30, b = 26, a = Math.min(0.7, dark);
+      let r = 46, g = 42, b = 37, a = Math.min(0.16, dark);
       if (light > 0 && light >= dark * 0.5) {
-        // Warm sunlit / worn granite along the lane: blend toward pale stone.
-        r = 200; g = 190; b = 172; a = Math.min(0.32, light);
+        r = 170; g = 162; b = 148; a = Math.min(0.06, light);
       }
       data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = Math.round(a * 255);
     }
