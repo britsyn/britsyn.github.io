@@ -15,6 +15,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { LandmarkKind } from '../types';
 import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
 import { createHistoricalMuseum } from './redSquareMuseum';
+import { redSquareKremlinParts } from './redSquareKremlin';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -2299,7 +2300,9 @@ function buildKremlin(b: Builder, rng: Rng): void {
   merlonProto.translate(0, 0, -0.34);
 
   // Red-brick walls: 5.6 m thick, ~18 m high, with dovetail crenellations.
-  for (let i = 0; i < V.length; i++) {
+  // The Red Square-facing east wall (vertices V0..V8) is replaced by the detailed
+  // redSquareKremlin module below (real OSM tower coordinates, textures, embrasures).
+  for (let i = 8; i < V.length; i++) {
     const a = V[i], c = V[(i + 1) % V.length];
     const dx = c[0] - a[0], dz = c[1] - a[1];
     const len = Math.sqrt(dx * dx + dz * dz);
@@ -2329,37 +2332,17 @@ function buildKremlin(b: Builder, rng: Rng): void {
     [255.6, 221.1], [86.5, 242.5], [-81.7, 266.0], [-224.5, 359.0], [-348.6, 325.7],
     [-316.1, 165.9], [-250.4, 8.7], [-204.1, -121.9], [-147.7, -282.6],
   ];
+  // East-side towers (indices 0..5) are built by the detailed redSquareKremlin module;
+  // the remaining towers stand on the south/west/north wall segments.
   towerPts.forEach(([tx, tz], i) => {
+    if (i < 6) return;
     if (i === 0 || i === 5 || i === 10) addKremlinRoundTower(b, tx, tz, 7.0, 27, i === 5 ? C.starGold : null);
     else addKremlinSquareTower(b, tx, tz, 9.4 + (i % 3) * 0.45, 21 + (i % 4) * 2, -1, i === 1 || i === 8 ? C.starGold : null);
   });
 
-  // Spasskaya tower: red-brick shaft, clock tier, green tent and ruby star.
-  {
-    const sx = 205.7, sz = -66.7;
-    addBox(b, C.brick, 14, 27, 14, sx, 0, sz);
-    addBox(b, C.brickDark, 14.8, 1.8, 14.8, sx, 0, sz);
-    addBox(b, C.brickLight, 14.2, 0.45, 14.2, sx, 24.8, sz);
-    addBox(b, C.white, 14.5, 0.45, 14.5, sx, 26.35, sz);
-    addArchedWindow(b, C.white, C.window, 5.8, 10.4, sx + 7.0, 0.55, sz, PI / 2);
-    addBox(b, C.brick, 11.5, 15.0, 11.5, sx, 27, sz);
-    addBox(b, C.white, 12.2, 0.45, 12.2, sx, 41.2, sz);
-    addBox(b, C.brickLight, 12.0, 0.35, 12.0, sx, 27.2, sz);
-    addKremlinClock(b, sx + 5.86, 34.5, sz, PI / 2, 3.15);
-    addKremlinClock(b, sx - 5.86, 34.5, sz, -PI / 2, 3.15);
-    addKremlinClock(b, sx, 34.5, sz + 5.86, 0, 3.15);
-    addKremlinClock(b, sx, 34.5, sz - 5.86, PI, 3.15);
-    // four corner pinnacles around the clock tier
-    for (const ax of [-1, 1]) for (const az of [-1, 1]) {
-      addBox(b, C.white, 1.5, 3.2, 1.5, sx + ax * 5.2, 42.0, sz + az * 5.2);
-      addCone(b, C.roofGreen, 1.05, 2.8, sx + ax * 5.2, 45.2, sz + az * 5.2, 4);
-    }
-    addCyl(b, C.brick, 4.9, 5.5, 7.0, sx, 42, sz, 8);
-    addCyl(b, C.white, 5.9, 5.9, 0.35, sx, 48.5, sz, 8);
-    addCone(b, C.roofGreen, 5.4, 12.0, sx, 49.0, sz, 8);
-    addCyl(b, C.gold, 0.28, 0.52, 4.4, sx, 61.0, sz, 8);
-    addTowerStar(b, C.starRed, 3.3, sx, 68.1, sz, 0.7);
-  }
+  // Detailed Red Square-facing wall + Spasskaya, Nikolskaya, Senatskaya, Corner Arsenalnaya,
+  // Tsarskaya, Nabatnaya, Konstantino-Eleninskaya and Beklemishevskaya towers.
+  for (const part of redSquareKremlinParts()) b.add(part.geo, part.mat);
 
   // ---- Interior: yellow/cream palaces and white cathedrals with gold domes.
   // Dormition Cathedral
