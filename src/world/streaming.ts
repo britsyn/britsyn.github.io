@@ -170,17 +170,15 @@ export class WorldStream {
         const followTerrain = m.userData.followTerrain === true;
         const baseY = landmarkBaseY(this.terrain, wx, wz, m.userData.footprint as number[] | undefined, heading, landmark.scale || 1, followTerrain);
         // Conform every vertex's Y to the rendered ground at its world XZ, so
-        // landmark models follow slopes instead of hovering at their downhill
-        // edges. Delta depends only on XZ, so vertical edges stay vertical.
-        // The Kremlin perimeter meshes (kp_*) already sample terrain themselves
-        // and are skipped; the rest of the Kremlin (interior trees, lawns, halls)
-        // is conformed so nothing hovers down the hill.
+        // flat-base landmark models follow slopes instead of hovering at their
+        // downhill edges. Delta depends only on XZ, so vertical edges stay
+        // vertical.
+        // Models that already sample SRTM internally must be skipped to avoid a
+        // double vertical shift: the whole Kremlin group (perimeter/east wall,
+        // legacy interior plaza/lawns/trees, cathedrals, palaces all carry their
+        // own terrain offsets) and Moscow City (per-tower terrain-fitted bases).
         try {
-          if (followTerrain) {
-            conformGroupToGround(m, wx, wz, heading, this.terrain, {
-              baseY, sink: 0.12, skip: (mesh) => (mesh.name || '').includes(':kp_'),
-            });
-          } else {
+          if (landmark.kind !== 'kremlin' && landmark.kind !== 'moscowCity') {
             conformGroupToGround(m, wx, wz, heading, this.terrain, { baseY, sink: 0.15 });
           }
         } catch (err) { console.warn('landmark terrain conform failed', landmark.id, err); }
