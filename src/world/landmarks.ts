@@ -2456,6 +2456,13 @@ function buildKremlin(b: Builder, rng: Rng): void {
   const K_SHIFT_X = 50.750, K_SHIFT_Z = 465.691;
   const kBaseT = kTerrain ? kTerrain.heightAt(K_E[0], K_E[1]) : 0;
   const kGround = (vx: number, vz: number): number => (kTerrain ? kTerrain.heightAt(vx + K_SHIFT_X, vz + K_SHIFT_Z) - kBaseT : 0);
+  const kOffMin = (vx: number, vz: number, hw: number, hd = hw): number => {
+    let m = kGround(vx, vz);
+    for (const [ux, uz] of [[-1, -1], [1, -1], [-1, 1], [1, 1], [1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][]) {
+      m = Math.min(m, kGround(vx + ux * hw, vz + uz * hd));
+    }
+    return m;
+  };
 
   // Paved interior footprint (shape follows the wall polygon), conformed to terrain.
   const baseShape = new THREE.Shape();
@@ -2480,20 +2487,32 @@ function buildKremlin(b: Builder, rng: Rng): void {
   buildKremlinCathedrals(b);
 
   // Grand Kremlin Palace: long ochre facade with white pilasters and green roof.
-  addBox(b, C.ochre, 140, 20, 20, 130, 0, 215);
-  addBox(b, C.whiteWarm, 140.7, 0.6, 20.7, 130, 19.5, 215);
-  addBox(b, C.roofGreen, 140.2, 0.8, 20.2, 130, 20.3, 215);
-  addBox(b, C.gold, 140.4, 0.22, 20.4, 130, 20.42, 215);
-  for (let i = 0; i < 15; i++) {
-    const x = 64 + i * 9.4;
-    addBox(b, C.white, 0.82, 19.0, 0.45, x - 4.7, 0.8, 225.15);
-    for (const yy of [4.2, 10.4, 16.2]) addWindow(b, C.white, C.window, 3.7, 3.2, x, yy, 225.0);
-  }
-  addPediment(b, C.white, 24, 4.0, 2.2, 130, 20.5, 224.2);
-  addMedallion(b, C.gold, 1.3, 130, 22.5, 226.5);
-  for (const gx of [78, 182]) {
-    addCyl(b, C.white, 2.4, 2.7, 3.2, gx, 21.0, 215, 8);
-    addOnion(b, C.gold, 2.5, 3.6, gx, 24.2, 215, 12);
+  // Terrain-seated on the Borovitsky hill (8.6 m drop across its 140 m length) and shifted
+  // 12 m inward so its west end no longer pokes through the angled south wall. A stone
+  // retaining podium carries the low (east) end down to the terrain.
+  {
+    const gpX = 130, gpZ = 203;
+    const gpY = kGround(gpX, gpZ), gpMin = kOffMin(gpX, gpZ, 70, 11);
+    const gp = {
+      add(geo: THREE.BufferGeometry, mat: THREE.Material) { geo.translate(gpX, gpY, gpZ); b.add(geo, mat); },
+    } as unknown as Builder;
+    const skirtH = Math.max(0.5, gpY - gpMin) + 1.0;
+    addBox(gp, C.concrete, 139.4, skirtH, 19.4, 0, -skirtH + 0.25, 0);
+    addBox(gp, C.ochre, 140, 20, 20, 0, 0, 0);
+    addBox(gp, C.whiteWarm, 140.7, 0.6, 20.7, 0, 19.5, 0);
+    addBox(gp, C.roofGreen, 140.2, 0.8, 20.2, 0, 20.3, 0);
+    addBox(gp, C.gold, 140.4, 0.22, 20.4, 0, 20.42, 0);
+    for (let i = 0; i < 15; i++) {
+      const x = -66 + i * 9.4;
+      addBox(gp, C.white, 0.82, 19.0, 0.45, x - 4.7, 0.8, 10.15);
+      for (const yy of [4.2, 10.4, 16.2]) addWindow(gp, C.white, C.window, 3.7, 3.2, x, yy, 10.0);
+    }
+    addPediment(gp, C.white, 24, 4.0, 2.2, 0, 20.5, 9.2);
+    addMedallion(gp, C.gold, 1.3, 0, 22.5, 11.5);
+    for (const gx of [-52, 52]) {
+      addCyl(gp, C.white, 2.4, 2.7, 3.2, gx, 21.0, 0, 8);
+      addOnion(gp, C.gold, 2.5, 3.6, gx, 24.2, 0, 12);
+    }
   }
 
   // Senate Palace: elongated ochre block along the inside of the east wall
@@ -2501,11 +2520,14 @@ function buildKremlin(b: Builder, rng: Rng): void {
   // overlaps the Spasskaya tower base and its dome sits NW behind the wall as in reality.
   {
     const senX = 141.3, senZ = -137.5, senYaw = 2.381;
+    const senY = kGround(senX, senZ), senMin = kOffMin(senX, senZ, 46, 12);
     const sb = {
       add(geo: THREE.BufferGeometry, mat: THREE.Material) {
-        geo.rotateY(senYaw); geo.translate(senX, 0, senZ); b.add(geo, mat);
+        geo.rotateY(senYaw); geo.translate(senX, senY, senZ); b.add(geo, mat);
       },
     } as unknown as Builder;
+    const senSkirt = Math.max(0.4, senY - senMin) + 0.9;
+    addBox(sb, C.concrete, 91.4, senSkirt, 20.4, 0, -senSkirt + 0.25, 0);
     addBox(sb, C.ochre, 92, 20, 21, 0, 0, 0);
     addBox(sb, C.whiteWarm, 92.7, 0.55, 21.7, 0, 19.5, 0);
     addBox(sb, C.roofGreen, 92.2, 0.7, 21.2, 0, 20.2, 0);
@@ -2526,12 +2548,26 @@ function buildKremlin(b: Builder, rng: Rng): void {
     addCyl(sb, C.goldLight, 0.08, 0.2, 3.2, 0, 33.4, 0, 6);
   }
 
-  // Arsenal: long ochre building in the north-west corner with a green roof.
-  addBox(b, C.ochre, 90, 20, 30, -110, 0, -245);
-  addBox(b, C.whiteWarm, 90.7, 0.55, 30.7, -110, 19.4, -245);
-  addGableRoof(b, C.roofGreen, 90, 30, 4.6, -110, 20.0, -245);
-  for (let i = 0; i < 9; i++) for (const yy of [4.5, 11.5]) addWindow(b, C.whiteWarm, C.window, 3.6, 3.3, -145 + i * 8.8, yy, -229.0);
-  for (let i = 0; i < 9; i++) addBox(b, C.white, 0.8, 19.0, 0.4, -149.4 + i * 8.8, 0.8, -229.85);
+  // Arsenal: long ochre building near the north-west corner with a green roof. Rotated to
+  // follow the Corner-Arsenalnaya -> Middle-Arsenalnaya wall, set 5 m inside it (the old
+  // axis-aligned box poked through the wall into Alexander Garden), terrain-seated with a
+  // stone retaining podium, windows flush on the courtyard facade.
+  {
+    const arX = -110.4, arZ = -305.0, arYaw = 1.216;
+    const arY = kGround(arX, arZ), arMin = kOffMin(arX, arZ, 45, 15);
+    const ab = {
+      add(geo: THREE.BufferGeometry, mat: THREE.Material) {
+        geo.rotateY(arYaw); geo.translate(arX, arY, arZ); b.add(geo, mat);
+      },
+    } as unknown as Builder;
+    const arSkirt = Math.max(0.4, arY - arMin) + 1.0;
+    addBox(ab, C.concrete, 89.4, arSkirt, 29.4, 0, -arSkirt + 0.25, 0);
+    addBox(ab, C.ochre, 90, 20, 30, 0, 0, 0);
+    addBox(ab, C.whiteWarm, 90.7, 0.55, 30.7, 0, 19.4, 0);
+    addGableRoof(ab, C.roofGreen, 90, 30, 4.6, 0, 20.0, 0);
+    for (let i = 0; i < 9; i++) for (const yy of [4.5, 11.5]) addWindow(ab, C.whiteWarm, C.window, 3.6, 3.3, -40 + i * 10.0, yy, 14.92);
+    for (let i = 0; i < 9; i++) addBox(ab, C.white, 0.8, 19.0, 0.4, -44.5 + i * 10.0, 0.8, 15.05);
+  }
 
   // Green lawns and legacy trees inside the walls, all terrain-conformed.
   const lawn = (rx: number, rz: number, x: number, z: number, mat: Mat): void => {
