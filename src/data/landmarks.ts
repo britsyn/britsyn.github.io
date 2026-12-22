@@ -12,6 +12,8 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'lobnoye-mesto', kind: 'lobnoyeMesto', ru: 'Лобное место', en: 'Lobnoye Mesto', lat: 55.75323, lon: 37.62250, heading: -0.635, seed: 32, blurb: 'Круглый белокаменный помост у собора Василия Блаженного.', era: 'XVI век' },
   { id: 'minin-pozharsky', kind: 'mininPozharsky', ru: 'Памятник Минину и Пожарскому', en: 'Monument to Minin and Pozharsky', lat: 55.75280, lon: 37.62262, heading: -2.304, seed: 33, blurb: 'Бронзовый монумент народным героям 1612 года, 1818 год.', era: '1818' },
   { id: 'middle-rows', kind: 'middleRows', ru: 'Средние торговые ряды', en: 'Middle Trading Rows', lat: 55.753174, lon: 37.624300, heading: -0.948, seed: 34, blurb: 'Краснокирпичные торговые ряды в русском стиле на восточной стороне Красной площади, 1893 год.', era: '1889–1893' },
+  { id: 'hotel-moskva', kind: 'hotelMoskva', ru: 'Гостиница «Москва»', en: 'Hotel Moskva (Four Seasons)', lat: 55.757453, lon: 37.617987, heading: 0, seed: 41, blurb: 'Монументальная сталинская гостиница А. В. Щусева на Манежной площади, 1935 год.', era: '1932–1935' },
+  { id: 'okhotny-ryad-dome', kind: 'okhotnyRyad', ru: 'Купол «Охотного Ряда»', en: 'Okhotny Ryad Dome', lat: 55.756214, lon: 37.615142, heading: 0, seed: 42, blurb: 'Стеклянный купол подземного торгового комплекса на Манежной площади.', era: '1997' },
   { id: 'christ-saviour', kind: 'christSaviour', ru: 'Храм Христа Спасителя', en: 'Cathedral of Christ the Saviour', lat: 55.74452, lon: 37.60551, heading: 0, seed: 5, blurb: 'Белый собор и золотой купол над Москвой-рекой.', era: '1997' },
   { id: 'bolshoi', kind: 'bolshoi', ru: 'Большой театр', en: 'Bolshoi Theatre', lat: 55.76013, lon: 37.61861, heading: 0, seed: 6, blurb: 'Колоннада, квадрига Аполлона и Театральная площадь.', era: '1825' },
   { id: 'msu', kind: 'msu', ru: 'Главное здание МГУ', en: 'Moscow State University', lat: 55.70306, lon: 37.53056, heading: 0, seed: 7, blurb: 'Сталинская высотка на Воробьёвых горах со шпилем в небо.', era: '1953' },
@@ -79,6 +81,13 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
   // right in front of the Kremlin wall. Pedestrian square, so no collider.
   { cx: 194.75, cz: 311.25, halfU: 3.4, halfV: 73.5, ang: 136 * D, noCollision: true },
+  // OSM Four Seasons Hotel Moscow (tile 0_-1 #235, 86 x 184 m, h=52.2) + its small
+  // annex #211: replaced by the detailed hotelMoskva landmark with its own collider.
+  { cx: 42.99, cz: -183.78, halfU: 92, halfV: 43, ang: 90 * D, noCollision: true },
+  // OSM Торговый комплекс «Охотный ряд» (tile -1_-1 #527 + 3 low surface kiosks):
+  // an underground mall that was extruded to a 46 m glass tower; replaced by the
+  // low glazed dome pavilion okhotnyRyad (own circular collider in collision.ts).
+  { cx: -134.1, cz: -36.5, halfU: 73.1, halfV: 71.7, ang: -57.6 * D, noCollision: true },
 ];
 
 /**
