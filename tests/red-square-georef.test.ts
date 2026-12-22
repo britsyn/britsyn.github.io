@@ -29,7 +29,7 @@ test('Historical Museum front faces Red Square (SE) and sits on its OSM footprin
   assert.ok(frontX > 0.5 && frontZ > 0.5, `front should face SE, got (${frontX.toFixed(2)}, ${frontZ.toFixed(2)})`);
   const [x, z] = latLonToWorld(hist.lat, hist.lon);
   // Merged with the detailed bike-06 model placement (40,60, heading 0.628) on the OSM footprint.
-  assert.ok(x > 35 && x < 70 && z > 50 && z < 85, `history origin (${x.toFixed(1)}, ${z.toFixed(1)})`);
+  assert.ok(x > 35 && x < 70 && z > 50 && z < 85, `history origin (${x.toFixed(1)}, ${z.toFixed(1)})`); // b06 detailed model centre (40,60)
 });
 
 test('GUM exclusion box hides the OSM GUM centroid but not neighbouring buildings', () => {
@@ -61,7 +61,7 @@ test('excluded OSM placeholders do not leave invisible colliders, while GUM rema
   assert.equal(isLandmarkExcludedNoCollision(325, 288), true, 'Lobnoye OSM collider must be skipped');
   assert.equal(isLandmarkExcludedNoCollision(106, 185), true, 'stray Kremlin-wall box collider must be skipped');
   assert.equal(isLandmarkExcludedNoCollision(237, 143), false, 'GUM OSM footprint stays solid');
-  assert.equal(isLandmarkExcludedNoCollision(48, 68), false, 'Historical Museum OSM footprint stays solid');
+  assert.equal(isLandmarkExcludedNoCollision(48, 68), true, 'Historical Museum OSM footprint is replaced by the detailed model collider');
   const ring = (cx: number, cz: number, s: number) => [[cx - s, cz - s], [cx + s, cz - s], [cx + s, cz + s], [cx - s, cz + s]] as [number, number][];
   const tile = { v: 1, tx: 0, tz: 0, size: 1024, roads: [], water: [], green: [], trees: [],
     buildings: [
