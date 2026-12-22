@@ -175,31 +175,63 @@ export function generatePavingTextures(): PavingTextures {
   const roughData = new Uint8Array(n * 4);
   const heights = new Float32Array(n);
 
-  // Granite palette in sRGB [r,g,b] with relative weights.
+  // Granite palette in sRGB [r,g,b] — warm-grey Moscow setts.
   const palette: [number, number, number][] = [
     [120, 113, 102], [128, 121, 109], [112, 106, 97], [134, 126, 114],
     [104, 98, 90], [124, 114, 102], [138, 130, 118], [96, 91, 86],
     [126, 116, 104], [116, 110, 102],
   ];
 
+  // Irregular running rows of granite setts: each row is partitioned into
+  // 9.4–20 cm long stones (16–34 px) with a per-row random phase, periodic in x
+  // so the 6 m tile repeats seamlessly but never reads as a brick grid.
+  const MINW = 16, MAXW = 34;
+  const colOf = new Int16Array(ROWS * TEX_SIZE);
+  const lxOf = new Uint16Array(ROWS * TEX_SIZE);
+  const bwOf = new Uint16Array(ROWS * TEX_SIZE);
+  for (let r = 0; r < ROWS; r++) {
+    const widths: number[] = [];
+    let x = 0, k = 0;
+    while (TEX_SIZE - x > MAXW + MINW) {
+      let w = MINW + Math.floor(hash2(r, k, 401) * (MAXW - MINW + 1));
+      if (TEX_SIZE - (x + w) < MINW) w = TEX_SIZE - x - MINW;
+      if (w < MINW) w = MINW;
+      widths.push(w); x += w; k++;
+    }
+    widths.push(TEX_SIZE - x);
+    const offset = Math.floor(hash2(r, 3, 211) * TEX_SIZE);
+    let cx = 0;
+    for (let b = 0; b < widths.length; b++) {
+      const w = widths[b];
+      for (let i = 0; i < w; i++) {
+        const xa = (offset + cx + i) % TEX_SIZE;
+        const idx = r * TEX_SIZE + xa;
+        colOf[idx] = b; lxOf[idx] = i; bwOf[idx] = w;
+      }
+      cx += w;
+    }
+  }
+
   for (let y = 0; y < TEX_SIZE; y++) {
     const row = Math.floor(y / ROW_H);
     const ly = y - row * ROW_H;
-    const rowOffset = (row % 2) * (COL_W / 2);
     // Slight row-to-row tonal drift (real setts came from different batches).
     const rowDrift = (hash2(row, 7, 91) - 0.5) * 8;
     for (let x = 0; x < TEX_SIZE; x++) {
-      const ux = x + rowOffset;
-      const col = Math.floor(ux / COL_W) % COLS;
-      const lx = ux - Math.floor(ux / COL_W) * COL_W;
+      const ridx = row * TEX_SIZE + x;
+      const col = colOf[ridx];
+      const lx = lxOf[ridx];
+      const bw = bwOf[ridx];
       const idx = y * TEX_SIZE + x;
 
-      const edge = Math.min(lx, COL_W - lx, ly, ROW_H - ly); // px from block boundary
+      // Slight raggedness of the hand-cut joints.
+      const ragged = (hash2(col * 131 + row, 71, 409) - 0.5) * 1.4;
+      const edge = Math.min(lx, bw - 1 - lx, ly, ROW_H - 1 - ly) + ragged; // px from block boundary
       const jointW = 1.15;
       const joint = smoothstep(jointW - 0.55, jointW + 0.55, edge); // 0 in joint, 1 on stone
       const bevel = smoothstep(0.8, 3.6, edge);
 
-      const h1 = hash2(col, row, 11), h2 = hash2(col, row, 23), h3 = hash2(col, row, 37), h4 = hash2(col, row, 53);
+      const h1 = hash2(col + row * 131, row, 11), h2 = hash2(col + row * 131, row, 23), h3 = hash2(col + row * 131, row, 37), h4 = hash2(col + row * 131, row, 53);
       const pal = palette[Math.floor(h1 * palette.length) % palette.length];
       const tone = 0.94 + h2 * 0.12;
 
