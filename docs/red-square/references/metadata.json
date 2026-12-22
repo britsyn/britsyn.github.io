@@ -1,0 +1,42 @@
+{
+  "red-square-aerial-kremlin.jpg": {
+    "title": "File:Kremlin and Red Square.1.jpg",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Kremlin_and_Red_Square.1.jpg",
+    "originalurl": "https://upload.wikimedia.org/wikipedia/commons/e/ee/Kremlin_and_Red_Square.1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC BY 4.0",
+    "artist": "mos.ru",
+    "credit": "Government of Moscow Press centre",
+    "width": 1280,
+    "height": 850
+  },
+  "saint-basil.jpg": {
+    "title": "File:Saint Basil's Cathedral in Moscow.jpg",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_in_Moscow.jpg",
+    "originalurl": "https://upload.wikimedia.org/wikipedia/commons/1/18/Saint_Basil%27s_Cathedral_in_Moscow.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC BY-SA 4.0",
+    "artist": "Tsy1980",
+    "credit": "Own work",
+    "width": 1280,
+    "height": 1420
+  },
+  "gum.jpg": {
+    "title": "File:GUM, Moscow, Russia.jpg",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:GUM,_Moscow,_Russia.jpg",
+    "originalurl": "https://upload.wikimedia.org/wikipedia/commons/8/83/GUM%2C_Moscow%2C_Russia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC BY 2.0",
+    "artist": "Josef F. Stuefer",
+    "credit": "originally posted to Flickr as [1]",
+    "width": 1280,
+    "height": 839
+  },
+  "spasskaya-from-museum.jpg": {
+    "title": "File:Вид на Спасскую башню от Исторического музея.jpg",
+    "descriptionurl": "https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%A1%D0%BF%D0%B0%D1%81%D1%81%D0%BA%D1%83%D1%8E_%D0%B1%D0%B0%D1%88%D0%BD%D1%8E_%D0%BE%D1%82_%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BC%D1%83%D0%B7%D0%B5%D1%8F.jpg",
+    "originalurl": "https://upload.wikimedia.org/wikipedia/commons/7/77/%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%A1%D0%BF%D0%B0%D1%81%D1%81%D0%BA%D1%83%D1%8E_%D0%B1%D0%B0%D1%88%D0%BD%D1%8E_%D0%BE%D1%82_%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BC%D1%83%D0%B7%D0%B5%D1%8F.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+    "license": "CC BY-SA 4.0",
+    "artist": "Valeriy1960",
+    "credit": "Own work",
+    "width": 1280,
+    "height": 1920
+  }
+}

@@ -1,0 +1,147 @@
+# Red Square — reference analysis, visual targets and 7-view check
+
+Owner: @bike-09 (reference/QA slice, no source/landmark edits).
+Status: baseline captured on the pre-wave build `0d8e295` (`assets/index-CGB0d1Ed.js`); reference photos and
+target spec below are meant to be used by every Red Square owner when judging their "after" frames.
+
+## 1. Reproducible 7-view harness
+
+`tools/qa/red-square-check.mjs` captures the same seven viewpoints, hides the HUD via runtime CSS, records
+build asset, arrived lat/lon/heading, render stats, PNG luminance/stddev and all page/console/request errors.
+
+Views (fixed coordinates/headings):
+
+| id | viewpoint | what it judges |
+|---|---|---|
+| `hero` | 55.75373, 37.62076, h=140 (START_PLACES red-square) | the first frame a rider sees: GUM left, Kremlin wall + Spasskaya right, St Basil ahead, foreground paving |
+| `basil` | 55.75310, 37.62180, h=150 | St Basil close + Spasskaya on the right |
+| `gum` | 55.75400, 37.62030, h=60 | long GUM arcade across the square |
+| `kremlin` | 55.75355, 37.62240, h=205 | Kremlin east wall, merlons, towers, Spasskaya clock |
+| `north` | 55.75270, 37.62220, h=320 | Historical Museum / Resurrection Gate end + Средние торговые ряды backdrop |
+| `mausoleum` | 55.75440, 37.62090, h=230 | Mausoleum/Lobnoye side of the wall and the south end |
+| `aerial` | first landing-approach frame for the hero teleport | elevated ensemble reading (Kremlin/Red Square/GUM/St Basil) |
+
+```bash
+# start any build first, e.g. npx vite preview --host 127.0.0.1 --port 4175
+node tools/qa/red-square-check.mjs --url=http://127.0.0.1:4175 --tag=baseline
+node tools/qa/red-square-check.mjs --url=http://127.0.0.1:4175 --tag=after-main --compare=baseline
+node tools/qa/red-square-check.mjs --only=hero,basil --tag=quick
+```
+
+Output: `research/red-square/<tag>/<view>.png`, `index.json` and (with `--compare`) a side-by-side
+`compare.html`. The script needs only headless Chrome + playwright-core and uses SwiftShader flags, so it
+works on any host. It never edits source. A 7-view run at 1440×900 on SwiftShader takes ~4–5 minutes.
+
+Baseline run (`0d8e295`): 7/7 views, 1440×900, 0 errors, boot 5.7 s, 133–187 draw calls, 620k–864k triangles
+per frame. Contact sheet: [baseline-contact.jpg](baseline-contact.jpg).
+
+## 2. Real-photo reference set
+
+Downloaded from Wikimedia Commons for visual comparison only (not shipped in the app build, not used as textures).
+See [references/metadata.json](references/metadata.json) for exact source/author/size.
+
+| file | source | author | license |
+|---|---|---|---|
+| [red-square-aerial-kremlin.jpg](references/red-square-aerial-kremlin.jpg) | [File:Kremlin and Red Square.1.jpg](https://commons.wikimedia.org/wiki/File:Kremlin_and_Red_Square.1.jpg) | mos.ru | CC BY 4.0 |
+| [saint-basil.jpg](references/saint-basil.jpg) | [File:Saint Basil's Cathedral in Moscow.jpg](https://commons.wikimedia.org/wiki/File:Saint_Basil%27s_Cathedral_in_Moscow.jpg) | Tsy1980 | CC BY-SA 4.0 |
+| [gum.jpg](references/gum.jpg) | [File:GUM, Moscow, Russia.jpg](https://commons.wikimedia.org/wiki/File:GUM,_Moscow,_Russia.jpg) | Josef F. Stuefer | CC BY 2.0 |
+| [spasskaya-from-museum.jpg](references/spasskaya-from-museum.jpg) | [File:Вид на Спасскую башню от Исторического музея.jpg](https://commons.wikimedia.org/wiki/File:%D0%92%D0%B8%D0%B4_%D0%BD%D0%B0_%D0%A1%D0%BF%D0%B0%D1%81%D1%81%D0%BA%D1%83%D1%8E_%D0%B1%D0%B0%D1%88%D0%BD%D1%8E_%D0%BE%D1%82_%D0%98%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%BC%D1%83%D0%B7%D0%B5%D1%8F.jpg) | Valeriy1960 | CC BY-SA 4.0 |
+
+Approximate median patch colours sampled from the photos (sRGB hex; lighting varies, use as relative guide):
+
+| surface | sampled colour | note |
+|---|---|---|
+| Red Square paving (GUM photo, foreground) | `#575b53` | dark warm grey-brown granite/sett field, visible individual stone blocks |
+| Red Square paving (aerial photo, sunlit) | `#766254` | lighter warm grey-brown in low sun |
+| St Basil photo foreground (low sun) | `#bba694` | sunlit warm granite, joints visible |
+| GUM facade wall (upper storey) | `#b9a57e` | warm ivory-beige, NOT saturated yellow cream |
+| Kremlin wall brick (Spasskaya photo, lit) | `#845c50` | red-brown brick, lighter and more desaturated than the current dark maroon |
+| Sky (summer day) | `#a5b8d3` → `#bed0dc` | blue zenith with white cumulus and pale horizon haze |
+
+## 3. What the references say (photorealism checklist)
+
+### Paving / square surface
+- Red Square is a **stone sett / granite block field**, not a smooth olive-brown noise plane. Individual setts
+  read at 1–5 m; joints are slightly darker, a few blocks slightly lighter/varied. Overall dark warm grey.
+- Long light-grey granite strips and paving bands cross the square (aerial photo: drainage/paving seams,
+  kerb lines, and a wide light granite apron along the GUM and Kremlin sides). Around St Basil there is a
+  lighter, larger-slab apron and low stone kerb/retaining wall with steps down toward Vasilyevsky Spusk.
+- No OSM road ribbons, sidewalk aprons, lawns or green polygons may cross the square surface (the old
+  baseline showed hard-edged grey strips and a pale lawn patch in the foreground).
+- Crosswalk-style white zebra stripes exist only on the perimeter carriageways, not across the middle of the
+  square.
+
+### Saint Basil's Cathedral
+- Footprint ~60×57 m, height ~65 m. The centre is a tall **red-brick tent tower** with white/teal
+  kokoshnik tiers and a small gold onion on top; it is not a green-and-cream striped tent.
+- Eight onion domes (four large, four smaller) with *distinct* patterns: green swirl/scale, blue-white
+  vertical stripes, red-white/green faceted "pineapple", gold, yellow-green diamond lattice. They are large
+  relative to the drum and have gold finials + Orthodox crosses.
+- Red-brick walls with white pilasters/trim, arched zakomara gables, green/teal tiled rooflets, an
+  arcaded ground gallery, and a separate white-stone tent-roofed porch on the south-east side.
+- Minin & Pozharsky bronze on a red-granite pedestal stands directly in front of the cathedral.
+
+### GUM
+- Long 3-storey trading arcade: warm **ivory/beige** stone, rusticated ground floor with **round-arched
+  openings** (currently flat dark holes) and red awnings/shop signs inside; second floor has paired arched
+  windows with white surrounds; white pilasters and cornice.
+- The facade is rhythmically broken by projecting **risalits** with tent roofs/attics (dark green/black
+  roofs visible on the roofline) and a central pediment; three glass barrel vaults with white ribs and small
+  cupolas rise *above* the roof and are visible from the square and from the air.
+- A line of slender lamps, small trees in planters and red banners along the base; people walking along
+  the arcade.
+
+### Kremlin east wall + Spasskaya Tower
+- Wall: red-brown brick ~18 m high, white-stone base, swallow-tail (dovetail) merlons roughly every 2 m,
+  narrow loopholes/embrasures, and a slightly lighter upper cornice. No large white square panels on the wall.
+- Spasskaya: 71 m; square brick base with the arched gate and white reliefs; clock tier with **four large
+  black dials with gold numerals/hands** in a white-stone surround; white/teal kokoshnik arcade; green
+  scaled tent roof with white ribs; **ruby-red star** on the spire. It sits at the OSM position
+  55.752529,37.621381 (rel 1360656), not ~35 m south of it.
+- Flanking towers (Senatskaya, Nikolskaya, Corner Arsenalnaya, etc.) are brick with white trim and green
+  tent roofs; the OSM tower extrusions must not render as separate red window boxes.
+
+### North end (Historical Museum) and east backdrop (Средние торговые ряды)
+- Historical Museum: rich red-brick neo-Russian palace with white ornamental bands, arched windows,
+  twin/stepped tent towers, green patterned roof, central portal — already a landmark, needs brick/stone
+  material and correct heading/placement.
+- Средние торговые ряды (behind GUM, east): red/ochre-brick 4-storey long building with white trim and
+  arched windows, not a giant blank pale box with 5 oversized windows.
+
+### Atmosphere, light, life
+- Summer afternoon: clear blue zenith, bright horizon, cumulus with white tops and soft grey bases, strong
+  warm sun, readable soft shadows, slight hazy blue distance.
+- At street level the square is full of people: strolling groups, tourists photographing, queues near the
+  Mausoleum / St Basil, plus lamps, bollards and benches along the edges. The baseline had zero visible people.
+- The elevated view (aerial reference) shows the square as a long open grey-stone wedge between the red
+  Kremlin wall and the ochre GUM arcade, terminating at St Basil's patterned dome cluster.
+
+## 4. Baseline defects observed on 0d8e295 (for before/after comparison)
+
+| # | view | observed defect | owner / status |
+|---:|---|---|---|
+| 1 | hero | huge blank beige wall on the left fills ~20% of frame — south end of GUM model protruding into the square (model centred at 259,122, heading −90° while OSM GUM centroid is 237,143, major axis ~34°) | georef: @bike-05; GUM detail: @bike-10 |
+| 2 | hero, north, gum | square foreground is flat olive-brown noise; no stone setts, no light granite strips; hard grey sidewalk strips and green lawn cut across the square | @bike-03 (paving merged into main `e940a56`); @bike-14 noted road/green override |
+| 3 | basil, kremlin | Spasskaya tower detail is toy-like; a red block with 4 large pale square panels sits at the wall corner next to the tower; red wall flat, no brick relief/white trim; clock dial small | @bike-07 (Kremlin module) + @bike-04 georef correction |
+| 4 | kremlin | beige windowed OSM box in front of St Basil ("Лобное место", OSM id 100, 12×13 m, h=3, style 0) | @bike-14 exclusion circle r=12 on main `91eceff`; landmark model on main `44efc4c` |
+| 5 | basil, hero | St Basil toy-like: striped green/cream tent, small mostly plain domes, missing kokoshnik/gallery detail, slightly off OSM footprint/heading | @bike-02 (branch `agent/bike-02` @ `897a624`) |
+| 6 | hero, gum | GUM facade flat cream-yellow; arches are dark flat holes; no awnings/risalit tents/glass vaults visible; roof bare | @bike-10 / @bike-11 |
+| 7 | hero, basil | sky washed-out grey-beige; flat fill light, no crisp shadows in low quality | @bike-12 (sky/light on main) |
+| 8 | hero, gum, north, mausoleum | no people, no lamps/bollards visible on the square | @bike-13 (crowd), @bike-16 (props) |
+| 9 | north | giant pale yellow OSM box with sparse oversized windows (Средние торговые ряды, OSM id 232, 174×202 m, h=10.6, style 0) dominates the right; plus grey high-rise silhouette behind | @bike-10 / @bike-08 / facade owners |
+| 10 | mausoleum | long grey arcaded OSM block (69×61 m, h=4, style 5, centroid world 210,274) runs along the base of the Kremlin wall; huge flat grey sidewalk slab in the near foreground | @bike-07/14 exclusion circle for bld 195 (55.753334,37.620651 r=52) and @bike-03 paving |
+| 11 | mausoleum, north | tall dark generic OSM high-rise tower visible over the Kremlin/Red Square skyline (e.g. Corner Arsenalnaya OSM box h=60 at −48,73; other central OSM towers) | georef/exclusion owner (@bike-05 / @bike-07); check exclusion of OSM named towers |
+| 12 | aerial | elevated approach frame shows the same flat models; GUM roof reads as a plain slab; no glass vaults or roof detail | @bike-10, @bike-11 |
+
+All items above were verified from the baseline PNGs in `research/red-square/baseline/` (not committed;
+contact sheet committed here) and tile data in `public/world/tiles/0_0.json`.
+
+## 5. How to verify a change
+
+1. Run `npm test` and `npm run build` in the branch.
+2. Serve the fresh build (`npx vite preview --host 127.0.0.1 --port <p>`), run
+   `node tools/qa/red-square-check.mjs --url=http://127.0.0.1:<p> --tag=<tag> --compare=baseline`.
+3. Check `index.json`: `errors` must be empty, `build` must match `dist/index.html`, landing shifts should be
+   ~0 m for all views except `mausoleum` (~2.5 m from safe teleport).
+4. Inspect the changed views at full resolution; compare against the corresponding real reference photo in
+   `references/` and against the checklist in §3. Record what improved and what is still missing.
