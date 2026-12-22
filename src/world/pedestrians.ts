@@ -111,68 +111,76 @@ function mergeParts(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
 // ---------------------------------------------------------------------------
 
 function buildTorsoGeometry(): THREE.BufferGeometry {
-  const torso = new THREE.CylinderGeometry(0.176, 0.15, 0.56, 12, 1);
+  const torso = new THREE.CylinderGeometry(0.18, 0.15, 0.56, 16, 2);
   torso.scale(1, 1, 0.64); torso.translate(0, 1.17, 0);
   colorize(torso, new THREE.Color(1, 1, 1));
   // Rounded shoulders: removes the flat cylinder top read at near-camera range.
-  const shoulders = new THREE.SphereGeometry(0.18, 10, 6);
-  shoulders.scale(1.02, 0.52, 0.64); shoulders.translate(0, 1.435, 0);
+  const shoulders = new THREE.SphereGeometry(0.185, 14, 8);
+  shoulders.scale(1.06, 0.52, 0.64); shoulders.translate(0, 1.435, 0);
   colorize(shoulders, new THREE.Color(1, 1, 1));
-  const hem = new THREE.CylinderGeometry(0.152, 0.172, 0.15, 12, 1);
+  // Collar/chest transition curve above the waist.
+  const chest = new THREE.SphereGeometry(0.16, 12, 7);
+  chest.scale(1.02, 0.72, 0.68); chest.translate(0, 1.25, 0.012);
+  colorize(chest, new THREE.Color(1, 1, 1));
+  const hem = new THREE.CylinderGeometry(0.152, 0.172, 0.15, 16, 1);
   hem.scale(1, 1, 0.68); hem.translate(0, 0.86, 0);
   colorize(hem, new THREE.Color(1, 1, 1));
-  return mergeParts([torso, shoulders, hem]);
+  return mergeParts([torso, shoulders, chest, hem]);
 }
 
 function buildHeadGeometry(): THREE.BufferGeometry {
-  const head = new THREE.SphereGeometry(0.105, 12, 8);
-  head.scale(0.92, 1.08, 0.98); head.translate(0, 1.62, 0);
+  const head = new THREE.SphereGeometry(0.104, 16, 12);
+  head.scale(0.92, 1.1, 0.98); head.translate(0, 1.62, 0);
   colorize(head, new THREE.Color(1, 1, 1));
-  const neck = new THREE.CylinderGeometry(0.048, 0.058, 0.12, 8, 1);
-  neck.translate(0, 1.49, 0);
+  // Subtle jaw/chin volume for a more human profile than a plain ball.
+  const jaw = new THREE.SphereGeometry(0.072, 12, 8);
+  jaw.scale(0.96, 0.86, 0.92); jaw.translate(0, 1.565, 0.022);
+  colorize(jaw, new THREE.Color(1, 1, 1));
+  const neck = new THREE.CylinderGeometry(0.046, 0.058, 0.13, 12, 1);
+  neck.translate(0, 1.485, 0);
   colorize(neck, new THREE.Color(1, 1, 1));
-  const nose = new THREE.ConeGeometry(0.016, 0.045, 5, 1);
-  nose.rotateX(Math.PI / 2); nose.translate(0, 1.615, 0.105);
+  const nose = new THREE.ConeGeometry(0.015, 0.044, 8, 1);
+  nose.rotateX(Math.PI / 2); nose.translate(0, 1.615, 0.106);
   colorize(nose, new THREE.Color(1, 1, 1));
-  const earL = new THREE.SphereGeometry(0.022, 5, 4); earL.scale(0.55, 1, 0.75); earL.translate(-0.098, 1.62, 0.005);
+  const earL = new THREE.SphereGeometry(0.022, 7, 5); earL.scale(0.55, 1, 0.75); earL.translate(-0.098, 1.62, 0.005);
   const earR = earL.clone(); earR.translate(0.196, 0, 0);
   colorize(earL, new THREE.Color(1, 1, 1)); colorize(earR, new THREE.Color(1, 1, 1));
-  return mergeParts([head, neck, nose, earL, earR]);
+  return mergeParts([head, jaw, neck, nose, earL, earR]);
 }
 
 function buildHairGeometry(): THREE.BufferGeometry {
-  const cap = new THREE.SphereGeometry(0.114, 12, 5, 0, Math.PI * 2, 0, Math.PI * 0.56);
-  cap.scale(0.94, 1.07, 1.0); cap.translate(0, 1.625, -0.005);
+  const cap = new THREE.SphereGeometry(0.115, 16, 7, 0, Math.PI * 2, 0, Math.PI * 0.56);
+  cap.scale(0.95, 1.07, 1.0); cap.translate(0, 1.625, -0.005);
   colorize(cap, new THREE.Color(1, 1, 1));
-  const back = new THREE.SphereGeometry(0.105, 10, 5);
-  back.scale(0.86, 0.8, 0.6); back.translate(0, 1.575, -0.052);
+  const back = new THREE.SphereGeometry(0.105, 14, 7);
+  back.scale(0.87, 0.82, 0.62); back.translate(0, 1.575, -0.052);
   colorize(back, new THREE.Color(1, 1, 1));
   return mergeParts([cap, back]);
 }
 
 function buildArmGeometry(): THREE.BufferGeometry {
   // Rounded capsule arm with a shoulder cap; reads as a sleeve, not a pipe.
-  const sleeve = new THREE.CapsuleGeometry(0.046, 0.4, 3, 8);
+  const sleeve = new THREE.CapsuleGeometry(0.047, 0.4, 4, 10);
   sleeve.translate(0, -0.255, 0);
   colorize(sleeve, new THREE.Color(1, 1, 1));
-  const shoulder = new THREE.SphereGeometry(0.062, 10, 5);
+  const shoulder = new THREE.SphereGeometry(0.062, 12, 7);
   shoulder.translate(0, -0.012, 0);
   colorize(shoulder, new THREE.Color(1, 1, 1));
   return mergeParts([sleeve, shoulder]);
 }
 
 function buildHandGeometry(): THREE.BufferGeometry {
-  const hand = new THREE.SphereGeometry(0.045, 8, 5);
+  const hand = new THREE.SphereGeometry(0.045, 10, 7);
   hand.scale(0.86, 1.18, 0.82); hand.translate(0, -0.535, 0);
   colorize(hand, new THREE.Color(1, 1, 1));
   return hand;
 }
 
 function buildLegGeometry(): THREE.BufferGeometry {
-  const trouser = new THREE.CylinderGeometry(0.072, 0.054, 0.78, 10, 1);
+  const trouser = new THREE.CylinderGeometry(0.073, 0.055, 0.78, 14, 2);
   trouser.translate(0, -0.39, 0);
   colorize(trouser, new THREE.Color(1, 1, 1));
-  const shoe = new THREE.CapsuleGeometry(0.047, 0.12, 3, 6);
+  const shoe = new THREE.CapsuleGeometry(0.047, 0.12, 4, 9);
   shoe.rotateX(Math.PI / 2); shoe.translate(0, -0.82, 0.045);
   colorize(shoe, new THREE.Color(0.16, 0.15, 0.14));
   return mergeParts([trouser, shoe]);
