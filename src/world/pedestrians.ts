@@ -692,15 +692,17 @@ export class PedestrianSystem {
       }
 
       // Arm poses: paths swing naturally; idles stand, talk, check a phone or
-      // raise both arms for a photo.
+      // hold a camera/phone up at eye level for a photo.
       let armLX: number, armRX: number, armLZ: number, armRZ: number;
       if (walking) {
         armLX = -ARM_SWING * sw; armRX = ARM_SWING * sw;
         armLZ = -0.07; armRZ = 0.07;
       } else if (p.pose === 'photo') {
-        const bob = Math.sin(p.idlePhase * 1.8) * 0.04;
-        armLX = -2.35 + bob; armRX = -2.35 - bob;
-        armLZ = -0.2; armRZ = 0.2;
+        // Hold a phone/camera up at eye level with both hands instead of the old
+        // raised-V cheer: arms forward and slightly inward, with a subtle steadiness bob.
+        const bob = Math.sin(p.idlePhase * 1.8) * 0.03;
+        armLX = -1.68 + bob; armRX = -1.96 - bob;
+        armLZ = 0.42; armRZ = -0.42;
       } else if (p.pose === 'phone') {
         armLX = 0.03 * Math.sin(p.idlePhase * 0.7);
         armRX = -1.16 + Math.sin(p.idlePhase * 1.1) * 0.05;
