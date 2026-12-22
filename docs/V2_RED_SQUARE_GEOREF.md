@@ -1,7 +1,7 @@
 # V2 Red Square landmark georeferencing & OSM exclusion reconciliation
 
 **Date:** 2026-12-22 · **Agent:** @bike-05 · **Branch:** `agent/bike-05`
-**Scope:** `src/data/landmarks.ts` (GUM + Historical Museum entries, oriented exclusion boxes), `tests/red-square-georef.test.ts`.
+**Scope:** `src/data/landmarks.ts` (GUM + Historical Museum entries, oriented exclusion boxes, Red Square paving polygon filter), `src/world/tileGeometry.ts` (green loop filter), `src/gameplay/collision.ts` (noCollision exclusion), `tests/red-square-georef.test.ts`.
 
 ## Defects fixed
 
@@ -17,10 +17,16 @@
 4. **Visual exclusion left invisible colliders.** `CollisionWorld.addTile` kept every OSM footprint, so excluding the mausoleum, Lobnoye Mesto and Kremlin-wall boxes from the mesh would have left invisible obstacles.
    - Fix: those four boxes are flagged `noCollision: true`; `CollisionWorld.addTile` skips buildings whose centroid lands in such a box (`isLandmarkExcludedNoCollision`). GUM / Historical Museum / St Basil OSM footprints stay solid (they approximate the landmark models). Planned landmark modules must add their own colliders for the mausoleum and Lobnoye Mesto.
 
+5. **Red Square relation 1577673 mis-ingested as both grass and a building** (reported by @bike-04):
+   - OSM building #198 in tile 0_0 (144 m × 4.4 m thin slab, 5-pt ring, style 0, h 12 m) cut the southern square in front of the Kremlin wall; excluded by an oriented `noCollision` box at (194.75, 311.25), 136°.
+   - OSM green polygon #254 in tile 0_0 (67 vertices, ~5,565 m² band along the square) painted the square flat green; added `RED_SQUARE_PAVING_WORLD` (relation 1577673 outer ring) + `isRedSquarePavingGreen` and a skip in the `tileGeometry.ts` green loop. Paving itself remains @bike-03's module.
+   - Neither artifact collides after the fix (the bogus slab is flagged `noCollision`).
+
 ## Verification
 
-- `npm test` — **41/41 pass** including 6 new tests in `tests/red-square-georef.test.ts` (axis alignment, facade normal, footprint centre, exclusion of GUM / museum / mausoleum / Lobnoye / stray arcade boxes, non-exclusion of Nikolsky Passage, Epiphany Cathedral, Kazan Cathedral, Resurrection Gate, building (86, 13), Middle Trading Rows, and collision skip for noCollision boxes while the museum stays solid).
-- `npm run build` — `tsc --noEmit` clean; production build OK (`dist/assets/index-DiUF5gTV.js`).
+- `npm test` — **48/48 pass** on rebased branch (base `origin/main` 91eceff, includes @bike-14 south ensemble) including 7 new tests in `tests/red-square-georef.test.ts` (axis alignment, facade normal, footprint centre, exclusion of GUM / museum / mausoleum / Lobnoye / stray arcade boxes, non-exclusion of Nikolsky Passage, Epiphany Cathedral, Kazan Cathedral, Resurrection Gate, building (86, 13), Middle Trading Rows, and collision skip for noCollision boxes while the museum stays solid).
+- `npm run build` — `tsc --noEmit` clean; production build OK (`dist/assets/index-DnXCEBIR.js`).
+- Post-rebase screenshots (headless Chrome 147, `quality=low`, SwiftShader): `research/bike05/v5-hero-140.png` (green band and bogus slab gone from the canonical start view) and `research/bike05/v5-west-wall.png`.
 - Headless Chrome 147, `/?quality=low` (SwiftShader, 1000×640), own preview port 4295:
   - `research/bike05/v3-gum.png` — GUM 22-bay arcade now fronts Red Square.
   - `research/bike05/v3-nw.png` — looking NW from near St Basil: Historical Museum facade/twin towers close the square, GUM arcade on the right, Kremlin wall on the left.

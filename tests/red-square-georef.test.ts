@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, isLandmarkExcludedNoCollision, pointInExclusionBox } from '../src/data/landmarks';
+import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, isLandmarkExcludedNoCollision, isRedSquarePavingGreen, pointInExclusionBox } from '../src/data/landmarks';
+import fs from 'node:fs';
 import { CollisionWorld } from '../src/gameplay/collision';
 import { latLonToWorld } from '../src/geo/coords';
 
@@ -71,11 +72,24 @@ test('excluded OSM placeholders do not leave invisible colliders, while GUM rema
       { p: ring(48, 68, 5), h: 12, s: 5 },
     ] } as any;
   const cw = new CollisionWorld(); cw.addTile(tile, 0, 0);
-  // (162,225) and (325,288) are now covered by the detailed Mausoleum / Lobnoye Mesto
-  // colliders merged from bike-14, so only the stray wall box and the replaced History
-  // footprint can be asserted from a bare tile here.
-  assert.equal(cw.isInsideBuilding(105, 185), false);
+  // Mausoleum and Lobnoye OSM footprints are skipped; their detailed models now own colliders.
+  assert.equal(cw.isInsideBuilding(162, 225), true, 'detailed mausoleum collider should block');
+  assert.equal(cw.isInsideBuilding(325, 288), true, 'detailed Lobnoye collider should block');
+  assert.equal(cw.isInsideBuilding(105, 185), false, 'stray wall box must not block');
   assert.equal(cw.isInsideBuilding(48, 68), true);
+});
+
+test('Red Square bogus OSM slab (#198) and green paving polygon (#254) are filtered from tile 0_0', () => {
+  assert.equal(isLandmarkExcluded(194.75, 311.25), true, 'bogus slab centre must be excluded');
+  assert.equal(isLandmarkExcluded(184.5, 301.1), true, 'bogus slab centroid must be excluded');
+  assert.equal(isLandmarkExcludedNoCollision(194.75, 311.25), true, 'bogus slab must not collide');
+  // A real building just outside the slab keeps rendering.
+  assert.equal(isLandmarkExcluded(350, 112), false);
+  const tile = JSON.parse(fs.readFileSync('public/world/tiles/0_0.json', 'utf8'));
+  const matched = tile.green.filter((g: any) => isRedSquarePavingGreen(g.o, 0, 0));
+  assert.equal(matched.length, 1, 'exactly the Red Square relation polygon is dropped');
+  assert.equal(matched[0].o.length, 67);
+  assert.equal(tile.green.filter((g: any) => !isRedSquarePavingGreen(g.o, 0, 0)).length, tile.green.length - 1);
 });
 
 test('exclusion box check is rotation-correct at the GUM footprint corners', () => {

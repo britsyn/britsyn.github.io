@@ -67,6 +67,31 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // of the detailed wall. Their real structures belong to the Kremlin model.
   { cx: 108.9, cz: 188.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
   { cx: 212.6, cz: 277.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
+  // OSM building 198 in tile 0_0: a 144 m x 4.4 m style-0 slab created from the
+  // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
+  // right in front of the Kremlin wall. Pedestrian square, so no collider.
+  { cx: 194.75, cz: 311.25, halfU: 3.4, halfV: 73.5, ang: 136 * D, noCollision: true },
+];
+
+/**
+ * World-metre outer ring of OSM relation 1577673 (Red Square, place=square,
+ * highway=pedestrian, surface=sett), as ingested into tile 0_0 green polygon #254.
+ * Used to drop the bogus green/grass rendering of the square until the paving
+ * module paints it; source of truth remains OSM relation 1577673.
+ */
+export const RED_SQUARE_PAVING_WORLD: Vec2[] = [
+  [31.5,153.7], [122.6,236.5], [138.7,251.6], [139.9,250.3], [141.0,249.1], [148.2,255.7],
+  [147.1,256.9], [146.2,257.8], [245.0,360.7], [246.0,361.8], [246.8,360.9], [248.1,359.5],
+  [249.4,358.1], [250.7,356.7], [251.8,355.4], [251.5,355.1], [252.7,353.8], [254.1,355.1],
+  [253.8,355.4], [254.8,356.2], [255.7,355.2], [256.0,355.6], [256.2,355.3], [256.8,354.7],
+  [257.0,354.4], [257.6,353.9], [257.8,353.6], [258.3,353.0], [258.6,352.7], [259.1,352.2],
+  [259.4,351.9], [259.9,351.3], [260.2,351.0], [259.9,350.7], [261.1,349.4], [261.5,341.2],
+  [254.8,335.4], [253.3,334.1], [251.8,332.8], [236.9,319.9], [235.6,318.8], [234.4,317.7],
+  [233.0,316.6], [235.9,313.3], [173.8,259.8], [172.8,258.9], [171.7,258.0], [167.1,254.0],
+  [138.7,228.7], [138.3,229.2], [135.1,226.4], [133.9,225.4], [132.5,224.2], [69.7,170.1],
+  [68.4,168.9], [67.1,167.8], [63.9,165.1], [66.2,162.5], [51.4,149.5], [50.1,148.3],
+  [48.7,147.1], [42.3,141.5], [38.5,145.2], [38.3,145.5], [39.0,146.1], [37.9,147.2],
+  [31.5,153.7],
 ];
 
 /** Circles around curated landmarks: the detailed original model replaces the plain OSM extrusion. */
@@ -129,6 +154,19 @@ export function isLandmarkExcluded(x: number, z: number): boolean {
 export function isLandmarkExcludedNoCollision(x: number, z: number): boolean {
   for (const b of EXCLUSION_BOXES) if (b.noCollision && pointInExclusionBox(x, z, b)) return true;
   return false;
+}
+
+function ringArea2D(poly: Vec2[]): number {
+  let a = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) a += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+  return Math.abs(a) * 0.5;
+}
+/** True if a tile-local green ring (with tile origin) is the mis-ingested Red Square paving polygon. */
+export function isRedSquarePavingGreen(localRing: Vec2[], ox: number, oz: number): boolean {
+  if (!localRing || localRing.length < 40) return false;
+  if (ringArea2D(localRing) < 3000) return false;
+  let cx = 0, cz = 0; for (const p of localRing) { cx += p[0]; cz += p[1]; } cx /= localRing.length; cz /= localRing.length;
+  return pointInPoly2D(cx + ox, cz + oz, RED_SQUARE_PAVING_WORLD);
 }
 
 export const LANDMARK_HEADING_DEG = 0;

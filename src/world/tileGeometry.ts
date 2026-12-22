@@ -7,7 +7,7 @@ import {
   GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
   getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
 } from '../render/facadeMaterials';
-import { isLandmarkExcluded, pointInPoly2D } from '../data/landmarks';
+import { isLandmarkExcluded, isRedSquarePavingGreen, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
 import { pointInRedSquare } from './redSquare';
 
@@ -226,7 +226,9 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
   // Green land cover from OSM (parks, forests, gardens, grass).
   const green = new Batch();
   for (let i = 0; i < tile.green.length; i++) {
-    const g = tile.green[i]; const color = GREEN_COLORS[(g.k ?? 0) % GREEN_COLORS.length];
+    const g = tile.green[i];
+    if (isRedSquarePavingGreen(g.o, ox, oz)) continue; // Red Square is paving, not grass (OSM relation 1577673 mis-ingest)
+    const color = GREEN_COLORS[(g.k ?? 0) % GREEN_COLORS.length];
     addPolygonSurface(green, g, terrain, ox, oz, GREEN_LIFT, color);
   }
   const greenMesh = green.build(getGreenMaterial(), true); if (greenMesh) { greenMesh.name = 'green'; group.add(greenMesh); }
