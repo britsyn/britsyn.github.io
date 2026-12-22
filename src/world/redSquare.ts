@@ -70,6 +70,43 @@ export function inStBasilApron(x: number, z: number): boolean {
   return distToPolyline(x, z, APRON_CORRIDOR) <= CORRIDOR_HALF;
 }
 
+// ------------------------------------------------------------------ Kremlin-wall strip
+/**
+ * Necropolis strip along the eastern Kremlin wall (Corner Arsenalnaya/Nikolskaya ->
+ * Spasskaya -> Beklemishevskaya). The OSM Red Square pedestrian polygon stops ~50 m
+ * short of the wall here, leaving OSM grass slivers and footway ribbons as a flat
+ * band in front of the wall. This strip paves from the wall base (tucked 10 m behind
+ * the wall line) out 60 m across the necropolis/Mausoleum terrace.
+ */
+const WALL_STRIP: [number, number][] = [[30, 147], [269, 357], [305, 468]];
+const WALL_STRIP_BACK = 10;
+const WALL_STRIP_WIDTH = 60;
+
+/** NE (square-side) unit normal of a strip segment; picks the side facing the square. */
+function stripNormal(ax: number, az: number, bx: number, bz: number): [number, number] {
+  const dx = bx - ax, dz = bz - az; const len = Math.hypot(dx, dz) || 1;
+  let nx = dz / len, nz = -dx / len;
+  // Reference point inside Red Square; the normal must point towards it.
+  const mx = (ax + bx) / 2, mz = (az + bz) / 2;
+  if (nx * (230 - mx) + nz * (240 - mz) < 0) { nx = -nx; nz = -nz; }
+  return [nx, nz];
+}
+
+/** True inside the granite strip along the Kremlin wall between the wall and the square. */
+export function inKremlinWallStrip(x: number, z: number): boolean {
+  for (let i = 0; i < WALL_STRIP.length - 1; i++) {
+    const a = WALL_STRIP[i], b = WALL_STRIP[i + 1];
+    const dx = b[0] - a[0], dz = b[1] - a[1]; const l2 = dx * dx + dz * dz;
+    const t = l2 > 1e-9 ? ((x - a[0]) * dx + (z - a[1]) * dz) / l2 : 0;
+    if (t < 0 || t > 1) continue;
+    const qx = a[0] + dx * t, qz = a[1] + dz * t;
+    const n = stripNormal(a[0], a[1], b[0], b[1]);
+    const signed = (x - qx) * n[0] + (z - qz) * n[1];
+    if (signed >= -WALL_STRIP_BACK && signed <= WALL_STRIP_WIDTH) return true;
+  }
+  return false;
+}
+
 const OVERLAY_LIFT = 0.004;
 const TILE_M = 6; // metres per cobble texture repeat
 const TEX_SIZE = 1024;
@@ -556,6 +593,34 @@ export function buildApronGeometry(
   for (let i = 0; i < pts.length - 1; i++) {
     addTri(L[i][0], L[i][1], R[i][0], R[i][1], R[i + 1][0], R[i + 1][1]);
     addTri(L[i][0], L[i][1], R[i + 1][0], R[i + 1][1], L[i + 1][0], L[i + 1][1]);
+  }
+
+  // 3) Granite strip along the eastern Kremlin wall (necropolis / Mausoleum terrace).
+  const stripLine: [number, number][] = [];
+  for (let i = 0; i < WALL_STRIP.length - 1; i++) {
+    const a = WALL_STRIP[i], b = WALL_STRIP[i + 1];
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const n = Math.max(1, Math.round(len / 6));
+    for (let k = 0; k < n; k++) stripLine.push([a[0] + (b[0] - a[0]) * (k / n), a[1] + (b[1] - a[1]) * (k / n)]);
+  }
+  stripLine.push(WALL_STRIP[WALL_STRIP.length - 1]);
+  const SRINGS = 12;
+  const grid: [number, number][][] = [];
+  const snorm = stripLine.map((p, i) => {
+    const a = stripLine[Math.max(0, i - 1)], b = stripLine[Math.min(stripLine.length - 1, i + 1)];
+    return stripNormal(a[0], a[1], b[0], b[1]);
+  });
+  for (let i = 0; i < stripLine.length; i++) {
+    const row: [number, number][] = [];
+    for (let j = 0; j <= SRINGS; j++) {
+      const off = -WALL_STRIP_BACK + (WALL_STRIP_WIDTH + WALL_STRIP_BACK) * (j / SRINGS);
+      row.push([stripLine[i][0] + snorm[i][0] * off, stripLine[i][1] + snorm[i][1] * off]);
+    }
+    grid.push(row);
+  }
+  for (let i = 0; i < grid.length - 1; i++) for (let j = 0; j < SRINGS; j++) {
+    const a = grid[i][j], b = grid[i + 1][j], c = grid[i + 1][j + 1], d = grid[i][j + 1];
+    addTri(a[0], a[1], b[0], b[1], c[0], c[1]);
+    addTri(a[0], a[1], c[0], c[1], d[0], d[1]);
   }
 
   const g = new THREE.BufferGeometry();
