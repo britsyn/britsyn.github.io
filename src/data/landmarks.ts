@@ -79,11 +79,6 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // Red Square relation (1577673) boundary; it renders as a bogus cream arcade
   // right in front of the Kremlin wall. Pedestrian square, so no collider.
   { cx: 194.75, cz: 311.25, halfU: 3.4, halfV: 73.5, ang: 136 * D, noCollision: true },
-  // OSM building 196 'Никольская башня' (h=70.4): its cleaned-ring centroid (33.1,141.7)
-  // sits ~1 m outside the convex Kremlin hull, so the raw centroid exclusion missed it and
-  // a 70 m dark grid tower rendered over the detailed gate tower. Its footprint is inside
-  // the hull edge; replaced by the detailed redSquareKremlin Nikolskaya tower.
-  { cx: 32.0, cz: 142.8, halfU: 17, halfV: 17, ang: 0, noCollision: true },
 ];
 
 /**
@@ -168,6 +163,16 @@ export function isLandmarkExcluded(x: number, z: number): boolean {
   for (const b of EXCLUSION_BOXES) if (pointInExclusionBox(x, z, b)) return true;
   for (const c of EXCLUSION_CIRCLES_WORLD) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
   return pointInPoly2D(x, z, KREMLIN_HULL_WORLD);
+}
+/**
+ * True when any vertex of a footprint ring (tile-local coords + tile origin)
+ * falls inside the Kremlin hull. Centroid-only tests leak boundary towers whose
+ * cleaned-ring centroid sits a metre outside the hull (e.g. OSM Никольская башня
+ * building 196, h=70.4, and its 8 m annex 153).
+ */
+export function isRingTouchingKremlinHull(ring: Vec2[], ox = 0, oz = 0): boolean {
+  for (const p of ring) if (pointInPoly2D(ox + p[0], oz + p[1], KREMLIN_HULL_WORLD)) return true;
+  return false;
 }
 /** Excluded OSM footprints that must not keep an invisible collider (replaced by nothing or by a landmark with its own collider). */
 export function isLandmarkExcludedNoCollision(x: number, z: number): boolean {

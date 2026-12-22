@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, isLandmarkExcludedNoCollision, isRedSquarePavingGreen, pointInExclusionBox } from '../src/data/landmarks';
+import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, isLandmarkExcludedNoCollision, isRedSquarePavingGreen, isRingTouchingKremlinHull, pointInExclusionBox } from '../src/data/landmarks';
 import fs from 'node:fs';
 import { CollisionWorld } from '../src/gameplay/collision';
 import { latLonToWorld } from '../src/geo/coords';
@@ -46,10 +46,21 @@ test('GUM exclusion box hides the OSM GUM centroid but not neighbouring building
   assert.equal(isLandmarkExcluded(162, 225), true);
   assert.equal(isLandmarkExcluded(325, 288), true);
   assert.equal(isLandmarkExcluded(48, 68), true);
-  // OSM building 196 (Никольская башня, h=70.4): cleaned-ring centroid lies just outside the
-  // Kremlin hull, so the explicit box must hide it (and its tiny overlapping annex 153).
-  assert.equal(isLandmarkExcluded(33.13, 141.70), true, 'OSM Nikolskaya tower extrusion must be replaced');
-  assert.equal(isLandmarkExcludedNoCollision(33.13, 141.70), true);
+  // OSM building 196 (Никольская башня, h=70.4): its cleaned-ring centroid (33.13,141.70)
+  // lies just outside the Kremlin hull, so the ring-touching test must hide it instead.
+  assert.equal(isLandmarkExcluded(33.13, 141.70), false, 'centroid-only check misses it (root cause)');
+  const tile196 = JSON.parse(fs.readFileSync('public/world/tiles/0_0.json', 'utf8'));
+  const nik = tile196.buildings.find((b: any) => b.n === 'Никольская башня');
+  assert.ok(nik, 'building 196 exists in tile 0_0');
+  assert.equal(isRingTouchingKremlinHull(nik.p, 0, 0), true, 'hull-touching ring exclusion must catch Nikolskaya');
+  // Count changed exclusions: only building 196 newly becomes excluded among tile 0_0 buildings.
+  let extra = 0;
+  for (const b of tile196.buildings) {
+    if (!b.p || b.p.length < 3) continue;
+    let cx2 = 0, cz2 = 0; for (const q of b.p) { cx2 += q[0]; cz2 += q[1]; } cx2 /= b.p.length; cz2 /= b.p.length;
+    if (!isLandmarkExcluded(cx2, cz2) && isRingTouchingKremlinHull(b.p, 0, 0)) extra++;
+  }
+  assert.equal(extra, 1, 'exactly building 196 newly becomes excluded (' + extra + ')');
   // Stray 4 m style-5 boxes along the Kremlin wall are excluded.
   assert.equal(isLandmarkExcluded(106, 185), true);
   assert.equal(isLandmarkExcluded(210, 274), true);

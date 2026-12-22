@@ -7,7 +7,7 @@ import {
   GREEN_COLORS, ROAD_COLORS, SIDEWALK_COLOR, getFacadeMaterial, getGreenMaterial, getGroundMaterial,
   getMarkingMaterial, getRoadMaterial, getRoofMaterial, getTreeMaterial, hash32, pickBuildingTint,
 } from '../render/facadeMaterials';
-import { isLandmarkExcluded, isRedSquarePavingGreen, pointInPoly2D } from '../data/landmarks';
+import { isLandmarkExcluded, isRedSquarePavingGreen, isRingTouchingKremlinHull, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
 import { pointInRedSquare, inStBasilApron } from './redSquare';
 
@@ -269,7 +269,7 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
   tile.buildings.forEach((b: RawBuilding, index: number) => {
     const ring = cleanRing(b.p || []); if (ring.length < 3) return;
     let cx = 0, cz = 0; for (const p of ring) { cx += p[0]; cz += p[1]; } cx /= ring.length; cz /= ring.length;
-    if (isLandmarkExcluded(ox + cx, oz + cz)) { stats.buildingsReplaced++; return; }
+    if (isLandmarkExcluded(ox + cx, oz + cz) || isRingTouchingKremlinHull(ring, ox, oz)) { stats.buildingsReplaced++; return; }
     const style = Math.max(0, Math.min(7, b.s | 0)); const batch = wallBatches[style];
     const h = Math.max(3, Math.min(360, b.h || 12)); const gY = terrain.heightAt(ox + cx, oz + cz);
     const bottom = gY - 0.55, top = gY + h;
