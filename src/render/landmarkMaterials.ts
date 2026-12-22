@@ -185,6 +185,27 @@ function specForMaterialName(name: string): Spec | undefined {
  * its custom glass/shop/roof canvas textures stay untouched.
  */
 function modulePhotoMaterialFor(src: THREE.MeshStandardMaterial, name: string): THREE.MeshStandardMaterial | null {
+  if (name === 'gum_shop') {
+    // GUM shopfront glazing (normalised 0..1 per arch): swap the blocky canvas
+    // vitrine rectangles for the procedural warm glass map (lit displays,
+    // glazing bars, glossy roughness) + matching emissive map.
+    const tex = loadSet('glasswarm');
+    const mat = new THREE.MeshStandardMaterial({
+      name,
+      color: new THREE.Color(0xffffff),
+      map: tex.diff,
+      emissiveMap: tex.diff,
+      emissive: new THREE.Color(0xffffff),
+      emissiveIntensity: 0.62,
+      roughnessMap: tex.rough ?? null,
+      roughness: 1.0,
+      metalness: 0,
+      side: src.side,
+    });
+    mat.shadowSide = src.shadowSide;
+    mat.dithering = true;
+    return mat;
+  }
   if (name !== 'gum_stucco') return null;
   const tex = loadSet('stucco');
   const tiled = (t: THREE.Texture): THREE.Texture => {
@@ -213,7 +234,7 @@ function modulePhotoMaterialFor(src: THREE.MeshStandardMaterial, name: string): 
 function photoMaterialFor(src: THREE.Material): THREE.MeshStandardMaterial | null {
   const name = src.name || '';
 if (!(src instanceof THREE.MeshStandardMaterial)) return null;
-  if (name === 'gum_stucco') {
+  if (name === 'gum_stucco' || name === 'gum_shop') {
     const cachedModule = photoMaterials.get(name);
     if (cachedModule) return cachedModule;
     const moduleMat = modulePhotoMaterialFor(src, name);
