@@ -153,21 +153,53 @@ function addGoldDome(b: Builder, cx: number, cz: number, y0: number, drumR: numb
 // ---------------------------------------------------------------- placement
 
 /** Proxy Builder: rotate geometry around Y, then translate into the V-frame position. */
-function placed(outer: Builder, tx: number, tz: number, yaw: number): Builder {
+function placed(outer: Builder, tx: number, tz: number, yaw: number, ty = 0): Builder {
   return {
     add(geo: THREE.BufferGeometry, mat: THREE.Material) {
       geo.rotateY(yaw);
-      geo.translate(tx, 0, tz);
+      geo.translate(tx, ty, tz);
       outer.add(geo, mat);
     },
   } as unknown as Builder;
+}
+
+/** Shared V-frame conversion used by the Kremlin interior modules (world = local + offset). */
+export const KREMLIN_V_OFFSET = { x: 50.75, z: 465.69 } as const;
+
+/**
+ * Measured OSM placements (V-frame local coordinates, yaw radians, base height in local metres).
+ * baseY is the rendered-ground (64 m mesh) maximum under the footprint + 0.05 m minus the
+ * Kremlin anchor datum, so no corner is buried; a white-stone podium fills down to the
+ * lowest ground under the footprint (skirtBottom, local metres).
+ */
+export interface CathedralPlacement {
+  id: string; x: number; z: number; yaw: number; y: number;
+  footprint: [number, number]; skirtBottom: number;
+  podium: { x: number; z: number; w: number; d: number };
+}
+export const CATHEDRAL_PLACEMENTS: CathedralPlacement[] = [
+  { id: 'dormition', x: -69.3, z: 74.9, yaw: 0.279, y: 1.42, footprint: [40, 30], skirtBottom: -0.8, podium: { x: 2.0, z: 0, w: 44, d: 31 } },
+  { id: 'annunciation', x: -71.5, z: 176.6, yaw: 0.262, y: -1.48, footprint: [30, 32], skirtBottom: -6.2, podium: { x: 0, z: 2.5, w: 34, d: 34 } },
+  { id: 'archangel', x: -17.5, z: 155.6, yaw: 0.122, y: -1.12, footprint: [34, 24], skirtBottom: -4.8, podium: { x: 1.5, z: 0, w: 34, d: 25 } },
+  { id: 'belltower', x: -7.6, z: 84.2, yaw: 0.31, y: 0.74, footprint: [29, 44], skirtBottom: -1.0, podium: { x: 0, z: 0, w: 30, d: 45 } },
+];
+const PL = Object.fromEntries(CATHEDRAL_PLACEMENTS.map((p) => [p.id, p])) as Record<string, CathedralPlacement>;
+
+/** Add a white-stone retaining podium under a building footprint down to skirtBottom. */
+function addPodium(b: Builder, p: CathedralPlacement): void {
+  const y0 = p.skirtBottom - p.y;
+  const h = (-p.y + 0.25) - y0;
+  addBox(b, C.whiteWarm, p.podium.w, h, p.podium.d, p.podium.x, y0, p.podium.z);
+  addBox(b, C.granite, p.podium.w + 0.6, 0.45, p.podium.d + 0.6, p.podium.x, y0 - 0.25, p.podium.z);
 }
 
 // ---------------------------------------------------------------- cathedrals
 
 /** Dormition Cathedral (Успенский собор) at its OSM footprint centre (-69.3, 74.9), 41x29 m axis -16 deg. */
 function buildDormition(b: Builder): void {
-  b = placed(b, -69.3, 74.9, 0.279); // +16 deg yaw maps local +X to world -16 deg
+  const p = PL.dormition;
+  b = placed(b, p.x, p.z, p.yaw, p.y);
+  addPodium(b, p);
   const cx = 0, cz = 0, w = 36, d = 28, H = 24;
   // Plinth + white-stone walls.
   addBox(b, C.whiteWarm, w + 1.4, 1.3, d + 1.4, cx, 0, cz);
@@ -198,7 +230,9 @@ function buildDormition(b: Builder): void {
 
 /** Annunciation Cathedral (Благовещенский собор) at its OSM centre (-71.5, 176.6), axis -15 deg. */
 function buildAnnunciation(b: Builder): void {
-  b = placed(b, -71.5, 176.6, 0.262);
+  const p = PL.annunciation;
+  b = placed(b, p.x, p.z, p.yaw, p.y);
+  addPodium(b, p);
   const cx = 0, cz = 0, w = 26, d = 21, H = 20;
   addBox(b, C.whiteWarm, w + 1.2, 1.2, d + 1.2, cx, 0, cz);
   addBox(b, C.white, w, H, d, cx, 0, cz);
@@ -231,7 +265,9 @@ function buildAnnunciation(b: Builder): void {
 
 /** Archangel Cathedral (Архангельский собор) at its OSM centre (-17.5, 155.6), axis -7 deg. */
 function buildArchangel(b: Builder): void {
-  b = placed(b, -17.5, 155.6, 0.122);
+  const p = PL.archangel;
+  b = placed(b, p.x, p.z, p.yaw, p.y);
+  addPodium(b, p);
   const cx = 0, cz = 0, w = 28, d = 21, H = 22;
   addBox(b, C.whiteWarm, w + 1.3, 1.25, d + 1.3, cx, 0, cz);
   addBox(b, C.white, w, H, d, cx, 0, cz);
@@ -257,7 +293,9 @@ function buildArchangel(b: Builder): void {
 /** Ivan the Great Bell Tower (82 m) + Assumption Belfry: OSM footprint centre (-7.6, 84.2), 28x45 m, axis -18 deg.
  *  Real layout: octagonal tower at the northern end, E-W Assumption Belfry wing at the southern end. */
 function buildBellTower(b: Builder): void {
-  b = placed(b, -7.6, 84.2, 0.31);
+  const p = PL.belltower;
+  b = placed(b, p.x, p.z, p.yaw, p.y);
+  addPodium(b, p);
   const cx = 0, cz = -15;
   // Six tapering octagonal tiers: [y0, y1, rBottom, rTop].
   const tiers: Array<[number, number, number, number]> = [
