@@ -7,7 +7,7 @@ export const LANDMARKS: LandmarkDef[] = [
   { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75247, lon: 37.62316, heading: 0, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
   { id: 'kremlin', kind: 'kremlin', ru: 'Московский Кремль', en: 'Moscow Kremlin', lat: 55.75162, lon: 37.61812, heading: 0, seed: 2, blurb: 'Красные стены, башни и соборы на Боровицком холме.', era: 'XV–XIX века' },
   { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.75470, lon: 37.62144, heading: -Math.PI / 2, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
-  { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75532, lon: 37.61788, heading: Math.PI, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
+  { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75526, lon: 37.61794, heading: 0.628, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
   { id: 'lenin-mausoleum', kind: 'leninMausoleum', ru: 'Мавзолей В. И. Ленина', en: "Lenin's Mausoleum", lat: 55.75378, lon: 37.61997, heading: 2.476, seed: 31, blurb: 'Чёрный лабрадор и красный гранит у Кремлёвской стены, 1930 год.', era: '1930' },
   { id: 'lobnoye-mesto', kind: 'lobnoyeMesto', ru: 'Лобное место', en: 'Lobnoye Mesto', lat: 55.75323, lon: 37.62250, heading: -0.635, seed: 32, blurb: 'Круглый белокаменный помост у собора Василия Блаженного.', era: 'XVI век' },
   { id: 'minin-pozharsky', kind: 'mininPozharsky', ru: 'Памятник Минину и Пожарскому', en: 'Monument to Minin and Pozharsky', lat: 55.75280, lon: 37.62262, heading: -2.304, seed: 33, blurb: 'Бронзовый монумент народным героям 1612 года, 1818 год.', era: '1818' },
@@ -51,7 +51,7 @@ export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
   { lat: 55.75378, lon: 37.61997, r: 26 }, // Lenin's Mausoleum (replaces OSM extrusion)
   { lat: 55.75323, lon: 37.62250, r: 12 }, // Lobnoye Mesto (replaces OSM extrusion)
   { lat: 55.75470, lon: 37.62144, r: 155 }, // GUM
-  { lat: 55.75532, lon: 37.61788, r: 88 }, // Historical Museum
+  { lat: 55.75526, lon: 37.61794, r: 42 }, // Historical Museum (was r=88: it also erased OSM Kazan Cathedral)
   { lat: 55.74452, lon: 37.60551, r: 90 }, // Christ the Saviour
   { lat: 55.76013, lon: 37.61861, r: 85 }, // Bolshoi
   { lat: 55.70306, lon: 37.53056, r: 210 }, // MSU
@@ -87,6 +87,14 @@ export function pointInPoly2D(x: number, z: number, poly: Vec2[]): boolean {
   }
   return inside;
 }
+/** Oriented footprint of the detailed State Historical Museum model (collision, not just exclusion). */
+export const MUSEUM_FOOTPRINT_WORLD: Vec2[] = (() => {
+  const [cx, cz] = latLonToWorld(55.75526, 37.61794);
+  const h = 0.628, hw = 34.4, hd = 42.6;
+  const local: [number, number][] = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]];
+  return local.map(([lx, lz]) => [cx + lx * Math.cos(h) + lz * Math.sin(h), cz - lx * Math.sin(h) + lz * Math.cos(h)] as Vec2);
+})();
+
 export function isLandmarkExcluded(x: number, z: number): boolean {
   for (const c of EXCLUSION_CIRCLES_WORLD) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
   return pointInPoly2D(x, z, KREMLIN_HULL_WORLD);

@@ -1,6 +1,6 @@
 import type { RawPolygon, RawRoad, RawTile, Vec2 } from '../types';
 import { TILE_SIZE } from '../config';
-import { KREMLIN_HULL_WORLD } from '../data/landmarks';
+import { KREMLIN_HULL_WORLD, MUSEUM_FOOTPRINT_WORLD } from '../data/landmarks';
 import { RED_SQUARE_SOUTH_COLLIDERS, isRedSquareSouthReplacedBuilding } from '../world/redSquareSouth';
 
 const CELL = 64;
@@ -40,8 +40,8 @@ export function circleIntersectsPolygon(cx: number, cz: number, r: number, poly:
 export class CollisionWorld {
   readonly tiles = new Map<string, CollisionTile>();
   /** All loaded tiles plus optional hard world borders. */
-  private extraPolys: Vec2[][] = [KREMLIN_HULL_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS];
-  private extraBoxes = [KREMLIN_HULL_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS].flat().reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
+  private extraPolys: Vec2[][] = [KREMLIN_HULL_WORLD, MUSEUM_FOOTPRINT_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS];
+  private extraBoxes = [KREMLIN_HULL_WORLD, MUSEUM_FOOTPRINT_WORLD, ...RED_SQUARE_SOUTH_COLLIDERS].flat().reduce((a, p) => [Math.min(a[0], p[0]), Math.min(a[1], p[1]), Math.max(a[2], p[0]), Math.max(a[3], p[1])], [Infinity, Infinity, -Infinity, -Infinity]);
 
   addTile(tile: RawTile, tx: number, tz: number): CollisionTile {
     const key = tx + '_' + tz; const existing = this.tiles.get(key); if (existing) return existing;
