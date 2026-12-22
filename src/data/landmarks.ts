@@ -4,7 +4,7 @@ const D = Math.PI / 180;
 
 /** Curated landmark positions. Geometry is an original stylised model (inferred), placed at measured coordinates. */
 export const LANDMARKS: LandmarkDef[] = [
-  { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75247, lon: 37.62316, heading: 0, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
+  { id: 'st-basil', kind: 'saintBasil', ru: 'Собор Василия Блаженного', en: "Saint Basil's Cathedral", lat: 55.75253, lon: 37.62314, heading: -0.2787, seed: 1, blurb: 'Пряничные купола и шатёр над Красной площадью, 1561 год.', era: '1555–1561' },
   { id: 'kremlin', kind: 'kremlin', ru: 'Московский Кремль', en: 'Moscow Kremlin', lat: 55.75162, lon: 37.61812, heading: 0, seed: 2, blurb: 'Красные стены, башни и соборы на Боровицком холме.', era: 'XV–XIX века' },
   { id: 'gum', kind: 'gum', ru: 'ГУМ', en: 'GUM', lat: 55.75470, lon: 37.62144, heading: -Math.PI / 2, seed: 3, blurb: 'Главный универсальный магазин с длинной стеклянной галереей.', era: '1893' },
   { id: 'history-museum', kind: 'historicalMuseum', ru: 'Исторический музей', en: 'State Historical Museum', lat: 55.75532, lon: 37.61788, heading: Math.PI, seed: 4, blurb: 'Псевдорусский дворец у северного въезда на Красную площадь.', era: '1883' },
@@ -47,7 +47,7 @@ export interface ExclusionCircle { lat: number; lon: number; r: number }
 
 /** Circles around curated landmarks: the detailed original model replaces the plain OSM extrusion. */
 export const EXCLUSION_CIRCLES: ExclusionCircle[] = [
-  { lat: 55.75247, lon: 37.62316, r: 62 }, // Saint Basil's
+  { lat: 55.75253, lon: 37.62314, r: 62 }, // Saint Basil's
   { lat: 55.75378, lon: 37.61997, r: 26 }, // Lenin's Mausoleum (replaces OSM extrusion)
   { lat: 55.75323, lon: 37.62250, r: 12 }, // Lobnoye Mesto (replaces OSM extrusion)
   { lat: 55.75470, lon: 37.62144, r: 155 }, // GUM
