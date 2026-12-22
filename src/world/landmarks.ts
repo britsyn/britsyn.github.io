@@ -20,6 +20,7 @@ import { createMiddleRows } from './redSquareRows';
 import { redSquareKremlinParts } from './redSquareKremlin';
 import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOTNY_RYAD_APPROX_HEIGHT } from './redSquareManezhnaya';
 import { createRedSquareGum } from './redSquareGum';
+import { createChristSaviour } from './christSaviour';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -2607,13 +2608,14 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   // Detailed textured GUM arcade (east side of Red Square).
   if (kind === 'gum') return createRedSquareGum(opts);
   if (kind === 'middleRows') return createMiddleRows(opts);
+  // High-poly Cathedral of Christ the Saviour (less angular, smooth ribbed gold domes).
+  if (kind === 'christSaviour') return createChristSaviour(opts);
   const seed = (opts.seed === undefined ? hashString(kind) : (Number(opts.seed) >>> 0)) >>> 0;
   const rng = mulberry32(seed);
   const b = new Builder();
   switch (kind) {
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
-    case 'christSaviour': buildChristSaviour(b); break;
     case 'bolshoi': buildBolshoi(b); break;
     case 'msu': buildMSU(b, rng); break;
     case 'moscowCity': buildMoscowCity(b, rng); break;
