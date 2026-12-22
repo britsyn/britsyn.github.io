@@ -564,13 +564,13 @@ export interface RingPoly { o: Ring }
 /** Build the granite apron around Saint Basil's podium + the Красная площадь loop road corridor. */
 export function buildApronGeometry(
   terrain: TerrainSampler, uvCobble: (x: number, z: number) => [number, number],
-  water: ReadonlyArray<RingPoly> = [],
+  water: ReadonlyArray<RingPoly> = [], lift: number = APRON_LIFT,
 ): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
   let vcount = 0;
   const addVert = (x: number, z: number): number => {
     const i = vcount++;
-    pos.push(x, terrain.heightAt(x, z) + APRON_LIFT, z); nor.push(0, 1, 0);
+    pos.push(x, terrain.heightAt(x, z) + lift, z); nor.push(0, 1, 0);
     const [u, v] = uvCobble(x, z); uv.push(u, v);
     return i;
   };
@@ -717,6 +717,11 @@ export function buildRedSquarePaving(
   const apron = new THREE.Mesh(buildApronGeometry(terrain, uvCobble, water), pavingMaterial());
   apron.name = 'red_square_apron_stbasil'; apron.receiveShadow = true; apron.castShadow = false;
   group.add(apron);
+  // Same macro overlay (contact AO / trodden lane / grime) over the apron strips so the
+  // GUM-arcade, Kremlin-wall and St Basil aprons match the cobble square seamlessly.
+  const apronMacro = new THREE.Mesh(buildApronGeometry(terrain, uvMacro, water, APRON_LIFT + OVERLAY_LIFT), overlayMaterial());
+  apronMacro.name = 'red_square_apron_macro'; apronMacro.renderOrder = 1;
+  group.add(apronMacro);
 
   group.userData.redSquarePaving = { triangles: tris.length, vertices: pts.length };
   return group;

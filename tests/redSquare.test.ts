@@ -79,10 +79,11 @@ test('macro overlay only darkens inside the square and is transparent outside', 
 test('buildRedSquarePaving returns cobble + macro meshes at terrain height', () => {
   const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
   const g = buildRedSquarePaving(terrain);
-  assert.equal(g.children.length, 3);
+  assert.equal(g.children.length, 4);
   assert.equal(g.children[0].name, 'red_square_cobble');
   assert.equal(g.children[1].name, 'red_square_cobble_macro');
   assert.equal(g.children[2].name, 'red_square_apron_stbasil');
+  assert.equal(g.children[3].name, 'red_square_apron_macro');
   const geo = (g.children[0] as import('three').Mesh).geometry;
   geo.computeBoundingBox();
   const bb = geo.boundingBox!;
