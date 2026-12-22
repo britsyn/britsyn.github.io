@@ -14,10 +14,12 @@
      - GUM box: centre (258.5, 121.3), half 134 × 51 m, 42°.
      - Historical Museum box: centre (28.5, 53.9), half 60.3 × 28.8 m, 45°.
    - Added boxes for OSM features that must stay hidden under planned replacements: Lenin Mausoleum (163, 228), Lobnoye Mesto (325.3, 286.9), and two unlabelled 4 m style-5 OSM boxes hugging the outside of the Kremlin relation hull at (108.9, 188.7) and (212.6, 277.7) that rendered as a stray grey arcade in front of the Kremlin wall (reported by @bike-10).
+4. **Visual exclusion left invisible colliders.** `CollisionWorld.addTile` kept every OSM footprint, so excluding the mausoleum, Lobnoye Mesto and Kremlin-wall boxes from the mesh would have left invisible obstacles.
+   - Fix: those four boxes are flagged `noCollision: true`; `CollisionWorld.addTile` skips buildings whose centroid lands in such a box (`isLandmarkExcludedNoCollision`). GUM / Historical Museum / St Basil OSM footprints stay solid (they approximate the landmark models). Planned landmark modules must add their own colliders for the mausoleum and Lobnoye Mesto.
 
 ## Verification
 
-- `npm test` — **40/40 pass** including 5 new tests in `tests/red-square-georef.test.ts` (axis alignment, facade normal, footprint centre, exclusion of GUM / museum / mausoleum / Lobnoye / stray arcade boxes, non-exclusion of Nikolsky Passage, Epiphany Cathedral, Kazan Cathedral, Resurrection Gate, building (86, 13), Middle Trading Rows).
+- `npm test` — **41/41 pass** including 6 new tests in `tests/red-square-georef.test.ts` (axis alignment, facade normal, footprint centre, exclusion of GUM / museum / mausoleum / Lobnoye / stray arcade boxes, non-exclusion of Nikolsky Passage, Epiphany Cathedral, Kazan Cathedral, Resurrection Gate, building (86, 13), Middle Trading Rows, and collision skip for noCollision boxes while the museum stays solid).
 - `npm run build` — `tsc --noEmit` clean; production build OK (`dist/assets/index-DiUF5gTV.js`).
 - Headless Chrome 147, `/?quality=low` (SwiftShader, 1000×640), own preview port 4295:
   - `research/bike05/v3-gum.png` — GUM 22-bay arcade now fronts Red Square.

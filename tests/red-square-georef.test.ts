@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, pointInExclusionBox } from '../src/data/landmarks';
+import { LANDMARKS, EXCLUSION_BOXES, isLandmarkExcluded, isLandmarkExcludedNoCollision, pointInExclusionBox } from '../src/data/landmarks';
+import { CollisionWorld } from '../src/gameplay/collision';
 import { latLonToWorld } from '../src/geo/coords';
 
 const gum = LANDMARKS.find(l => l.id === 'gum')!;
@@ -52,6 +53,27 @@ test('GUM exclusion box hides the OSM GUM centroid but not neighbouring building
   assert.equal(isLandmarkExcluded(86, 13), false, 'building at (86,13) must stay');
   // Middle Trading Rows remain OSM-built.
   assert.equal(isLandmarkExcluded(415, 276), false);
+});
+
+test('excluded OSM placeholders do not leave invisible colliders, while GUM remains solid', () => {
+  assert.equal(isLandmarkExcludedNoCollision(162, 225), true, 'mausoleum OSM collider must be skipped');
+  assert.equal(isLandmarkExcludedNoCollision(325, 288), true, 'Lobnoye OSM collider must be skipped');
+  assert.equal(isLandmarkExcludedNoCollision(106, 185), true, 'stray Kremlin-wall box collider must be skipped');
+  assert.equal(isLandmarkExcludedNoCollision(237, 143), false, 'GUM OSM footprint stays solid');
+  assert.equal(isLandmarkExcludedNoCollision(48, 68), false, 'Historical Museum OSM footprint stays solid');
+  const ring = (cx: number, cz: number, s: number) => [[cx - s, cz - s], [cx + s, cz - s], [cx + s, cz + s], [cx - s, cz + s]] as [number, number][];
+  const tile = { v: 1, tx: 0, tz: 0, size: 1024, roads: [], water: [], green: [], trees: [],
+    buildings: [
+      { p: ring(162, 225, 5), h: 10, s: 0 },
+      { p: ring(325, 288, 4), h: 3, s: 0 },
+      { p: ring(105, 185, 4), h: 4, s: 5 },
+      { p: ring(48, 68, 5), h: 12, s: 5 },
+    ] } as any;
+  const cw = new CollisionWorld(); cw.addTile(tile, 0, 0);
+  assert.equal(cw.isInsideBuilding(162, 225), false);
+  assert.equal(cw.isInsideBuilding(325, 288), false);
+  assert.equal(cw.isInsideBuilding(105, 185), false);
+  assert.equal(cw.isInsideBuilding(48, 68), true);
 });
 
 test('exclusion box check is rotation-correct at the GUM footprint corners', () => {

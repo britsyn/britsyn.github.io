@@ -48,7 +48,7 @@ export interface ExclusionCircle { lat: number; lon: number; r: number }
  * a circle that covers GUM also erases ~10 neighbouring buildings around it.
  * ang is the rotation of the box's u axis in the x/z plane (radians).
  */
-export interface ExclusionBox { cx: number; cz: number; halfU: number; halfV: number; ang: number }
+export interface ExclusionBox { cx: number; cz: number; halfU: number; halfV: number; ang: number; noCollision?: boolean }
 export const EXCLUSION_BOXES: ExclusionBox[] = [
   // OSM way for GUM: rotated rectangle ~266 x 100 m, long axis 42 deg from +x.
   { cx: 258.5, cz: 121.3, halfU: 134, halfV: 51, ang: 42 * D },
@@ -56,14 +56,14 @@ export const EXCLUSION_BOXES: ExclusionBox[] = [
   // so neighbouring Kazan Cathedral / Resurrection Gate / Iberian Chapel are not erased).
   { cx: 28.5, cz: 53.9, halfU: 60.3, halfV: 28.8, ang: 45 * D },
   // OSM Lenin Mausoleum (replaced by the planned detailed landmark).
-  { cx: 163.0, cz: 228.0, halfU: 22, halfV: 18, ang: 42 * D },
+  { cx: 163.0, cz: 228.0, halfU: 22, halfV: 18, ang: 42 * D, noCollision: true },
   // OSM Lobnoye Mesto (small stone platform; detailed landmark planned by south module).
-  { cx: 325.3, cz: 286.9, halfU: 8, halfV: 9.5, ang: 34 * D },
+  { cx: 325.3, cz: 286.9, halfU: 8, halfV: 9.5, ang: 34 * D, noCollision: true },
   // Two unlabelled 4 m style-5 OSM boxes hugging the Kremlin wall outside the
   // relation hull: their arched facade strips render as a stray arcade in front
   // of the detailed wall. Their real structures belong to the Kremlin model.
-  { cx: 108.9, cz: 188.7, halfU: 8.6, halfV: 42.2, ang: 131 * D },
-  { cx: 212.6, cz: 277.7, halfU: 8.6, halfV: 42.2, ang: 131 * D },
+  { cx: 108.9, cz: 188.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
+  { cx: 212.6, cz: 277.7, halfU: 8.6, halfV: 42.2, ang: 131 * D, noCollision: true },
 ];
 
 /** Circles around curated landmarks: the detailed original model replaces the plain OSM extrusion. */
@@ -113,6 +113,11 @@ export function isLandmarkExcluded(x: number, z: number): boolean {
   for (const b of EXCLUSION_BOXES) if (pointInExclusionBox(x, z, b)) return true;
   for (const c of EXCLUSION_CIRCLES_WORLD) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz < c.r * c.r) return true; }
   return pointInPoly2D(x, z, KREMLIN_HULL_WORLD);
+}
+/** Excluded OSM footprints that must not keep an invisible collider (replaced by nothing or by a landmark with its own collider). */
+export function isLandmarkExcludedNoCollision(x: number, z: number): boolean {
+  for (const b of EXCLUSION_BOXES) if (b.noCollision && pointInExclusionBox(x, z, b)) return true;
+  return false;
 }
 
 export const LANDMARK_HEADING_DEG = 0;
