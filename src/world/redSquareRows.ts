@@ -246,7 +246,7 @@ function addCone(b: LayerBuilder, mat: Mat, r: number, h: number, x: number, y0:
   addCyl(b, mat, 0, r, h, x, y0, z, seg);
 }
 
-function addSphere(b: LayerBuilder, mat: Mat, r: number, x: number, y: number, z: number, ws = 10, hs = 6): void {
+function addSphere(b: LayerBuilder, mat: Mat, r: number, x: number, y: number, z: number, ws = 14, hs = 8): void {
   const g = new THREE.SphereGeometry(r, ws, hs);
   g.translate(x, y, z);
   b.add(g, mat);
@@ -276,7 +276,7 @@ function addGableRoof(b: LayerBuilder, mat: Mat, width: number, depth: number, h
 }
 
 /** Semi-circular arched opening shape with its bottom centre at (0, 0). */
-function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeGeometry {
+function archGeo(w: number, h: number, depth: number, curve = 8): THREE.ExtrudeGeometry {
   const r = Math.min(w / 2, h);
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, 0);
@@ -287,7 +287,7 @@ function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeG
   return new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: curve });
 }
 
-function archAt(b: LayerBuilder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 5): void {
+function archAt(b: LayerBuilder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 8): void {
   const g = archGeo(w, h, depth, curve);
   if (yaw !== 0) g.rotateY(yaw);
   g.translate(x, y0, z);
@@ -313,13 +313,13 @@ function keelShape(w: number, h: number): THREE.Shape {
 
 /** Single keel gable facing +Z before yaw, optional coloured inset. Origin at bottom centre. */
 function addKeel(b: LayerBuilder, mat: Mat, innerMat: Mat | null, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.42): void {
-  const base = new THREE.ExtrudeGeometry(keelShape(w, h), { depth, bevelEnabled: false, curveSegments: 5 });
+  const base = new THREE.ExtrudeGeometry(keelShape(w, h), { depth, bevelEnabled: false, curveSegments: 8 });
   base.translate(0, 0, -depth / 2);
   if (yaw !== 0) base.rotateY(yaw);
   base.translate(x, y0, z);
   b.add(base, mat);
   if (innerMat) {
-    const inner = new THREE.ExtrudeGeometry(keelShape(w * 0.64, h * 0.68), { depth: 0.18, bevelEnabled: false, curveSegments: 5 });
+    const inner = new THREE.ExtrudeGeometry(keelShape(w * 0.64, h * 0.68), { depth: 0.18, bevelEnabled: false, curveSegments: 8 });
     inner.translate(0, h * 0.04, depth / 2 - 0.03);
     if (yaw !== 0) inner.rotateY(yaw);
     inner.translate(x, y0, z);
@@ -454,10 +454,10 @@ function addFacadeWall(b: LayerBuilder, a: Pt, c: Pt, opts: FacadeOpts): void {
 
 /** Octagonal corner tower with tent roof and gold finial. */
 function addCornerTower(b: LayerBuilder, x: number, z: number, h = 13.6, r = 3.35): void {
-  addCyl(b, M.brick, r * 0.96, r, h, x, 0, z, 8);
-  addCyl(b, M.white, r + 0.28, r + 0.34, 1.5, x, 0, z, 8);
-  addCyl(b, M.white, r + 0.16, r + 0.16, 0.36, x, 4.6, z, 8);
-  addCyl(b, M.white, r + 0.26, r + 0.26, 0.5, x, h - 0.45, z, 8);
+  addCyl(b, M.brick, r * 0.96, r, h, x, 0, z, 16);
+  addCyl(b, M.white, r + 0.28, r + 0.34, 1.5, x, 0, z, 16);
+  addCyl(b, M.white, r + 0.16, r + 0.16, 0.36, x, 4.6, z, 16);
+  addCyl(b, M.white, r + 0.26, r + 0.26, 0.5, x, h - 0.45, z, 16);
   // slit windows on four facets
   for (let k = 0; k < 4; k++) {
     const a = PI / 8 + (k * PI) / 2;
@@ -467,11 +467,11 @@ function addCornerTower(b: LayerBuilder, x: number, z: number, h = 13.6, r = 3.3
   }
   // upper drum + tent
   const dr = r * 0.74;
-  addCyl(b, M.brickWarm, dr, dr * 1.04, 2.9, x, h, z, 8);
-  addCyl(b, M.white, dr + 0.24, dr + 0.24, 0.34, x, h + 2.55, z, 8);
-  addCone(b, M.roofGreen, dr + 0.55, 5.4, x, h + 2.85, z, 8);
+  addCyl(b, M.brickWarm, dr, dr * 1.04, 2.9, x, h, z, 16);
+  addCyl(b, M.white, dr + 0.24, dr + 0.24, 0.34, x, h + 2.55, z, 16);
+  addCone(b, M.roofGreen, dr + 0.55, 5.4, x, h + 2.85, z, 16);
   addCyl(b, M.gold, 0.16, 0.22, 2.1, x, h + 8.1, z, 6);
-  addSphere(b, M.goldLight, 0.3, x, h + 8.35, z, 8, 6);
+  addSphere(b, M.goldLight, 0.3, x, h + 8.35, z, 12, 8);
 }
 
 function buildMiddleRows(b: LayerBuilder): void {
@@ -500,6 +500,25 @@ function buildMiddleRows(b: LayerBuilder): void {
     addGableRoof(b, M.roofGreen, f.L + 0.6, WALL_T + 3.0, roofW, cx, WALL_H + 0.5, cz, f.ry);
     // white ridge crest
     addBox(b, M.whiteWarm, f.L + 0.2, 0.3, 0.32, cx, WALL_H + 0.5 + roofW - 0.12, cz, f.ry);
+  }
+  // Gabled dormers on the Red Square roof slope: brick cheeks, stone surround and glazing.
+  for (const x of [-78, -54, -30, 14, 38, 62]) {
+    addBox(b, M.brick, 3.0, 2.5, 2.4, x, 13.45, 50.4);
+    addBox(b, M.white, 3.4, 0.28, 2.8, x, 15.78, 50.4);
+    addArchWindow(b, M.white, M.glass, 1.25, 1.55, x, 13.95, 51.63, 0);
+    addGableRoof(b, M.roofGreen, 3.5, 2.9, 1.3, x, 16.02, 50.4);
+  }
+  // White ridge cresting with posts on the Red Square and south-east roofs.
+  for (let wI = 0; wI < 2; wI++) {
+    const [a, c] = wI === 0 ? edgeAB : edgeBC;
+    const f = wallFrame(a, c);
+    const cx = f.mx - f.nx * (WALL_T / 2), cz = f.mz - f.nz * (WALL_T / 2);
+    const ridgeY = WALL_H + 0.5 + roofW;
+    addBox(b, M.whiteWarm, f.L - 3.0, 0.14, 0.2, cx, ridgeY + 0.44, cz, f.ry);
+    for (let d = 1.8; d <= f.L - 1.8; d += 2.8) {
+      const px = a[0] + f.ux * d - f.nx * (WALL_T / 2), pz = a[1] + f.uz * d - f.nz * (WALL_T / 2);
+      addBox(b, M.whiteWarm, 0.16, 0.6, 0.26, px, ridgeY - 0.08, pz, f.ry);
+    }
   }
   // Rooftop chimneys / vents on the front roof.
   for (const x of [-70, -46, 18, 42, 58]) {

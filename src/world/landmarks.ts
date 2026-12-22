@@ -262,7 +262,7 @@ export function addBox(b: Builder, mat: Mat, w: number, h: number, d: number, x:
   b.add(g, mat);
 }
 
-export function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 12, open = false): void {
+export function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 16, open = false): void {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, open);
   const uv = g.getAttribute('uv');
   if (uv) {
@@ -274,7 +274,7 @@ export function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: numb
   b.add(g, mat);
 }
 
-export function addCone(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 8): void {
+export function addCone(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 12): void {
   addCyl(b, mat, 0, r, h, x, y0, z, seg);
 }
 
@@ -286,7 +286,7 @@ export function addPyramid(b: Builder, mat: Mat, halfW: number, h: number, x: nu
   b.add(g, mat);
 }
 
-export function addSphere(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 10, hs = 6, sy = 1): void {
+export function addSphere(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 14, hs = 8, sy = 1): void {
   const g = new THREE.SphereGeometry(r, ws, hs);
   if (sy !== 1) g.scale(1, sy, 1);
   g.translate(x, y, z);
@@ -339,7 +339,7 @@ export function addGableRoof(b: Builder, mat: Mat, width: number, depth: number,
 }
 
 /** Semi-circular arched opening shape, bottom centre at (0,0). */
-export function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeGeometry {
+export function archGeo(w: number, h: number, depth: number, curve = 8): THREE.ExtrudeGeometry {
   const r = Math.min(w / 2, h);
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, 0);
@@ -350,7 +350,7 @@ export function archGeo(w: number, h: number, depth: number, curve = 5): THREE.E
   return new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: curve });
 }
 
-export function archAt(b: Builder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 5): void {
+export function archAt(b: Builder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 8): void {
   const g = archGeo(w, h, depth, curve);
   if (yaw !== 0) g.rotateY(yaw);
   g.translate(x, y0, z);
@@ -411,14 +411,14 @@ export function onionPts(r: number, h: number, from: number, to: number): THREE.
   return pts;
 }
 
-export function addOnion(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 16): void {
+export function addOnion(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 28): void {
   const g = new THREE.LatheGeometry(onionPts(r, h, 0, ONION_SPANS), seg);
   g.translate(x, y0, z);
   b.add(g, mat);
 }
 
 /** Onion dome with alternating vertical (angular) stripes. */
-export function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: number, y0: number, z: number, stripes = 8, seg = 16): void {
+export function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: number, y0: number, z: number, stripes = 8, seg = 28): void {
   const step = TAU / stripes;
   const per = Math.max(1, Math.round(seg / stripes));
   for (let i = 0; i < stripes; i++) {
@@ -429,7 +429,7 @@ export function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: numb
 }
 
 /** Onion dome with alternating horizontal band colours. */
-export function addOnionBanded(b: Builder, mats: Mat[], r: number, h: number, x: number, y0: number, z: number, bands = 4, seg = 16): void {
+export function addOnionBanded(b: Builder, mats: Mat[], r: number, h: number, x: number, y0: number, z: number, bands = 4, seg = 28): void {
   for (let k = 0; k < bands; k++) {
     const lo = Math.floor((k * ONION_SPANS) / bands);
     const hi = Math.floor(((k + 1) * ONION_SPANS) / bands);
@@ -633,11 +633,11 @@ function sbKeelShape(w: number, h: number): THREE.Shape {
 
 /** Ring of kokoshnik gables standing tangentially around a cylinder; optional coloured inset. */
 function addKokoshnikRing(b: Builder, mat: Mat, innerMat: Mat | null, cx: number, cy: number, cz: number, r: number, count: number, w: number, h: number, phase = 0, depth = 0.44): void {
-  const base = new THREE.ExtrudeGeometry(sbKeelShape(w, h), { depth, bevelEnabled: false, curveSegments: 5 });
+  const base = new THREE.ExtrudeGeometry(sbKeelShape(w, h), { depth, bevelEnabled: false, curveSegments: 8 });
   base.translate(0, 0, -depth / 2);
   let inner: THREE.BufferGeometry | null = null;
   if (innerMat) {
-    inner = new THREE.ExtrudeGeometry(sbKeelShape(w * 0.64, h * 0.68), { depth: 0.18, bevelEnabled: false, curveSegments: 5 });
+    inner = new THREE.ExtrudeGeometry(sbKeelShape(w * 0.64, h * 0.68), { depth: 0.18, bevelEnabled: false, curveSegments: 8 });
     inner.translate(0, h * 0.04, depth / 2 - 0.03);
   }
   for (let i = 0; i < count; i++) {
@@ -697,24 +697,24 @@ function addBasilChurch(b: Builder, x: number, z: number, y0: number, style: num
   const onY = drumY + drH + 0.35;
   addCyl(b, SB.white, onR * 0.5, onR * 0.62, 0.5, x, onY - 0.18, z, 12);
   if (big) {
-    if (style === 0) addOnionSpiral(b, SB.green, SB.gold, onR, onH, x, onY, z, 10, 2.1, 22);
-    else if (style === 1) addOnionStriped(b, SB.red, SB.whiteGlaze, onR, onH, x, onY, z, 12, 24);
-    else if (style === 2) addOnionStriped(b, SB.blue, SB.whiteGlaze, onR, onH, x, onY, z, 12, 24);
-    else addOnionBanded(b, [SB.gold, SB.green, SB.gold, SB.greenLight, SB.gold, SB.green], onR, onH, x, onY, z, 6, 20);
+    if (style === 0) addOnionSpiral(b, SB.green, SB.gold, onR, onH, x, onY, z, 12, 2.1, 30);
+    else if (style === 1) addOnionStriped(b, SB.red, SB.whiteGlaze, onR, onH, x, onY, z, 12, 36);
+    else if (style === 2) addOnionStriped(b, SB.blue, SB.whiteGlaze, onR, onH, x, onY, z, 12, 36);
+    else addOnionBanded(b, [SB.gold, SB.green, SB.gold, SB.greenLight, SB.gold, SB.green], onR, onH, x, onY, z, 6, 32);
   } else {
-    if (style === 4) addOnionSpiral(b, SB.green, SB.whiteGlaze, onR, onH, x, onY, z, 8, -2.0, 18);
-    else if (style === 5) addOnionBanded(b, [SB.red, SB.gold, SB.red, SB.gold], onR, onH, x, onY, z, 5, 18);
-    else if (style === 6) addOnionStriped(b, SB.blue, SB.whiteGlaze, onR, onH, x, onY, z, 10, 20);
-    else addOnionStriped(b, SB.greenLight, SB.gold, onR, onH, x, onY, z, 10, 20);
+    if (style === 4) addOnionSpiral(b, SB.green, SB.whiteGlaze, onR, onH, x, onY, z, 10, -2.0, 26);
+    else if (style === 5) addOnionBanded(b, [SB.red, SB.gold, SB.red, SB.gold], onR, onH, x, onY, z, 5, 28);
+    else if (style === 6) addOnionStriped(b, SB.blue, SB.whiteGlaze, onR, onH, x, onY, z, 10, 32);
+    else addOnionStriped(b, SB.greenLight, SB.gold, onR, onH, x, onY, z, 10, 32);
   }
 
   // Finial: gold ball, stem and Orthodox cross.
   const topY = onY + onH;
   for (let k = 0; k < 8; k++) {
     const a = (k + 0.5) * PI / 4;
-    addSphere(b, SB.goldLight, big ? 0.17 : 0.13, x + Math.sin(a) * onR * 0.42, onY + 0.05, z + Math.cos(a) * onR * 0.42, 6, 5);
+    addSphere(b, SB.goldLight, big ? 0.17 : 0.13, x + Math.sin(a) * onR * 0.42, onY + 0.05, z + Math.cos(a) * onR * 0.42, 8, 6);
   }
-  addSphere(b, SB.gold, big ? 0.34 : 0.26, x, topY + 0.08, z, 10, 7);
+  addSphere(b, SB.gold, big ? 0.34 : 0.26, x, topY + 0.08, z, 16, 10);
   addCyl(b, SB.goldLight, 0.08, 0.14, big ? 1.5 : 1.1, x, topY + 0.22, z, 6);
   addCross(b, SB.goldLight, x, topY + (big ? 0.45 : 0.35), z, big ? 3.6 : 2.8);
 }
@@ -883,9 +883,9 @@ function buildSaintBasil(b: Builder): void {
   addCyl(b, SB.white, 1.2, 1.34, 0.32, 0, ty + 3.15, 0, 8);
   const onY = ty + 3.35;
   addCyl(b, SB.gold, 0.72, 0.86, 0.45, 0, onY, 0, 12);
-  addOnion(b, SB.gold, 1.85, 4.5, 0, onY + 0.35, 0, 20);
+  addOnion(b, SB.gold, 1.85, 4.5, 0, onY + 0.35, 0, 32);
   const topY = onY + 0.35 + 4.5;
-  addSphere(b, SB.gold, 0.34, 0, topY + 0.1, 0, 10, 7);
+  addSphere(b, SB.gold, 0.34, 0, topY + 0.1, 0, 16, 10);
   addCyl(b, SB.goldLight, 0.08, 0.14, 1.2, 0, topY + 0.2, 0, 6);
   addCross(b, SB.goldLight, 0, topY + 0.5, 0, 5.0);
 }
