@@ -99,7 +99,7 @@ export class WorldStream {
     try { labels = buildStreetLabels(data, this.terrain, tx, tz); if (labels.children.length) built.group.add(labels); else labels = undefined; } catch (err) { console.warn('labels failed', tx, tz, err); }
     // Red Square granite paving (OSM relation 1577673). The whole square lies in tile 0_0.
     if (tx === 0 && tz === 0) {
-      try { built.group.add(buildRedSquarePaving(this.terrain)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
+      try { built.group.add(buildRedSquarePaving(this.terrain, data.green, data.water)); } catch (err) { console.warn('red square paving failed', err); this.errors.push('red square paving: ' + String(err)); }
     }
     for (const landmark of this.landmarksByTile.get(key) || []) {
       try {

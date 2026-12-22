@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   RED_SQUARE_OUTER, RED_SQUARE_HOLES, pointInRedSquare, triangulateRedSquare,
   generatePavingTextures, generateMacroOverlay, buildRedSquarePaving, getRedSquareBounds,
+  inStBasilApron, ST_BASIL_CENTER, buildApronGeometry,
 } from '../src/world/redSquare';
 import type { TerrainSampler } from '../src/world/terrain';
 
@@ -78,12 +79,36 @@ test('macro overlay only darkens inside the square and is transparent outside', 
 test('buildRedSquarePaving returns cobble + macro meshes at terrain height', () => {
   const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
   const g = buildRedSquarePaving(terrain);
-  assert.equal(g.children.length, 2);
+  assert.equal(g.children.length, 3);
   assert.equal(g.children[0].name, 'red_square_cobble');
   assert.equal(g.children[1].name, 'red_square_cobble_macro');
+  assert.equal(g.children[2].name, 'red_square_apron_stbasil');
   const geo = (g.children[0] as import('three').Mesh).geometry;
   geo.computeBoundingBox();
   const bb = geo.boundingBox!;
   assert.ok(bb.min.y > 150.02 && bb.max.y < 150.04, 'paving sits just above terrain: ' + bb.min.y + '..' + bb.max.y);
   assert.ok(bb.max.x - bb.min.x > 300 && bb.max.z - bb.min.z > 300);
+});
+
+test('Saint Basil apron covers the podium surround, road loop and suppresses green', () => {
+  assert.deepEqual([Math.round(ST_BASIL_CENTER[0]), Math.round(ST_BASIL_CENTER[1])], [365, 364]);
+  assert.equal(inStBasilApron(365, 364), true); // centre
+  assert.equal(inStBasilApron(365 + 70, 364), true); // annulus around cathedral
+  assert.equal(inStBasilApron(330, 260), true); // corridor on the Красная площадь loop
+  assert.equal(inStBasilApron(0, 0), false);
+  const terrain = { heightAt: () => 150 } as unknown as TerrainSampler;
+  const uv = (x: number, z: number): [number, number] => [x / 6, z / 6];
+  const full = buildApronGeometry(terrain, uv);
+  const fullTris = (full.index?.count || 0) / 3;
+  assert.ok(fullTris > 1500, 'apron triangles: ' + fullTris);
+  // A green polygon covering part of the annulus must remove those triangles.
+  const green = [{ o: [[300, 320], [440, 320], [440, 440], [300, 440]] as [number, number][] }];
+  const masked = buildApronGeometry(terrain, uv, green);
+  const maskedTris = (masked.index?.count || 0) / 3;
+  assert.ok(maskedTris < fullTris * 0.8, `green masking reduced triangles ${fullTris} -> ${maskedTris}`);
+  const pos = full.getAttribute('position') as import('three').BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    assert.ok(Number.isFinite(pos.getX(i)) && Number.isFinite(pos.getY(i)) && Number.isFinite(pos.getZ(i)));
+    assert.ok(pos.getY(i) > 150.02 && pos.getY(i) < 150.04);
+  }
 });
