@@ -44,7 +44,7 @@ export const START_PLACES: PlaceDef[] = [
   { id: 'gorky', ru: 'Парк Горького', en: 'Gorky Park', lat: 55.72920, lon: 37.60080, heading: 300, blurb: 'Набережная, липы и простор для велосипеда.' },
   { id: 'luzhniki', ru: 'Лужники', en: 'Luzhniki', lat: 55.71574, lon: 37.55377, heading: 20, blurb: 'Стадион в петле Москвы-реки.' },
   { id: 'moscow-city', ru: 'Москва-Сити', en: 'Moscow City', lat: 55.74950, lon: 37.53899, heading: 20, blurb: 'Небоскрёбы над набережной.' },
-  { id: 'msu', ru: 'МГУ', en: 'Moscow State University', lat: 55.70306, lon: 37.53056, heading: 20, blurb: 'Главное здание и смотровая площадка над Москвой.' },
+  { id: 'msu', ru: 'МГУ', en: 'Moscow State University', lat: 55.70500, lon: 37.53500, heading: 232, blurb: 'Главное здание и смотровая площадка над Москвой.' },
   { id: 'vdnkh', ru: 'ВДНХ', en: 'VDNKh', lat: 55.82628, lon: 37.63761, heading: 0, blurb: 'Главная арка, аллеи и фонтаны.' },
   { id: 'ostankino', ru: 'Останкино', en: 'Ostankino', lat: 55.81972, lon: 37.61167, heading: 180, blurb: 'Телебашня и Останкинский парк.' },
   { id: 'sokolniki', ru: 'Сокольники', en: 'Sokolniki Park', lat: 55.79570, lon: 37.67530, heading: 270, blurb: 'Большой лесной парк в восточной части города.' },
