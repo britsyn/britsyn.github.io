@@ -109,3 +109,23 @@ test('Lenin Mausoleum: the «ЛЕНИН» frieze is deep-red granite, not a glow
   });
   assert.ok(found >= 1, 'mausoleum exposes the red-granite inscription material');
 });
+
+test('Lenin Mausoleum: black labradorite cladding carries metre-scaled UVs for the polished-granite texture', () => {
+  const g = createLandmark('leninMausoleum', { seed: 1 });
+  let checked = 0;
+  g.traverse((o) => {
+    const mesh = o as { isMesh?: boolean; material?: { name?: string }; geometry?: { getAttribute: (n: string) => { count: number; getX: (i: number) => number; getY: (i: number) => number } | undefined } };
+    if (!mesh.isMesh || !mesh.material || !mesh.geometry) return;
+    if (mesh.material.name !== 'rs_blackGranite' && mesh.material.name !== 'rs_blackGraniteSoft') return;
+    const uv = mesh.geometry.getAttribute('uv');
+    assert.ok(uv, 'cladding mesh has UVs');
+    let minU = Infinity, maxU = -Infinity, minV = Infinity, maxV = -Infinity;
+    for (let i = 0; i < uv!.count; i++) { const u = uv!.getX(i), v = uv!.getY(i); if (u < minU) minU = u; if (u > maxU) maxU = u; if (v < minV) minV = v; if (v > maxV) maxV = v; }
+    // The upper tiers span ~20 m wide and ~7 m tall: metre box UVs (2.4 m tile) must exceed one tile,
+    // otherwise the texture would stretch as 0..1 per box face and read as a flat grey box again.
+    assert.ok(maxU - minU > 3, `horizontal cladding UV span ${(maxU - minU).toFixed(2)} tiles`);
+    assert.ok(maxV - minV > 2, `vertical cladding UV span ${(maxV - minV).toFixed(2)} tiles`);
+    checked++;
+  });
+  assert.ok(checked >= 2, 'tier and column black-granite meshes inspected');
+});

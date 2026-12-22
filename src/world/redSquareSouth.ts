@@ -85,6 +85,74 @@ const M = {
   plaque: paint('plaque', 0x242229, { roughness: 0.45, metalness: 0.1 }),
 };
 
+// ---------------------------------------------------------------- labradorite cladding (mausoleum)
+//
+// Polished black labradorite reads as a flat grey box without surface detail. This
+// procedural 2.4 m tile bakes the lifted albedo into a dark slate base with soft
+// blue/teal/gold labradorescence clusters, fine mineral glints and staggered polished
+// cladding joints (4 courses of 0.6 m per tile). The mausoleum's black granite meshes
+// get metre-scaled box UVs so the courses stay horizontal on the tiers, columns and
+// plinth; in Node (no canvas) the materials keep their flat colour.
+
+const LABRADORITE_TILE = 2.4;
+
+function labradoriteMap(baseCss: string, seed: number): THREE.CanvasTexture | null {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d'); if (!g) return null;
+  g.fillStyle = baseCss; g.fillRect(0, 0, 256, 256);
+  let s = (Math.imul(seed, 0x9e3779b1) + 0x1234567) >>> 0;
+  const rnd = (): number => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  const cols = ['#4f6f95', '#3f7a80', '#8c7a45', '#6f7392', '#9aa6b8'];
+  for (let k = 0; k < 6; k++) {
+    const cx = rnd() * 256, cy = rnd() * 256, r = 36 + rnd() * 64, col = cols[k % cols.length];
+    const grd = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    grd.addColorStop(0, col + '55'); grd.addColorStop(1, col + '00');
+    g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
+  }
+  for (let i = 0; i < 900; i++) {
+    const x = rnd() * 256, y = rnd() * 256, b = rnd();
+    g.fillStyle = b < 0.5 ? 'rgba(160,175,195,0.32)' : (b < 0.8 ? 'rgba(80,120,150,0.28)' : 'rgba(170,150,95,0.26)');
+    g.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
+  }
+  // Polished cladding joints: 4 courses of 0.6 m, staggered verticals.
+  for (let r = 0; r < 4; r++) {
+    const y = r * 64;
+    g.strokeStyle = 'rgba(16,16,22,0.72)'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(0, y + 0.5); g.lineTo(256, y + 0.5); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,0.10)'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(0, y + 2.5); g.lineTo(256, y + 2.5); g.stroke();
+    g.strokeStyle = 'rgba(16,16,22,0.5)'; g.lineWidth = 2;
+    for (let x = (r % 2) * 64; x < 256; x += 128) { g.beginPath(); g.moveTo(x % 256 + 0.5, y); g.lineTo(x % 256 + 0.5, y + 64); g.stroke(); }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+
+(function applyLabradoriteMaterials(): void {
+  const t1 = labradoriteMap('#4d4b55', 11);
+  if (t1) { M.blackGranite.map = t1; M.blackGranite.color.set(0xffffff); M.blackGranite.needsUpdate = true; }
+  const t2 = labradoriteMap('#5e5c68', 23);
+  if (t2) { M.blackGraniteSoft.map = t2; M.blackGraniteSoft.color.set(0xffffff); M.blackGraniteSoft.needsUpdate = true; }
+})();
+
+/** Box-projected UVs in metres (u horizontal along the wall, v vertical) for polished cladding. */
+function applyMetreBoxUV(geo: THREE.BufferGeometry, tile: number): void {
+  const pos = geo.getAttribute('position'); const nor = geo.getAttribute('normal');
+  if (!pos || !nor) return;
+  const uv = new Float32Array(pos.count * 2); const inv = 1 / tile;
+  for (let i = 0; i < pos.count; i++) {
+    const nx = nor.getX(i), ny = nor.getY(i), nz = nor.getZ(i);
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    let u: number, v: number;
+    if (Math.abs(ny) > 0.72) { u = x * inv; v = z * inv; }
+    else { const l = Math.hypot(nx, nz) || 1; const tx = nz / l, tz = -nx / l; u = (x * tx + z * tz) * inv; v = y * inv; }
+    uv[i * 2] = u; uv[i * 2 + 1] = v;
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+}
+
 // ---------------------------------------------------------------- builder
 
 type Mat = THREE.Material;
@@ -569,6 +637,13 @@ export function createRedSquareSouth(kind: RedSquareSouthKind, opts: { seed?: nu
   else if (kind === 'mininPozharsky') buildMininPozharsky(b);
   else throw new Error('Unknown red-square south kind: ' + String(kind));
   const group = b.finish(kind);
+  if (kind === 'leninMausoleum') {
+    group.traverse((o) => {
+      const mesh = o as THREE.Mesh; if (!mesh.isMesh) return;
+      const mat = mesh.material as THREE.Material | undefined;
+      if (mat && (mat.name === 'rs_blackGranite' || mat.name === 'rs_blackGraniteSoft')) applyMetreBoxUV(mesh.geometry, LABRADORITE_TILE);
+    });
+  }
   group.userData.kind = kind;
   group.userData.seed = opts.seed ?? 1;
   group.userData.unscaledHeight = group.userData.height;
