@@ -24,6 +24,8 @@ import { createHotelMoskva, createOkhotnyRyad, HOTEL_MOSKVA_APPROX_HEIGHT, OKHOT
 import { createRedSquareGum } from './redSquareGum';
 import { createChristSaviour } from './christSaviour';
 import { createManege, MANEGE_APPROX_HEIGHT } from './moscowManege';
+import { createMsu, MSU_APPROX_HEIGHT } from './msu';
+import { createSevenSisters, SEVEN_SISTERS_APPROX_HEIGHT } from './sevenSisters';
 
 const TAU = Math.PI * 2;
 const PI = Math.PI;
@@ -46,11 +48,11 @@ export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
   manege: MANEGE_APPROX_HEIGHT,
   christSaviour: 105,
   bolshoi: 36,
-  msu: 300,
+  msu: MSU_APPROX_HEIGHT,
   moscowCity: 380,
   vdnkh: 38,
   ostankino: 541,
-  sevenSisters: 218,
+  sevenSisters: SEVEN_SISTERS_APPROX_HEIGHT,
   luzhniki: 70,
   zaryadye: 19,
   kazanCathedral: 31,
@@ -2511,6 +2513,8 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
   if (kind === 'hotelMoskva') return createHotelMoskva(opts);
   if (kind === 'okhotnyRyad') return createOkhotnyRyad(opts);
   if (kind === 'manege') return createManege(opts);
+  if (kind === 'msu') return createMsu(opts);
+  if (kind === 'sevenSisters') return createSevenSisters(opts);
   // Detailed textured GUM arcade (east side of Red Square).
   if (kind === 'gum') return createRedSquareGum(opts);
   if (kind === 'middleRows') return createMiddleRows(opts);
@@ -2523,11 +2527,9 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
     case 'saintBasil': buildSaintBasil(b); break;
     case 'kremlin': buildKremlin(b, rng); break;
     case 'bolshoi': buildBolshoi(b); break;
-    case 'msu': buildMSU(b, rng); break;
     case 'moscowCity': buildMoscowCity(b, rng); break;
     case 'vdnkh': buildVDNKH(b, rng); break;
     case 'ostankino': buildOstankino(b); break;
-    case 'sevenSisters': buildSevenSisters(b, rng, seed); break;
     case 'luzhniki': buildLuzhniki(b, rng); break;
     case 'zaryadye': buildZaryadye(b, rng); break;
     case 'kazanCathedral': buildKazanCathedral(b, rng); break;

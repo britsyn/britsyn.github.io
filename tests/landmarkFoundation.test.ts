@@ -53,8 +53,9 @@ test('buildLandmarkFoundation grounds a box model on a slope and skips a flat on
   assert.equal(none, null);
 });
 
-test('real large landmarks on a slope generate a retaining skirt from their own base outline', () => {
-  const ids = ['gum', 'middle-rows', 'st-basil', 'msu', 'luzhniki', 'bolshoi'];
+test('real large landmarks on a slope generate a retaining skirt from their own base outline', async () => {
+  // msu is excluded: its new high-fidelity module (bike-06) carries its own 10 m built-in granite skirt.
+  const ids = ['gum', 'middle-rows', 'st-basil', 'luzhniki', 'bolshoi'];
   for (const id of ids) {
     const def = LANDMARKS.find((l) => l.id === id)!;
     assert.ok(def, 'landmark def ' + id);
@@ -66,4 +67,8 @@ test('real large landmarks on a slope generate a retaining skirt from their own 
     assert.ok(mesh, id + ' should have a terrain-following foundation on its real slope');
     assert.ok(mesh!.userData.landmarkFoundation.maxDrop > 0.6, id + ' maxDrop ' + mesh!.userData.landmarkFoundation.maxDrop);
   }
+  // The rebuilt MSU grounds itself with a deep built-in base skirt instead of a separate foundation mesh.
+  const msuModel = createLandmark('msu', { seed: 7 });
+  const bb = new (await import('three')).Box3().setFromObject(msuModel);
+  assert.ok(bb.min.y < -4, 'msu carries built-in foundation skirt, bbox min.y ' + bb.min.y.toFixed(2));
 });
