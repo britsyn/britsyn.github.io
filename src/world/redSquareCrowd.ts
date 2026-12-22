@@ -26,7 +26,40 @@ export const RED_SQUARE_POLYGON: Vec2[] = [
 ];
 
 /** Curated hero start position (START_PLACES red-square, world x/z). */
-export const RED_SQUARE_START: Vec2 = [216.5, 230.2];
+export const RED_SQUARE_START: Vec2 = [171.57, 181.92];
+/** Hero start heading (degrees, 0 = north / -Z): the default camera looks SE down the square. */
+export const RED_SQUARE_START_HEADING_DEG = 128;
+const START_FORWARD: Vec2 = [Math.sin(RED_SQUARE_START_HEADING_DEG * Math.PI / 180), -Math.cos(RED_SQUARE_START_HEADING_DEG * Math.PI / 180)];
+const START_CLEAR_RADIUS = 5.5;
+const START_VIEW_LENGTH = 18;
+const START_VIEW_HALF_WIDTH = 3.4;
+
+/**
+ * True when (x,z) lies in the empty bubble around the hero spawn or in the
+ * forward view corridor in front of the default camera. Keeping both clear
+ * prevents a close idle/photo-posing visitor from blocking the opening frame.
+ */
+export function inHeroStartClearance(x: number, z: number): boolean {
+  const dx = x - RED_SQUARE_START[0], dz = z - RED_SQUARE_START[1];
+  if (Math.hypot(dx, dz) < START_CLEAR_RADIUS) return true;
+  const along = dx * START_FORWARD[0] + dz * START_FORWARD[1];
+  if (along < 0 || along > START_VIEW_LENGTH) return false;
+  const lateral = Math.abs(dx * START_FORWARD[1] - dz * START_FORWARD[0]);
+  return lateral < START_VIEW_HALF_WIDTH + along * 0.06;
+}
+
+/** Position along a polyline at distance `d` metres from its first point. */
+function pointAlong(pts: Vec2[], d: number): Vec2 {
+  let left = Math.max(0, d);
+  for (let i = 1; i < pts.length; i++) {
+    const ax = pts[i - 1][0], az = pts[i - 1][1], bx = pts[i][0], bz = pts[i][1];
+    const len = Math.hypot(bx - ax, bz - az);
+    if (len < 1e-6) continue;
+    if (left <= len) { const t = left / len; return [ax + (bx - ax) * t, az + (bz - az) * t]; }
+    left -= len;
+  }
+  return pts[pts.length - 1];
+}
 
 export type IdlePose = 'stand' | 'photo' | 'phone' | 'talk';
 
@@ -216,7 +249,6 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
   const footprints = nearSquareFootprints(tile);
   const idles: CrowdIdleSpec[] = [];
   const placed: Vec2[] = [];
-  const minStartDist = 4.5;
 
   for (const hs of HOTSPOTS) {
     const rng = makeRng(hs.seed);
@@ -229,7 +261,7 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
       const x = hs.cx + Math.cos(a) * r;
       const z = hs.cz + Math.sin(a) * r;
       if (!isFreeSpot(x, z, footprints, 1.5)) continue;
-      if (Math.hypot(x - RED_SQUARE_START[0], z - RED_SQUARE_START[1]) < minStartDist) continue;
+      if (inHeroStartClearance(x, z)) continue;
       let tooClose = false;
       for (const p of placed) {
         const dx = p[0] - x, dz = p[1] - z;
@@ -263,7 +295,7 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
       const x = 60 + rng() * 290;
       const z = 80 + rng() * 310;
       if (!isFreeSpot(x, z, footprints, 1.5)) continue;
-      if (Math.hypot(x - RED_SQUARE_START[0], z - RED_SQUARE_START[1]) < minStartDist) continue;
+      if (inHeroStartClearance(x, z)) continue;
       let tooClose = false;
       for (const p of placed) {
         const dx = p[0] - x, dz = p[1] - z;
@@ -291,7 +323,13 @@ export function buildRedSquareCrowd(tile: RawTile | null): SquareCrowdPlan {
       // Spread walkers evenly with deterministic jitter, alternating direction.
       const base = ((i + 0.5) / route.count) * total;
       const jitter = (rng() - 0.5) * Math.min(14, total / route.count * 0.8);
-      const start = ((base + jitter) % total + total) % total;
+      let start = ((base + jitter) % total + total) % total;
+      // Do not start a walker inside the opening-frame clearance corridor.
+      for (let tries = 0; tries < 6; tries++) {
+        const p = pointAlong(route.pts, start);
+        if (!inHeroStartClearance(p[0], p[1])) break;
+        start = (start + 9) % total;
+      }
       const speed = 0.68 + rng() * 0.72;
       const scale = 0.93 + rng() * 0.14;
       const seed = Math.floor(rng() * 0xffffffff) >>> 0;
