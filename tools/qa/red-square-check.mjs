@@ -33,7 +33,7 @@ if (argv.includes('--help') || argv.includes('-h')) {
     '                                    [--quality=low|default] [--compare=tag]',
     '                                    [--width=1440] [--height=900] [--no-aerial]',
     '',
-    'Views: hero, basil, gum, kremlin, north, mausoleum, aerial.',
+    'Views: start, hero, basil, gum, kremlin, north, mausoleum, aerial.',
     'Output: research/red-square/<tag>/<view>.png + index.json (+ compare.html with --compare).',
     'Env: BIKE_URL, BIKE_CHROME, BIKE_RED_SQUARE_OUT.',
   ].join('\n'));
@@ -61,12 +61,13 @@ const HIDE_HUD = '#ui { display: none !important; }';
 
 // Fixed viewpoints (lat, lon, heading in compass degrees, 0 = north, 90 = east).
 const VIEWS = [
-  { id: 'hero', title: 'Hero — Red Square start (heading 140°)', lat: 55.75373, lon: 37.62076, heading: 140, note: 'START_PLACES red-square; GUM left, Kremlin wall right, St Basil ahead.' },
+  { id: 'start', title: 'Default start — START_PLACES red-square', lat: 55.754164, lon: 37.620042, heading: 128, note: 'Current START_PLACES red-square pose; GUM arcade left, Mausoleum right, St Basil ahead, Spasskaya right.' },
+  { id: 'hero', title: 'South end — previous hero viewpoint (heading 140°)', lat: 55.75373, lon: 37.62076, heading: 140, note: 'Legacy hero viewpoint kept for before/after comparability; GUM is behind-left after georef.' },
   { id: 'basil', title: "Saint Basil's from the south of the square", lat: 55.75310, lon: 37.62180, heading: 150, note: 'Close view: cathedral + Spasskaya tower on the right.' },
   { id: 'gum', title: 'GUM arcade facade', lat: 55.75400, lon: 37.62030, heading: 60, note: 'Across the square at the long GUM arcade.' },
   { id: 'kremlin', title: 'Kremlin east wall + Spasskaya', lat: 55.75355, lon: 37.62240, heading: 205, note: '038 spotcheck viewpoint; wall, towers, merlons.' },
   { id: 'north', title: 'North end — Historical Museum / Resurrection Gate', lat: 55.75270, lon: 37.62220, heading: 320, note: 'Looking NW along the square toward the north ensemble.' },
-  { id: 'mausoleum', title: 'Mausoleum / Lobnoye Mesto side', lat: 55.75440, lon: 37.62090, heading: 230, note: 'Looking SW at the wall, Mausoleum and south end.' },
+  { id: 'mausoleum', title: 'Mausoleum / wall from the square', lat: 55.75337, lon: 37.62098, heading: 305, note: 'On the paved square looking NW at the Mausoleum, Senatskaya tower, wall and GUM in one frame.' },
 ];
 if (!SKIP_AERIAL) {
   VIEWS.push({ id: 'aerial', title: 'Elevated approach frame (aerial)', lat: 55.75373, lon: 37.62076, heading: 140, elevated: true, note: 'First observed landing-approach frame for the hero teleport.' });

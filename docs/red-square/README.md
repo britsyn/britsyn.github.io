@@ -13,12 +13,13 @@ Views (fixed coordinates/headings):
 
 | id | viewpoint | what it judges |
 |---|---|---|
-| `hero` | 55.75373, 37.62076, h=140 (START_PLACES red-square) | the first frame a rider sees: GUM left, Kremlin wall + Spasskaya right, St Basil ahead, foreground paving |
+| `start` | 55.754164, 37.620042, h=128 (current START_PLACES `red-square`) | the actual first frame a rider sees: GUM arcade left, Mausoleum right, St Basil ahead, Spasskaya right |
+| `hero` | 55.75373, 37.62076, h=140 (previous hero viewpoint) | legacy comparison frame: south end looking SE; GUM is behind-left after georef, Средние торговые ряды on the left |
 | `basil` | 55.75310, 37.62180, h=150 | St Basil close + Spasskaya on the right |
 | `gum` | 55.75400, 37.62030, h=60 | long GUM arcade across the square |
 | `kremlin` | 55.75355, 37.62240, h=205 | Kremlin east wall, merlons, towers, Spasskaya clock |
 | `north` | 55.75270, 37.62220, h=320 | Historical Museum / Resurrection Gate end + Средние торговые ряды backdrop |
-| `mausoleum` | 55.75440, 37.62090, h=230 | Mausoleum/Lobnoye side of the wall and the south end |
+| `mausoleum` | 55.75337, 37.62098, h=305 | on the paved square looking NW at the Mausoleum, Senatskaya tower, wall and GUM |
 | `aerial` | first landing-approach frame for the hero teleport | elevated ensemble reading (Kremlin/Red Square/GUM/St Basil) |
 
 ```bash
@@ -214,3 +215,28 @@ Still open after this snapshot:
    merged in 9c92c99).
 6. Paving texture reads as a regular running-bond brick grid; references show smaller irregular granite
    setts with finer joints and occasional lighter slabs/blocks.
+
+
+## 8. After-wave snapshot 3 — `origin/main` 0928d10
+
+Scratch clone verification of the integrated wave after bike-02/03/05/06/07/08/12/13/14/15: `npm test` **73/73
+pass**, `npm run build` green (`assets/index-DzYZPQ-c.js`), updated 8-view harness (added `start` = real
+START_PLACES pose; fixed `mausoleum` viewpoint) **8/8** at 1440×900, **0** page/console/request errors,
+161–261 draw calls, 0.97–1.36 M triangles, 0 m landing shift on every view. Contact sheet:
+[after-0928d10-contact.jpg](after-0928d10-contact.jpg).
+
+Verified fixed / now reading well: Никольская башня OSM extrusion gone (bld 196 now excluded 8/8 vertices);
+GUM facade with glass windows, warm arcades, ГУМ pediment; Средние торговые ряды replaced by a detailed
+red-brick/white-stone arcaded landmark; Mausoleum/Lobnoye/Minin materials readable in the start view;
+Historic Museum/Resurrection/Kazan north ensemble; crowd, lamps, setts. Default start pose shows
+GUM arcade left + Mausoleum right + St Basil centre + Spasskaya right.
+
+Harness correction: the old `mausoleum` view (55.75440,37.62090,h230) turned out to sit on GUM's SW
+footprint edge after correct georeferencing — outside the Red Square paving polygon — so its flat grey
+foreground was NOT a paving hole in the square; the view was replaced with 55.75337,37.62098,h305.
+The paving ribbon-suppression fix is confirmed working on the square itself.
+
+Remaining polish items (minor): paving rows still form a visibly regular moiré at distance; Mausoleum is
+still a dark silhouette when back-lit from the NE (readable from the west/start side); a hard-edged light
+granite apron strip remains between the setts and the wall near the Senatskaya tower; crowd figures are
+blocky up close; landmark PBR materials (bike-11) still awaiting merge for brick/stucco realism.
