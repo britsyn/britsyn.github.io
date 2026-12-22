@@ -12,6 +12,11 @@ import {
 import { CollisionWorld } from '../src/gameplay/collision.ts';
 import { LANDMARKS } from '../src/data/landmarks.ts';
 import { latLonToWorld } from '../src/geo/coords.ts';
+import { TerrainSampler } from '../src/world/terrain.ts';
+import { readFileSync } from 'node:fs';
+import * as THREE from 'three';
+import { groundMeshHeightAt } from '../src/world/tileGeometry.ts';
+import { landmarkBaseY } from '../src/world/streaming.ts';
 
 const KINDS: RedSquareSouthKind[] = ['leninMausoleum', 'lobnoyeMesto', 'mininPozharsky'];
 
@@ -128,4 +133,39 @@ test('Lenin Mausoleum: black labradorite cladding carries metre-scaled UVs for t
     checked++;
   });
   assert.ok(checked >= 2, 'tier and column black-granite meshes inspected');
+});
+
+test('Red Square south ensemble: terrain-fit foundation skirts cover the real rendered-ground drop at each site', () => {
+  const terrain = new TerrainSampler(JSON.parse(readFileSync(new URL('../public/world/terrain.json', import.meta.url), 'utf8')));
+  for (const kind of KINDS) {
+    const g = createRedSquareSouth(kind);
+    const box = new THREE.Box3().setFromObject(g);
+    // Architectural base stays at y = 0; a skirt must extend at least 1 m below it.
+    assert.ok(box.min.y <= -1.0, `${kind}: foundation skirt reaches ${box.min.y.toFixed(2)} m (expected <= -1)`);
+    assert.ok(box.max.y > 2 && box.max.y < 15, `${kind}: architectural height ${box.max.y.toFixed(2)} m`);
+    assert.ok(Math.abs((g.userData.height as number) - box.max.y) < 0.02, `${kind}: userData.height is architectural height above base`);
+
+    // Seat the model with the live landmarkBaseY and compare its base-band vertices against the
+    // rendered 64 m ground mesh, exactly as WorldStream does. The skirt must be deeper than the
+    // largest remaining gap so no vertex hovers over sloped ground.
+    const site = kind === 'leninMausoleum' ? RED_SQUARE_SOUTH_SITES.leninMausoleum
+      : kind === 'lobnoyeMesto' ? RED_SQUARE_SOUTH_SITES.lobnoyeMesto : RED_SQUARE_SOUTH_SITES.mininPozharsky;
+    const [wx, wz] = latLonToWorld(site.lat, site.lon);
+    const baseY = landmarkBaseY(terrain, wx, wz, g.userData.footprint as number[], site.heading, 1, false);
+    const c = Math.cos(site.heading), s = Math.sin(site.heading);
+    let maxGap = -Infinity;
+    g.traverse((o) => {
+      const m = o as THREE.Mesh; if (!m.isMesh) return;
+      const pos = m.geometry.getAttribute('position');
+      for (let i = 0; i < pos.count; i++) {
+        const ly = pos.getY(i); if (ly > 0.9) continue;
+        const lx = pos.getX(i), lz = pos.getZ(i);
+        const gh = groundMeshHeightAt(terrain, wx + lx * c + lz * s, wz - lx * s + lz * c);
+        const gap = (baseY + ly) - gh;
+        if (gap > maxGap) maxGap = gap;
+      }
+    });
+    assert.ok(maxGap > 0.2, `${kind}: expected a real slope gap without a skirt (measured ${maxGap.toFixed(2)} m)`);
+    assert.ok(-box.min.y > maxGap + 0.3, `${kind}: skirt depth ${(-box.min.y).toFixed(2)} m must exceed base gap ${maxGap.toFixed(2)} m`);
+  }
 });

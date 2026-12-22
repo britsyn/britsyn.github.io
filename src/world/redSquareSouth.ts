@@ -299,14 +299,18 @@ class SB {
     const box = new THREE.Box3().setFromObject(group);
     const cx = (box.min.x + box.max.x) / 2;
     const cz = (box.min.z + box.max.z) / 2;
-    const by = box.min.y;
+    // Geometry is authored with its architectural base at y = 0; a terrain-fit foundation skirt
+    // may extend below 0 (to embed the downhill side into sloped ground). In that case keep the
+    // base at y = 0 and report the architectural height above the base.
+    const skirted = box.min.y < -0.05;
+    const lift = skirted ? 0 : -box.min.y;
     for (const child of group.children) {
       const mesh = child as THREE.Mesh;
-      mesh.geometry.translate(-cx, -by, -cz);
+      mesh.geometry.translate(-cx, lift, -cz);
       mesh.geometry.computeBoundingBox();
       mesh.geometry.computeBoundingSphere();
     }
-    group.userData.height = Math.round((box.max.y - box.min.y) * 100) / 100;
+    group.userData.height = Math.round((box.max.y - (skirted ? 0 : box.min.y)) * 100) / 100;
     group.userData.footprint = [
       Math.round((box.max.x - box.min.x) * 100) / 100,
       Math.round((box.max.z - box.min.z) * 100) / 100,
@@ -470,6 +474,9 @@ function addBlockText(b: SB, mat: Mat, text: string, cx: number, y0: number, let
 
 function buildLeninMausoleum(b: SB): void {
   // Local frame: X runs along the facade, +Z faces Red Square (north-east), y = 0 at ground.
+  // Terrain-fit foundation footing: extends 1.6 m below the architectural base so the downhill
+  // (terrain gap ~0.54 m at the low corner) never shows air under the plinth; buried on the high side.
+  addRoundedBox(b, M.redGraniteDark, 39.6, 1.6, 34.3, 0, -1.6, -7.2, 0.08, 2);
   const bodyW = 24;
   const bodyD = 14;
   const bodyFront = bodyD / 2; // z = +7
@@ -585,6 +592,9 @@ function buildLobnoyeMesto(b: SB): void {
   // Circular white-stone dais, 13 m across, with a low parapet and a south-west stair.
   // Local +Z is the stair direction.
   const rOuter = 6.6;
+  // Terrain-fit white-stone foundation drum: 1.6 m below the base, matching the bottom step radius,
+  // so the ~0.5 m terrain drop at the low corner shows masonry instead of a gap.
+  addCyl(b, M.whiteStoneShade, rOuter + 1.05, rOuter + 1.1, 1.6, 0, -1.6, 0, 72);
   const yFloor = 1.72;
   const yParapet = 2.42;
   const gapHalf = 0.34; // radians of opening around +Z for the stair
@@ -783,6 +793,9 @@ function addBronzeFigurePozharsky(b: SB, baseY: number): void {
 
 function buildMininPozharsky(b: SB): void {
   // Local frame: +Z is the front of the monument (statues' facing direction, bearing 312°).
+  // Terrain-fit granite footing: 1.3 m below the pedestal base so the ~0.56 m downhill gap at the
+  // low corner is filled with granite; buried on the high side.
+  addRoundedBox(b, M.pedestalGranite, 4.3, 1.3, 3.3, 0, -1.3, 0, 0.06, 2);
   // Pedestal: stepped red-granite base, tall block, moulded cornice (bevelled edges).
   addRoundedBox(b, M.pedestalGranite, 4.1, 0.34, 3.1, 0, 0, 0, 0.06, 2);
   addRoundedBox(b, M.pedestalGranite, 3.55, 0.32, 2.55, 0, 0.34, 0, 0.05, 2);
