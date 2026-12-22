@@ -31,7 +31,8 @@ test('historical museum model is deterministic, finite and grounded', () => {
   // Centred on X/Z and grounded at y = 0.
   if (b.isObject3D) {
     const fp = a.userData.footprint as number[];
-    assert.ok(fp[0] > 55 && fp[0] < 90 && fp[1] > 60 && fp[1] < 110, 'footprint ' + fp.join('x'));
+    // fitted horizontally to the OSM block: 69.4*0.75 x 86.1*0.75 m
+    assert.ok(fp[0] > 45 && fp[0] < 75 && fp[1] > 55 && fp[1] < 80, 'footprint ' + fp.join('x'));
   }
 });
 
@@ -48,5 +49,6 @@ test('historical museum entry is oriented to face Red Square and excludes only i
   // Kazan Cathedral is replaced by the north landmark module (redSquareNorth), so its OSM
   // footprint is excluded by that landmark's own entry, not by the museum footprint box.
   assert.ok(isLandmarkExcluded(120.7, 31.0), 'OSM Kazan Cathedral replaced by kazanCathedral landmark');
-  assert.ok(Math.hypot(mx - 40, mz - 60) < 6, 'museum placement near footprint centre: ' + mx.toFixed(1) + ',' + mz.toFixed(1));
+  // Anchored at the OSM block centre (42.5, 71.2) so the north corner clears the Resurrection Gates.
+  assert.ok(Math.hypot(mx - 42.5, mz - 71.2) < 4, 'museum placement near OSM block centre: ' + mx.toFixed(1) + ',' + mz.toFixed(1));
 });
