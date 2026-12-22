@@ -9,7 +9,7 @@ import {
 } from '../render/facadeMaterials';
 import { isLandmarkExcluded, isRedSquarePavingGreen, pointInPoly2D } from '../data/landmarks';
 import { createWaterMaterial } from '../render/waterMaterial';
-import { pointInRedSquare } from './redSquare';
+import { pointInRedSquare, inStBasilApron } from './redSquare';
 
 const GROUND_DROP = 0.3;
 const GREEN_LIFT = 0.02;
@@ -245,14 +245,16 @@ export function buildTileGroup(tile: RawTile, terrain: TerrainSampler, tx: numbe
     const pts = road.p || []; if (pts.length < 2) return;
     const cls = Math.max(0, Math.min(ROAD_COLORS.length - 1, road.c | 0));
     const width = Math.max(0.7, road.w || 3);
-    // Red Square is one continuous granite-sett plaza (see redSquare.ts): suppress the OSM
-    // service/footway ribbons that criss-cross it so the paving is not cut by grey strips.
-    if (tx === 0 && tz === 0 && cls >= 6 && pts.length >= 2) {
-      let inside = 0;
+    // Red Square and the Saint Basil apron are continuous granite-sett paving (see
+    // redSquare.ts): suppress the OSM road/sidewalk/footway ribbons that would cut the
+    // plaza with flat beige/grey strips. Class 2/3 embankment roads are left alone.
+    if (tx === 0 && tz === 0 && cls >= 4 && pts.length >= 2) {
+      let covered = 0;
       for (let k = 0; k < pts.length - 1; k++) {
-        if (pointInRedSquare(ox + (pts[k][0] + pts[k + 1][0]) / 2, oz + (pts[k][1] + pts[k + 1][1]) / 2)) inside++;
+        const mx = ox + (pts[k][0] + pts[k + 1][0]) / 2, mz = oz + (pts[k][1] + pts[k + 1][1]) / 2;
+        if (pointInRedSquare(mx, mz) || inStBasilApron(mx, mz)) covered++;
       }
-      if (inside * 2 >= pts.length - 1) return;
+      if (covered * 2 >= pts.length - 1) return;
     }
     if (cls <= 5) addRoadRibbon(roads, pts, width + (cls <= 4 ? 4.8 : 2.5), SIDEWALK_LIFT, SIDEWALK_COLOR, terrain, ox, oz);
     addRoadRibbon(roads, pts, width, ROAD_LIFT, ROAD_COLORS[cls], terrain, ox, oz);
