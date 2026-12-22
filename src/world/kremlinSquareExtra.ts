@@ -23,9 +23,35 @@ import {
   addBox, addCyl, addCone, addSphere, addGableRoof,
   addArchedWindow, addWindow, addOnion, addCross,
 } from './landmarks';
+import { getActiveTerrain } from './terrain';
 
 const PI = Math.PI;
 const TAU = Math.PI * 2;
+
+// Same V-frame terrain datum as buildKremlin's kGround(): local V-frame maps to world as
+// V + (50.750, 465.691) and local y=0 is terrain at the kremlin anchor. The generic
+// streaming conform skips the whole Kremlin group, so interior modules terrain-fit here.
+const K_E: [number, number] = [34.602224, 465.351411];
+const K_SHIFT_X = 50.750, K_SHIFT_Z = 465.691;
+function makeGround(): (vx: number, vz: number) => number {
+  const terr = getActiveTerrain();
+  if (!terr) return () => 0;
+  const base = terr.heightAt(K_E[0], K_E[1]);
+  return (vx, vz) => terr.heightAt(vx + K_SHIFT_X, vz + K_SHIFT_Z) - base;
+}
+function groundRange(kg: (vx: number, vz: number) => number, cx: number, cz: number, hw: number, hd: number): { min: number; max: number } {
+  let min = kg(cx, cz), max = min;
+  for (const ux of [-1, 0, 1]) for (const uz of [-1, 0, 1]) {
+    const g = kg(cx + ux * hw, cz + uz * hd);
+    if (g < min) min = g; if (g > max) max = g;
+  }
+  return { min, max };
+}
+/** Builder proxy that shifts every added geometry vertically by dy (metres). */
+function shifted(b: Builder, dy: number): Builder {
+  if (!dy) return b;
+  return { add(geo: THREE.BufferGeometry, mat: THREE.Material): void { geo.translate(0, dy, 0); b.add(geo, mat); } } as unknown as Builder;
+}
 
 /** Flat keel-shaped gable panel facing +Z before yaw. */
 function keelShape(w: number, h: number): THREE.Shape {
@@ -63,11 +89,12 @@ function addDiamond(b: Builder, mat: THREE.Material, half: number, depth: number
 
 // ---------------------------------------------------------------- Faceted Chamber
 
-function buildFacetedChamber(b: Builder): void {
+function buildFacetedChamber(b: Builder, dy: number, foundationBottom: number): void {
+  b = shifted(b, dy);
   const cx = -90.65, cz = 122.6;
   const W = 42, D = 26, H = 15.5;
-  // Foundation plinth + white walls.
-  addBox(b, C.whiteWarm, W + 1.6, 1.4, D + 1.6, cx, 0, cz);
+  // Foundation plinth (extends down to the lowest local ground) + white walls.
+  addBox(b, C.whiteWarm, W + 1.6, 1.4 - foundationBottom, D + 1.6, cx, foundationBottom, cz);
   addBox(b, C.whiteWarm, W + 1.0, 3.2, D + 1.0, cx, 1.4, cz);
   addBox(b, C.white, W, H - 1.4, D, cx, 1.4, cz);
   // String courses + cornice.
@@ -157,10 +184,14 @@ function buildFacetedChamber(b: Builder): void {
 
 // ---------------------------------------------------------------- Patriarch's Palace
 
-function buildPatriarchsPalace(b: Builder): void {
+function buildPatriarchsPalace(b: Builder, dy: number, foundationBottom: number): void {
+  b = shifted(b, dy);
   const cx = -89.05, cz = 51.6;
   const W = 58, D = 24, H = 13.2;
-  addBox(b, C.whiteWarm, W + 1.6, 1.5, D + 1.6, cx, 0, cz);
+  addBox(b, C.whiteWarm, W + 1.6, 1.5 - foundationBottom, D + 1.6, cx, foundationBottom, cz);
+  // Foundation under the western church wing, south porch and rear ranges.
+  addBox(b, C.whiteWarm, 20, 1.5 - foundationBottom, 26, cx - W / 2 - 4.5, foundationBottom, cz - 2);
+  addBox(b, C.whiteWarm, 14, 1.5 - foundationBottom, 10, cx - W / 2 + 8, foundationBottom, cz + D / 2 + 3.6);
   addBox(b, C.white, W, H, D, cx, 0, cz);
   addBox(b, C.whiteWarm, W + 0.8, 0.5, D + 0.8, cx, H - 0.9, cz);
   addBox(b, C.whiteWarm, W + 1.5, 0.55, D + 1.5, cx, H - 0.35, cz);
@@ -246,11 +277,12 @@ function buildPatriarchsPalace(b: Builder): void {
 
 // ---------------------------------------------------------------- Terem / Saviour on Bor church
 
-function buildTeremChurch(b: Builder): void {
+function buildTeremChurch(b: Builder, dy: number, foundationBottom: number): void {
+  b = shifted(b, dy);
   const cx = -119.25, cz = 101.1;
   const W = 13.5, D = 24, H = 17.5;
-  addBox(b, C.whiteWarm, W + 1.4, 1.4, D + 1.4, cx, 0, cz);
-  addBox(b, C.white, W, H, D, cx, 0, cz);
+  addBox(b, C.whiteWarm, W + 1.4, 1.4 - foundationBottom, D + 1.4, cx, foundationBottom, cz);
+  addBox(b, C.white, W, H - 0, D, cx, 0, cz);
   addBox(b, C.whiteWarm, W + 0.8, 0.5, D + 0.8, cx, 6.4, cz);
   addBox(b, C.whiteWarm, W + 1.2, 0.55, D + 1.2, cx, H - 0.8, cz);
   // Pilasters + narrow arched windows (two tiers).
@@ -303,7 +335,29 @@ function buildTeremChurch(b: Builder): void {
 
 /** Add Faceted Chamber, Patriarch's Palace and Saviour-on-Bor church to the kremlin Builder. */
 export function buildKremlinSquareExtra(b: Builder): void {
-  buildFacetedChamber(b);
-  buildPatriarchsPalace(b);
-  buildTeremChurch(b);
+  const kg = makeGround();
+  // Faceted Chamber: 42x26 m + Red Porch and stairs to the east (~54x32 m footprint).
+  {
+    const cx = -90.65, cz = 122.6;
+    const r = groundRange(kg, cx, cz, 27, 16);
+    const dy = kg(cx, cz) - 0.15;
+    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
+    buildFacetedChamber(b, dy, foundationBottom);
+  }
+  // Patriarch's Palace incl. church wing and south porch (~75x30 m footprint).
+  {
+    const cx = -89.05, cz = 51.6;
+    const r = groundRange(kg, cx, cz, 38, 16);
+    const dy = kg(cx, cz) - 0.15;
+    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
+    buildPatriarchsPalace(b, dy, foundationBottom);
+  }
+  // Saviour-on-Bor / Terem church (~14x26 m footprint + porch/apse).
+  {
+    const cx = -119.25, cz = 101.1;
+    const r = groundRange(kg, cx, cz, 8, 14);
+    const dy = kg(cx, cz) - 0.15;
+    const foundationBottom = Math.min(-1.2, r.min - dy - 0.5);
+    buildTeremChurch(b, dy, foundationBottom);
+  }
 }
