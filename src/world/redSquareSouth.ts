@@ -19,6 +19,7 @@
 
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { latLonToWorld } from '../geo/coords';
 import type { Vec2 } from '../types';
 
@@ -324,33 +325,64 @@ function addBox(b: SB, mat: Mat, w: number, h: number, d: number, x: number, y0:
   b.add(g, mat);
 }
 
-function addCyl(b: SB, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 16, open = false): void {
+function addCyl(b: SB, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 24, open = false): void {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, open);
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
 }
 
 /** Vertical cylinder covering an angular slice (theta = 0 at +Z, increasing toward +X). */
+
+/** Rounded/bevelled box: softer polished edges that catch light, instead of razor-sharp corners. */
+function addRoundedBox(b: SB, mat: Mat, w: number, h: number, d: number, x: number, y0: number, z: number, radius = 0.08, segments = 2, ry = 0): void {
+  const r = Math.max(0.005, Math.min(radius, Math.min(w, h, d) * 0.44));
+  const g = new RoundedBoxGeometry(w, h, d, segments, r);
+  if (ry !== 0) g.rotateY(ry);
+  g.translate(x, y0 + h / 2, z);
+  b.add(g, mat);
+}
+
+/** Smooth capsule limb between two joints (rounded ends, higher radial segments than a cylinder). */
+function addLimb(b: SB, mat: Mat, r1: number, r2: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, radialSeg = 14, capSeg = 6): void {
+  const ax = x2 - x1, ay = y2 - y1, az = z2 - z1; const len = Math.hypot(ax, ay, az); if (len < 1e-4) return;
+  const r = (r1 + r2) / 2;
+  const g = new THREE.CapsuleGeometry(r, Math.max(0.02, len), capSeg, radialSeg);
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(ax, ay, az).normalize());
+  g.applyQuaternion(q);
+  g.translate((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
+  b.add(g, mat);
+}
+
+/** Torus moulding/ring at a position, tileable as a belt course, rim or wreath. */
+function addTorus(b: SB, mat: Mat, radius: number, tube: number, x: number, y: number, z: number, radialSeg = 10, tubularSeg = 36, rx = Math.PI / 2, ry = 0, rz = 0): void {
+  const g = new THREE.TorusGeometry(radius, tube, radialSeg, tubularSeg);
+  if (rx !== 0) g.rotateX(rx);
+  if (ry !== 0) g.rotateY(ry);
+  if (rz !== 0) g.rotateZ(rz);
+  g.translate(x, y, z);
+  b.add(g, mat);
+}
+
 function addCylArc(b: SB, mat: Mat, rTop: number, rBot: number, h: number, y0: number, thetaStart: number, thetaLen: number, seg: number): void {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, Math.max(2, Math.round(seg)), 1, true, thetaStart, thetaLen);
   g.translate(0, y0 + h / 2, 0);
   b.add(g, mat);
 }
 
-function addSphere(b: SB, mat: Mat, r: number, x: number, y: number, z: number, ws = 12, hs = 8, sx = 1, sy = 1, sz = 1): void {
+function addSphere(b: SB, mat: Mat, r: number, x: number, y: number, z: number, ws = 18, hs = 12, sx = 1, sy = 1, sz = 1): void {
   const g = new THREE.SphereGeometry(r, ws, hs);
   if (sx !== 1 || sy !== 1 || sz !== 1) g.scale(sx, sy, sz);
   g.translate(x, y, z);
   b.add(g, mat);
 }
 
-function addCone(b: SB, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 10): void {
+function addCone(b: SB, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 16): void {
   const g = new THREE.ConeGeometry(r, h, seg);
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
 }
 
-function addCylinderBetween(b: SB, mat: Mat, r1: number, r2: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, seg = 8): void {
+function addCylinderBetween(b: SB, mat: Mat, r1: number, r2: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, seg = 12): void {
   const ax = x2 - x1, ay = y2 - y1, az = z2 - z1;
   const len = Math.hypot(ax, ay, az); if (len < 1e-4) return;
   const g = new THREE.CylinderGeometry(r2, r1, len, seg, 1, false);
@@ -443,15 +475,15 @@ function buildLeninMausoleum(b: SB): void {
   const bodyFront = bodyD / 2; // z = +7
 
   // Stepped red-granite plinth (three broad steps leading up to the portico).
-  addBox(b, M.redGraniteDark, 31.5, 0.32, 18.6, 0, 0, 0.4);
-  addBox(b, M.redGranite, 29.0, 0.32, 17.4, 0, 0.32, 0.5);
-  addBox(b, M.redGranite, 26.8, 0.3, 16.2, 0, 0.64, 0.6);
+  addRoundedBox(b, M.redGraniteDark, 31.5, 0.32, 18.6, 0, 0, 0.4, 0.09, 2);
+  addRoundedBox(b, M.redGranite, 29.0, 0.32, 17.4, 0, 0.32, 0.5, 0.08, 2);
+  addRoundedBox(b, M.redGranite, 26.8, 0.3, 16.2, 0, 0.64, 0.6, 0.08, 2);
   const plinthTop = 0.94;
 
   // Main lower tier — polished black labradorite.
-  addBox(b, M.blackGranite, bodyW, 5.56, bodyD, 0, plinthTop, 0);
+  addRoundedBox(b, M.blackGranite, bodyW, 5.56, bodyD, 0, plinthTop, 0, 0.14, 2);
   // Subtle red-granite band above the lower tier.
-  addBox(b, M.redGraniteDark, bodyW + 0.5, 0.38, bodyD + 0.5, 0, plinthTop + 5.56, 0);
+  addRoundedBox(b, M.redGraniteDark, bodyW + 0.5, 0.38, bodyD + 0.5, 0, plinthTop + 5.56, 0, 0.08, 2);
 
   // Entrance portal on the facade behind the colonnade.
   addBox(b, M.plaque, 3.1, 4.6, 0.22, 0, plinthTop, bodyFront + 0.06);
@@ -471,16 +503,17 @@ function buildLeninMausoleum(b: SB): void {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 5; i++) {
       const x = side * (1.92 + i * 2.2);
-      addBox(b, M.blackGraniteSoft, 1.16, 0.34, 1.16, x, plinthTop, colZ); // base
-      addBox(b, M.blackGranite, 0.86, 4.5, 0.86, x, plinthTop + 0.34, colZ); // shaft
-      addBox(b, M.blackGraniteSoft, 1.1, 0.34, 1.1, x, plinthTop + 4.84, colZ); // capital
+      addRoundedBox(b, M.blackGraniteSoft, 1.2, 0.38, 1.2, x, plinthTop, colZ, 0.07, 2); // base
+      addRoundedBox(b, M.blackGranite, 0.86, 4.42, 0.86, x, plinthTop + 0.38, colZ, 0.13, 2); // shaft
+      addRoundedBox(b, M.blackGraniteSoft, 1.12, 0.34, 1.12, x, plinthTop + 4.8, colZ, 0.07, 2); // capital
+      addRoundedBox(b, M.blackGranite, 1.32, 0.14, 1.32, x, plinthTop + 5.14, colZ, 0.04, 1); // abacus
     }
   }
-  const porticoTop = plinthTop + 5.18;
+  const porticoTop = plinthTop + 5.28;
 
   // Entablature and black frieze with the red-granite inscription «ЛЕНИН».
-  addBox(b, M.redGraniteDark, 25.4, 1.06, 2.1, 0, porticoTop, bodyFront - 0.02);
-  addBox(b, M.redGranite, 25.8, 0.22, 2.4, 0, porticoTop + 1.06, bodyFront - 0.02);
+  addRoundedBox(b, M.redGraniteDark, 25.4, 1.06, 2.1, 0, porticoTop, bodyFront - 0.02, 0.09, 2);
+  addRoundedBox(b, M.redGranite, 25.8, 0.22, 2.4, 0, porticoTop + 1.06, bodyFront - 0.02, 0.07, 2);
   const friezeZ = bodyFront + 1.05;
   addBox(b, M.plaque, 8.9, 1.34, 0.16, 0, porticoTop + 0.08, friezeZ);
   addBlockText(b, M.letterRed, 'ЛЕНИН', 0, porticoTop + 0.2, 1.0, 0.74, 0.17, 0.33, 0.16, friezeZ + 0.11);
@@ -491,58 +524,58 @@ function buildLeninMausoleum(b: SB): void {
   // Flanking grandstand tribunes — stepped dark-red granite with black granite caps.
   for (const side of [-1, 1]) {
     // Inner tier (tallest, next to the body).
-    addBox(b, M.redGranite, 3.0, 4.1, 13.4, side * 13.5, plinthTop - 0.3, -0.3);
-    addBox(b, M.blackGranite, 3.16, 0.24, 13.56, side * 13.5, plinthTop + 3.8, -0.3);
+    addRoundedBox(b, M.redGranite, 3.0, 4.1, 13.4, side * 13.5, plinthTop - 0.3, -0.3, 0.09, 2);
+    addRoundedBox(b, M.blackGranite, 3.16, 0.24, 13.56, side * 13.5, plinthTop + 3.8, -0.3, 0.06, 2);
     // Middle tier.
-    addBox(b, M.redGraniteDark, 2.4, 2.9, 12.4, side * 16.16, plinthTop - 0.3, -0.5);
-    addBox(b, M.blackGranite, 2.56, 0.22, 12.56, side * 16.16, plinthTop + 2.6, -0.5);
+    addRoundedBox(b, M.redGraniteDark, 2.4, 2.9, 12.4, side * 16.16, plinthTop - 0.3, -0.5, 0.08, 2);
+    addRoundedBox(b, M.blackGranite, 2.56, 0.22, 12.56, side * 16.16, plinthTop + 2.6, -0.5, 0.06, 2);
     // Outer tier.
-    addBox(b, M.redGranite, 1.9, 1.7, 11.2, side * 18.3, plinthTop - 0.3, -0.7);
-    addBox(b, M.blackGranite, 2.06, 0.2, 11.36, side * 18.3, plinthTop + 1.4, -0.7);
+    addRoundedBox(b, M.redGranite, 1.9, 1.7, 11.2, side * 18.3, plinthTop - 0.3, -0.7, 0.07, 2);
+    addRoundedBox(b, M.blackGranite, 2.06, 0.2, 11.36, side * 18.3, plinthTop + 1.4, -0.7, 0.05, 2);
     // Low black balustrade posts along the inner tribune edge.
     for (let i = 0; i < 6; i++) addBox(b, M.blackGraniteSoft, 0.24, 0.72, 0.24, side * 12.0, plinthTop + 3.8, -5.6 + i * 2.1);
     // Front staircase block of the tribune.
-    addBox(b, M.redGraniteDark, 2.8, 1.3, 2.6, side * 13.5, plinthTop - 0.3, 7.4);
-    addBox(b, M.redGranite, 2.8, 0.7, 1.6, side * 13.5, plinthTop - 0.3, 9.3);
+    addRoundedBox(b, M.redGraniteDark, 2.8, 1.3, 2.6, side * 13.5, plinthTop - 0.3, 7.4, 0.07, 2);
+    addRoundedBox(b, M.redGranite, 2.8, 0.7, 1.6, side * 13.5, plinthTop - 0.3, 9.3, 0.06, 2);
   }
 
   // Stepped black labradorite pyramid above the entablature.
   // Each step gets a readable red-granite string course (0.32-0.44 m) so the stepped pyramid
   // still separates into tiers from the 110 m canonical mausoleum viewpoint, not a grey box.
   const tier2Y = porticoTop + 1.28;
-  addBox(b, M.redGranite, 20.9, 0.44, 11.4, 0, tier2Y, -0.55);
-  addBox(b, M.redGraniteLight, 20.94, 0.08, 11.44, 0, tier2Y + 0.44, -0.55);
-  addBox(b, M.blackGranite, 20.5, 2.7, 11.0, 0, tier2Y + 0.52, -0.55);
+  addRoundedBox(b, M.redGranite, 20.9, 0.44, 11.4, 0, tier2Y, -0.55, 0.08, 2);
+  addRoundedBox(b, M.redGraniteLight, 20.94, 0.08, 11.44, 0, tier2Y + 0.44, -0.55, 0.04, 1);
+  addRoundedBox(b, M.blackGranite, 20.5, 2.7, 11.0, 0, tier2Y + 0.52, -0.55, 0.14, 2);
   const tier3Y = tier2Y + 0.52 + 2.7;
-  addBox(b, M.redGranite, 16.6, 0.38, 8.6, 0, tier3Y, -0.95);
-  addBox(b, M.redGraniteLight, 16.64, 0.07, 8.64, 0, tier3Y + 0.38, -0.95);
-  addBox(b, M.blackGranite, 16.2, 1.2, 8.2, 0, tier3Y + 0.45, -0.95);
+  addRoundedBox(b, M.redGranite, 16.6, 0.38, 8.6, 0, tier3Y, -0.95, 0.07, 2);
+  addRoundedBox(b, M.redGraniteLight, 16.64, 0.07, 8.64, 0, tier3Y + 0.38, -0.95, 0.035, 1);
+  addRoundedBox(b, M.blackGranite, 16.2, 1.2, 8.2, 0, tier3Y + 0.45, -0.95, 0.12, 2);
   const tier4Y = tier3Y + 0.45 + 1.2;
-  addBox(b, M.redGranite, 11.9, 0.32, 5.6, 0, tier4Y, -1.35);
-  addBox(b, M.redGraniteLight, 11.94, 0.06, 5.64, 0, tier4Y + 0.32, -1.35);
-  addBox(b, M.blackGranite, 11.5, 0.62, 5.2, 0, tier4Y + 0.38, -1.35);
+  addRoundedBox(b, M.redGranite, 11.9, 0.32, 5.6, 0, tier4Y, -1.35, 0.06, 2);
+  addRoundedBox(b, M.redGraniteLight, 11.94, 0.06, 5.64, 0, tier4Y + 0.32, -1.35, 0.03, 1);
+  addRoundedBox(b, M.blackGranite, 11.5, 0.62, 5.2, 0, tier4Y + 0.38, -1.35, 0.1, 2);
   // Thin black coping slab with a warm edge reading against the sky.
-  addBox(b, M.redGraniteDark, 11.8, 0.1, 5.5, 0, tier4Y + 1.0, -1.35);
+  addRoundedBox(b, M.redGraniteDark, 11.8, 0.1, 5.5, 0, tier4Y + 1.0, -1.35, 0.04, 1);
 
   // Rear retaining wall connecting the mausoleum to the Kremlin wall / necropolis.
-  addBox(b, M.redGraniteDark, 23.0, 3.2, 12.0, 0, plinthTop - 0.3, -13.0);
-  addBox(b, M.blackGranite, 23.3, 0.25, 12.3, 0, plinthTop + 2.9, -13.0);
+  addRoundedBox(b, M.redGraniteDark, 23.0, 3.2, 12.0, 0, plinthTop - 0.3, -13.0, 0.1, 2);
+  addRoundedBox(b, M.blackGranite, 23.3, 0.25, 12.3, 0, plinthTop + 2.9, -13.0, 0.06, 2);
   // Small granite curb along the rear terrace.
   addBox(b, M.redGranite, 21.0, 1.8, 5.5, 0, plinthTop - 0.3, -21.5);
 
   // Four corner lamp standards with warm globes (as seen near the tribunes).
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     const lx = sx * 19.6, lz = sz * 9.6;
-    addCyl(b, M.blackGraniteSoft, 0.09, 0.15, 3.4, lx, 0, lz, 8);
-    addSphere(b, M.gold, 0.25, lx, 3.55, lz, 10, 8);
+    addCyl(b, M.blackGraniteSoft, 0.08, 0.15, 3.4, lx, 0, lz, 16);
+    addCyl(b, M.blackGraniteSoft, 0.22, 0.3, 0.18, lx, 0, lz, 16);
+    addSphere(b, M.gold, 0.25, lx, 3.55, lz, 20, 12);
+    addTorus(b, M.gold, 0.26, 0.035, lx, 3.36, lz, 8, 32);
   }
 
   // Bronze wreaths laid at the foot of the facade (two low green-bronze rings).
   for (const x of [-6.5, 6.5]) {
-    const g = new THREE.TorusGeometry(0.62, 0.1, 6, 18);
-    g.rotateX(PI / 2);
-    g.translate(x, plinthTop + 0.13, bodyFront + 1.9);
-    b.add(g, M.bronzeDark);
+    addTorus(b, M.bronzeDark, 0.62, 0.1, x, plinthTop + 0.13, bodyFront + 1.9, 10, 36, PI / 2);
+    addTorus(b, M.bronzeDark, 0.34, 0.06, x, plinthTop + 0.18, bodyFront + 1.9, 8, 28, PI / 2);
   }
 }
 
@@ -557,42 +590,50 @@ function buildLobnoyeMesto(b: SB): void {
   const gapHalf = 0.34; // radians of opening around +Z for the stair
 
   // Two broad stone steps around the base.
-  addCyl(b, M.whiteStoneShade, rOuter + 0.85, rOuter + 1.05, 0.28, 0, 0, 0, 48);
-  addCyl(b, M.whiteStone, rOuter + 0.45, rOuter + 0.65, 0.3, 0, 0.28, 0, 48);
+  addCyl(b, M.whiteStoneShade, rOuter + 0.85, rOuter + 1.05, 0.28, 0, 0, 0, 72);
+  addCyl(b, M.whiteStone, rOuter + 0.45, rOuter + 0.65, 0.3, 0, 0.28, 0, 72);
+  // Projecting belt course between the steps and the retaining wall.
+  addArcRing(b, M.whiteStoneWarm, rOuter - 0.12, rOuter + 0.42, 0.6, 0, TAU, 96);
 
   // Retaining wall (slightly battered).
-  addCylArc(b, M.whiteStone, rOuter, rOuter + 0.22, yFloor - 0.58, 0.58, gapHalf, TAU - gapHalf * 2, 64);
+  addCylArc(b, M.whiteStone, rOuter, rOuter + 0.22, yFloor - 0.58, 0.58, gapHalf, TAU - gapHalf * 2, 96);
   // Top ring of the wall / floor edge.
-  addArcRing(b, M.whiteStoneWarm, rOuter - 0.5, rOuter, yFloor, gapHalf, TAU - gapHalf * 2, 64);
+  addArcRing(b, M.whiteStoneWarm, rOuter - 0.5, rOuter, yFloor, gapHalf, TAU - gapHalf * 2, 96);
   // Inner floor disc.
-  addDisc(b, M.whiteStoneShade, rOuter - 0.5, 0, yFloor - 0.02, 0, 48);
+  addDisc(b, M.whiteStoneShade, rOuter - 0.5, 0, yFloor - 0.02, 0, 72);
   // Decorative concentric inlay in the floor.
-  addArcRing(b, M.whiteStone, 2.0, 2.25, yFloor + 0.005, 0, TAU, 48);
-  addArcRing(b, M.whiteStone, 4.3, 4.45, yFloor + 0.005, 0, TAU, 48);
+  addArcRing(b, M.whiteStone, 2.0, 2.25, yFloor + 0.005, 0, TAU, 72);
+  addArcRing(b, M.whiteStone, 4.3, 4.45, yFloor + 0.005, 0, TAU, 72);
+  // Carved radial joins in the floor inlay.
+  for (let k = 0; k < 16; k++) { const a = (k / 16) * TAU; addBox(b, M.whiteStoneWarm, 0.12, 0.01, 2.3, Math.sin(a) * 3.15, yFloor, Math.cos(a) * 3.15, a); }
 
   // Parapet wall (outer + inner faces + cap), leaving a gap for the stair.
   const pR0 = rOuter - 0.42;
   const pR1 = rOuter - 0.1;
-  addCylArc(b, M.whiteStone, pR1, pR1, yParapet - yFloor, yFloor, gapHalf, TAU - gapHalf * 2, 64);
-  addCylArc(b, M.whiteStoneShade, pR0, pR0, yParapet - yFloor, yFloor, gapHalf, TAU - gapHalf * 2, 64);
-  addArcRing(b, M.whiteStoneWarm, pR0, pR1, yParapet, gapHalf, TAU - gapHalf * 2, 64);
+  addCylArc(b, M.whiteStone, pR1, pR1, yParapet - yFloor, yFloor, gapHalf, TAU - gapHalf * 2, 96);
+  addCylArc(b, M.whiteStoneShade, pR0, pR0, yParapet - yFloor, yFloor, gapHalf, TAU - gapHalf * 2, 96);
+  addArcRing(b, M.whiteStoneWarm, pR0, pR1, yParapet, gapHalf, TAU - gapHalf * 2, 96);
+  // Projecting string course below the parapet cap.
+  addArcRing(b, M.whiteStoneWarm, pR0 - 0.12, pR1 + 0.08, yFloor + 0.34, gapHalf, TAU - gapHalf * 2, 96);
   // Inner face visibility fix: duplicate with DoubleSide material? Composite inner arc is FrontSide only;
   // add a second thin arc facing inward using a slightly smaller Radius and inverted winding via material? Keep simple:
   // the outer cylinder's back faces are culled, so add short balusters around the parapet for depth.
-  const balCount = 28;
+  const balCount = 40;
   for (let i = 0; i < balCount; i++) {
     const a = gapHalf + 0.08 + ((TAU - gapHalf * 2 - 0.16) * i) / (balCount - 1);
     const px = Math.sin(a) * (pR0 + pR1) / 2;
     const pz = Math.cos(a) * (pR0 + pR1) / 2;
-    addBox(b, M.whiteStoneWarm, 0.26, 0.34, 0.26, px, yParapet + 0.02, pz, a);
+    addRoundedBox(b, M.whiteStoneWarm, 0.24, 0.32, 0.24, px, yParapet + 0.02, pz, 0.05, 1, a);
+    addSphere(b, M.whiteStoneWarm, 0.13, px, yParapet + 0.4, pz, 12, 8);
   }
   // End piers flanking the stair opening.
   for (const side of [-1, 1]) {
     const a = side * (gapHalf + 0.03);
     const px = Math.sin(a) * (rOuter - 0.26);
     const pz = Math.cos(a) * (rOuter - 0.26);
-    addBox(b, M.whiteStoneWarm, 0.72, 1.35, 0.72, px, yFloor, pz, a);
-    addSphere(b, M.whiteStone, 0.28, px, yFloor + 1.55, pz, 10, 8);
+    addRoundedBox(b, M.whiteStoneWarm, 0.8, 1.35, 0.8, px, yFloor, pz, 0.06, 2, a);
+    addSphere(b, M.whiteStone, 0.3, px, yFloor + 1.58, pz, 18, 12);
+    addCyl(b, M.whiteStoneWarm, 0.24, 0.3, 0.14, px, yFloor + 1.33, pz, 18);
   }
 
   // South-west stair: 6 stone steps descending outward from the dais.
@@ -601,60 +642,74 @@ function buildLobnoyeMesto(b: SB): void {
   for (let i = 0; i < 6; i++) {
     const y = yFloor - (i + 1) * (yFloor / 7);
     const depth = 0.42;
-    addBox(b, i % 2 === 0 ? M.whiteStone : M.whiteStoneShade, stepW - i * 0.08, y, depth, 0, 0, z + depth / 2);
+    addRoundedBox(b, i % 2 === 0 ? M.whiteStone : M.whiteStoneShade, stepW - i * 0.08, y, depth, 0, 0, z + depth / 2, 0.035, 1);
     // Low cheek walls on both sides of the flight.
-    for (const side of [-1, 1]) addBox(b, M.whiteStone, 0.34, y + 0.45, depth, side * (stepW / 2 - i * 0.04), 0, z + depth / 2);
+    for (const side of [-1, 1]) addRoundedBox(b, M.whiteStone, 0.36, y + 0.45, depth, side * (stepW / 2 - i * 0.04), 0, z + depth / 2, 0.04, 1);
     z += depth;
   }
 
   // Central low stone drum base on the dais (historic canopy mount).
-  addCyl(b, M.whiteStoneWarm, 0.95, 1.05, 0.18, 0, yFloor, 0, 20);
-  addCyl(b, M.whiteStone, 0.52, 0.62, 0.55, 0, yFloor + 0.18, 0, 16);
-  addSphere(b, M.whiteStoneWarm, 0.34, 0, yFloor + 0.86, 0, 12, 8, 1, 0.9, 1);
+  addCyl(b, M.whiteStoneWarm, 0.95, 1.05, 0.18, 0, yFloor, 0, 36);
+  addCyl(b, M.whiteStone, 0.52, 0.62, 0.55, 0, yFloor + 0.18, 0, 28);
+  addSphere(b, M.whiteStoneWarm, 0.34, 0, yFloor + 0.86, 0, 18, 12, 1, 0.9, 1);
 }
 
 // ---------------------------------------------------------------- Minin & Pozharsky
 
 function addBronzeFigureMinin(b: SB, baseY: number): void {
   // Minin stands on the viewer's left (local -X), right arm thrust forward toward the Kremlin.
+  // Smooth capsule limbs + drapery folds + facial features: far less angular than box figures.
   const bx = -0.78;
   const s = 1.0;
   // Boots and legs.
-  addCylinderBetween(b, M.bronze, 0.16 * s, 0.2 * s, bx - 0.2, baseY, 0.02, bx - 0.22, baseY + 1.9, 0, 8);
-  addCylinderBetween(b, M.bronze, 0.16 * s, 0.2 * s, bx + 0.2, baseY, -0.02, bx + 0.2, baseY + 1.9, 0, 8);
-  addBox(b, M.bronzeDark, 0.3, 0.24, 0.62, bx - 0.21, baseY, 0.14);
-  addBox(b, M.bronzeDark, 0.3, 0.24, 0.62, bx + 0.21, baseY, 0.14);
-  // Long tunic / kaftan flaring to the hem.
-  addCyl(b, M.bronze, 0.34 * s, 0.5 * s, 1.15, bx, baseY + 1.72, 0, 10);
+  addLimb(b, M.bronze, 0.2 * s, 0.17 * s, bx - 0.21, baseY + 0.2, 0.02, bx - 0.22, baseY + 1.92, 0, 16, 7);
+  addLimb(b, M.bronze, 0.2 * s, 0.17 * s, bx + 0.21, baseY + 0.2, -0.02, bx + 0.2, baseY + 1.92, 0, 16, 7);
+  addRoundedBox(b, M.bronzeDark, 0.32, 0.26, 0.66, bx - 0.21, baseY, 0.15, 0.07, 2);
+  addRoundedBox(b, M.bronzeDark, 0.32, 0.26, 0.66, bx + 0.21, baseY, 0.15, 0.07, 2);
+  // Long tunic / kaftan flaring to the hem, with heavy cloth folds.
+  addCyl(b, M.bronze, 0.34 * s, 0.5 * s, 1.15, bx, baseY + 1.72, 0, 28);
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * TAU + 0.3;
+    addLimb(b, M.bronzeLight, 0.06, 0.085, bx + Math.sin(a) * 0.47, baseY + 1.78, Math.cos(a) * 0.47, bx + Math.sin(a) * 0.33, baseY + 2.78, Math.cos(a) * 0.33, 10, 5);
+  }
   // Belt.
-  addCyl(b, M.bronzeDark, 0.4 * s, 0.4 * s, 0.14, bx, baseY + 2.78, 0, 10);
+  addCyl(b, M.bronzeDark, 0.41 * s, 0.41 * s, 0.14, bx, baseY + 2.78, 0, 28);
+  addRoundedBox(b, M.bronzeLight, 0.16, 0.16, 0.08, bx, baseY + 2.77, 0.36, 0.03, 1);
   // Torso and shoulders.
-  addCylinderBetween(b, M.bronze, 0.38 * s, 0.44 * s, bx, baseY + 2.85, 0, bx, baseY + 3.62, 0.02, 10);
-  addSphere(b, M.bronze, 0.44 * s, bx, baseY + 3.58, 0, 12, 8, 1.15, 0.62, 0.85);
-  // Shoulder cloak swept behind.
-  addBox(b, M.bronzeDark, 0.95, 1.25, 0.24, bx, baseY + 2.5, -0.34);
-  // Head, hair and beard.
-  addSphere(b, M.bronze, 0.19 * s, bx, baseY + 4.05, 0.04, 12, 10);
-  addSphere(b, M.bronzeDark, 0.21 * s, bx, baseY + 4.13, -0.02, 12, 8, 1.02, 0.7, 1.02);
-  addCone(b, M.bronze, 0.13 * s, 0.34, bx, baseY + 3.82, 0.12, 8);
+  addLimb(b, M.bronze, 0.36 * s, 0.43 * s, bx, baseY + 2.86, 0, bx, baseY + 3.6, 0.02, 18, 7);
+  addSphere(b, M.bronze, 0.44 * s, bx, baseY + 3.58, 0, 20, 12, 1.15, 0.62, 0.85);
+  // Shoulder cloak swept behind, with folds.
+  addRoundedBox(b, M.bronzeDark, 0.98, 1.28, 0.26, bx, baseY + 2.48, -0.34, 0.09, 2);
+  for (const xx of [-0.3, 0, 0.3]) addLimb(b, M.bronze, 0.07, 0.09, bx + xx, baseY + 1.5, -0.38, bx + xx * 0.8, baseY + 3.6, -0.36, 10, 5);
+  // Head, hair, beard, nose and brow.
+  addLimb(b, M.bronze, 0.14, 0.15, bx, baseY + 3.86, 0.02, bx, baseY + 4.02, 0.03, 14, 5);
+  addSphere(b, M.bronze, 0.19 * s, bx, baseY + 4.05, 0.04, 20, 14);
+  addSphere(b, M.bronzeDark, 0.21 * s, bx, baseY + 4.13, -0.02, 20, 12, 1.02, 0.72, 1.02);
+  addCone(b, M.bronze, 0.135 * s, 0.38, bx, baseY + 3.78, 0.11, 16);
+  addCone(b, M.bronze, 0.045, 0.12, bx, baseY + 4.0, 0.22, 10);
+  addRoundedBox(b, M.bronzeDark, 0.2, 0.035, 0.06, bx, baseY + 4.13, 0.21, 0.01, 1);
   // Right arm: extended forward, hand pointing (classic Minin gesture).
   const rSh = [bx - 0.38, baseY + 3.5, 0.06] as const;
   const rEl = [bx - 0.5, baseY + 3.55, 0.62] as const;
   const rHa = [bx - 0.42, baseY + 3.92, 1.12] as const;
-  addCylinderBetween(b, M.bronze, 0.18, 0.16, rSh[0], rSh[1], rSh[2], rEl[0], rEl[1], rEl[2], 8);
-  addCylinderBetween(b, M.bronze, 0.14, 0.12, rEl[0], rEl[1], rEl[2], rHa[0], rHa[1], rHa[2], 8);
-  addSphere(b, M.bronze, 0.13, rHa[0], rHa[1], rHa[2], 8, 6);
-  addCylinderBetween(b, M.bronze, 0.05, 0.035, rHa[0], rHa[1], rHa[2], rHa[0], rHa[1] + 0.13, rHa[2] + 0.26, 6);
+  addLimb(b, M.bronze, 0.18, 0.15, rSh[0], rSh[1], rSh[2], rEl[0], rEl[1], rEl[2], 16, 7);
+  addSphere(b, M.bronze, 0.15, rEl[0], rEl[1], rEl[2], 14, 10);
+  addLimb(b, M.bronze, 0.145, 0.115, rEl[0], rEl[1], rEl[2], rHa[0], rHa[1], rHa[2], 16, 7);
+  addSphere(b, M.bronze, 0.125, rHa[0], rHa[1], rHa[2], 16, 12);
+  addCylinderBetween(b, M.bronze, 0.05, 0.032, rHa[0], rHa[1], rHa[2], rHa[0], rHa[1] + 0.13, rHa[2] + 0.26, 10);
   // Left arm resting on the sword hilt at his side.
   const lSh = [bx + 0.4, baseY + 3.48, 0.02] as const;
   const lEl = [bx + 0.5, baseY + 2.85, 0.14] as const;
   const lHa = [bx + 0.46, baseY + 2.42, 0.26] as const;
-  addCylinderBetween(b, M.bronze, 0.17, 0.15, lSh[0], lSh[1], lSh[2], lEl[0], lEl[1], lEl[2], 8);
-  addCylinderBetween(b, M.bronze, 0.14, 0.12, lEl[0], lEl[1], lEl[2], lHa[0], lHa[1], lHa[2], 8);
+  addLimb(b, M.bronze, 0.17, 0.145, lSh[0], lSh[1], lSh[2], lEl[0], lEl[1], lEl[2], 16, 7);
+  addSphere(b, M.bronze, 0.145, lEl[0], lEl[1], lEl[2], 14, 10);
+  addLimb(b, M.bronze, 0.14, 0.115, lEl[0], lEl[1], lEl[2], lHa[0], lHa[1], lHa[2], 16, 7);
+  addSphere(b, M.bronze, 0.12, lHa[0], lHa[1], lHa[2], 16, 12);
   // Sword sheathed at the left side.
-  addCylinderBetween(b, M.bronzeLight, 0.05, 0.035, lHa[0] + 0.06, baseY + 1.35, 0.2, lHa[0], baseY + 3.15, -0.02, 6);
-  addBox(b, M.bronzeLight, 0.07, 0.42, 0.07, lHa[0], baseY + 2.28, 0.24);
-  addBox(b, M.bronzeLight, 0.32, 0.07, 0.09, lHa[0], baseY + 2.64, 0.24);
+  addCylinderBetween(b, M.bronzeLight, 0.05, 0.032, lHa[0] + 0.06, baseY + 1.35, 0.2, lHa[0], baseY + 3.15, -0.02, 10);
+  addRoundedBox(b, M.bronzeLight, 0.08, 0.44, 0.08, lHa[0], baseY + 2.28, 0.24, 0.025, 1);
+  addRoundedBox(b, M.bronzeLight, 0.34, 0.07, 0.1, lHa[0], baseY + 2.64, 0.24, 0.02, 1);
+  addSphere(b, M.bronzeLight, 0.075, lHa[0], baseY + 2.24, 0.24, 14, 10);
 }
 
 function addBronzeFigurePozharsky(b: SB, baseY: number): void {
@@ -662,78 +717,97 @@ function addBronzeFigurePozharsky(b: SB, baseY: number): void {
   // a round shield rests against his chair/leg.
   const bx = 0.82;
   // Seat / draped bench.
-  addBox(b, M.bronzeDark, 1.05, 0.5, 0.95, bx, baseY, -0.18);
-  addBox(b, M.bronze, 1.2, 0.16, 1.1, bx, baseY + 0.46, -0.16);
+  addRoundedBox(b, M.bronzeDark, 1.08, 0.52, 0.98, bx, baseY, -0.18, 0.08, 2);
+  addRoundedBox(b, M.bronze, 1.24, 0.18, 1.12, bx, baseY + 0.46, -0.16, 0.07, 2);
   // Legs: thighs forward and shins down.
-  addCylinderBetween(b, M.bronze, 0.22, 0.2, bx - 0.24, baseY + 0.62, 0.18, bx - 0.28, baseY + 0.6, 0.92, 8);
-  addCylinderBetween(b, M.bronze, 0.2, 0.17, bx + 0.28, baseY + 0.62, 0.18, bx + 0.3, baseY + 0.6, 0.86, 8);
-  addCylinderBetween(b, M.bronze, 0.17, 0.13, bx - 0.28, baseY + 0.6, 0.92, bx - 0.3, baseY + 0.08, 1.02, 8);
-  addCylinderBetween(b, M.bronze, 0.17, 0.13, bx + 0.3, baseY + 0.6, 0.86, bx + 0.3, baseY + 0.08, 0.98, 8);
-  addBox(b, M.bronzeDark, 0.28, 0.22, 0.56, bx - 0.3, baseY, 1.12);
-  addBox(b, M.bronzeDark, 0.28, 0.22, 0.52, bx + 0.3, baseY, 1.08);
+  addLimb(b, M.bronze, 0.22, 0.19, bx - 0.25, baseY + 0.64, 0.18, bx - 0.29, baseY + 0.62, 0.92, 16, 7);
+  addLimb(b, M.bronze, 0.21, 0.19, bx + 0.28, baseY + 0.64, 0.18, bx + 0.31, baseY + 0.62, 0.86, 16, 7);
+  addSphere(b, M.bronze, 0.19, bx - 0.29, baseY + 0.62, 0.92, 14, 10);
+  addSphere(b, M.bronze, 0.19, bx + 0.31, baseY + 0.62, 0.86, 14, 10);
+  addLimb(b, M.bronze, 0.17, 0.13, bx - 0.29, baseY + 0.62, 0.92, bx - 0.31, baseY + 0.12, 1.04, 16, 7);
+  addLimb(b, M.bronze, 0.17, 0.13, bx + 0.31, baseY + 0.62, 0.86, bx + 0.31, baseY + 0.12, 1.0, 16, 7);
+  addRoundedBox(b, M.bronzeDark, 0.3, 0.24, 0.6, bx - 0.31, baseY, 1.16, 0.07, 2);
+  addRoundedBox(b, M.bronzeDark, 0.3, 0.24, 0.56, bx + 0.31, baseY, 1.12, 0.07, 2);
   // Torso leaning slightly back.
-  addCylinderBetween(b, M.bronze, 0.4, 0.46, bx, baseY + 0.62, -0.14, bx - 0.04, baseY + 1.78, -0.3, 10);
-  addSphere(b, M.bronze, 0.45, bx - 0.02, baseY + 1.72, -0.28, 12, 8, 1.15, 0.62, 0.85);
-  // Cloak over the back of the chair.
-  addBox(b, M.bronzeDark, 0.95, 1.3, 0.22, bx + 0.05, baseY + 0.62, -0.66);
-  // Head and beard.
-  addSphere(b, M.bronze, 0.19, bx - 0.05, baseY + 2.18, -0.2, 12, 10);
-  addSphere(b, M.bronzeDark, 0.21, bx - 0.05, baseY + 2.26, -0.26, 12, 8, 1.02, 0.72, 1.02);
-  addCone(b, M.bronze, 0.12, 0.3, bx - 0.03, baseY + 1.98, -0.08, 8);
-  // Right arm raised with the sword (viewer's right side = his right? He raises with his right arm,
-  // which is on the viewer's left; placing the raised arm on the outer +X side reads best in silhouette).
+  addLimb(b, M.bronze, 0.38, 0.45, bx, baseY + 0.64, -0.14, bx - 0.04, baseY + 1.78, -0.3, 18, 7);
+  addSphere(b, M.bronze, 0.45, bx - 0.02, baseY + 1.72, -0.28, 20, 12, 1.15, 0.62, 0.85);
+  // Cloak over the back of the chair, with folds.
+  addRoundedBox(b, M.bronzeDark, 0.98, 1.34, 0.24, bx + 0.05, baseY + 0.6, -0.66, 0.09, 2);
+  for (const xx of [-0.3, 0, 0.3]) addLimb(b, M.bronze, 0.06, 0.085, bx + xx, baseY + 0.62, -0.78, bx + xx * 0.85, baseY + 1.88, -0.7, 10, 5);
+  // Drapery folds across the lap.
+  for (const xx of [-0.34, -0.1, 0.14, 0.36]) addLimb(b, M.bronze, 0.07, 0.09, bx + xx, baseY + 0.62, 0.02, bx + xx, baseY + 0.52, 0.5, 10, 5);
+  // Head, hair, beard, nose and brow.
+  addLimb(b, M.bronze, 0.14, 0.15, bx - 0.04, baseY + 2.0, -0.24, bx - 0.05, baseY + 2.14, -0.21, 14, 5);
+  addSphere(b, M.bronze, 0.19, bx - 0.05, baseY + 2.18, -0.2, 20, 14);
+  addSphere(b, M.bronzeDark, 0.21, bx - 0.05, baseY + 2.26, -0.26, 20, 12, 1.02, 0.72, 1.02);
+  addCone(b, M.bronze, 0.125, 0.34, bx - 0.03, baseY + 1.94, -0.09, 16);
+  addCone(b, M.bronze, 0.045, 0.11, bx - 0.05, baseY + 2.14, -0.02, 10);
+  addRoundedBox(b, M.bronzeDark, 0.2, 0.035, 0.06, bx - 0.05, baseY + 2.27, -0.03, 0.01, 1);
+  // Right arm raised with the sword.
   const sh = [bx + 0.42, baseY + 1.64, -0.28] as const;
   const el = [bx + 0.62, baseY + 1.98, -0.02] as const;
   const ha = [bx + 0.58, baseY + 2.56, 0.12] as const;
-  addCylinderBetween(b, M.bronze, 0.18, 0.16, sh[0], sh[1], sh[2], el[0], el[1], el[2], 8);
-  addCylinderBetween(b, M.bronze, 0.14, 0.12, el[0], el[1], el[2], ha[0], ha[1], ha[2], 8);
-  addSphere(b, M.bronze, 0.13, ha[0], ha[1], ha[2], 8, 6);
-  // Raised sword blade, guard and pommel.
-  addCylinderBetween(b, M.bronzeLight, 0.07, 0.05, ha[0], ha[1] + 0.06, ha[2] + 0.02, ha[0] + 0.12, ha[1] + 1.2, ha[2] + 0.2, 4);
-  addBox(b, M.bronzeLight, 0.38, 0.06, 0.09, ha[0] + 0.02, ha[1] + 0.12, ha[2] + 0.04);
-  addSphere(b, M.bronzeLight, 0.08, ha[0], ha[1] - 0.06, ha[2] - 0.02, 8, 6);
+  addLimb(b, M.bronze, 0.18, 0.15, sh[0], sh[1], sh[2], el[0], el[1], el[2], 16, 7);
+  addSphere(b, M.bronze, 0.15, el[0], el[1], el[2], 14, 10);
+  addLimb(b, M.bronze, 0.145, 0.115, el[0], el[1], el[2], ha[0], ha[1], ha[2], 16, 7);
+  addSphere(b, M.bronze, 0.125, ha[0], ha[1], ha[2], 16, 12);
+  // Raised sword: tapered blade with a point, cross-guard and pommel.
+  addCylinderBetween(b, M.bronzeLight, 0.062, 0.045, ha[0], ha[1] + 0.08, ha[2] + 0.02, ha[0] + 0.115, ha[1] + 1.18, ha[2] + 0.19, 8);
+  addCone(b, M.bronzeLight, 0.045, 0.2, ha[0] + 0.12, ha[1] + 1.2, ha[2] + 0.205, 8);
+  addRoundedBox(b, M.bronzeLight, 0.4, 0.07, 0.1, ha[0] + 0.02, ha[1] + 0.12, ha[2] + 0.04, 0.025, 1);
+  addSphere(b, M.bronzeLight, 0.08, ha[0], ha[1] - 0.07, ha[2] - 0.02, 16, 12);
   // Left arm resting on the shield.
   const lSh = [bx - 0.42, baseY + 1.6, -0.26] as const;
   const lEl = [bx - 0.56, baseY + 1.12, 0.02] as const;
   const lHa = [bx - 0.52, baseY + 0.86, 0.24] as const;
-  addCylinderBetween(b, M.bronze, 0.17, 0.15, lSh[0], lSh[1], lSh[2], lEl[0], lEl[1], lEl[2], 8);
-  addCylinderBetween(b, M.bronze, 0.14, 0.12, lEl[0], lEl[1], lEl[2], lHa[0], lHa[1], lHa[2], 8);
-  // Round shield leaning at his knee.
-  const shield = new THREE.CylinderGeometry(0.56, 0.56, 0.1, 24);
+  addLimb(b, M.bronze, 0.17, 0.145, lSh[0], lSh[1], lSh[2], lEl[0], lEl[1], lEl[2], 16, 7);
+  addSphere(b, M.bronze, 0.145, lEl[0], lEl[1], lEl[2], 14, 10);
+  addLimb(b, M.bronze, 0.14, 0.115, lEl[0], lEl[1], lEl[2], lHa[0], lHa[1], lHa[2], 16, 7);
+  addSphere(b, M.bronze, 0.12, lHa[0], lHa[1], lHa[2], 16, 12);
+  // Round shield leaning at his knee (smooth high-segment disc, raised rim, central boss and ring).
+  const shield = new THREE.CylinderGeometry(0.56, 0.54, 0.1, 48);
   shield.rotateX(PI / 2 - 0.34);
   shield.rotateZ(0.12);
   shield.translate(bx - 0.92, baseY + 0.78, 0.58);
   b.add(shield, M.bronze);
-  addSphere(b, M.bronzeLight, 0.16, bx - 0.93, baseY + 0.78, 0.66, 12, 8, 1, 1, 0.5);
-  const bossRim = new THREE.TorusGeometry(0.56, 0.05, 6, 26);
+  addSphere(b, M.bronzeLight, 0.16, bx - 0.93, baseY + 0.78, 0.66, 20, 12, 1, 1, 0.5);
+  const bossRim = new THREE.TorusGeometry(0.55, 0.055, 10, 48);
   bossRim.rotateX(-0.34); bossRim.rotateZ(0.12); bossRim.rotateX(PI / 2);
   bossRim.translate(bx - 0.92, baseY + 0.78, 0.6);
   b.add(bossRim, M.bronzeLight);
+  const bossRing = new THREE.TorusGeometry(0.28, 0.03, 8, 36);
+  bossRing.rotateX(-0.34); bossRing.rotateZ(0.12); bossRing.rotateX(PI / 2);
+  bossRing.translate(bx - 0.925, baseY + 0.78, 0.66);
+  b.add(bossRing, M.bronzeLight);
 }
 
 function buildMininPozharsky(b: SB): void {
   // Local frame: +Z is the front of the monument (statues' facing direction, bearing 312°).
-  // Pedestal: stepped red-granite base, tall block, cornice.
-  addBox(b, M.pedestalGranite, 4.1, 0.34, 3.1, 0, 0, 0);
-  addBox(b, M.pedestalGranite, 3.55, 0.32, 2.55, 0, 0.34, 0);
-  addBox(b, M.pedestalTop, 3.05, 0.22, 2.1, 0, 0.66, 0);
-  // Main pedestal block.
-  addBox(b, M.pedestalGranite, 2.95, 2.55, 2.0, 0, 0.88, 0);
-  // Cornice.
-  addBox(b, M.pedestalTop, 3.35, 0.26, 2.4, 0, 3.43, 0);
-  addBox(b, M.pedestalGranite, 3.1, 0.16, 2.15, 0, 3.69, 0);
+  // Pedestal: stepped red-granite base, tall block, moulded cornice (bevelled edges).
+  addRoundedBox(b, M.pedestalGranite, 4.1, 0.34, 3.1, 0, 0, 0, 0.06, 2);
+  addRoundedBox(b, M.pedestalGranite, 3.55, 0.32, 2.55, 0, 0.34, 0, 0.05, 2);
+  addRoundedBox(b, M.pedestalTop, 3.05, 0.22, 2.1, 0, 0.66, 0, 0.045, 2);
+  // Main pedestal block with a recessed field and rounded corners.
+  addRoundedBox(b, M.pedestalGranite, 2.95, 2.55, 2.0, 0, 0.88, 0, 0.07, 2);
+  // Cornice with a projecting ovolo moulding.
+  addRoundedBox(b, M.pedestalTop, 3.35, 0.26, 2.4, 0, 3.43, 0, 0.06, 2);
+  addRoundedBox(b, M.pedestalGranite, 3.1, 0.16, 2.15, 0, 3.69, 0, 0.04, 2);
   const topY = 3.85;
 
-  // Front bas-relief panel: bronze frame with a row of sculpted figures.
-  addBox(b, M.bronzeDark, 2.35, 1.02, 0.08, 0, 1.32, 1.02);
-  addBox(b, M.bronze, 2.2, 0.88, 0.1, 0, 1.39, 1.045);
+  // Front bas-relief panel: bronze frame with a row of sculpted figures (heads, draped bodies, arms).
+  addRoundedBox(b, M.bronzeDark, 2.35, 1.02, 0.08, 0, 1.32, 1.02, 0.025, 1);
+  addRoundedBox(b, M.bronze, 2.2, 0.88, 0.1, 0, 1.39, 1.045, 0.02, 1);
   for (let i = 0; i < 7; i++) {
     const fx = -0.86 + i * 0.287;
-    addSphere(b, M.bronzeLight, 0.075, fx, 1.86, 1.1, 8, 6);
-    addCylinderBetween(b, M.bronzeLight, 0.06, 0.055, fx, 1.8, 1.1, fx, 1.48, 1.1, 6);
+    addSphere(b, M.bronzeLight, 0.075, fx, 1.86, 1.1, 16, 12);
+    addLimb(b, M.bronzeLight, 0.062, 0.072, fx, 1.82, 1.1, fx, 1.47, 1.1, 12, 5);
+    // arms: one raised, one lowered, alternating along the relief
+    if (i % 2 === 0) addLimb(b, M.bronzeLight, 0.035, 0.03, fx - 0.04, 1.78, 1.11, fx - 0.14, 1.92, 1.11, 10, 4);
+    else addLimb(b, M.bronzeLight, 0.035, 0.03, fx + 0.04, 1.78, 1.11, fx + 0.13, 1.62, 1.11, 10, 4);
+    addLimb(b, M.bronzeLight, 0.035, 0.03, fx + (i % 2 === 0 ? 0.04 : -0.04), 1.78, 1.11, fx + (i % 2 === 0 ? 0.12 : -0.12), 1.6, 1.11, 10, 4);
   }
   // Rear plaque with inscription lines (raised gold dashes evoking the 1818 dedication).
-  addBox(b, M.plaque, 2.0, 0.9, 0.08, 0, 1.38, -1.02);
+  addRoundedBox(b, M.plaque, 2.0, 0.9, 0.08, 0, 1.38, -1.02, 0.02, 1);
   for (let row = 0; row < 3; row++) {
     const len = row === 0 ? 1.6 : row === 1 ? 1.72 : 1.32;
     for (let i = 0; i < 12; i++) {
@@ -742,7 +816,7 @@ function buildMininPozharsky(b: SB): void {
     }
   }
   // Front inscription plaque below the bas-relief.
-  addBox(b, M.plaque, 2.1, 0.29, 0.07, 0, 1.0, 1.045);
+  addRoundedBox(b, M.plaque, 2.1, 0.29, 0.07, 0, 1.0, 1.045, 0.02, 1);
   for (let i = 0; i < 15; i++) addBox(b, M.gold, 0.052 + (i % 3) * 0.012, 0.045, 0.05, -0.86 + i * 0.123, 1.13, 1.09);
 
   // Bronze figures.
