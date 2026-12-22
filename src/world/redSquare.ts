@@ -17,6 +17,7 @@
 
 import * as THREE from 'three';
 import type { TerrainSampler } from './terrain';
+import { latLonToWorld } from '../geo/coords';
 
 export type Ring = ReadonlyArray<readonly [number, number]>;
 
@@ -40,6 +41,35 @@ export const RED_SQUARE_HOLES: Ring[] = [[
 ]];
 
 export const PAVING_LIFT = 0.028;
+const APRON_LIFT = PAVING_LIFT + 0.001;
+
+// ------------------------------------------------------------------ St Basil apron
+/** World centre of Saint Basil's Cathedral (matches src/data/landmarks.ts st-basil). */
+export const ST_BASIL_CENTER: [number, number] = latLonToWorld(55.75253, 37.62314);
+const APRON_INNER = 38; // hidden under the 64x54 m podium
+const APRON_OUTER = 78; // granite surround around the cathedral
+const CORRIDOR_HALF = 16; // corridor covering the Красная площадь loop road facing the cathedral
+/** OSM road 7 ("Красная площадь", cls 4) centreline around the north/east side of the cathedral. */
+const APRON_CORRIDOR: [number, number][] = [
+  [328, 240], [326, 244], [326, 250], [327, 254], [330, 258], [334, 263], [343, 276], [349, 283], [357, 293], [369, 308],
+  [393, 338], [401, 349], [407, 359], [411, 367], [418, 382], [420, 388],
+];
+
+function distToPolyline(px: number, pz: number, pts: ReadonlyArray<readonly [number, number]>): number {
+  let best = Infinity;
+  for (let i = 0; i < pts.length - 1; i++) {
+    best = Math.min(best, distToSegment(px, pz, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1]));
+  }
+  return best;
+}
+
+/** True inside the granite apron that surrounds Saint Basil's podium and the adjacent road loop. */
+export function inStBasilApron(x: number, z: number): boolean {
+  const dx = x - ST_BASIL_CENTER[0], dz = z - ST_BASIL_CENTER[1];
+  if (dx * dx + dz * dz <= APRON_OUTER * APRON_OUTER) return true;
+  return distToPolyline(x, z, APRON_CORRIDOR) <= CORRIDOR_HALF;
+}
+
 const OVERLAY_LIFT = 0.004;
 const TILE_M = 6; // metres per cobble texture repeat
 const TEX_SIZE = 1024;
@@ -431,12 +461,86 @@ function overlayMaterial(): THREE.MeshBasicMaterial {
 }
 
 export interface RedSquarePaving { group: THREE.Group; triangles: number; stats: { triangles: number; vertices: number } }
+export interface RingPoly { o: Ring }
+
+/** Build the granite apron around Saint Basil's podium + the Красная площадь loop road corridor. */
+export function buildApronGeometry(
+  terrain: TerrainSampler, uvCobble: (x: number, z: number) => [number, number],
+  green: ReadonlyArray<RingPoly> = [], water: ReadonlyArray<RingPoly> = [],
+): THREE.BufferGeometry {
+  const pos: number[] = [], nor: number[] = [], uv: number[] = [], idx: number[] = [];
+  let vcount = 0;
+  const addVert = (x: number, z: number): number => {
+    const i = vcount++;
+    pos.push(x, terrain.heightAt(x, z) + APRON_LIFT, z); nor.push(0, 1, 0);
+    const [u, v] = uvCobble(x, z); uv.push(u, v);
+    return i;
+  };
+  const blocked = (x: number, z: number): boolean => {
+    for (const g of green) if (g.o.length >= 3 && pointInRing(x, z, g.o)) return true;
+    for (const w of water) if (w.o.length >= 3 && pointInRing(x, z, w.o)) return true;
+    return false;
+  };
+  const addTri = (ax: number, az: number, bx: number, bz: number, cx: number, cz: number): void => {
+    const mx = (ax + bx + cx) / 3, mz = (az + bz + cz) / 3;
+    if (blocked(mx, mz)) return;
+    const cross = (bz - az) * (cx - ax) - (bx - ax) * (cz - az);
+    const a = addVert(ax, az);
+    const b = addVert(bx, bz);
+    const c = addVert(cx, cz);
+    if (cross >= 0) idx.push(a, b, c); else idx.push(a, c, b);
+  };
+
+  // 1) Annulus around the cathedral podium (inner radius tucked under the podium).
+  const SEG = 96, RINGS = 10;
+  const cx = ST_BASIL_CENTER[0], cz = ST_BASIL_CENTER[1];
+  const ringPt = (ri: number, si: number): [number, number] => {
+    const r = APRON_INNER + (APRON_OUTER - APRON_INNER) * (ri / RINGS);
+    const a = ((si % SEG) / SEG) * Math.PI * 2;
+    return [cx + r * Math.cos(a), cz + r * Math.sin(a)];
+  };
+  for (let ri = 0; ri < RINGS; ri++) for (let si = 0; si < SEG; si++) {
+    const a = ringPt(ri, si), b = ringPt(ri, si + 1), c = ringPt(ri + 1, si + 1), d = ringPt(ri + 1, si);
+    addTri(a[0], a[1], b[0], b[1], c[0], c[1]);
+    addTri(a[0], a[1], c[0], c[1], d[0], d[1]);
+  }
+
+  // 2) Mitered corridor along the road loop that borders the cathedral on the north/east.
+  const pts = APRON_CORRIDOR;
+  const L: [number, number][] = [], R: [number, number][] = [];
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i], a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+    let dx = b[0] - a[0], dz = b[1] - a[1]; const dl = Math.hypot(dx, dz) || 1; dx /= dl; dz /= dl;
+    let nx = dz, nz = -dx;
+    if (i > 0 && i < pts.length - 1) {
+      const dx2 = pts[i + 1][0] - p[0], dz2 = pts[i + 1][1] - p[1]; const dl2 = Math.hypot(dx2, dz2) || 1;
+      const nx2 = dz2 / dl2, nz2 = -dx2 / dl2;
+      let mx = nx + nx2, mz = nz + nz2; const ml = Math.hypot(mx, mz);
+      if (ml > 1e-4) { mx /= ml; mz /= ml; const dot = Math.max(0.35, mx * nx + mz * nz); nx = mx / dot; nz = mz / dot; }
+    }
+    L.push([p[0] + nx * CORRIDOR_HALF, p[1] + nz * CORRIDOR_HALF]);
+    R.push([p[0] - nx * CORRIDOR_HALF, p[1] - nz * CORRIDOR_HALF]);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    addTri(L[i][0], L[i][1], R[i][0], R[i][1], R[i + 1][0], R[i + 1][1]);
+    addTri(L[i][0], L[i][1], R[i + 1][0], R[i + 1][1], L[i + 1][0], L[i + 1][1]);
+  }
+
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeBoundingSphere(); g.computeBoundingBox();
+  return g;
+}
 
 /**
- * Build the Red Square paving group (cobblestone mesh + macro overlay) in world
- * coordinates. Intended for tile 0_0, which covers the whole square.
+ * Build the Red Square paving group (cobblestone mesh + macro overlay + St Basil
+ * apron) in world coordinates. Intended for tile 0_0, which covers the whole square.
  */
-export function buildRedSquarePaving(terrain: TerrainSampler): THREE.Group {
+export function buildRedSquarePaving(
+  terrain: TerrainSampler, green: ReadonlyArray<RingPoly> = [], water: ReadonlyArray<RingPoly> = [],
+): THREE.Group {
   const group = new THREE.Group();
   group.name = 'red_square_paving';
   const { pts, tris } = getRedSquareTriangulation();
@@ -457,6 +561,11 @@ export function buildRedSquarePaving(terrain: TerrainSampler): THREE.Group {
   const overlay = new THREE.Mesh(buildGeometry(pts, tris, terrain, PAVING_LIFT + OVERLAY_LIFT, uvMacro), overlayMaterial());
   overlay.name = 'red_square_cobble_macro'; overlay.renderOrder = 1;
   group.add(overlay);
+
+  const apron = new THREE.Mesh(buildApronGeometry(terrain, uvCobble, green, water), pavingMaterial());
+  apron.name = 'red_square_apron_stbasil'; apron.receiveShadow = true; apron.castShadow = false;
+  group.add(apron);
+
   group.userData.redSquarePaving = { triangles: tris.length, vertices: pts.length };
   return group;
 }
