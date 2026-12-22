@@ -347,26 +347,26 @@ export function buildKazanCathedral(b: Builder, _rng: Rng): void {
 
   // -- rear apses (two rounded volumes on the NE back wall) ------------------
   const apse1 = new THREE.CylinderGeometry(3.1, 3.1, 7.4, 16, 1, false, PI, PI); // half cylinder bulging -Z
-  apse1.rotateY(PI / 2);
+  apse1.rotateY(-PI / 2);
   apse1.translate(1.2, 4.8, -HD);
   b.add(apse1, M.terracotta);
   const apse1Roof = new THREE.CylinderGeometry(3.35, 3.35, 0.5, 16, 1, false, PI, PI);
-  apse1Roof.rotateY(PI / 2);
+  apse1Roof.rotateY(-PI / 2);
   apse1Roof.translate(1.2, 8.6, -HD);
   b.add(apse1Roof, M.white);
   const apse2 = new THREE.CylinderGeometry(2.4, 2.4, 6.4, 14, 1, false, PI, PI);
-  apse2.rotateY(PI / 2);
+  apse2.rotateY(-PI / 2);
   apse2.translate(-7.2, 4.2, -HD);
   b.add(apse2, M.terracotta);
   const apse2Roof = new THREE.CylinderGeometry(2.62, 2.62, 0.45, 14, 1, false, PI, PI);
-  apse2Roof.rotateY(PI / 2);
+  apse2Roof.rotateY(-PI / 2);
   apse2Roof.translate(-7.2, 7.45, -HD);
   b.add(apse2Roof, M.white);
   // narrow arched windows on the apses (facing -Z, angled)
-  for (const a of [-0.5, 0, 0.5]) {
-    const ax = 1.2 + Math.sin(a) * 3.05 * -1;
+  for (const a of [-0.4, 0, 0.4]) {
+    const ax = 1.2 + Math.sin(a) * 3.05;
     const az = -HD - Math.cos(a) * 3.05;
-    addKazanWindow(b, ax, 2.0, az, PI - a, 0.8, 2.9);
+    addKazanWindow(b, ax, 2.0, az, PI - a, 0.8, 2.8);
   }
 
   // -- kokoshnik gables and hipped roof behind them -------------------------
