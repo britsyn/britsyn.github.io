@@ -163,7 +163,7 @@ function addBalustrade(b: Builder, M: MSet, hw: number, z0: number, z1: number, 
 
 function buildMsu(b: Builder): void {
   const M = getMaterials();
-  const SKIRT = -10; // granite foundation embedded in the Vorobyovy Gory slope
+  // The global landmarkFoundation module adds the terrain-following retaining skirt.
 
   // ---- central tower tiers ----------------------------------------------
   type Tier = { hw: number; z0: number; z1: number; y0: number; y1: number };
@@ -184,7 +184,6 @@ function buildMsu(b: Builder): void {
     // Rusticated granite base on tier 0, plus a deep foundation skirt.
     if (i === 0) {
       addBox(b, M.granite, w + 1.4, 6.5, d + 1.4, 0, 0, zc);
-      addBox(b, M.granite, w - 2.0, -SKIRT, d - 2.0, 0, SKIRT, zc);
     }
     // Heavy cornices: dark accent band + pale projecting slab + dentil/corbel row.
     addBox(b, M.trim, w + 1.2, i === 0 ? 1.6 : 1.0, d + 1.2, 0, t.y0, zc);
@@ -278,9 +277,10 @@ function buildMsu(b: Builder): void {
   addArch(b, M.glassWarm, 7.6, 13.2, 0, 2.4, PZ + 3.55, 0, 0.16);
   addBox(b, M.trim, 0.3, 13.0, 0.2, 0, 2.5, PZ + 3.78);
   for (const yy of [8.0, 11.0]) addBox(b, M.trim, 7.6, 0.2, 0.2, 0, yy, PZ + 3.78);
-  // Monumental stairs: 12 wide granite steps descending toward the esplanade.
-  for (let k = 0; k < 12; k++) {
-    addBox(b, M.granite, 48 - k * 0.8, 0.55, 2.0, 0, 2.0 - (k + 1) * 0.55, PZ + 9.0 + k * 1.55);
+  // Monumental stairs: 6 wide granite steps descending from the portico floor (2.0 m)
+  // to the esplanade (0.0 m) — no part dips below the architectural base at y = 0.
+  for (let k = 0; k < 6; k++) {
+    addBox(b, M.granite, 48 - k * 1.4, 0.36, 3.0, 0, 1.80 - k * 0.36, PZ + 9.0 + k * 3.0);
   }
   // Flanking granite pylons with bronze statues.
   for (const sx of [-1, 1]) {
@@ -294,7 +294,6 @@ function buildMsu(b: Builder): void {
     const wx = sx * 59, wLen = 58, wDepth = 134, wZ = 49.5, wH = 46;
     addBox(b, M.wall, wLen, wH, wDepth, wx, 0, wZ);
     addBox(b, M.granite, wLen + 0.8, 6.0, wDepth + 0.8, wx, 0, wZ);
-    addBox(b, M.granite, wLen - 2, -SKIRT, wDepth - 2, wx, SKIRT, wZ);
     // stepped upper attic over the inner half
     addBox(b, M.wall, 40, 12, 86, sx * 53, wH, wZ + 8);
     addBox(b, M.trim, 41.2, 1.1, 87.2, sx * 53, wH + 11, wZ + 8);
@@ -328,7 +327,6 @@ function buildMsu(b: Builder): void {
     const tx = sx * 80, tz = 99;
     addBox(b, M.wall, 17, 70, 17, tx, 0, tz);
     addBox(b, M.granite, 17.8, 6.0, 17.8, tx, 0, tz);
-    addBox(b, M.granite, 15, -SKIRT, 15, tx, SKIRT, tz);
     addBox(b, M.trim, 18.2, 1.2, 18.2, tx, 68.6, tz);
     addBox(b, M.wall, 13, 16, 13, tx, 70, tz);
     addBox(b, M.trim, 14, 1.0, 14, tx, 85.4, tz);
@@ -352,7 +350,6 @@ function buildMsu(b: Builder): void {
     const wx = sx * 51, wLen = 40, wDepth = 94, wZ = -77.5, wH = 38;
     addBox(b, M.wall, wLen, wH, wDepth, wx, 0, wZ);
     addBox(b, M.granite, wLen + 0.8, 5.5, wDepth + 0.8, wx, 0, wZ);
-    addBox(b, M.granite, wLen - 2, -SKIRT, wDepth - 2, wx, SKIRT, wZ);
     addBox(b, M.wall, 28, 8, 66, wx, wH, wZ);
     addBox(b, M.trim, 29.2, 0.9, 67.2, wx, wH + 8, wZ);
     addBox(b, M.trim, 41, 0.7, 95, wx, wH - 1.3, wZ);
@@ -375,7 +372,6 @@ function buildMsu(b: Builder): void {
   // rear central block + small spire
   addBox(b, M.wall, 48, 60, 34, 0, 0, -62);
   addBox(b, M.granite, 49, 6, 35, 0, 0, -62);
-  addBox(b, M.granite, 46, -SKIRT, 32, 0, SKIRT, -62);
   addBox(b, M.trim, 50.2, 1.2, 36.2, 0, 58.8, -62);
   addBox(b, M.wall, 34, 14, 26, 0, 60, -62);
   addBox(b, M.trim, 35.2, 1.0, 27.2, 0, 73.4, -62);

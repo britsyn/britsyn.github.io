@@ -234,6 +234,16 @@ export const LANDMARK_COLLIDERS: Vec2[][] = [
   [[45.82, 7.39], [48.96, 4.76], [56.68, 13.94], [53.54, 16.58]],
   [[28.56, 25.56], [32.39, 22.34], [37.79, 28.77], [33.96, 31.99]],
   [[50.76, 6.90], [54.59, 3.68], [59.99, 10.11], [56.16, 13.33]],
+  // MSU main building (world centre -5427.48, 5864.43; heading 0): solid central tower,
+  // portico/grand stairs, front and rear wings and rear central block as separate convex
+  // footprints, so the building is solid while the esplanade and side avenues stay rideable.
+  [[-5459.0, 5819.9], [-5395.9, 5819.9], [-5395.9, 5899.0], [-5459.0, 5899.0]], // central tower
+  [[-5453.5, 5899.0], [-5401.5, 5899.0], [-5401.5, 5926.0], [-5453.5, 5926.0]], // portico + grand stairs
+  [[-5397.0, 5846.4], [-5339.0, 5846.4], [-5339.0, 5981.4], [-5397.0, 5981.4]], // east front wing
+  [[-5516.0, 5846.4], [-5458.0, 5846.4], [-5458.0, 5981.4], [-5516.0, 5981.4]], // west front wing
+  [[-5396.5, 5739.4], [-5356.5, 5739.4], [-5356.5, 5833.9], [-5396.5, 5833.9]], // east rear wing
+  [[-5498.5, 5739.4], [-5458.5, 5739.4], [-5458.5, 5833.9], [-5498.5, 5833.9]], // west rear wing
+  [[-5452.0, 5784.4], [-5403.0, 5784.4], [-5403.0, 5819.4], [-5452.0, 5819.4]], // rear central block
 ];
 
 export const LANDMARK_HEADING_DEG = 0;

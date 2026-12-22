@@ -32,9 +32,9 @@ test('MSU main building: detailed, deterministic, PBR-mapped and correctly scale
   // PBR hooks + at least 8 material groups (wall, trim, white, granite, glass, warm glass, roof, gold, bronze).
   assert.ok(sa.names.includes('lm_ochre') && sa.names.includes('lm_stalinLight') && sa.names.includes('lm_window') && sa.names.includes('lm_granite'));
   assert.ok(new Set(sa.names).size >= 8, 'material groups ' + new Set(sa.names).size);
-  // Foundation skirt embeds below the architectural base (y < 0) while main mass starts at 0.
+  // Model base sits at y = 0; the global landmarkFoundation module adds the terrain skirt.
   const box = new Box3().setFromObject(a);
-  assert.ok(box.min.y < -5, 'expected terrain-fitted skirt below base, got minY ' + box.min.y);
+  assert.ok(box.min.y > -0.05 && box.min.y < 0.05, 'expected architectural base at y=0, got minY ' + box.min.y);
 });
 
 test('Seven Sisters: six distinct high-fidelity silhouettes with real-world heights', () => {
@@ -68,4 +68,16 @@ test('Seven Sisters: six distinct high-fidelity silhouettes with real-world heig
   }
   // Variants must not all share one footprint.
   assert.ok(seenFootprints.size >= 5, 'distinct footprints ' + [...seenFootprints].join(','));
+});
+
+test('MSU main building has a matching solid collider while the esplanade stays rideable', async () => {
+  const { CollisionWorld } = await import('../src/gameplay/collision.ts');
+  const cw = new CollisionWorld();
+  // Tower, front wing and rear block are solid.
+  assert.equal(cw.isBlocked(-5427.48, 5864.43, 0.48), true, 'MSU tower centre should be solid');
+  assert.equal(cw.isBlocked(-5360, 5900, 0.48), true, 'east front wing should be solid');
+  assert.equal(cw.isBlocked(-5427.48, 5800, 0.48), true, 'rear block should be solid');
+  // The esplanade between the two front wings (local x=0, z~85) and the forecourt stay free.
+  assert.equal(cw.isBlocked(-5427.48, 5950, 0.48), false, 'esplanade between front wings must stay rideable');
+  assert.equal(cw.isBlocked(-5427.48, 6100, 0.48), false, 'forecourt outside the footprint must stay free');
 });

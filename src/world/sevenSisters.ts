@@ -163,7 +163,7 @@ function addTurret(b: Builder, M: MSet, x: number, y0: number, z: number, half: 
 function addBase(b: Builder, M: MSet, hw: number, z0: number, z1: number, y0: number, y1: number, skirt: number): void {
   const d = z1 - z0, zc = (z0 + z1) / 2;
   addBox(b, M.granite, hw * 2 + 1.0, y1 - y0, d + 1.0, 0, y0, zc);
-  addBox(b, M.granite, hw * 2 - 2.0, Math.abs(skirt), d - 2.0, 0, skirt, zc);
+  if (skirt < 0) addBox(b, M.granite, hw * 2 - 2.0, Math.abs(skirt), d - 2.0, 0, skirt, zc);
   addBox(b, M.trim, hw * 2 + 0.8, 0.7, d + 0.8, 0, y1 - 0.7, zc);
   // granite piers and tall base windows
   const cols = Math.max(3, Math.round(hw * 2 / 9));
@@ -189,7 +189,7 @@ function buildSisters(b: Builder, seed: number): void {
   // 25 MFA 172, 26 Red Gates 138.
   const baseH = [217, 191, 226, 189, 181, 160][variant];
   const H = baseH;
-  const SKIRT = -5;
+  const SKIRT = 0; // global landmarkFoundation adds the terrain-following skirt
 
   const L1 = H * 0.26, L2 = H * 0.47, L3 = H * 0.63, L4 = H * 0.75, L5 = H * 0.85, L6 = H * 0.9;
   const tiers: { hw: number; y0: number; y1: number }[] = [
@@ -265,7 +265,6 @@ function buildSisters(b: Builder, seed: number): void {
     for (const sx of [-1, 1]) {
       addBox(b, M.wall, 26, H * 0.27, 40, sx * 41.5, 0, 2);
       addBox(b, M.granite, 27, 6.2, 41, sx * 41.5, 0, 2);
-      addBox(b, M.granite, 24, SKIRT, 38, sx * 41.5, SKIRT, 2);
       addBox(b, M.wall, 20, H * 0.045, 32, sx * 41.5, H * 0.27, 2);
       addBox(b, M.trim, 27, 0.75, 41, sx * 41.5, H * 0.27 - 0.75, 2);
       addBox(b, M.trim, 27.6, 0.5, 41.6, sx * 41.5, H * 0.27 - 0.1, 2);
@@ -288,7 +287,6 @@ function buildSisters(b: Builder, seed: number): void {
     for (const sx of [-1, 1]) {
       addBox(b, M.wall, 42, H * 0.22, 20, sx * 48, 0, 0);
       addBox(b, M.granite, 43, 5.8, 21, sx * 48, 0, 0);
-      addBox(b, M.granite, 40, SKIRT, 18, sx * 48, SKIRT, 0);
       addBox(b, M.trim, 43, 0.7, 21, sx * 48, H * 0.22 - 0.7, 0);
       addBox(b, M.trim, 43.6, 0.45, 21.6, sx * 48, H * 0.22 - 0.1, 0);
       addBalustrade(b, M, 21.2, -10.6, 10.6, H * 0.22 + 0.2, 3.0);
@@ -310,7 +308,6 @@ function buildSisters(b: Builder, seed: number): void {
     for (const sx of [-1, 1]) {
       addBox(b, M.wall, 22, H * 0.24, 32, sx * 32, 0, 2);
       addBox(b, M.granite, 23, 5.8, 33, sx * 32, 0, 2);
-      addBox(b, M.granite, 20, SKIRT, 30, sx * 32, SKIRT, 2);
       addBox(b, M.trim, 23, 0.7, 33, sx * 32, H * 0.24 - 0.7, 2);
       addBox(b, M.trim, 23.6, 0.45, 33.6, sx * 32, H * 0.24 - 0.1, 2);
       for (const sz of [-1, 1]) {
@@ -332,7 +329,6 @@ function buildSisters(b: Builder, seed: number): void {
     for (const sx of [-1, 1]) {
       addBox(b, M.wall, 17, H * 0.2, 26, sx * 30, 0, 0);
       addBox(b, M.granite, 18, 5.6, 27, sx * 30, 0, 0);
-      addBox(b, M.granite, 15, SKIRT, 24, sx * 30, SKIRT, 0);
       addBox(b, M.trim, 18, 0.65, 27, sx * 30, H * 0.2 - 0.65, 0);
       // Crenellated parapet along the wing roof.
       for (let k = 0; k < 8; k++) {
@@ -355,7 +351,6 @@ function buildSisters(b: Builder, seed: number): void {
     // Ministry of Foreign Affairs: wide monumental slab with a central stepped tower + spire.
     addBox(b, M.wall, 88, H * 0.32, 34, 0, 0, 0);
     addBox(b, M.granite, 89, 6.5, 35, 0, 0, 0);
-    addBox(b, M.granite, 84, SKIRT, 32, 0, SKIRT, 0);
     addBox(b, M.trim, 90, 0.9, 36, 0, H * 0.32 - 0.9, 0);
     addBox(b, M.trim, 91.2, 0.6, 37.2, 0, H * 0.32 - 0.1, 0);
     addBox(b, M.roof, 88.5, 0.35, 34.5, 0, H * 0.32 + 0.4, 0);
@@ -386,7 +381,6 @@ function buildSisters(b: Builder, seed: number): void {
     for (const sx of [-1, 1]) {
       addBox(b, M.wall, 26, H * 0.25, 30, sx * 37, 0, 0);
       addBox(b, M.granite, 27, 5.8, 31, sx * 37, 0, 0);
-      addBox(b, M.granite, 24, SKIRT, 28, sx * 37, SKIRT, 0);
       addBox(b, M.trim, 27, 0.7, 31, sx * 37, H * 0.25 - 0.7, 0);
       addBox(b, M.trim, 27.6, 0.45, 31.6, sx * 37, H * 0.25 - 0.1, 0);
       addTurret(b, M, sx * 46.5, H * 0.25, 0, 4.8, 3.2, 8.5);
