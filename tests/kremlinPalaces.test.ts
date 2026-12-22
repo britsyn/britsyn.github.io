@@ -59,5 +59,5 @@ test('kremlin landmark includes the palace ensemble and stays within the triangl
   assert.ok(tris > 150000, 'palaces add substantial geometry, got ' + tris);
   assert.ok(tris < 280000, 'kremlin triangle budget stays bounded, got ' + tris);
   const h = g.userData.height as number;
-  assert.ok(h > 80 && h < 95, 'Ivan the Great cross still tops the ensemble (terraced podiums may extend below datum), got ' + h);
+  assert.ok(h > 80 && h < 86, 'Ivan the Great cross still tops the ensemble, got ' + h);
 });

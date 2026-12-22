@@ -231,7 +231,9 @@ export class Builder {
       mesh.geometry.computeBoundingBox();
       mesh.geometry.computeBoundingSphere();
     }
-    group.userData.height = Math.round((box.max.y - box.min.y) * 100) / 100;
+    // Terrain-following models (kremlin) may extend retaining podiums below the anchor datum;
+    // report their architectural height above the datum rather than including buried podiums.
+    group.userData.height = Math.round((preserveGround ? box.max.y : box.max.y - box.min.y) * 100) / 100;
     group.userData.footprint = [
       Math.round((box.max.x - box.min.x) * 100) / 100,
       Math.round((box.max.z - box.min.z) * 100) / 100,
