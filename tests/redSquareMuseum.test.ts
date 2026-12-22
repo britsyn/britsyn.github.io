@@ -45,6 +45,8 @@ test('historical museum entry is oriented to face Red Square and excludes only i
   // OSM tile 0_0: Historical Museum centroid and Kazan Cathedral centroid.
   const [ox, oz] = [48.4, 67.6];
   assert.ok(isLandmarkExcluded(ox, oz), 'OSM Historical Museum footprint must be replaced by the landmark');
-  assert.ok(!isLandmarkExcluded(120.7, 31.0), 'OSM Kazan Cathedral must not be erased by the museum exclusion');
+  // Kazan Cathedral is replaced by the north landmark module (redSquareNorth), so its OSM
+  // footprint is excluded by that landmark's own entry, not by the museum footprint box.
+  assert.ok(isLandmarkExcluded(120.7, 31.0), 'OSM Kazan Cathedral replaced by kazanCathedral landmark');
   assert.ok(Math.hypot(mx - 40, mz - 60) < 6, 'museum placement near footprint centre: ' + mx.toFixed(1) + ',' + mz.toFixed(1));
 });

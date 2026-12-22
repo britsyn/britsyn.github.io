@@ -49,9 +49,10 @@ test('GUM exclusion box hides the OSM GUM centroid but not neighbouring building
   // Stray 4 m style-5 boxes along the Kremlin wall are excluded.
   assert.equal(isLandmarkExcluded(106, 185), true);
   assert.equal(isLandmarkExcluded(210, 274), true);
-  // Real neighbouring buildings that the old History circle erased must stay.
-  assert.equal(isLandmarkExcluded(121, 31), false, 'Казанский собор must stay until north module replaces it');
-  assert.equal(isLandmarkExcluded(49, 13), false, 'Воскресенские ворота must stay until north module replaces them');
+  // Neighbouring landmarks replaced by the north module (src/world/redSquareNorth.ts)
+  // are now excluded by their own entries, not by the museum box.
+  assert.equal(isLandmarkExcluded(121, 31), true, 'OSM Казанский собор replaced by kazanCathedral landmark');
+  assert.equal(isLandmarkExcluded(49, 13), true, 'OSM Воскресенские ворота replaced by resurrectionGates landmark');
   assert.equal(isLandmarkExcluded(86, 13), false, 'building at (86,13) must stay');
   // Middle Trading Rows remain OSM-built.
   assert.equal(isLandmarkExcluded(415, 276), false);

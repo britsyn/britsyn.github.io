@@ -29,6 +29,7 @@ export interface LandmarkDef {
 export type LandmarkKind =
   | 'saintBasil' | 'kremlin' | 'gum' | 'historicalMuseum' | 'christSaviour' | 'bolshoi'
   | 'msu' | 'moscowCity' | 'vdnkh' | 'ostankino' | 'sevenSisters' | 'luzhniki' | 'zaryadye' | 'genericChurch'
+  | 'kazanCathedral' | 'resurrectionGates' | 'iberianChapel'
   | 'leninMausoleum' | 'lobnoyeMesto' | 'mininPozharsky';
 export type ViewMode = 'first' | 'third';
 export type AppMode = 'loading' | 'cover' | 'landing' | 'ride';

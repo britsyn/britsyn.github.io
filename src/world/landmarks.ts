@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { LandmarkKind } from '../types';
+import { buildKazanCathedral, buildResurrectionGates, buildIberianChapel } from './redSquareNorth';
 import { createRedSquareSouth, RED_SQUARE_SOUTH_APPROX_HEIGHT } from './redSquareSouth';
 import { createHistoricalMuseum } from './redSquareMuseum';
 import { redSquareKremlinParts } from './redSquareKremlin';
@@ -41,13 +42,16 @@ export const LANDMARK_APPROX_HEIGHT: Record<LandmarkKind, number> = {
   sevenSisters: 218,
   luzhniki: 70,
   zaryadye: 19,
+  kazanCathedral: 31,
+  resurrectionGates: 33,
+  iberianChapel: 11,
   genericChurch: 25,
   ...RED_SQUARE_SOUTH_APPROX_HEIGHT,
 };
 
 // ---------------------------------------------------------------- randomness
 
-type Rng = () => number;
+export type Rng = () => number;
 
 function hashString(s: string): number {
   let h = 2166136261 >>> 0;
@@ -83,7 +87,7 @@ type PaintOpts = {
 const materialCache = new Map<string, THREE.MeshStandardMaterial>();
 
 /** Module-level material cache: every landmark shares the same handful of paints. */
-function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStandardMaterial {
+export function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStandardMaterial {
   let m = materialCache.get(name);
   if (m) return m;
   m = new THREE.MeshStandardMaterial({
@@ -100,7 +104,7 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
   return m;
 }
 
-const C = {
+export const C = {
   brick: paint('brick', 0x8e3a2c, { roughness: 0.93 }),
   brickDark: paint('brickDark', 0x6f291f, { roughness: 0.94 }),
   brickLight: paint('brickLight', 0xa94d39, { roughness: 0.92 }),
@@ -170,7 +174,7 @@ const C = {
 // ---------------------------------------------------------------- builder
 
 /** Accumulates primitive geometries in material buckets; finish() merges them. */
-class Builder {
+export class Builder {
   private layers = new Map<THREE.Material, THREE.BufferGeometry[]>();
   public triangles = 0;
 
@@ -219,53 +223,53 @@ class Builder {
 
 type Mat = THREE.Material;
 
-function addBox(b: Builder, mat: Mat, w: number, h: number, d: number, x: number, y0: number, z: number, ry = 0): void {
+export function addBox(b: Builder, mat: Mat, w: number, h: number, d: number, x: number, y0: number, z: number, ry = 0): void {
   const g = new THREE.BoxGeometry(w, h, d);
   if (ry !== 0) g.rotateY(ry);
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
 }
 
-function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 12, open = false): void {
+export function addCyl(b: Builder, mat: Mat, rTop: number, rBot: number, h: number, x: number, y0: number, z: number, seg = 12, open = false): void {
   const g = new THREE.CylinderGeometry(rTop, rBot, h, seg, 1, open);
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
 }
 
-function addCone(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 8): void {
+export function addCone(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 8): void {
   addCyl(b, mat, 0, r, h, x, y0, z, seg);
 }
 
 /** Four-sided pyramid whose flat faces align with the X/Z axes. */
-function addPyramid(b: Builder, mat: Mat, halfW: number, h: number, x: number, y0: number, z: number): void {
+export function addPyramid(b: Builder, mat: Mat, halfW: number, h: number, x: number, y0: number, z: number): void {
   const g = new THREE.ConeGeometry(halfW * SQRT2, h, 4, 1);
   g.rotateY(PI / 4);
   g.translate(x, y0 + h / 2, z);
   b.add(g, mat);
 }
 
-function addSphere(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 10, hs = 6, sy = 1): void {
+export function addSphere(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 10, hs = 6, sy = 1): void {
   const g = new THREE.SphereGeometry(r, ws, hs);
   if (sy !== 1) g.scale(1, sy, 1);
   g.translate(x, y, z);
   b.add(g, mat);
 }
 
-function addHemi(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 16, hs = 6, sy = 1): void {
+export function addHemi(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, ws = 16, hs = 6, sy = 1): void {
   const g = new THREE.SphereGeometry(r, ws, hs, 0, TAU, 0, PI / 2);
   if (sy !== 1) g.scale(1, sy, 1);
   g.translate(x, y, z);
   b.add(g, mat);
 }
 
-function addRing(b: Builder, mat: Mat, rIn: number, rOut: number, x: number, y: number, z: number, seg = 32, thetaStart = 0, thetaLen = TAU): void {
+export function addRing(b: Builder, mat: Mat, rIn: number, rOut: number, x: number, y: number, z: number, seg = 32, thetaStart = 0, thetaLen = TAU): void {
   const g = new THREE.RingGeometry(rIn, rOut, seg, 1, thetaStart, thetaLen);
   g.rotateX(-PI / 2);
   g.translate(x, y, z);
   b.add(g, mat);
 }
 
-function addDisc(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, seg = 24): void {
+export function addDisc(b: Builder, mat: Mat, r: number, x: number, y: number, z: number, seg = 24): void {
   const g = new THREE.CircleGeometry(r, seg);
   g.rotateX(-PI / 2);
   g.translate(x, y, z);
@@ -273,7 +277,7 @@ function addDisc(b: Builder, mat: Mat, r: number, x: number, y: number, z: numbe
 }
 
 /** Flat elliptical ring or disc (ground plaza, stadium tiers, gardens). */
-function addEllipseRing(b: Builder, mat: Mat, rIn: number, rOut: number, rx: number, rz: number, x: number, y: number, z: number, seg = 48, thetaStart = 0, thetaLen = TAU): void {
+export function addEllipseRing(b: Builder, mat: Mat, rIn: number, rOut: number, rx: number, rz: number, x: number, y: number, z: number, seg = 48, thetaStart = 0, thetaLen = TAU): void {
   const g = new THREE.RingGeometry(rIn, rOut, seg, 1, thetaStart, thetaLen);
   g.scale(rx, rz, 1);
   g.rotateX(-PI / 2);
@@ -282,7 +286,7 @@ function addEllipseRing(b: Builder, mat: Mat, rIn: number, rOut: number, rx: num
 }
 
 /** Triangular gable roof, ridge along local X. */
-function addGableRoof(b: Builder, mat: Mat, width: number, depth: number, h: number, x: number, y0: number, z: number, ry = 0): void {
+export function addGableRoof(b: Builder, mat: Mat, width: number, depth: number, h: number, x: number, y0: number, z: number, ry = 0): void {
   const sh = new THREE.Shape();
   sh.moveTo(-depth / 2, 0);
   sh.lineTo(depth / 2, 0);
@@ -297,7 +301,7 @@ function addGableRoof(b: Builder, mat: Mat, width: number, depth: number, h: num
 }
 
 /** Semi-circular arched opening shape, bottom centre at (0,0). */
-function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeGeometry {
+export function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeGeometry {
   const r = Math.min(w / 2, h);
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, 0);
@@ -308,7 +312,7 @@ function archGeo(w: number, h: number, depth: number, curve = 5): THREE.ExtrudeG
   return new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false, curveSegments: curve });
 }
 
-function archAt(b: Builder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 5): void {
+export function archAt(b: Builder, mat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0, depth = 0.45, curve = 5): void {
   const g = archGeo(w, h, depth, curve);
   if (yaw !== 0) g.rotateY(yaw);
   g.translate(x, y0, z);
@@ -316,21 +320,21 @@ function archAt(b: Builder, mat: Mat, w: number, h: number, x: number, y0: numbe
 }
 
 /** Arch with a pale stone surround and a dark glazed opening. */
-function addArchedWindow(b: Builder, frameMat: Mat, paneMat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0): void {
+export function addArchedWindow(b: Builder, frameMat: Mat, paneMat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0): void {
   const nx = Math.sin(yaw), nz = Math.cos(yaw);
   archAt(b, frameMat, w + 0.85, h + 0.72, x, y0 - 0.26, z, yaw, 0.42);
   archAt(b, paneMat, w, h, x + nx * 0.33, y0, z + nz * 0.33, yaw, 0.16);
 }
 
 /** Plain rectangular window (frame + pane) facing +Z or rotated by yaw. */
-function addWindow(b: Builder, frameMat: Mat, paneMat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0): void {
+export function addWindow(b: Builder, frameMat: Mat, paneMat: Mat, w: number, h: number, x: number, y0: number, z: number, yaw = 0): void {
   const nx = Math.sin(yaw), nz = Math.cos(yaw);
   addBox(b, frameMat, w + 0.5, h + 0.5, 0.22, x + nx * 0.02, y0 - 0.25, z + nz * 0.02, yaw);
   addBox(b, paneMat, w, h, 0.18, x + nx * 0.2, y0, z + nz * 0.2, yaw);
 }
 
 /** Orthodox cross silhouette in gold: tall upright, top + main bars, slanted foot bar. */
-function addCross(b: Builder, mat: Mat, x: number, y0: number, z: number, size = 3, yaw = 0): void {
+export function addCross(b: Builder, mat: Mat, x: number, y0: number, z: number, size = 3, yaw = 0): void {
   const t = Math.max(0.1, size * 0.075);
   addBox(b, mat, t, size, t, x, y0, z);
   addBox(b, mat, size * 0.30, t * 0.8, t, x, y0 + size * 0.79, z, yaw);
@@ -343,7 +347,7 @@ function addCross(b: Builder, mat: Mat, x: number, y0: number, z: number, size =
 }
 
 /** Cylinder between two arbitrary points (struts, cables, masts). */
-function addStrut(b: Builder, mat: Mat, r: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, seg = 6): void {
+export function addStrut(b: Builder, mat: Mat, r: number, x1: number, y1: number, z1: number, x2: number, y2: number, z2: number, seg = 6): void {
   const ax = x2 - x1, ay = y2 - y1, az = z2 - z1;
   const len = Math.sqrt(ax * ax + ay * ay + az * az);
   const g = new THREE.CylinderGeometry(r, r, len, seg, 1, false);
@@ -363,20 +367,20 @@ const ONION_PROFILE: ReadonlyArray<readonly [number, number]> = [
 ];
 const ONION_SPANS = ONION_PROFILE.length - 1;
 
-function onionPts(r: number, h: number, from: number, to: number): THREE.Vector2[] {
+export function onionPts(r: number, h: number, from: number, to: number): THREE.Vector2[] {
   const pts: THREE.Vector2[] = [];
   for (let i = from; i <= to; i++) pts.push(new THREE.Vector2(ONION_PROFILE[i][0] * r, ONION_PROFILE[i][1] * h));
   return pts;
 }
 
-function addOnion(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 16): void {
+export function addOnion(b: Builder, mat: Mat, r: number, h: number, x: number, y0: number, z: number, seg = 16): void {
   const g = new THREE.LatheGeometry(onionPts(r, h, 0, ONION_SPANS), seg);
   g.translate(x, y0, z);
   b.add(g, mat);
 }
 
 /** Onion dome with alternating vertical (angular) stripes. */
-function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: number, y0: number, z: number, stripes = 8, seg = 16): void {
+export function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: number, y0: number, z: number, stripes = 8, seg = 16): void {
   const step = TAU / stripes;
   const per = Math.max(1, Math.round(seg / stripes));
   for (let i = 0; i < stripes; i++) {
@@ -387,7 +391,7 @@ function addOnionStriped(b: Builder, mA: Mat, mB: Mat, r: number, h: number, x: 
 }
 
 /** Onion dome with alternating horizontal band colours. */
-function addOnionBanded(b: Builder, mats: Mat[], r: number, h: number, x: number, y0: number, z: number, bands = 4, seg = 16): void {
+export function addOnionBanded(b: Builder, mats: Mat[], r: number, h: number, x: number, y0: number, z: number, bands = 4, seg = 16): void {
   for (let k = 0; k < bands; k++) {
     const lo = Math.floor((k * ONION_SPANS) / bands);
     const hi = Math.floor(((k + 1) * ONION_SPANS) / bands);
@@ -398,7 +402,7 @@ function addOnionBanded(b: Builder, mats: Mat[], r: number, h: number, x: number
   }
 }
 
-function addGoldFinial(b: Builder, x: number, y0: number, z: number, size = 1, cross = true): number {
+export function addGoldFinial(b: Builder, x: number, y0: number, z: number, size = 1, cross = true): number {
   addSphere(b, C.gold, Math.max(0.12, size * 0.13), x, y0 + size * 0.1, z, 8, 6);
   if (cross) { addCross(b, C.goldLight, x, y0 + size * 0.16, z, size); return size; }
   return 0;
@@ -2490,6 +2494,9 @@ export function createLandmark(kind: LandmarkKind, opts: LandmarkOptions = {}): 
     case 'sevenSisters': buildSevenSisters(b, rng, seed); break;
     case 'luzhniki': buildLuzhniki(b, rng); break;
     case 'zaryadye': buildZaryadye(b, rng); break;
+    case 'kazanCathedral': buildKazanCathedral(b, rng); break;
+    case 'resurrectionGates': buildResurrectionGates(b, rng); break;
+    case 'iberianChapel': buildIberianChapel(b, rng); break;
     case 'genericChurch': buildGenericChurch(b, rng); break;
     default: throw new Error('Unknown landmark kind: ' + String(kind));
   }
