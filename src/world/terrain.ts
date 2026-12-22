@@ -31,6 +31,28 @@ export class TerrainSampler {
   }
 }
 
+/** Ground mesh geometry constants (must match tileGeometry.ts): each 1024 m tile
+ * uses a 16x16 heightfield (64 m cells) sampled from terrain.heightAt and dropped
+ * by GROUND_DROP. Tile origins are multiples of 1024 = 16*64, so the grid is
+ * globally aligned to world coordinates. */
+export const GROUND_CELL_SIZE = 64;
+export const GROUND_DROP = 0.3;
+
+/** Height of the rendered ground mesh at world (x,z), bilinear over the 64 m grid. */
+export function groundMeshHeight(terrain: TerrainSampler, x: number, z: number): number {
+  const cell = GROUND_CELL_SIZE;
+  const gx = Math.floor(x / cell), gz = Math.floor(z / cell);
+  const x0 = gx * cell, z0 = gz * cell;
+  const fx = (x - x0) / cell, fz = (z - z0) / cell;
+  const h00 = terrain.heightAt(x0, z0);
+  const h10 = terrain.heightAt(x0 + cell, z0);
+  const h01 = terrain.heightAt(x0, z0 + cell);
+  const h11 = terrain.heightAt(x0 + cell, z0 + cell);
+  const top = h00 + (h10 - h00) * fx;
+  const bot = h01 + (h11 - h01) * fx;
+  return top + (bot - top) * fz - GROUND_DROP;
+}
+
 let activeTerrain: TerrainSampler | null = null;
 export function setActiveTerrain(t: TerrainSampler): void { activeTerrain = t; }
 export function getActiveTerrain(): TerrainSampler | null { return activeTerrain; }

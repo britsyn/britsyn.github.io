@@ -15,7 +15,7 @@
   - shrubs across park/wood/grass/garden polygons, capped 84/tile;
   - rejects points inside buildings, water polygons, the Red Square paving polygon (`RED_SQUARE_PAVING_WORLD`) or within 2.6 m of an existing tree;
   - Gorky Park tile `-2_2`: 18 OSM trees → **+52 park trees + 84 shrubs**; Zaryadye tile `0_0`: 210 → +22 trees +84 shrubs (plus existing Red Square planters untouched); Vorobyovy Gory tile `-4_4`: 153 → +38 trees +84 shrubs; Sokolniki/VDNKh/MSU tiles: +22 trees +84 shrubs each.
-- Tree/shrub Y placement follows the existing terrain-contact fix (`terrain.heightAt - 0.3`), so nothing floats or sits above the ground mesh.
+- Tree/shrub Y placement uses the rendered-ground sampler (`groundMeshHeightAt + 0.02`, @bike-08 grounding), so nothing floats or sits above the ground mesh.
 
 ## Low-quality / far-LOD tree budget mitigation (coordinator #533)
 
@@ -24,18 +24,19 @@
   - triangle counts per geometry (high → low): linden 612→240, oak 682→240, birch 460→168, poplar 432→132, spruce 124→66; shrubs bush 192→72, juniper 218→36. Total five-species high sum 2310 → low 846 (−63%).
   - `getVegetationLod()` mirrors `main.ts` quality detection (`?quality=low` or coarse pointer without explicit default/high → low; default/high presets keep high-detail trees; debug override `?trees=low|high`).
 - `tileGeometry.ts` instanced tree/shrub meshes pick the variant per tile; draw calls unchanged and still capped at 5 tree + 2 shrub instanced meshes per tile.
-- **Measured before/after on the same build** (base `origin/main ff5e84e` + this LOD commit; quality=low, 1000×640, headless SwiftShader, 0 console errors; `?trees=high` forces the old high-LOD trees for an exact A/B):
+- **Measured before/after on the same build** (base `origin/main f77bf3a` + this LOD commit; quality=low, 1000×640, headless SwiftShader, 0 console errors; `?trees=high` forces the old high-LOD trees for an exact A/B):
   | view | trees | world tris high→low | renderer tris high→low | calls |
   |---|---:|---|---|---:|
-  | cover | 1549 | 1,153,836 → 571,786 (−50.4%) | 3,017,478 → 2,685,600 (−11.0%) | 312 → 312 |
-  | Red Square start | 1549 | 1,153,836 → 571,786 (−50.4%) | 3,014,270 → 2,701,542 (−10.4%) | 277 → 277 |
-  | Zaryadye | 1549 | 1,153,836 → 571,786 (−50.4%) | 3,159,483 → 2,795,957 (−11.5%) | 276 → 276 |
-  | Gorky Park | 1975 | 1,409,486 → 671,152 (−52.4%) | 2,791,336 → 2,395,088 (−14.2%) | 208 → 208 |
-  World triangles drop by 0.58 M (9 tiles) / 0.74 M (12 tiles); tree counts and draw calls are unchanged; low-quality screenshots: `research/bike05/v11-{start,zaryadye,gorky}-lowlod.png` (silhouettes remain readable). Default/high presets keep the high-detail trees.
+  | cover | 1549 | 1,153,264 → 571,214 (−50.5%) | 3,017,830 → 2,685,952 (−11.0%) | 313 → 313 |
+  | Red Square start | 1549 | 1,153,264 → 571,214 (−50.5%) | 3,047,748 → 2,735,020 (−10.3%) | 289 → 289 |
+  | Zaryadye | 1549 | 1,153,264 → 571,214 (−50.5%) | 3,192,417 → 2,828,891 (−11.4%) | 285 → 285 |
+  | Gorky Park | 1975 | 1,408,914 → 670,580 (−52.4%) | 2,791,336 → 2,395,088 (−14.2%) | 208 → 208 |
+  World triangles drop by ~0.58 M (9 tiles) / ~0.74 M (12 tiles); tree counts and draw calls are unchanged; low-quality screenshots: `research/bike05/v11-{start,zaryadye,gorky}-lowlod.png` (silhouettes remain readable). Default/high presets keep the high-detail trees.
+
 
 ## Verification
 
-- `npm test`: **104/104 pass**, including 5 new tests in `tests/vegetation.test.ts`:
+- `npm test`: all tests pass (including the 6 tests in `tests/vegetation.test.ts`):
   species counts/triangles/smooth normals/vertex colours + shared caching; deterministic weighted species spread across all 5; determinism + green-polygon containment + no tree inside buildings for Gorky; no vegetation inside `RED_SQUARE_PAVING_WORLD` in tile `0_0`; Vorobyovy/Sokolniki fill and caps.
 - `npm run build`: clean.
 - Headless Chrome 147 / SwiftShader / `quality=low`, 1000×640, 0 console/page errors:
