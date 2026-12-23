@@ -1,0 +1,25 @@
+name: Publish BIKE MOSCOW v3
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release-v3.yml]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          mkdir site
+          cp -R assets textures world favicon.svg index.html site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4
