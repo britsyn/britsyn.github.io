@@ -1,19 +1,28 @@
 #!/usr/bin/env node
 /**
- * 093 — Autonomous Robot Cyclist (BIKE MOSCOW QA)
+ * 094 — Autonomous Robot Cyclist (BIKE MOSCOW 2.0 QA)
  *
- * Seeded route fuzzer: generates 1040 deterministic route specs from START_PLACES
- * (13 places x 80 variants, offsets and heading jitter included) and executes a
- * stratified, budget-bounded representative batch through window.__bikeMoscow.
+ * Seeded route fuzzer: generates the 1,040 pre-existing deterministic route specs
+ * from START_PLACES (13 places x 80 variants, offsets and heading jitter included)
+ * and executes them through window.__bikeMoscow in a real headless Chrome page.
+ *
+ * v2 expansion (P1-08):
+ *   --all                 execute the whole 1,040-scenario corpus, not the 52-spec batch
+ *   --workers=N           N sharded browser workers in parallel, merged into one report
+ *   --no-fast-landing     disable the QA-only rAF clock compression of the landing cinematic
+ *   yields a mutually exclusive outcome taxonomy: completed / failed / expected_stop /
+ *   unexpected_blocked / invalid_spawn / unexecuted (never counted as successes),
+ *   per-failure reproducible reports under data/qa/robot_v2/reports/ and summary.md.
  *
  * Every chunk is checked for: finite coordinates, speed bounds, blocked position,
  * world bounds, and a sliding-window stuck condition (>3 s with <0.2 m displacement
  * while the controls intend to move). Route distance is accumulated per spec.
- * Failures are recorded with lat/lon, seed, route + controls, screenshot, camera
- * position (WebGL view matrix), tile key, stats and a reproduction recipe.
+ * Failures are recorded with lat/lon, heading/camera direction, seed, route + controls,
+ * screenshot, camera position (WebGL view matrix), tile key, stats, suspected subsystem
+ * and a reproduction recipe.
  *
  * Usage:
- *   node tools/qa/robot-cyclist.mjs
+ *   node tools/qa/robot-cyclist.mjs --all --workers=4 --out=data/qa/robot_v2/robot-cyclist-v2.json
  *   node tools/qa/robot-cyclist.mjs --budget-ms=270000 --max-batch=52
  *   node tools/qa/robot-cyclist.mjs --spec rc-0001 --out /tmp/replay.json
  *
@@ -23,13 +32,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '../..');
-const OUT_DEFAULT = path.join(ROOT, 'data/qa/robot-cyclist.json');
-const SHOT_DIR = path.join(ROOT, 'research/qa/robot');
+const OUT_DEFAULT = path.join(ROOT, 'data/qa/robot_v2/robot-cyclist-v2.json');
+const SHOT_DIR = path.join(ROOT, 'data/qa/robot_v2/screenshots');
+const SHOT_DIR_REL = 'data/qa/robot_v2/screenshots';
 const BASE_URL = 'http://127.0.0.1:4173/?quality=low';
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const CHROME_ARGS = ['--no-sandbox', '--enable-webgl', '--ignore-gpu-blocklist', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-sandbox'];
@@ -38,6 +49,7 @@ const MASTER_SEED = 930093;
 const VARIANTS_PER_PLACE = 80;
 const DEFAULT_BUDGET_MS = 285000;
 const DEFAULT_MAX_BATCH = 52;
+const CLOCK_SCALE = 30;        // QA-only landing-cinematic time compression (see clockInit)
 const SPEED_MAX = 12.6;       // RIDER.sprintSpeed 11.2 * 1.12 = 12.544, + epsilon
 const SPEED_MIN = -2.3;       // physics floor is -2.2
 const BLOCK_RADIUS = 0.48;    // RIDER.radius
@@ -57,19 +69,31 @@ for (const sig of ['SIGINT', 'SIGTERM']) {
 
 const USAGE = [
   'Usage: node tools/qa/robot-cyclist.mjs [options]',
+  '  --all                 execute the full 1,040-scenario pre-existing corpus (implies --max-batch=1040)',
+  '  --workers=N           run N sharded browser workers in parallel and merge them into one report (default 1)',
+  '  --shard=i/N           execute only slice i of N of the selected batch (used by --workers; 0-based)',
+  '  --no-fast-landing     disable QA-only rAF clock compression of the landing cinematic',
   '  --budget-ms=270000   wall-time budget for the batch (default 270000)',
   '  --max-batch=52        maximum planned specs (default 52 = 13 anchors + 3 rounds)',
   '  --seed=930093         master PRNG seed for the generated corpus',
-  '  --out=<path>          JSON output path (default data/qa/robot-cyclist.json)',
+  '  --out=<path>          JSON output path (default data/qa/robot_v2/robot-cyclist-v2.json)',
   '  --spec=rc-0001        replay one generated spec only',
   '  --resume=<path>       continue a saved interrupted JSON: drops error/interrupted runs and replays the rest',
   '  --help',
 ].join('\n');
 
 function parseArgs(argv) {
-  const a = { budgetMs: DEFAULT_BUDGET_MS, maxBatch: DEFAULT_MAX_BATCH, seed: MASTER_SEED, out: OUT_DEFAULT, spec: null, resume: null, help: false };
+  const a = { budgetMs: DEFAULT_BUDGET_MS, maxBatch: DEFAULT_MAX_BATCH, seed: MASTER_SEED, out: OUT_DEFAULT, spec: null, resume: null, help: false, all: false, workers: 1, shard: null, fastLanding: true };
   for (const s of argv) {
     if (s === '--help' || s === '-h') a.help = true;
+    else if (s === '--all') a.all = true;
+    else if (s === '--no-fast-landing') a.fastLanding = false;
+    else if (s.startsWith('--workers=')) a.workers = Number(s.slice('--workers='.length));
+    else if (s.startsWith('--shard=')) {
+      const m = /^(\d+)\/(\d+)$/.exec(s.slice('--shard='.length));
+      if (!m) throw new Error('bad --shard, expected i/N');
+      a.shard = { index: Number(m[1]), total: Number(m[2]) };
+    }
     else if (s.startsWith('--budget-ms=')) a.budgetMs = Number(s.slice('--budget-ms='.length));
     else if (s.startsWith('--max-batch=')) a.maxBatch = Number(s.slice('--max-batch='.length));
     else if (s.startsWith('--seed=')) a.seed = Number(s.slice('--seed='.length));
@@ -81,6 +105,8 @@ function parseArgs(argv) {
   if (!Number.isFinite(a.budgetMs) || a.budgetMs < 1000) throw new Error('bad --budget-ms');
   if (!Number.isFinite(a.maxBatch) || a.maxBatch < 1) throw new Error('bad --max-batch');
   if (!Number.isFinite(a.seed)) throw new Error('bad --seed');
+  if (!Number.isInteger(a.workers) || a.workers < 1 || a.workers > 32) throw new Error('bad --workers (1..32)');
+  if (a.shard && (!Number.isInteger(a.shard.total) || a.shard.total < 1 || a.shard.index < 0 || a.shard.index >= a.shard.total)) throw new Error('bad --shard');
   return a;
 }
 
@@ -266,11 +292,57 @@ function glHookInit() {
   } catch (err) { window.__qaGL.error = String(err); }
 }
 
+// ---------- QA-only landing clock compression ----------
+// The landing transition is a 2.3-2.75 s camera descent driven by requestAnimationFrame.
+// In headless software WebGL a frame can take >1 s, so 1040 teleports spend ~1 h purely
+// in the cinematic. We feed requestAnimationFrame an accelerated timestamp while the
+// teleport/go call is pending and restore a continuous 1x clock the moment it resolves.
+// Physics during a route is NOT driven by rAF: advance(seconds, controls) steps the
+// simulation deterministically at 1/60 s, so route outcomes are unaffected.
+function clockInit() {
+  try {
+    const orig = window.requestAnimationFrame.bind(window);
+    let anchorReal = performance.now();
+    let shift = 0;
+    let scale = 1;
+    const map = (t) => t + shift + (t - anchorReal) * (scale - 1);
+    window.__qaClockScale = (s) => {
+      const now = performance.now();
+      const mapped = map(now);
+      anchorReal = now; shift = mapped - now; scale = s;
+      window.__qaClock = { scale: s, shift: Math.round(shift) };
+    };
+    window.__qaClock = { scale: 1, shift: 0 };
+    window.requestAnimationFrame = (cb) => orig((t) => cb(map(t)));
+  } catch (err) { window.__qaClockError = String(err); }
+}
+
+function cameraForwardFromView(m) {
+  if (!Array.isArray(m) || m.length < 16 || !m.every(Number.isFinite)) return null;
+  let x = -m[2], y = -m[6], z = -m[10];
+  const len = Math.hypot(x, y, z);
+  if (!Number.isFinite(len) || len < 1e-9) return null;
+  return { x: roundTo(x / len, 3), y: roundTo(y / len, 3), z: roundTo(z / len, 3) };
+}
+
+function suspectedSubsystemFor(kind, info) {
+  const k = String(kind || '');
+  if (k === 'phase-not-ride') return 'spawn/teleport validation (beginAt did not reach ride)';
+  if (k.startsWith('start-')) return 'spawn validation / collision at seeded start (safeTeleportTarget)';
+  if (k === 'stuck-3s') return info && info.blockedAhead ? 'collision contact (obstacle ahead)' : 'road connectivity / collision (stalled in open space)';
+  if (k === 'blocked-position') return 'collision world geometry (position inside blocked cell)';
+  if (k.startsWith('speed-')) return 'bicycle physics (speed bounds)';
+  if (k.startsWith('non-finite')) return 'bicycle physics / numeric state';
+  if (k.includes('outside-world-bounds')) return 'world bounds / teleport';
+  if (k.includes('blocked-check-error')) return 'QA bridge / collision query';
+  return 'triage required (unclassified)';
+}
+
 // ---------- failure capture ----------
 async function captureFailure(page, ctx, item, run, state, chunkIndex, kind, issues, detail) {
   const spec = item.spec;
   const slug = kind.replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'failure';
-  const rel = 'research/qa/robot/fail-' + spec.id + '-c' + chunkIndex + '-' + slug + '.png';
+  const rel = (ctx.shotDirRel || SHOT_DIR_REL) + '/fail-' + spec.id + '-c' + chunkIndex + '-' + slug + '.png';
   let screenshot = null, screenshotError = null;
   const timing = { startMs: Date.now() };
   try {
@@ -301,6 +373,7 @@ async function captureFailure(page, ctx, item, run, state, chunkIndex, kind, iss
   } catch (err) { /* ignore */ }
 
   const cameraPos = gl ? cameraPosFromView(gl.viewMatrix) : null;
+  const cameraForward = gl ? cameraForwardFromView(gl.viewMatrix) : null;
   const controls = chunkIndex >= 0 && chunkIndex < spec.route.length ? spec.route[chunkIndex] : null;
 
   const steps = [];
@@ -316,12 +389,14 @@ async function captureFailure(page, ctx, item, run, state, chunkIndex, kind, iss
     via: item.via, round: item.round, chunkIndex, simTimeS: run.simSeconds,
     lat: state.lat, lon: state.lon, x: state.x, z: state.z, heading: state.heading,
     speed: state.speed, speedKmh: state.speedKmh,
+    direction: { headingDeg: state.heading, yaw: state.yaw, cameraPos, cameraForward },
     controls, route: spec.route, start: spec.start, actualStart: run.actualStart,
     issues, detail: detail || null,
     tileKey: Number.isFinite(state.x) && Number.isFinite(state.z) ? tileKeyOf(state.x, state.z, ctx.tileSize) : null,
-    cameraPos, cameraPosSource: cameraPos ? 'WebGL viewMatrix inverse' : null, cameraViewCount: gl ? gl.viewCount : null,
+    cameraPos, cameraForward, cameraPosSource: cameraPos ? 'WebGL viewMatrix inverse' : null, cameraViewCount: gl ? gl.viewCount : null,
     blocked, blockedAhead,
     classification: kind === 'stuck-3s' ? (blockedAhead === true ? 'stuck-with-obstacle-ahead (likely collision contact)' : 'stuck-open-space') : 'invariant-failure',
+    suspectedSubsystem: suspectedSubsystemFor(kind, { blockedAhead, classification: kind === 'stuck-3s' ? (blockedAhead === true ? 'stuck-with-obstacle-ahead' : 'stuck-open-space') : 'invariant-failure' }),
     timing,
     stats, state,
     screenshot, screenshotError,
@@ -336,6 +411,8 @@ async function captureFailure(page, ctx, item, run, state, chunkIndex, kind, iss
   ctx.result.failures.push(failure);
   run.status = 'failed';
   run.failureKinds = [kind];
+  run.failureKind = kind;
+  run.failureClassification = failure.classification;
   run.firstFailureChunk = chunkIndex;
   return failure;
 }
@@ -354,13 +431,25 @@ async function executeSpec(page, item, ctx) {
   ctx.result.runs.push(run);
 
   try {
-    if (item.via === 'go') await ev(page, (id) => window.__bikeMoscow.go(id), spec.placeId, 120000, 'go');
-    else await ev(page, (s) => window.__bikeMoscow.teleport(s.lat, s.lon, s.heading), spec.start, 120000, 'teleport');
+    if (ctx.fastLanding) {
+      // Compress only the landing cinematic clock while go()/teleport() is pending; restore 1x in finally.
+      if (item.via === 'go') await ev(page, async (a) => { if (window.__qaClockScale) window.__qaClockScale(a.scale); try { await window.__bikeMoscow.go(a.id); } finally { if (window.__qaClockScale) window.__qaClockScale(1); } }, { id: spec.placeId, scale: CLOCK_SCALE }, 120000, 'go-fast');
+      else await ev(page, async (s) => { if (window.__qaClockScale) window.__qaClockScale(s.scale); try { await window.__bikeMoscow.teleport(s.lat, s.lon, s.heading); } finally { if (window.__qaClockScale) window.__qaClockScale(1); } }, { lat: spec.start.lat, lon: spec.start.lon, heading: spec.start.heading, scale: CLOCK_SCALE }, 120000, 'teleport-fast');
+    } else {
+      if (item.via === 'go') await ev(page, (id) => window.__bikeMoscow.go(id), spec.placeId, 120000, 'go');
+      else await ev(page, (s) => window.__bikeMoscow.teleport(s.lat, s.lon, s.heading), spec.start, 120000, 'teleport');
+    }
     let st = await ev(page, () => window.__bikeMoscow.getState(), undefined, 30000, 'getState');
 
     run.actualStart = { lat: st.lat, lon: st.lon, heading: st.heading, x: st.x, z: st.z, place: st.place, loadedTiles: st.loadedTiles };
     if (Number.isFinite(st.lat)) run.startDeltaM = roundTo(haversineM(st.lat, st.lon, spec.start.lat, spec.start.lon), 2);
     run.startRelocated = run.startDeltaM !== null && run.startDeltaM > 1.5;
+    run.spawn = {
+      requested: { lat: spec.start.lat, lon: spec.start.lon, heading: spec.start.heading },
+      actual: { lat: st.lat, lon: st.lon, heading: st.heading },
+      deltaM: run.startDeltaM, relocated: !!run.startRelocated, phase: st.phase,
+      valid: st.phase === 'ride' && Number.isFinite(st.x) && Number.isFinite(st.z),
+    };
 
     if (st.phase !== 'ride') {
       await captureFailure(page, ctx, item, run, st, 0, 'phase-not-ride', ['phase-not-ride:' + st.phase], 'teleport/go resolved in phase ' + st.phase);
@@ -382,6 +471,7 @@ async function executeSpec(page, item, ctx) {
       await captureFailure(page, ctx, item, run, st, 0, 'start-' + issues[0].split(':')[0], issues, 'initial position check after teleport');
       run.elapsedMs = Date.now() - t0; return run;
     }
+    run.spawn.valid = true;
 
     let history = [{ t: 0, x: st.x, z: st.z, ci: -1 }];
     let simTime = 0;
@@ -475,6 +565,62 @@ async function executeSpec(page, item, ctx) {
   }
 }
 
+// ---------- v2 outcome classification ----------
+const OUTCOME_KEYS = ['completed', 'failed', 'expected_stop', 'unexpected_blocked', 'invalid_spawn', 'unexecuted'];
+
+const OUTCOME_DEFINITIONS = {
+  completed: 'All route chunks ran within invariants (finite state, speed bounds, not blocked, inside world bounds, no stuck window). ONLY this is a success.',
+  failed: 'A hard invariant failure other than unexpected-blocked: non-finite state, speed out of bounds, world-bounds violation, blocked-check query error.',
+  expected_stop: 'A >=3 s stuck window while throttle intends to move, with isBlockedAt(lat, lon, 0.48) true at a point 1.2 m ahead (expected collision contact). NOT a success.',
+  unexpected_blocked: 'Stuck in open space (no blocked point 1.2 m ahead) or the rider ended inside blocked geometry (blocked-position). Defect candidate.',
+  invalid_spawn: 'Spawn could not be established as a valid ride state: phase not ride, blocked start, non-finite start, or teleport landed >360 m from the requested seed point.',
+  unexecuted: 'Scenario has no terminal run: not attempted (wall-clock budget / worker failure), harness error, interrupted or still running. Never counted as success.',
+};
+
+const OUTCOME_FIELD = { completed: 'completed', failed: 'failed', expected_stop: 'expectedStops', unexpected_blocked: 'unexpectedBlocked', invalid_spawn: 'invalidSpawn', unexecuted: 'unexecuted' };
+
+function classifyOutcomeForRun(run, failure) {
+  if (!run) return { outcome: 'unexecuted', reason: 'not-attempted' };
+  if (run.status === 'passed') return { outcome: 'completed' };
+  if (run.status === 'blocked-stop') return { outcome: 'expected_stop' };
+  if (run.status === 'infeasible') return { outcome: 'invalid_spawn', reason: run.infeasibleReason || 'infeasible-start' };
+  if (run.status === 'error') return { outcome: 'unexecuted', reason: 'harness-error: ' + String(run.error || '').slice(0, 200) };
+  if (run.status === 'interrupted') return { outcome: 'unexecuted', reason: 'interrupted' };
+  if (run.status === 'running') return { outcome: 'unexecuted', reason: 'not-finished' };
+  if (run.status === 'failed') {
+    const kind = String(run.failureKind || (run.failureKinds && run.failureKinds[0]) || 'unknown');
+    if (kind === 'phase-not-ride' || kind.startsWith('start-')) return { outcome: 'invalid_spawn', reason: kind };
+    if (kind === 'stuck-3s' || kind === 'blocked-position') {
+      const cl = String(run.failureClassification || (failure && failure.classification) || '');
+      if (cl.indexOf('obstacle-ahead') >= 0) return { outcome: 'expected_stop', reason: 'late obstacle-ahead classification: ' + cl };
+      return { outcome: 'unexpected_blocked', reason: kind };
+    }
+    return { outcome: 'failed', reason: kind };
+  }
+  return { outcome: 'unexecuted', reason: 'unknown-status:' + run.status };
+}
+
+function computeOutcomes(result) {
+  const outcomes = {};
+  const ids = { completed: [], failed: [], expected_stop: [], unexpected_blocked: [], invalid_spawn: [], unexecuted: [] };
+  const bySpec = new Map((result.runs || []).map((r) => [r.specId, r]));
+  const failureBySpec = new Map();
+  for (const f of result.failures || []) if (!failureBySpec.has(f.specId)) failureBySpec.set(f.specId, f);
+  const counts = { completed: 0, failed: 0, expectedStops: 0, unexpectedBlocked: 0, invalidSpawn: 0, unexecuted: 0 };
+  for (const spec of result.generatedSpecs || []) {
+    const run = bySpec.get(spec.id) || null;
+    const cls = classifyOutcomeForRun(run, run ? failureBySpec.get(spec.id) : null);
+    outcomes[spec.id] = cls.reason ? { outcome: cls.outcome, reason: cls.reason } : { outcome: cls.outcome };
+    ids[cls.outcome].push(spec.id);
+    counts[OUTCOME_FIELD[cls.outcome]] += 1;
+  }
+  const known = new Set((result.generatedSpecs || []).map((s) => s.id));
+  const extraRuns = (result.runs || []).filter((r) => !known.has(r.specId)).map((r) => r.specId);
+  const totalClassified = Object.values(counts).reduce((a, b) => a + b, 0);
+  if (totalClassified !== (result.generatedSpecs || []).length) throw new Error('outcome taxonomy is not exhaustive: ' + totalClassified + ' vs ' + result.generatedSpecs.length);
+  return { outcomes, ids, counts: { generatedScenarios: (result.generatedSpecs || []).length, ...counts, totalClassified, unexpectedFailures: counts.failed + counts.unexpectedBlocked }, extraRuns };
+}
+
 // ---------- summaries ----------
 function summarize(result) {
   const runs = result.runs;
@@ -500,7 +646,7 @@ function summarize(result) {
     passedSpecs: passed, failedSpecs: failed, blockedStopSpecs: blockedStop, infeasibleSpecs: infeasible, erroredSpecs: errored, interruptedSpecs: interrupted,
     failuresRecorded: result.failures.length, observationsRecorded: result.observations.length,
     notExecutedSpecs: result.generatedSpecs.length - executed,
-    definition: 'executed = attempts that reached ride and ran at least one chunk (or were interrupted mid-route); passed = all chunks clean; blocked-stop = stuck window with a blocked point 1.2 m ahead (expected collision contact, an observation not a defect).',
+    definition: 'LEGACY status counts. executed = attempts that reached ride and ran at least one chunk (or were interrupted mid-route); passed = all chunks clean; blocked-stop = stuck window with a blocked point 1.2 m ahead (expected collision contact, an observation not a defect). See outcomeCounts for the authoritative v2 taxonomy.',
   };
   result.failuresByKind = kinds;
   result.coverageByPlace = coverage;
@@ -515,8 +661,340 @@ function summarize(result) {
   if (!Number.isFinite(totals.minSpeedMs)) totals.minSpeedMs = null;
   result.totals = totals;
   result.executedSpecIds = runs.map((r) => r.specId);
-  result.verdict = failed > 0 ? 'fail' : 'pass';
+
+  // ---- authoritative v2 outcome taxonomy: mutually exclusive, exhaustive over generatedSpecs ----
+  const oc = computeOutcomes(result);
+  result.scenarioOutcomes = oc.outcomes;
+  result.outcomeSpecIds = oc.ids;
+  result.outcomeCounts = oc.counts;
+  result.outcomeDefinitions = OUTCOME_DEFINITIONS;
+  if (oc.extraRuns.length) result.extraRunSpecIds = oc.extraRuns;
+
+  const outcomeByPlace = {};
+  for (const p of result.startPlaces) outcomeByPlace[p.id] = { generated: 0, completed: 0, failed: 0, expectedStops: 0, unexpectedBlocked: 0, invalidSpawn: 0, unexecuted: 0 };
+  for (const spec of result.generatedSpecs) {
+    const o = result.scenarioOutcomes[spec.id];
+    const b = outcomeByPlace[spec.placeId];
+    if (!b) continue;
+    b.generated += 1; b[OUTCOME_FIELD[o.outcome]] += 1;
+  }
+  result.outcomeByPlace = outcomeByPlace;
+
+  const unexpected = oc.counts.failed + oc.counts.unexpectedBlocked;
+  const gaps = oc.counts.unexecuted + oc.counts.invalidSpawn;
+  result.verdict = unexpected > 0 ? 'fail' : (gaps > 0 ? 'incomplete' : 'pass');
+  result.verdictDefinition = 'pass = no failed/unexpected_blocked and no invalid_spawn/unexecuted; fail = any failed or unexpected_blocked; incomplete = no unexpected failures but invalid_spawn or unexecuted > 0. expected_stop (blocked) and unexecuted are never counted as successes; only completed is a success.';
   return result.counts;
+}
+
+// ---------- v2 reproducible failure reports + summary ----------
+function buildFailureReport(result, specId, run, failure, oc, spec) {
+  const report = {
+    schema: 'bike-moscow-qa-robot-v2-failure-report/1',
+    task: 'P1-08 — Autonomous robot cyclist expansion',
+    generatedAt: new Date().toISOString(),
+    specId,
+    outcome: oc.outcome,
+    outcomeReason: oc.reason || null,
+
+    seed: spec ? spec.seed : null,
+    placeId: spec ? spec.placeId : null,
+    anchor: spec ? spec.anchor : null,
+    via: run ? run.via : null,
+    round: run ? run.round : null,
+
+    start: spec ? spec.start : (run ? run.requestedStart : null),
+    actualStart: run ? (run.actualStart || null) : null,
+    startDeltaM: run ? (run.startDeltaM === undefined ? null : run.startDeltaM) : null,
+    startRelocated: run ? !!run.startRelocated : null,
+    route: spec ? spec.route : null,
+    simSecondsPlanned: spec ? spec.simSeconds : null,
+
+    chunkIndex: failure && failure.chunkIndex !== undefined ? failure.chunkIndex : null,
+    simTimeS: failure ? failure.simTimeS : (run ? run.simSeconds : null),
+    controls: failure ? failure.controls : null,
+    inputSequence: spec ? spec.route : null,
+
+    coordinates: {
+      lat: failure ? failure.lat : (run && run.actualStart ? run.actualStart.lat : null),
+      lon: failure ? failure.lon : (run && run.actualStart ? run.actualStart.lon : null),
+      x: failure ? failure.x : (run && run.actualStart ? run.actualStart.x : null),
+      z: failure ? failure.z : (run && run.actualStart ? run.actualStart.z : null),
+      heading: failure ? failure.heading : (run && run.actualStart ? run.actualStart.heading : null),
+      yaw: failure && failure.state ? failure.state.yaw : null,
+    },
+    direction: failure ? (failure.direction || { headingDeg: failure.heading, cameraPos: failure.cameraPos, cameraForward: failure.cameraForward }) : null,
+    tileKey: failure ? failure.tileKey : (run ? run.finalTileKey || null : null),
+    cameraPos: failure ? failure.cameraPos : null,
+    cameraForward: failure ? failure.cameraForward : null,
+    blocked: failure ? failure.blocked : null,
+    blockedAhead: failure ? failure.blockedAhead : null,
+    issues: failure ? failure.issues : (oc.reason ? [oc.reason] : []),
+    classification: failure ? failure.classification : oc.outcome,
+    suspectedSubsystem: failure ? failure.suspectedSubsystem : suspectedSubsystemFor(oc.reason || oc.outcome, null),
+    stats: failure ? failure.stats : null,
+    perf: failure ? failure.stats : null,
+    state: failure ? failure.state : null,
+    timing: failure ? failure.timing : null,
+    screenshot: failure ? failure.screenshot : null,
+    screenshotError: failure ? failure.screenshotError : null,
+    reproduction: failure ? failure.reproduction : {
+      cli: 'node tools/qa/robot-cyclist.mjs --spec ' + specId + ' --out=data/qa/robot_v2/repro-' + specId + '.json',
+      seed: spec ? spec.seed : null, via: run ? run.via : null,
+      steps: ['teleport/go to the seeded start', 'replay route chunks in order via window.__bikeMoscow.advance(seconds, controls)'],
+      note: 'invalid spawn: replay the start; observe whether phase becomes ride and where the spawn lands.',
+    },
+    build: result.environment ? result.environment.build : null,
+  };
+  return report;
+}
+
+function writeV2Reports(result, outPath) {
+  const dir = path.dirname(outPath);
+  const reportsDir = path.join(dir, 'reports');
+  fs.mkdirSync(reportsDir, { recursive: true });
+  const runBy = new Map((result.runs || []).map((r) => [r.specId, r]));
+  const failBy = new Map();
+  for (const f of result.failures || []) if (!failBy.has(f.specId)) failBy.set(f.specId, f);
+  const specBy = new Map((result.generatedSpecs || []).map((s) => [s.id, s]));
+  const items = [];
+  for (const [specId, oc] of Object.entries(result.scenarioOutcomes || {})) {
+    if (oc.outcome === 'completed' || oc.outcome === 'expected_stop' || oc.outcome === 'unexecuted') continue;
+    const run = runBy.get(specId) || null;
+    const failure = failBy.get(specId) || null;
+    const spec = specBy.get(specId) || null;
+    const report = buildFailureReport(result, specId, run, failure, oc, spec);
+    const rp = path.join(reportsDir, specId + '.json');
+    fs.writeFileSync(rp, JSON.stringify(report, null, 1));
+    items.push({
+      specId, outcome: oc.outcome, outcomeReason: oc.reason || null,
+      kind: failure ? failure.kind : (oc.reason || null),
+      placeId: spec ? spec.placeId : null, seed: spec ? spec.seed : null,
+      lat: report.coordinates.lat, lon: report.coordinates.lon, heading: report.coordinates.heading,
+      tileKey: report.tileKey,
+      screenshot: report.screenshot,
+      report: path.relative(ROOT, rp),
+      suspectedSubsystem: report.suspectedSubsystem,
+      reproduction: report.reproduction ? report.reproduction.cli : null,
+    });
+  }
+  fs.writeFileSync(path.join(reportsDir, 'index.json'), JSON.stringify({ generatedAt: new Date().toISOString(), count: items.length, items }, null, 1));
+
+  // ---- summary.json ----
+  const oc = result.outcomeCounts;
+  const runs = result.runs || [];
+  const relocated = runs.filter((r) => r.startRelocated);
+  const relocDeltas = relocated.map((r) => r.startDeltaM).filter(Number.isFinite).sort((a, b) => a - b);
+  const elapsed = runs.map((r) => r.elapsedMs).filter(Number.isFinite);
+  const summary = {
+    schema: 'bike-moscow-qa-robot-cyclist-v2-summary/1',
+    task: 'P1-08 — Autonomous robot cyclist expansion',
+    generatedAt: new Date().toISOString(),
+    resultFile: path.relative(ROOT, outPath),
+    build: result.environment ? result.environment.build : null,
+    seed: result.generator ? result.generator.masterSeed : null,
+    generatedScenarios: oc.generatedScenarios,
+    outcomeCounts: oc,
+    perPlace: result.outcomeByPlace,
+    unexpectedFailureSpecIds: (result.outcomeSpecIds.failed || []).concat(result.outcomeSpecIds.unexpected_blocked || []),
+    invalidSpawnSpecIds: result.outcomeSpecIds.invalid_spawn || [],
+    unexecutedSpecIds: result.outcomeSpecIds.unexecuted || [],
+    expectedStopSpecIds: result.outcomeSpecIds.expected_stop || [],
+    spawnRelocations: {
+      count: relocated.length,
+      thresholdM: 1.5,
+      maxDeltaM: relocDeltas.length ? relocDeltas[relocDeltas.length - 1] : 0,
+      medianDeltaM: relocDeltas.length ? relocDeltas[Math.floor(relocDeltas.length / 2)] : 0,
+      note: 'Seeded start point landed in blocked geometry (or on a wall) and the app safeTeleportTarget moved the spawn 1.5-360 m to a free point. Recorded per run as startRelocated/startDeltaM; these runs are NOT invalid_spawn unless the spawn then failed validation (>360 m, blocked, non-finite, phase not ride).',
+    },
+    timing: {
+      durationMs: result.durationMs,
+      avgRunElapsedMs: elapsed.length ? roundTo(elapsed.reduce((a, b) => a + b, 0) / elapsed.length, 1) : null,
+      totalRunElapsedMs: elapsed.reduce((a, b) => a + b, 0),
+      avgMsPerExecuted: runs.length ? roundTo(elapsed.reduce((a, b) => a + b, 0) / runs.length, 1) : null,
+    },
+    workers: result.environment ? (result.environment.workers || null) : null,
+    fastLanding: result.environment ? result.environment.fastLanding : null,
+    verdict: result.verdict,
+    status: result.status,
+    definitions: OUTCOME_DEFINITIONS,
+  };
+  fs.writeFileSync(path.join(dir, 'summary.json'), JSON.stringify(summary, null, 1));
+
+  // ---- summary.md ----
+  const L = [];
+  L.push('# P1-08 — Autonomous robot cyclist expansion: v2 execution report');
+  L.push('');
+  L.push('- Generated: ' + summary.generatedAt);
+  L.push('- Task: P1-08 (owned files: tools/qa/robot-cyclist.mjs, data/qa/robot_v2/, tests/robot-v2.test.ts)');
+  L.push('- Result: ' + summary.resultFile + ' (schema ' + result.schema + ')');
+  L.push('- Build: ' + (summary.build && summary.build.script ? summary.build.script.join(', ') : 'unknown') + ' sha256 ' + (summary.build && summary.build.scriptSha256 ? summary.build.scriptSha256 : 'unknown'));
+  L.push('- Corpus: ' + oc.generatedScenarios + ' pre-existing generated scenarios (13 START_PLACES x 80 variants, master seed ' + summary.seed + '), identical to data/qa/robot-cyclist.json generatedSpecs');
+  L.push('- Execution: ' + result.runs.length + ' attempts, ' + (result.environment && result.environment.workers ? result.environment.workers.length + ' parallel browser workers' : '1 browser worker') + ', headless Chrome + SwiftShader WebGL, quality=low, deterministic advance(seconds, controls) fixed 1/60 s steps');
+  L.push('');
+  L.push('## Outcome taxonomy (mutually exclusive, exhaustive)');
+  L.push('');
+  L.push('| Outcome | Count | Meaning |');
+  L.push('|---|---:|---|');
+  for (const key of OUTCOME_KEYS) L.push('| ' + key + ' | ' + oc[OUTCOME_FIELD[key]] + ' | ' + OUTCOME_DEFINITIONS[key].replace(/\|/g, '/') + ' |');
+  L.push('| **total classified** | **' + oc.totalClassified + '** | must equal generated ' + oc.generatedScenarios + ' |');
+  L.push('');
+  L.push('- Unexpected failures (failed + unexpected_blocked): **' + oc.unexpectedFailures + '**');
+  L.push('- Unexecuted: **' + oc.unexecuted + '**; invalid spawns: **' + oc.invalidSpawn + '**');
+  L.push('- Verdict: **' + result.verdict + '** — ' + result.verdictDefinition);
+  L.push('- Blocked (expected_stop) and unexecuted are NOT counted as successes; only completed is a success.');
+  L.push('');
+  L.push('## Per-place outcome matrix');
+  L.push('');
+  L.push('| START_PLACE | generated | completed | failed | expected stops | unexpected blocked | invalid spawn | unexecuted |');
+  L.push('|---|---:|---:|---:|---:|---:|---:|---:|');
+  for (const p of result.startPlaces) {
+    const b = result.outcomeByPlace[p.id];
+    L.push('| ' + p.id + ' | ' + b.generated + ' | ' + b.completed + ' | ' + b.failed + ' | ' + b.expectedStops + ' | ' + b.unexpectedBlocked + ' | ' + b.invalidSpawn + ' | ' + b.unexecuted + ' |');
+  }
+  L.push('');
+  L.push('## Findings');
+  L.push('');
+  if (oc.unexpectedFailures === 0) L.push('- No unexpected failures: 0 failed, 0 unexpected_blocked.');
+  else {
+    L.push('- ' + oc.unexpectedFailures + ' unexpected failure(s); one reproducible report per scenario in reports/*.json (index: reports/index.json):');
+    for (const it of items) if (it.outcome === 'failed' || it.outcome === 'unexpected_blocked') L.push('  - ' + it.specId + ' [' + it.outcome + '] ' + (it.kind || '') + ' — ' + it.suspectedSubsystem + ' — report: ' + it.report + ' — screenshot: ' + (it.screenshot || 'none'));
+  }
+  if (oc.invalidSpawn > 0) L.push('- ' + oc.invalidSpawn + ' invalid spawn(s): ' + (summary.invalidSpawnSpecIds.join(', ') || '') .slice(0, 800));
+  if (oc.unexecuted > 0) L.push('- ' + oc.unexecuted + ' unexecuted scenarios (never counted as success): ' + (summary.unexecutedSpecIds.join(', ') || '').slice(0, 800));
+  L.push('- Spawn relocations by safeTeleportTarget (seeded point blocked, app moved it to a free point before riding): ' + summary.spawnRelocations.count + ' of ' + runs.length + ' attempts; max ' + summary.spawnRelocations.maxDeltaM + ' m, median ' + summary.spawnRelocations.medianDeltaM + ' m. NOT counted as invalid_spawn; recorded per run.');
+  L.push('');
+  L.push('## Invariants checked per chunk');
+  L.push('- finite: x, z, lat, lon, yaw, heading, speed, speedKmh');
+  L.push('- speed in [' + SPEED_MIN + ', ' + SPEED_MAX + '] m/s; speedKmh == |speed|*3.6');
+  L.push('- isBlockedAt(lat, lon, 0.48) must be false (RIDER.radius)');
+  L.push('- x,z inside manifest.extent; sliding stuck window >= ' + STUCK_WINDOW_S + ' s with < ' + STUCK_MIN_M + ' m displacement while throttle intends to move');
+  L.push('- a stuck window with a blocked point 1.2 m ahead is classified expected_stop (collision contact); without it → unexpected_blocked');
+  L.push('');
+  L.push('## Method notes / limitations');
+  L.push('- Scenarios are the untouched pre-existing corpus: generateSpecs output is byte-identical to data/qa/robot-cyclist.json generatedSpecs (asserted by tests/robot-v2.test.ts).');
+  L.push('- Deterministic simulation: window.__bikeMoscow.advance(seconds, controls) steps physics at fixed 1/60 s; no keyboard/pointer events are used (the robot drives the QA bridge, same as the baseline harness).');
+  L.push('- QA-only landing compression: requestAnimationFrame timestamps are accelerated ' + ((result.environment && result.environment.fastLanding) ? (CLOCK_SCALE + 'x') : '1x (disabled)') + ' only while the go()/teleport() landing cinematic is pending, then a continuous 1x clock is restored. Route physics does not read rAF time. --no-fast-landing disables it.');
+  if (result.environment && result.environment.workers) L.push('- Parallel workers: ' + result.environment.workers.length + ' isolated Chromium browser instances, sharded round-robin over the 1,040-scenario batch, merged deterministically.');
+  L.push('- Not verified by this harness: qualitative geometry/visual defects (screenshots are captured only on unexpected failures); per-spec results depend on the build sha above. Re-run the same command on a new build and diff summary.json.');
+  L.push('');
+  L.push('## Evidence files');
+  L.push('- robot-cyclist-v2.json — full merged result (1,040 generatedSpecs, runs, failures, observations, outcomeSpecIds, scenarioOutcomes)');
+  L.push('- summary.json / summary.md — this summary');
+  L.push('- reports/index.json + reports/<specId>.json — reproducible report per failed / unexpected_blocked / invalid_spawn scenario');
+  L.push('- screenshots/fail-<specId>-c<n>-<kind>.png — failure screenshot captured at the failing state (when capture succeeded)');
+  L.push('- shards/shard-i-of-N.json — per-worker outputs (parallel execution)');
+  L.push('');
+  fs.writeFileSync(path.join(dir, 'summary.md'), L.join('\n'));
+  return { summary, items };
+}
+
+// ---------- parallel workers: shards + deterministic merge ----------
+async function runWorkers(args, allSpecs, places) {
+  const N = args.workers;
+  const shardDir = path.join(path.dirname(args.out), 'shards');
+  fs.mkdirSync(shardDir, { recursive: true });
+  const self = fileURLToPath(import.meta.url);
+  const jobs = [];
+  for (let i = 0; i < N; i++) {
+    const out = path.join(shardDir, 'shard-' + (i + 1) + '-of-' + N + '.json');
+    const argv = [self, '--shard=' + i + '/' + N, '--out=' + out, '--seed=' + args.seed, '--budget-ms=' + args.budgetMs];
+    if (args.all) argv.push('--all'); else argv.push('--max-batch=' + args.maxBatch);
+    if (!args.fastLanding) argv.push('--no-fast-landing');
+    jobs.push({ i, out, argv });
+  }
+  console.log('[robot] launching ' + N + ' parallel shard workers (all=' + !!args.all + ', budget=' + args.budgetMs + 'ms, fastLanding=' + args.fastLanding + ')');
+  const t0 = Date.now();
+  const exits = await Promise.all(jobs.map((j) => new Promise((resolve) => {
+    const child = spawn(process.execPath, j.argv, { cwd: ROOT, stdio: 'inherit' });
+    child.on('error', (err) => resolve({ code: null, signal: null, error: String(err) }));
+    child.on('exit', (code, signal) => resolve({ code, signal }));
+  })));
+  const shards = jobs.map((j, k) => {
+    let parsed = null; let readError = null;
+    try { parsed = JSON.parse(fs.readFileSync(j.out, 'utf8')); } catch (err) { readError = String(err && err.message || err); }
+    return { ...j, exit: exits[k], parsed, readError };
+  });
+  const merged = mergeShardResults(shards.map((s) => s.parsed), args, allSpecs, places);
+  merged.workers = shards.map((s) => ({
+    shard: s.i + '/' + N, out: path.relative(ROOT, s.out), exitCode: s.exit.code, signal: s.exit.signal || null,
+    status: s.parsed ? s.parsed.status : 'missing', stopReason: s.parsed ? s.parsed.stopReason : null,
+    counts: s.parsed ? s.parsed.counts : null, durationMs: s.parsed ? s.parsed.durationMs : null,
+    buildSha256: s.parsed && s.parsed.environment && s.parsed.environment.build ? s.parsed.environment.build.scriptSha256 : null,
+    readError: s.readError || null,
+  }));
+  merged.durationMs = Date.now() - Date.parse(merged.startedAt);
+  merged.sessionDurationMs = Date.now() - t0;
+  fs.writeFileSync(args.out, JSON.stringify(merged, null, 1));
+  writeV2Reports(merged, args.out);
+  return merged;
+}
+
+function mergeShardResults(shardResults, args, allSpecs, places) {
+  const shards = (shardResults || []).filter(Boolean);
+  const runs = [];
+  const seen = new Set();
+  const duplicates = [];
+  for (const s of shards) for (const r of s.runs || []) {
+    if (seen.has(r.specId)) { duplicates.push(r.specId); continue; }
+    seen.add(r.specId); runs.push(r);
+  }
+  const idx = new Map(allSpecs.map((s, i) => [s.id, i]));
+  runs.sort((a, b) => (idx.get(a.specId) ?? 1e9) - (idx.get(b.specId) ?? 1e9));
+  const shardsWithData = shards;
+  const failedShards = shardsWithData.filter((s) => s.status === 'error' || s.status === 'budget-exhausted' || s.status === 'interrupted');
+  const startedAt = shardsWithData.map((s) => s.startedAt).filter(Boolean).sort()[0] || new Date().toISOString();
+  const first = shardsWithData[0] || {};
+  const planned = shardsWithData.flatMap((s) => s.plannedSpecIds || []);
+  const result = {
+    schema: 'bike-moscow-qa-robot-cyclist/2',
+    task: 'P1-08 — Autonomous robot cyclist expansion',
+    agent: '094 — Autonomous Robot Cyclist',
+    startedAt,
+    finishedAt: new Date().toISOString(),
+    durationMs: null,
+    baseUrl: BASE_URL,
+    environment: {
+      node: process.version, platform: process.platform + '-' + process.arch, headless: true, chrome: CHROME, viewport: '800x500', quality: 'low',
+      build: (first.environment && first.environment.build) || null,
+      fastLanding: args.fastLanding, clockScale: args.fastLanding ? CLOCK_SCALE : 1,
+      workers: shardsWithData.map((s) => ({ shard: s.selection && s.selection.shard, bootMs: s.environment && s.environment.bootMs, buildSha256: s.environment && s.environment.build && s.environment.build.scriptSha256 })),
+      bootMsMax: Math.max(0, ...shardsWithData.map((s) => (s.environment && s.environment.bootMs) || 0)),
+    },
+    generator: first.generator || null,
+    selection: {
+      strategy: 'full corpus: deterministic stratified batch (13 anchors via go, 79 rounds x 13 via teleport) split round-robin over ' + shardsWithData.length + ' parallel browser workers; every generated spec exactly once',
+      maxBatch: args.all ? allSpecs.length : args.maxBatch,
+      plannedCount: planned.length,
+      viaGo: shardsWithData.reduce((a, s) => a + ((s.selection && s.selection.viaGo) || 0), 0),
+      viaTeleport: shardsWithData.reduce((a, s) => a + ((s.selection && s.selection.viaTeleport) || 0), 0),
+      budgetMs: args.budgetMs, workers: shardsWithData.length, fastLanding: args.fastLanding,
+      shards: shardsWithData.map((s) => ({ index: s.selection && s.selection.shard && s.selection.shard.index, total: s.selection && s.selection.shard && s.selection.shard.total, plannedCount: s.selection && s.selection.plannedCount, status: s.status || null, stopReason: s.stopReason || null })),
+      startedAt,
+    },
+    checks: first.checks || null,
+    startPlaces: places,
+    generatedSpecs: allSpecs,
+    plannedSpecIds: planned,
+    runs,
+    failures: shardsWithData.flatMap((s) => s.failures || []),
+    observations: shardsWithData.flatMap((s) => s.observations || []),
+    infeasible: shardsWithData.flatMap((s) => s.infeasible || []),
+    pageErrors: shardsWithData.flatMap((s) => s.pageErrors || []).slice(0, 300),
+    status: 'running',
+    stopReason: null,
+    interruptSignal: null,
+    duplicateSpecIds: duplicates,
+    shardSummary: shardsWithData.map((s) => ({ status: s.status, stopReason: s.stopReason || null, durationMs: s.durationMs || null, counts: s.counts || null, fatalError: s.fatalError || null })),
+  };
+  if (shardsWithData.some((s) => s.fatalError)) result.fatalErrors = shardsWithData.map((s) => s.fatalError).filter(Boolean);
+  summarize(result);
+  const oc = result.outcomeCounts;
+  const complete = oc.unexecuted === 0 && oc.totalClassified === allSpecs.length && duplicates.length === 0;
+  result.status = complete ? 'completed' : 'partial';
+  result.stopReason = complete ? null : 'incomplete';
+  if (failedShards.length) result.partialShardStatuses = failedShards.map((s) => ({ status: s.status, stopReason: s.stopReason || null }));
+  return result;
 }
 
 // ---------- main ----------
@@ -529,8 +1007,20 @@ async function main() {
   const places = loadStartPlaces();
   const allSpecs = generateSpecs(places, args.seed);
   if (allSpecs.length < 1000) throw new Error('generated fewer than 1000 specs: ' + allSpecs.length);
+  if (args.all) args.maxBatch = allSpecs.length;
+
+  if (args.workers > 1 && !args.spec) {
+    if (args.resume) throw new Error('--resume is supported with --workers=1 only');
+    const merged = await runWorkers(args, allSpecs, places);
+    const oc = merged.outcomeCounts;
+    console.log('[robot] ALL DONE status=' + merged.status + ' verdict=' + merged.verdict + ' generated=' + oc.generatedScenarios + ' completed=' + oc.completed + ' failed=' + oc.failed + ' expectedStops=' + oc.expectedStops + ' unexpectedBlocked=' + oc.unexpectedBlocked + ' invalidSpawn=' + oc.invalidSpawn + ' unexecuted=' + oc.unexecuted + ' duration=' + (merged.durationMs / 1000).toFixed(1) + 's');
+    console.log('[robot] output=' + args.out);
+    process.exitCode = oc.unexpectedFailures > 0 ? 1 : (merged.status === 'completed' ? 0 : 3);
+    return;
+  }
 
   let batch = buildBatch(allSpecs, places, args.maxBatch, args.seed);
+  if (args.shard) batch = batch.filter((_, idx) => idx % args.shard.total === args.shard.index);
   if (args.spec) {
     const found = allSpecs.find((s) => s.id === args.spec);
     if (!found) throw new Error('unknown --spec ' + args.spec);
@@ -550,21 +1040,23 @@ async function main() {
   if (!bounds || !['minX', 'maxX', 'minZ', 'maxZ'].every((k) => Number.isFinite(bounds[k]))) throw new Error('manifest.extent missing');
 
   let result = {
-    schema: 'bike-moscow-qa-robot-cyclist/1',
-    agent: '093 - Autonomous Robot Cyclist',
+    schema: 'bike-moscow-qa-robot-cyclist/2',
+    task: 'P1-08 — Autonomous robot cyclist expansion',
+    agent: '094 — Autonomous Robot Cyclist',
     startedAt, finishedAt: null, durationMs: null,
     baseUrl: BASE_URL,
-    environment: { node: process.version, platform: process.platform + '-' + process.arch, headless: true, chrome: CHROME, viewport: '800x500', quality: 'low' },
+    environment: { node: process.version, platform: process.platform + '-' + process.arch, headless: true, chrome: CHROME, viewport: '800x500', quality: 'low', fastLanding: args.fastLanding, clockScale: args.fastLanding ? CLOCK_SCALE : 1 },
     generator: {
       algorithm: 'mulberry32 seeded per spec (mix32 from master seed + index)',
       masterSeed: args.seed, startPlaces: places.length, variantsPerPlace: VARIANTS_PER_PLACE,
       generated: allSpecs.length, offsetRangeM: [25, 150], chunkRange: [3, 5], chunkSecondsRange: [1.2, 4.0],
     },
     selection: {
-      strategy: 'stratified round-robin across all START_PLACES: round 0 = the 13 anchors (via go), later rounds via teleport; deterministic per-place shuffle; stopped by wall-clock budget',
+      strategy: 'stratified round-robin across all START_PLACES: round 0 = the 13 anchors (via go), later rounds via teleport; deterministic per-place shuffle; stopped by wall-clock budget' + (args.all ? '; --all = the full 1040-scenario corpus' : '') + (args.shard ? '; shard ' + args.shard.index + '/' + args.shard.total + ' (round-robin slice)' : ''),
       randomizedWith: 'mulberry32(mix32(masterSeed ^ 0x7a11, placeIndex+1))',
       maxBatch: args.maxBatch, plannedCount: batch.length, viaGo: batch.filter((b) => b.via === 'go').length, viaTeleport: batch.filter((b) => b.via === 'teleport').length,
-      budgetMs: args.budgetMs, startedAt,
+      budgetMs: args.budgetMs, startedAt, fastLanding: args.fastLanding,
+      shard: args.shard ? { index: args.shard.index, total: args.shard.total } : null,
     },
     checks: {
       finite: 'x,z,lat,lon,yaw,heading,speed,speedKmh all Number.isFinite',
@@ -605,7 +1097,7 @@ async function main() {
   const save = () => { result.finishedAt = new Date().toISOString(); result.durationMs = Date.now() - Date.parse(result.startedAt); result.sessionDurationMs = Date.now() - tProcess; summarize(result); fs.writeFileSync(args.out, JSON.stringify(result, null, 1)); };
   save();
 
-  const ctx = { result, places, bounds, tileSize };
+  const ctx = { result, places, bounds, tileSize, shotDir: SHOT_DIR, shotDirRel: SHOT_DIR_REL, fastLanding: args.fastLanding };
   let browser = null;
   let stopReason = null;
   let bootOk = false;
@@ -620,6 +1112,7 @@ async function main() {
     page.on('pageerror', (e) => { if (result.pageErrors.length < 30) result.pageErrors.push('pageerror: ' + String(e && e.message || e).slice(0, 300)); });
     page.on('console', (m) => { if (m.type() === 'error' && result.pageErrors.length < 30) result.pageErrors.push('console: ' + m.text().slice(0, 300)); });
     await page.addInitScript(glHookInit);
+    await page.addInitScript(clockInit);
 
     const tBoot = Date.now();
     await page.goto(BASE_URL, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -644,7 +1137,7 @@ async function main() {
       console.log('[robot] build=' + buildInfo.script.join(',') + ' sha256=' + (buildInfo.scriptSha256 || '').slice(0, 16));
     } catch (err) { result.pageErrors.push('buildinfo: ' + String(err && err.message || err).slice(0, 200)); }
     bootOk = true;
-    console.log('[robot] boot ok in ' + result.environment.bootMs + 'ms; generated=' + allSpecs.length + ' planned=' + batch.length + (result.resume ? ' resuming, remaining=' + batch.length + ' prior executed=' + (result.counts ? result.counts.executedSpecs : '?') : ''));
+    console.log('[robot] boot ok in ' + result.environment.bootMs + 'ms; generated=' + allSpecs.length + ' planned=' + batch.length + (args.shard ? ' shard=' + args.shard.index + '/' + args.shard.total : '') + (result.resume ? ' resuming, remaining=' + batch.length + ' prior executed=' + (result.counts ? result.counts.executedSpecs : '?') : ''));
 
     for (let bi = 0; bi < batch.length; bi++) {
       if (interruptSignal) { stopReason = 'interrupted'; break; }
@@ -652,7 +1145,7 @@ async function main() {
       if (elapsed + 14000 > args.budgetMs) { stopReason = 'budget'; break; }
       const item = batch[bi];
       const run = await executeSpec(page, item, ctx);
-      save();
+      if ((bi + 1) % 25 === 0 || bi === batch.length - 1) save();
       const c = result.counts;
       console.log('[robot] ' + (bi + 1) + '/' + batch.length + ' ' + run.specId + ' ' + run.placeId + ' ' + run.status + ' chunks=' + run.chunksCompleted + '/' + item.spec.route.length + ' dist=' + run.distanceM + 'm elapsed=' + ((Date.now() - tProcess) / 1000).toFixed(1) + 's counts(p/f)=' + c.passedSpecs + '/' + c.failedSpecs);
 
@@ -688,10 +1181,18 @@ async function main() {
   result.stopReason = stopReason;
   result.interruptSignal = interruptSignal;
   save();
+  try { writeV2Reports(result, args.out); } catch (err) { console.error('[robot] report write failed: ' + String(err && err.stack || err)); }
 
-  console.log('[robot] DONE status=' + result.status + ' generated=' + result.counts.generatedSpecs + ' planned=' + result.counts.plannedBatch + ' executed=' + result.counts.executedSpecs + ' passed=' + result.counts.passedSpecs + ' failed=' + result.counts.failedSpecs + ' duration=' + (result.durationMs / 1000).toFixed(1) + 's');
+  const ocFinal = result.outcomeCounts;
+  console.log('[robot] DONE status=' + result.status + ' verdict=' + result.verdict + ' generated=' + result.counts.generatedSpecs + ' planned=' + result.counts.plannedBatch + ' executed=' + result.counts.executedSpecs + ' completed=' + ocFinal.completed + ' failed=' + ocFinal.failed + ' expectedStops=' + ocFinal.expectedStops + ' unexpectedBlocked=' + ocFinal.unexpectedBlocked + ' invalidSpawn=' + ocFinal.invalidSpawn + ' unexecuted=' + ocFinal.unexecuted + ' duration=' + (result.durationMs / 1000).toFixed(1) + 's');
   console.log('[robot] output=' + args.out);
-  process.exitCode = result.counts.failedSpecs > 0 ? 1 : (result.status === 'interrupted' ? 130 : (result.status === 'error' ? 2 : 0));
+  process.exitCode = ocFinal.unexpectedFailures > 0 ? 1 : (result.status === 'interrupted' ? 130 : (result.status === 'error' ? 2 : 0));
 }
 
-main().catch((err) => { console.error(err && err.stack || err); process.exitCode = 2; });
+const IS_MAIN = (() => { try { return !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url); } catch (err) { return false; } })();
+if (IS_MAIN) main().catch((err) => { console.error(err && err.stack || err); process.exitCode = 2; });
+
+export {
+  generateSpecs, loadStartPlaces, buildBatch, classifyOutcomeForRun, computeOutcomes, summarize,
+  mergeShardResults, OUTCOME_KEYS, OUTCOME_DEFINITIONS, OUTCOME_FIELD,
+};

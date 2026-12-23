@@ -1,0 +1,5780 @@
+{
+  "audit": "P1-01 collider-audit-v2",
+  "generatedAt": "2026-12-22T15:26:41.530Z",
+  "gitHead": "0d8e295e4afb75e47e4fbcc6818ab6b17eda99e8",
+  "collisionSha256": "5731e4ea9abb7ca0ebda512c5e2e78251b90b32276256256071bce99c4abdfea",
+  "inputs": {
+    "tileDir": "public/world/tiles",
+    "tileFiles": 1404,
+    "buildings": 198951,
+    "riderRadius": 0.48,
+    "landmarkCount": 17
+  },
+  "method": {
+    "baselineSuspect": "raw ring centroid (mean of b.p) passes isLandmarkExcluded() — the predicate 068 used",
+    "rendererSuppression": "mean of cleanRing(b.p) passes isLandmarkExcluded() — exactly what buildTileGroup()/tileGeometry.ts does",
+    "landmarkSolid": "createLandmark() meshes -> triangles overlapping the y=0.5..2.2 m cyclist band -> 1 m raster -> flood-fill interiors from the bbox border -> row RLE",
+    "postFixQuery": "CollisionWorld loaded with all 1404 tiles; isInsideBuilding/isBlocked evaluated at the baseline centroid with r=0.48"
+  },
+  "baseline": {
+    "source": "docs/agent-reports/068-collision-detection.md §2 L1 (164 suspects: 77 Kremlin hull, 87 circles)",
+    "reportClaims": {
+      "total": 164,
+      "kremlinHull": 77,
+      "exclusionCircles": 87
+    },
+    "reproduced": 164,
+    "zones": {
+      "exclusion:ostankino": 2,
+      "kremlin-hull": 77,
+      "exclusion:christ-saviour": 6,
+      "exclusion:seven-kudrinskaya": 4,
+      "exclusion:seven-mid": 1,
+      "exclusion:seven-ukraina": 2,
+      "exclusion:luzhniki": 1,
+      "exclusion:moscow-city": 20,
+      "exclusion:msu": 13,
+      "exclusion:gum": 15,
+      "exclusion:bolshoi": 3,
+      "exclusion:history-museum": 6,
+      "exclusion:st-basil": 1,
+      "exclusion:seven-redgates": 2,
+      "exclusion:vdnkh": 5,
+      "exclusion:seven-kotelnicheskaya": 4,
+      "exclusion:seven-leningradskaya": 2
+    },
+    "counts": {
+      "rawExcluded": 164,
+      "cleanExcluded": 162,
+      "bothExcluded": 161,
+      "rawOnlyNowVisible": 3,
+      "cleanOnlyExcludedNotInBaseline": 1,
+      "cleanInvalidRings": 0
+    },
+    "cleanOnlyExcludedNotInBaseline": [
+      {
+        "tile": "-6_5",
+        "buildingIndex": 42,
+        "name": "корпус К",
+        "cleanCentroid": [
+          -5619.16,
+          5779.09
+        ],
+        "zone": "exclusion:msu",
+        "rendererSuppressed": true
+      }
+    ],
+    "dispositions": {
+      "fixed-free": 79,
+      "fixed-replaced-by-visible-landmark": 82,
+      "confirmed-real-visible-osm-building": 3
+    },
+    "suspects": [
+      {
+        "suspectId": "S001",
+        "tile": "-1_-7",
+        "buildingIndex": 29,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -321.82,
+          -7085.78
+        ],
+        "cleanCentroid": [
+          -317.9,
+          -7083.57
+        ],
+        "latLon": [
+          55.819524,
+          37.612157
+        ],
+        "areaM2": 238.4,
+        "zone": "exclusion:ostankino",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S002",
+        "tile": "-1_-7",
+        "buildingIndex": 288,
+        "name": "Останкинская телевизионная башня",
+        "heightM": 540,
+        "baselineCentroid": [
+          -353.93,
+          -7108.55
+        ],
+        "cleanCentroid": [
+          -353.19,
+          -7108.69
+        ],
+        "latLon": [
+          55.819729,
+          37.611644
+        ],
+        "areaM2": 2337.3,
+        "zone": "exclusion:ostankino",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "ostankino",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S003",
+        "tile": "-1_0",
+        "buildingIndex": 89,
+        "name": null,
+        "heightM": 12.1,
+        "baselineCentroid": [
+          -151.96,
+          319.84
+        ],
+        "cleanCentroid": [
+          -150.33,
+          318.63
+        ],
+        "latLon": [
+          55.752924,
+          37.614871
+        ],
+        "areaM2": 192,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S004",
+        "tile": "-1_0",
+        "buildingIndex": 112,
+        "name": null,
+        "heightM": 10,
+        "baselineCentroid": [
+          -161.46,
+          338.02
+        ],
+        "cleanCentroid": [
+          -159.2,
+          336.53
+        ],
+        "latLon": [
+          55.75276,
+          37.61472
+        ],
+        "areaM2": 351.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S005",
+        "tile": "-1_0",
+        "buildingIndex": 219,
+        "name": "Благовещенская башня",
+        "heightM": 30.7,
+        "baselineCentroid": [
+          -133.76,
+          790.52
+        ],
+        "cleanCentroid": [
+          -132.3,
+          790.75
+        ],
+        "latLon": [
+          55.748691,
+          37.615162
+        ],
+        "areaM2": 108,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S006",
+        "tile": "-1_0",
+        "buildingIndex": 220,
+        "name": null,
+        "heightM": 8,
+        "baselineCentroid": [
+          -185.43,
+          376.13
+        ],
+        "cleanCentroid": [
+          -184.39,
+          375.53
+        ],
+        "latLon": [
+          55.752417,
+          37.614337
+        ],
+        "areaM2": 170.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S007",
+        "tile": "-1_0",
+        "buildingIndex": 222,
+        "name": null,
+        "heightM": 16,
+        "baselineCentroid": [
+          -171.36,
+          372.17
+        ],
+        "cleanCentroid": [
+          -169.59,
+          372.14
+        ],
+        "latLon": [
+          55.752453,
+          37.614561
+        ],
+        "areaM2": 780.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S008",
+        "tile": "-1_0",
+        "buildingIndex": 228,
+        "name": null,
+        "heightM": 5,
+        "baselineCentroid": [
+          -190.8,
+          812.84
+        ],
+        "cleanCentroid": [
+          -184.73,
+          810.15
+        ],
+        "latLon": [
+          55.74849,
+          37.614251
+        ],
+        "areaM2": 630.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S009",
+        "tile": "-1_0",
+        "buildingIndex": 229,
+        "name": null,
+        "heightM": 4,
+        "baselineCentroid": [
+          -227.74,
+          811.9
+        ],
+        "cleanCentroid": [
+          -225.55,
+          810.78
+        ],
+        "latLon": [
+          55.748498,
+          37.61366
+        ],
+        "areaM2": 239.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S010",
+        "tile": "-1_0",
+        "buildingIndex": 300,
+        "name": "Музейный магазин",
+        "heightM": 10.7,
+        "baselineCentroid": [
+          -38.12,
+          476.04
+        ],
+        "cleanCentroid": [
+          -36.58,
+          475.95
+        ],
+        "latLon": [
+          55.751519,
+          37.616691
+        ],
+        "areaM2": 60.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S011",
+        "tile": "-1_0",
+        "buildingIndex": 312,
+        "name": "Водовзводная башня",
+        "heightM": 61.2,
+        "baselineCentroid": [
+          -231.5,
+          857.77
+        ],
+        "cleanCentroid": [
+          -230.95,
+          857.75
+        ],
+        "latLon": [
+          55.748086,
+          37.6136
+        ],
+        "areaM2": 117.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S012",
+        "tile": "-1_0",
+        "buildingIndex": 315,
+        "name": "Угловая Арсенальная башня",
+        "heightM": 60,
+        "baselineCentroid": [
+          -48.77,
+          72.83
+        ],
+        "cleanCentroid": [
+          -48.3,
+          72.88
+        ],
+        "latLon": [
+          55.755145,
+          37.616521
+        ],
+        "areaM2": 223.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S013",
+        "tile": "-1_0",
+        "buildingIndex": 364,
+        "name": "Оружейная башня",
+        "heightM": 32.6,
+        "baselineCentroid": [
+          -288.24,
+          713.82
+        ],
+        "cleanCentroid": [
+          -287,
+          713.1
+        ],
+        "latLon": [
+          55.74938,
+          37.612693
+        ],
+        "areaM2": 103.3,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S014",
+        "tile": "-1_0",
+        "buildingIndex": 365,
+        "name": null,
+        "heightM": 14,
+        "baselineCentroid": [
+          -263.7,
+          657.92
+        ],
+        "cleanCentroid": [
+          -258.1,
+          645.4
+        ],
+        "latLon": [
+          55.749883,
+          37.613086
+        ],
+        "areaM2": 750.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S015",
+        "tile": "-1_0",
+        "buildingIndex": 366,
+        "name": "Комендантская башня",
+        "heightM": 41.2,
+        "baselineCentroid": [
+          -233.66,
+          577.36
+        ],
+        "cleanCentroid": [
+          -232.45,
+          576.75
+        ],
+        "latLon": [
+          55.750608,
+          37.613566
+        ],
+        "areaM2": 90.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S016",
+        "tile": "-1_0",
+        "buildingIndex": 367,
+        "name": "Оружейная палата",
+        "heightM": 17.2,
+        "baselineCentroid": [
+          -248.78,
+          690.42
+        ],
+        "cleanCentroid": [
+          -247.18,
+          689.21
+        ],
+        "latLon": [
+          55.749591,
+          37.613324
+        ],
+        "areaM2": 1995.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S017",
+        "tile": "-1_0",
+        "buildingIndex": 368,
+        "name": null,
+        "heightM": 8.9,
+        "baselineCentroid": [
+          -216.18,
+          834.66
+        ],
+        "cleanCentroid": [
+          -215.33,
+          834.4
+        ],
+        "latLon": [
+          55.748294,
+          37.613845
+        ],
+        "areaM2": 25.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S018",
+        "tile": "-1_0",
+        "buildingIndex": 369,
+        "name": null,
+        "heightM": 14.8,
+        "baselineCentroid": [
+          -41.84,
+          181.56
+        ],
+        "cleanCentroid": [
+          -40.91,
+          180.17
+        ],
+        "latLon": [
+          55.754167,
+          37.616631
+        ],
+        "areaM2": 1151.7,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S019",
+        "tile": "-1_0",
+        "buildingIndex": 370,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          -61.52,
+          143.72
+        ],
+        "cleanCentroid": [
+          -57.84,
+          136.83
+        ],
+        "latLon": [
+          55.754507,
+          37.616317
+        ],
+        "areaM2": 950.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S020",
+        "tile": "-1_0",
+        "buildingIndex": 371,
+        "name": "Средняя Арсенальная башня",
+        "heightM": 28.9,
+        "baselineCentroid": [
+          -107.48,
+          231.94
+        ],
+        "cleanCentroid": [
+          -106.65,
+          231.58
+        ],
+        "latLon": [
+          55.753714,
+          37.615582
+        ],
+        "areaM2": 122.3,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S021",
+        "tile": "-1_0",
+        "buildingIndex": 372,
+        "name": null,
+        "heightM": 8.3,
+        "baselineCentroid": [
+          -136.44,
+          315.73
+        ],
+        "cleanCentroid": [
+          -133.1,
+          307.29
+        ],
+        "latLon": [
+          55.752961,
+          37.615119
+        ],
+        "areaM2": 702.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S022",
+        "tile": "-1_0",
+        "buildingIndex": 373,
+        "name": "Арсенал",
+        "heightM": 24,
+        "baselineCentroid": [
+          -58.07,
+          247.87
+        ],
+        "cleanCentroid": [
+          -49.35,
+          236.82
+        ],
+        "latLon": [
+          55.753571,
+          37.616372
+        ],
+        "areaM2": 21872.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S023",
+        "tile": "-1_0",
+        "buildingIndex": 374,
+        "name": null,
+        "heightM": 4,
+        "baselineCentroid": [
+          -175.24,
+          449.54
+        ],
+        "cleanCentroid": [
+          -174,
+          448.05
+        ],
+        "latLon": [
+          55.751757,
+          37.614499
+        ],
+        "areaM2": 169.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S024",
+        "tile": "-1_0",
+        "buildingIndex": 375,
+        "name": null,
+        "heightM": 14,
+        "baselineCentroid": [
+          -189.16,
+          469.77
+        ],
+        "cleanCentroid": [
+          -184.47,
+          458.44
+        ],
+        "latLon": [
+          55.751575,
+          37.614277
+        ],
+        "areaM2": 946.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S025",
+        "tile": "-1_0",
+        "buildingIndex": 376,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          -170.01,
+          463.31
+        ],
+        "cleanCentroid": [
+          -169.61,
+          461.46
+        ],
+        "latLon": [
+          55.751633,
+          37.614583
+        ],
+        "areaM2": 888.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S026",
+        "tile": "-1_0",
+        "buildingIndex": 377,
+        "name": null,
+        "heightM": 12.5,
+        "baselineCentroid": [
+          -194.18,
+          549.01
+        ],
+        "cleanCentroid": [
+          -192.48,
+          547.71
+        ],
+        "latLon": [
+          55.750863,
+          37.614197
+        ],
+        "areaM2": 1694.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S027",
+        "tile": "-1_0",
+        "buildingIndex": 378,
+        "name": "Потешный дворец",
+        "heightM": 15.9,
+        "baselineCentroid": [
+          -180.55,
+          512.76
+        ],
+        "cleanCentroid": [
+          -179.38,
+          512.84
+        ],
+        "latLon": [
+          55.751189,
+          37.614415
+        ],
+        "areaM2": 678.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S028",
+        "tile": "-1_0",
+        "buildingIndex": 379,
+        "name": null,
+        "heightM": 12.7,
+        "baselineCentroid": [
+          -220.62,
+          632.04
+        ],
+        "cleanCentroid": [
+          -217.61,
+          629.36
+        ],
+        "latLon": [
+          55.750116,
+          37.613774
+        ],
+        "areaM2": 2819.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S029",
+        "tile": "-1_0",
+        "buildingIndex": 380,
+        "name": null,
+        "heightM": 12.4,
+        "baselineCentroid": [
+          -188.61,
+          768.85
+        ],
+        "cleanCentroid": [
+          -186.77,
+          767.86
+        ],
+        "latLon": [
+          55.748886,
+          37.614286
+        ],
+        "areaM2": 476.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S030",
+        "tile": "-1_0",
+        "buildingIndex": 381,
+        "name": null,
+        "heightM": 3,
+        "baselineCentroid": [
+          -207.54,
+          806.58
+        ],
+        "cleanCentroid": [
+          -207.1,
+          807
+        ],
+        "latLon": [
+          55.748546,
+          37.613983
+        ],
+        "areaM2": 16.5,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S031",
+        "tile": "-1_0",
+        "buildingIndex": 382,
+        "name": null,
+        "heightM": 7.4,
+        "baselineCentroid": [
+          -290.54,
+          737.57
+        ],
+        "cleanCentroid": [
+          -289.54,
+          736.06
+        ],
+        "latLon": [
+          55.749167,
+          37.612657
+        ],
+        "areaM2": 359.7,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S032",
+        "tile": "-1_0",
+        "buildingIndex": 383,
+        "name": "Боровицкая башня",
+        "heightM": 54,
+        "baselineCentroid": [
+          -301.89,
+          765.36
+        ],
+        "cleanCentroid": [
+          -300.87,
+          765.12
+        ],
+        "latLon": [
+          55.748917,
+          37.612475
+        ],
+        "areaM2": 240.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S033",
+        "tile": "-1_0",
+        "buildingIndex": 384,
+        "name": "Троицкая башня",
+        "heightM": 80,
+        "baselineCentroid": [
+          -173.6,
+          389.05
+        ],
+        "cleanCentroid": [
+          -172.39,
+          388.64
+        ],
+        "latLon": [
+          55.752301,
+          37.614526
+        ],
+        "areaM2": 556.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S034",
+        "tile": "-1_0",
+        "buildingIndex": 385,
+        "name": null,
+        "heightM": 9,
+        "baselineCentroid": [
+          -70.74,
+          752.96
+        ],
+        "cleanCentroid": [
+          -64.13,
+          749.5
+        ],
+        "latLon": [
+          55.749028,
+          37.616169
+        ],
+        "areaM2": 664.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S035",
+        "tile": "-1_0",
+        "buildingIndex": 386,
+        "name": null,
+        "heightM": 9,
+        "baselineCentroid": [
+          -239.35,
+          809.13
+        ],
+        "cleanCentroid": [
+          -234,
+          812.64
+        ],
+        "latLon": [
+          55.748523,
+          37.613475
+        ],
+        "areaM2": 1010.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S036",
+        "tile": "-1_0",
+        "buildingIndex": 387,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -18.12,
+          472.08
+        ],
+        "cleanCentroid": [
+          -16.87,
+          472.58
+        ],
+        "latLon": [
+          55.751554,
+          37.61701
+        ],
+        "areaM2": 88.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S037",
+        "tile": "-1_0",
+        "buildingIndex": 388,
+        "name": "Благовещенский собор",
+        "heightM": 17.8,
+        "baselineCentroid": [
+          -20.71,
+          642.31
+        ],
+        "cleanCentroid": [
+          -19.48,
+          642.87
+        ],
+        "latLon": [
+          55.750024,
+          37.616969
+        ],
+        "areaM2": 520.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S038",
+        "tile": "-1_0",
+        "buildingIndex": 406,
+        "name": "Собор Успения Пресвятой Богородицы",
+        "heightM": 23.6,
+        "baselineCentroid": [
+          -18.59,
+          540.64
+        ],
+        "cleanCentroid": [
+          -18.26,
+          540.75
+        ],
+        "latLon": [
+          55.750938,
+          37.617003
+        ],
+        "areaM2": 962.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S039",
+        "tile": "-1_0",
+        "buildingIndex": 410,
+        "name": "Государственный Кремлёвский дворец",
+        "heightM": 29.7,
+        "baselineCentroid": [
+          -109.98,
+          465.44
+        ],
+        "cleanCentroid": [
+          -103.62,
+          456.19
+        ],
+        "latLon": [
+          55.751614,
+          37.615542
+        ],
+        "areaM2": 9032.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S040",
+        "tile": "-1_0",
+        "buildingIndex": 411,
+        "name": "Большой Кремлёвский дворец",
+        "heightM": 14.2,
+        "baselineCentroid": [
+          -88.3,
+          588.77
+        ],
+        "cleanCentroid": [
+          -86.29,
+          588.62
+        ],
+        "latLon": [
+          55.750505,
+          37.615889
+        ],
+        "areaM2": 15854.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S041",
+        "tile": "-1_0",
+        "buildingIndex": 412,
+        "name": "Патриаршие палаты",
+        "heightM": 10.1,
+        "baselineCentroid": [
+          -35.07,
+          512.01
+        ],
+        "cleanCentroid": [
+          -34.06,
+          512.06
+        ],
+        "latLon": [
+          55.751195,
+          37.61674
+        ],
+        "areaM2": 1880,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S042",
+        "tile": "-1_1",
+        "buildingIndex": 271,
+        "name": null,
+        "heightM": 14.5,
+        "baselineCentroid": [
+          -766.74,
+          1171.26
+        ],
+        "cleanCentroid": [
+          -765.65,
+          1170.75
+        ],
+        "latLon": [
+          55.745267,
+          37.605046
+        ],
+        "areaM2": 65.2,
+        "zone": "exclusion:christ-saviour",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S043",
+        "tile": "-1_1",
+        "buildingIndex": 272,
+        "name": null,
+        "heightM": 14.5,
+        "baselineCentroid": [
+          -821.7,
+          1252.9
+        ],
+        "cleanCentroid": [
+          -820.7,
+          1252.35
+        ],
+        "latLon": [
+          55.744532,
+          37.604168
+        ],
+        "areaM2": 57,
+        "zone": "exclusion:christ-saviour",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S044",
+        "tile": "-1_1",
+        "buildingIndex": 275,
+        "name": null,
+        "heightM": 14.5,
+        "baselineCentroid": [
+          -656.48,
+          1259.02
+        ],
+        "cleanCentroid": [
+          -655.1,
+          1258.9
+        ],
+        "latLon": [
+          55.744477,
+          37.606808
+        ],
+        "areaM2": 93.6,
+        "zone": "exclusion:christ-saviour",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S045",
+        "tile": "-1_1",
+        "buildingIndex": 276,
+        "name": null,
+        "heightM": 13,
+        "baselineCentroid": [
+          -697.02,
+          1323.44
+        ],
+        "cleanCentroid": [
+          -696.22,
+          1323.33
+        ],
+        "latLon": [
+          55.743898,
+          37.60616
+        ],
+        "areaM2": 31.6,
+        "zone": "exclusion:christ-saviour",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S046",
+        "tile": "-1_1",
+        "buildingIndex": 277,
+        "name": null,
+        "heightM": 8.4,
+        "baselineCentroid": [
+          -790.92,
+          1318.44
+        ],
+        "cleanCentroid": [
+          -789.45,
+          1318.4
+        ],
+        "latLon": [
+          55.743943,
+          37.60466
+        ],
+        "areaM2": 102.5,
+        "zone": "exclusion:christ-saviour",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S047",
+        "tile": "-1_1",
+        "buildingIndex": 278,
+        "name": "Храм Христа Спасителя",
+        "heightM": 26.2,
+        "baselineCentroid": [
+          -749.85,
+          1282.31
+        ],
+        "cleanCentroid": [
+          -748.36,
+          1282.76
+        ],
+        "latLon": [
+          55.744268,
+          37.605316
+        ],
+        "areaM2": 30590.3,
+        "zone": "exclusion:christ-saviour",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "christ-saviour",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S048",
+        "tile": "-3_-1",
+        "buildingIndex": 124,
+        "name": null,
+        "heightM": 17,
+        "baselineCentroid": [
+          -2356.15,
+          -389.87
+        ],
+        "cleanCentroid": [
+          -2355.52,
+          -391.21
+        ],
+        "latLon": [
+          55.759306,
+          37.579645
+        ],
+        "areaM2": 663,
+        "zone": "exclusion:seven-kudrinskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S049",
+        "tile": "-3_-1",
+        "buildingIndex": 154,
+        "name": null,
+        "heightM": 152,
+        "baselineCentroid": [
+          -2281.28,
+          -371.12
+        ],
+        "cleanCentroid": [
+          -2279.36,
+          -372.4
+        ],
+        "latLon": [
+          55.759138,
+          37.580841
+        ],
+        "areaM2": 6019.2,
+        "zone": "exclusion:seven-kudrinskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S050",
+        "tile": "-3_-1",
+        "buildingIndex": 202,
+        "name": null,
+        "heightM": 7.4,
+        "baselineCentroid": [
+          -2326.41,
+          -383.74
+        ],
+        "cleanCentroid": [
+          -2325.01,
+          -384.56
+        ],
+        "latLon": [
+          55.759251,
+          37.58012
+        ],
+        "areaM2": 1060.8,
+        "zone": "exclusion:seven-kudrinskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S051",
+        "tile": "-3_-1",
+        "buildingIndex": 348,
+        "name": "Бизнес-центр \"MOD Design\"",
+        "heightM": 10.6,
+        "baselineCentroid": [
+          -2331.61,
+          -280.43
+        ],
+        "cleanCentroid": [
+          -2329.54,
+          -280.63
+        ],
+        "latLon": [
+          55.758322,
+          37.580037
+        ],
+        "areaM2": 2867.7,
+        "zone": "exclusion:seven-kudrinskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S052",
+        "tile": "-3_1",
+        "buildingIndex": 201,
+        "name": "МИД России центральное здание",
+        "heightM": 172,
+        "baselineCentroid": [
+          -2085.87,
+          1089.11
+        ],
+        "cleanCentroid": [
+          -2084.9,
+          1090.5
+        ],
+        "latLon": [
+          55.746005,
+          37.583964
+        ],
+        "areaM2": 5603.9,
+        "zone": "exclusion:seven-mid",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "seven-mid",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S053",
+        "tile": "-4_0",
+        "buildingIndex": 83,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -3138.8,
+          409.53
+        ],
+        "cleanCentroid": [
+          -3130.5,
+          414.5
+        ],
+        "latLon": [
+          55.752117,
+          37.567137
+        ],
+        "areaM2": 7673.6,
+        "zone": "exclusion:seven-ukraina",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S054",
+        "tile": "-4_0",
+        "buildingIndex": 84,
+        "name": "Рэдиссон Ройал, Москва",
+        "heightM": 109.8,
+        "baselineCentroid": [
+          -3244.83,
+          484.43
+        ],
+        "cleanCentroid": [
+          -3244.3,
+          484.89
+        ],
+        "latLon": [
+          55.751443,
+          37.565442
+        ],
+        "areaM2": 8919.7,
+        "zone": "exclusion:seven-ukraina",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S055",
+        "tile": "-4_4",
+        "buildingIndex": 28,
+        "name": null,
+        "heightM": 12.9,
+        "baselineCentroid": [
+          -3951.39,
+          4468.08
+        ],
+        "cleanCentroid": [
+          -3947.59,
+          4471.01
+        ],
+        "latLon": [
+          55.715618,
+          37.55415
+        ],
+        "areaM2": 61788.7,
+        "zone": "exclusion:luzhniki",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "luzhniki",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S056",
+        "tile": "-5_0",
+        "buildingIndex": 24,
+        "name": "Меркурий Сити Тауэр",
+        "heightM": 338,
+        "baselineCentroid": [
+          -4876.13,
+          591.15
+        ],
+        "cleanCentroid": [
+          -4872.86,
+          593.05
+        ],
+        "latLon": [
+          55.750484,
+          37.539371
+        ],
+        "areaM2": 3381.9,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S057",
+        "tile": "-5_0",
+        "buildingIndex": 25,
+        "name": "Башня Империя",
+        "heightM": 238,
+        "baselineCentroid": [
+          -4830.84,
+          849.18
+        ],
+        "cleanCentroid": [
+          -4822.87,
+          849.75
+        ],
+        "latLon": [
+          55.748163,
+          37.540095
+        ],
+        "areaM2": 3013.4,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S058",
+        "tile": "-5_0",
+        "buildingIndex": 38,
+        "name": null,
+        "heightM": 17,
+        "baselineCentroid": [
+          -4934.54,
+          448.36
+        ],
+        "cleanCentroid": [
+          -4929.35,
+          447.23
+        ],
+        "latLon": [
+          55.751768,
+          37.538438
+        ],
+        "areaM2": 656.5,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S059",
+        "tile": "-5_0",
+        "buildingIndex": 43,
+        "name": null,
+        "heightM": 20.4,
+        "baselineCentroid": [
+          -4955.14,
+          898.34
+        ],
+        "cleanCentroid": [
+          -4953.65,
+          898.13
+        ],
+        "latLon": [
+          55.747721,
+          37.538109
+        ],
+        "areaM2": 79,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S060",
+        "tile": "-5_0",
+        "buildingIndex": 51,
+        "name": null,
+        "heightM": 12.7,
+        "baselineCentroid": [
+          -4969.59,
+          916.4
+        ],
+        "cleanCentroid": [
+          -4968.73,
+          916.53
+        ],
+        "latLon": [
+          55.747559,
+          37.537878
+        ],
+        "areaM2": 59,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S061",
+        "tile": "-5_0",
+        "buildingIndex": 76,
+        "name": "Башня Эволюция",
+        "heightM": 7,
+        "baselineCentroid": [
+          -4723.6,
+          832.09
+        ],
+        "cleanCentroid": [
+          -4714.32,
+          839.07
+        ],
+        "latLon": [
+          55.748317,
+          37.541809
+        ],
+        "areaM2": 12658,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S062",
+        "tile": "-5_0",
+        "buildingIndex": 77,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -5060.68,
+          501.46
+        ],
+        "cleanCentroid": [
+          -5056.35,
+          501.08
+        ],
+        "latLon": [
+          55.75129,
+          37.536422
+        ],
+        "areaM2": 522.7,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S063",
+        "tile": "-5_0",
+        "buildingIndex": 81,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -4850.92,
+          932
+        ],
+        "cleanCentroid": [
+          -4850.3,
+          932.28
+        ],
+        "latLon": [
+          55.747418,
+          37.539774
+        ],
+        "areaM2": 21.9,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S064",
+        "tile": "-5_0",
+        "buildingIndex": 82,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -4837.92,
+          954
+        ],
+        "cleanCentroid": [
+          -4837.3,
+          954.28
+        ],
+        "latLon": [
+          55.74722,
+          37.539982
+        ],
+        "areaM2": 21.9,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S065",
+        "tile": "-5_0",
+        "buildingIndex": 91,
+        "name": "Торгово-развлекательный центр «АФИМОЛЛ Сити»",
+        "heightM": 10.6,
+        "baselineCentroid": [
+          -4968.48,
+          810.29
+        ],
+        "cleanCentroid": [
+          -4960.8,
+          807.74
+        ],
+        "latLon": [
+          55.748513,
+          37.537896
+        ],
+        "areaM2": 52996.6,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S066",
+        "tile": "-5_0",
+        "buildingIndex": 93,
+        "name": "ОКО-II",
+        "heightM": 45.8,
+        "baselineCentroid": [
+          -5054.81,
+          609.12
+        ],
+        "cleanCentroid": [
+          -5052.77,
+          609.85
+        ],
+        "latLon": [
+          55.750322,
+          37.536516
+        ],
+        "areaM2": 8415.5,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S067",
+        "tile": "-5_0",
+        "buildingIndex": 95,
+        "name": "Moscow Towers",
+        "heightM": 199.4,
+        "baselineCentroid": [
+          -4801.34,
+          539.02
+        ],
+        "cleanCentroid": [
+          -4786.05,
+          541.05
+        ],
+        "latLon": [
+          55.750952,
+          37.540567
+        ],
+        "areaM2": 11482.8,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S068",
+        "tile": "-5_0",
+        "buildingIndex": 97,
+        "name": null,
+        "heightM": 14,
+        "baselineCentroid": [
+          -5083.48,
+          761.45
+        ],
+        "cleanCentroid": [
+          -5082.7,
+          762.32
+        ],
+        "latLon": [
+          55.748952,
+          37.536058
+        ],
+        "areaM2": 67.6,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "moscow-city",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S069",
+        "tile": "-5_0",
+        "buildingIndex": 98,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -5112.62,
+          670.72
+        ],
+        "cleanCentroid": [
+          -5111.9,
+          671.05
+        ],
+        "latLon": [
+          55.749768,
+          37.535592
+        ],
+        "areaM2": 29.4,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S070",
+        "tile": "-5_0",
+        "buildingIndex": 108,
+        "name": null,
+        "heightM": 57.1,
+        "baselineCentroid": [
+          -4640.54,
+          766.62
+        ],
+        "cleanCentroid": [
+          -4639.23,
+          766.85
+        ],
+        "latLon": [
+          55.748906,
+          37.543137
+        ],
+        "areaM2": 88.5,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S071",
+        "tile": "-5_0",
+        "buildingIndex": 127,
+        "name": null,
+        "heightM": 58.6,
+        "baselineCentroid": [
+          -4781.62,
+          936.16
+        ],
+        "cleanCentroid": [
+          -4776.1,
+          936.38
+        ],
+        "latLon": [
+          55.747381,
+          37.540882
+        ],
+        "areaM2": 3873.6,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S072",
+        "tile": "-5_0",
+        "buildingIndex": 128,
+        "name": null,
+        "heightM": 58.6,
+        "baselineCentroid": [
+          -4804.82,
+          901.3
+        ],
+        "cleanCentroid": [
+          -4796.65,
+          898.18
+        ],
+        "latLon": [
+          55.747694,
+          37.540511
+        ],
+        "areaM2": 1172.8,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S073",
+        "tile": "-5_0",
+        "buildingIndex": 130,
+        "name": "Башня Федерация",
+        "heightM": 41.2,
+        "baselineCentroid": [
+          -4997.57,
+          679.06
+        ],
+        "cleanCentroid": [
+          -4994.28,
+          678.65
+        ],
+        "latLon": [
+          55.749693,
+          37.537431
+        ],
+        "areaM2": 8846.1,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S074",
+        "tile": "-5_0",
+        "buildingIndex": 134,
+        "name": "Город Столиц",
+        "heightM": 302,
+        "baselineCentroid": [
+          -4894.03,
+          952.59
+        ],
+        "cleanCentroid": [
+          -4891.44,
+          953.63
+        ],
+        "latLon": [
+          55.747233,
+          37.539085
+        ],
+        "areaM2": 9126.6,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S075",
+        "tile": "-6_0",
+        "buildingIndex": 78,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          -5141.4,
+          621.38
+        ],
+        "cleanCentroid": [
+          -5140.55,
+          621.95
+        ],
+        "latLon": [
+          55.750212,
+          37.535132
+        ],
+        "areaM2": 41.2,
+        "zone": "exclusion:moscow-city",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S076",
+        "tile": "-6_5",
+        "buildingIndex": 31,
+        "name": null,
+        "heightM": 16.9,
+        "baselineCentroid": [
+          -5420.3,
+          5989.51
+        ],
+        "cleanCentroid": [
+          -5416.51,
+          5991.9
+        ],
+        "latLon": [
+          55.701935,
+          37.530675
+        ],
+        "areaM2": 857.8,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S077",
+        "tile": "-6_5",
+        "buildingIndex": 40,
+        "name": "корпус Б",
+        "heightM": 70,
+        "baselineCentroid": [
+          -5352.28,
+          5937.13
+        ],
+        "cleanCentroid": [
+          -5351.01,
+          5938
+        ],
+        "latLon": [
+          55.702406,
+          37.531762
+        ],
+        "areaM2": 3536,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "msu",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S078",
+        "tile": "-6_5",
+        "buildingIndex": 45,
+        "name": "корпус Д",
+        "heightM": 35,
+        "baselineCentroid": [
+          -5562.96,
+          5813.97
+        ],
+        "cleanCentroid": [
+          -5559.59,
+          5815.56
+        ],
+        "latLon": [
+          55.703514,
+          37.528395
+        ],
+        "areaM2": 1614.4,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S079",
+        "tile": "-6_5",
+        "buildingIndex": 46,
+        "name": "корпус Г",
+        "heightM": 35,
+        "baselineCentroid": [
+          -5346.59,
+          6033.01
+        ],
+        "cleanCentroid": [
+          -5344.72,
+          6033.3
+        ],
+        "latLon": [
+          55.701544,
+          37.531853
+        ],
+        "areaM2": 1609.5,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S080",
+        "tile": "-6_5",
+        "buildingIndex": 47,
+        "name": "корпус Ж",
+        "heightM": 35,
+        "baselineCentroid": [
+          -5477.65,
+          5731.28
+        ],
+        "cleanCentroid": [
+          -5476.26,
+          5733.45
+        ],
+        "latLon": [
+          55.704257,
+          37.529758
+        ],
+        "areaM2": 1682.5,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S081",
+        "tile": "-6_5",
+        "buildingIndex": 48,
+        "name": "корпус В",
+        "heightM": 70,
+        "baselineCentroid": [
+          -5472.34,
+          5821.34
+        ],
+        "cleanCentroid": [
+          -5470.52,
+          5820.67
+        ],
+        "latLon": [
+          55.703448,
+          37.529843
+        ],
+        "areaM2": 3476.5,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "msu",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S082",
+        "tile": "-6_5",
+        "buildingIndex": 49,
+        "name": null,
+        "heightM": 9.2,
+        "baselineCentroid": [
+          -5531.92,
+          5879.08
+        ],
+        "cleanCentroid": [
+          -5529.79,
+          5880.61
+        ],
+        "latLon": [
+          55.702928,
+          37.528891
+        ],
+        "areaM2": 668.2,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S083",
+        "tile": "-6_5",
+        "buildingIndex": 50,
+        "name": "корпус Е",
+        "heightM": 35,
+        "baselineCentroid": [
+          -5257.75,
+          5948.02
+        ],
+        "cleanCentroid": [
+          -5254.37,
+          5949.24
+        ],
+        "latLon": [
+          55.702308,
+          37.533273
+        ],
+        "areaM2": 1572.7,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S084",
+        "tile": "-6_5",
+        "buildingIndex": 59,
+        "name": "КПП 3",
+        "heightM": 29.6,
+        "baselineCentroid": [
+          -5573.52,
+          5734.88
+        ],
+        "cleanCentroid": [
+          -5572.47,
+          5734.9
+        ],
+        "latLon": [
+          55.704225,
+          37.528226
+        ],
+        "areaM2": 55.6,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S085",
+        "tile": "-6_5",
+        "buildingIndex": 60,
+        "name": "КПП 4",
+        "heightM": 71.4,
+        "baselineCentroid": [
+          -5553.74,
+          5715.46
+        ],
+        "cleanCentroid": [
+          -5552.7,
+          5715.4
+        ],
+        "latLon": [
+          55.7044,
+          37.528542
+        ],
+        "areaM2": 53.8,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S086",
+        "tile": "-6_5",
+        "buildingIndex": 62,
+        "name": null,
+        "heightM": 11.8,
+        "baselineCentroid": [
+          -5520.86,
+          5881.7
+        ],
+        "cleanCentroid": [
+          -5518.27,
+          5883.6
+        ],
+        "latLon": [
+          55.702905,
+          37.529068
+        ],
+        "areaM2": 158.1,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S087",
+        "tile": "-6_5",
+        "buildingIndex": 63,
+        "name": "корпус А",
+        "heightM": 235,
+        "baselineCentroid": [
+          -5396.29,
+          5860.75
+        ],
+        "cleanCentroid": [
+          -5395.19,
+          5860.16
+        ],
+        "latLon": [
+          55.703093,
+          37.531058
+        ],
+        "areaM2": 13721.1,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "msu",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S088",
+        "tile": "-6_5",
+        "buildingIndex": 93,
+        "name": null,
+        "heightM": 25.8,
+        "baselineCentroid": [
+          -5560.28,
+          5708.54
+        ],
+        "cleanCentroid": [
+          -5559.35,
+          5708.68
+        ],
+        "latLon": [
+          55.704462,
+          37.528438
+        ],
+        "areaM2": 43,
+        "zone": "exclusion:msu",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S089",
+        "tile": "0_-1",
+        "buildingIndex": 136,
+        "name": null,
+        "heightM": 7.4,
+        "baselineCentroid": [
+          310.19,
+          -22.95
+        ],
+        "cleanCentroid": [
+          310.64,
+          -23.3
+        ],
+        "latLon": [
+          55.756006,
+          37.622257
+        ],
+        "areaM2": 136.6,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S090",
+        "tile": "0_-1",
+        "buildingIndex": 138,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          324.58,
+          -14.48
+        ],
+        "cleanCentroid": [
+          325.33,
+          -14.4
+        ],
+        "latLon": [
+          55.75593,
+          37.622487
+        ],
+        "areaM2": 27.2,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S091",
+        "tile": "0_-1",
+        "buildingIndex": 164,
+        "name": null,
+        "heightM": 13.8,
+        "baselineCentroid": [
+          259.17,
+          -12.75
+        ],
+        "cleanCentroid": [
+          261.36,
+          -12.96
+        ],
+        "latLon": [
+          55.755915,
+          37.621442
+        ],
+        "areaM2": 1995.3,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S092",
+        "tile": "0_-1",
+        "buildingIndex": 213,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          128.64,
+          -424.46
+        ],
+        "cleanCentroid": [
+          129.55,
+          -424.4
+        ],
+        "latLon": [
+          55.759617,
+          37.619356
+        ],
+        "areaM2": 27.6,
+        "zone": "exclusion:bolshoi",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S093",
+        "tile": "0_-1",
+        "buildingIndex": 214,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          75.8,
+          -407.96
+        ],
+        "cleanCentroid": [
+          76.7,
+          -407.9
+        ],
+        "latLon": [
+          55.759469,
+          37.618511
+        ],
+        "areaM2": 27.4,
+        "zone": "exclusion:bolshoi",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S094",
+        "tile": "0_-1",
+        "buildingIndex": 225,
+        "name": null,
+        "heightM": 40.7,
+        "baselineCentroid": [
+          75.42,
+          -498.83
+        ],
+        "cleanCentroid": [
+          77.19,
+          -497.27
+        ],
+        "latLon": [
+          55.760286,
+          37.618505
+        ],
+        "areaM2": 8136.3,
+        "zone": "exclusion:bolshoi",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "bolshoi",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S095",
+        "tile": "0_0",
+        "buildingIndex": 4,
+        "name": null,
+        "heightM": 10.6,
+        "baselineCentroid": [
+          387.12,
+          119.11
+        ],
+        "cleanCentroid": [
+          390.31,
+          120.53
+        ],
+        "latLon": [
+          55.754729,
+          37.623487
+        ],
+        "areaM2": 2439.1,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S096",
+        "tile": "0_0",
+        "buildingIndex": 6,
+        "name": "Собор Богоявления",
+        "heightM": 7.4,
+        "baselineCentroid": [
+          358.32,
+          13.36
+        ],
+        "cleanCentroid": [
+          359.66,
+          14.1
+        ],
+        "latLon": [
+          55.75568,
+          37.623027
+        ],
+        "areaM2": 639.7,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S097",
+        "tile": "0_0",
+        "buildingIndex": 41,
+        "name": null,
+        "heightM": 10.6,
+        "baselineCentroid": [
+          350.49,
+          111.9
+        ],
+        "cleanCentroid": [
+          355.53,
+          115.37
+        ],
+        "latLon": [
+          55.754794,
+          37.622901
+        ],
+        "areaM2": 1295.6,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S098",
+        "tile": "0_0",
+        "buildingIndex": 70,
+        "name": "Торговый центр \"Никольский Пассаж\"",
+        "heightM": 13.8,
+        "baselineCentroid": [
+          280.5,
+          19.54
+        ],
+        "cleanCentroid": [
+          282.48,
+          17.67
+        ],
+        "latLon": [
+          55.755624,
+          37.621783
+        ],
+        "areaM2": 1408.8,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "gum",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S099",
+        "tile": "0_0",
+        "buildingIndex": 72,
+        "name": null,
+        "heightM": 10.6,
+        "baselineCentroid": [
+          256.28,
+          34.7
+        ],
+        "cleanCentroid": [
+          257.35,
+          34.83
+        ],
+        "latLon": [
+          55.755488,
+          37.621396
+        ],
+        "areaM2": 54.6,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "gum",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S100",
+        "tile": "0_0",
+        "buildingIndex": 86,
+        "name": null,
+        "heightM": 8.5,
+        "baselineCentroid": [
+          66.23,
+          234.79
+        ],
+        "cleanCentroid": [
+          66.74,
+          234.8
+        ],
+        "latLon": [
+          55.753688,
+          37.618358
+        ],
+        "areaM2": 57.7,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S101",
+        "tile": "0_0",
+        "buildingIndex": 87,
+        "name": null,
+        "heightM": 8.5,
+        "baselineCentroid": [
+          60.89,
+          336.51
+        ],
+        "cleanCentroid": [
+          61.39,
+          336.53
+        ],
+        "latLon": [
+          55.752774,
+          37.618273
+        ],
+        "areaM2": 58,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S102",
+        "tile": "0_0",
+        "buildingIndex": 88,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          130.56,
+          252.94
+        ],
+        "cleanCentroid": [
+          132.19,
+          254.29
+        ],
+        "latLon": [
+          55.753525,
+          37.619387
+        ],
+        "areaM2": 110.5,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S103",
+        "tile": "0_0",
+        "buildingIndex": 98,
+        "name": null,
+        "heightM": 13.8,
+        "baselineCentroid": [
+          313.3,
+          66.32
+        ],
+        "cleanCentroid": [
+          316.43,
+          66.8
+        ],
+        "latLon": [
+          55.755204,
+          37.622307
+        ],
+        "areaM2": 2331.4,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S104",
+        "tile": "0_0",
+        "buildingIndex": 99,
+        "name": "Церковь Иоанна Лествичника",
+        "heightM": 26.8,
+        "baselineCentroid": [
+          56.19,
+          565.38
+        ],
+        "cleanCentroid": [
+          57.08,
+          565.43
+        ],
+        "latLon": [
+          55.750715,
+          37.618198
+        ],
+        "areaM2": 179.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S105",
+        "tile": "0_0",
+        "buildingIndex": 101,
+        "name": "Вторая безымянная башня",
+        "heightM": 30.2,
+        "baselineCentroid": [
+          188.08,
+          688.14
+        ],
+        "cleanCentroid": [
+          189.2,
+          688.9
+        ],
+        "latLon": [
+          55.749611,
+          37.620306
+        ],
+        "areaM2": 91.7,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S106",
+        "tile": "0_0",
+        "buildingIndex": 102,
+        "name": "Петровская башня",
+        "heightM": 27.1,
+        "baselineCentroid": [
+          293.32,
+          677.8
+        ],
+        "cleanCentroid": [
+          294.3,
+          678.95
+        ],
+        "latLon": [
+          55.749704,
+          37.621988
+        ],
+        "areaM2": 112.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S107",
+        "tile": "0_0",
+        "buildingIndex": 103,
+        "name": "Константино-Еленинская башня",
+        "heightM": 36.8,
+        "baselineCentroid": [
+          312.68,
+          514.36
+        ],
+        "cleanCentroid": [
+          314.75,
+          515.2
+        ],
+        "latLon": [
+          55.751174,
+          37.622297
+        ],
+        "areaM2": 247.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S108",
+        "tile": "0_0",
+        "buildingIndex": 104,
+        "name": "Часовня Иверской иконы Божией Матери",
+        "heightM": 6.8,
+        "baselineCentroid": [
+          36.96,
+          8.72
+        ],
+        "cleanCentroid": [
+          37.73,
+          8.8
+        ],
+        "latLon": [
+          55.755722,
+          37.617891
+        ],
+        "areaM2": 30.2,
+        "zone": "exclusion:history-museum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S109",
+        "tile": "0_0",
+        "buildingIndex": 108,
+        "name": "Набатная башня",
+        "heightM": 38,
+        "baselineCentroid": [
+          283.44,
+          442.62
+        ],
+        "cleanCentroid": [
+          284.67,
+          443.25
+        ],
+        "latLon": [
+          55.751819,
+          37.62183
+        ],
+        "areaM2": 95.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S110",
+        "tile": "0_0",
+        "buildingIndex": 123,
+        "name": "Беклемишевская башня",
+        "heightM": 46.2,
+        "baselineCentroid": [
+          368.79,
+          675.43
+        ],
+        "cleanCentroid": [
+          369.35,
+          675.43
+        ],
+        "latLon": [
+          55.749726,
+          37.623194
+        ],
+        "areaM2": 72.5,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S111",
+        "tile": "0_0",
+        "buildingIndex": 132,
+        "name": null,
+        "heightM": 13.6,
+        "baselineCentroid": [
+          157.7,
+          368.78
+        ],
+        "cleanCentroid": [
+          158.57,
+          368.5
+        ],
+        "latLon": [
+          55.752483,
+          37.61982
+        ],
+        "areaM2": 36.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S112",
+        "tile": "0_0",
+        "buildingIndex": 133,
+        "name": null,
+        "heightM": 11.6,
+        "baselineCentroid": [
+          139.33,
+          438.2
+        ],
+        "cleanCentroid": [
+          139.97,
+          437.8
+        ],
+        "latLon": [
+          55.751859,
+          37.619527
+        ],
+        "areaM2": 46.1,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S113",
+        "tile": "0_0",
+        "buildingIndex": 134,
+        "name": null,
+        "heightM": 13.3,
+        "baselineCentroid": [
+          137.18,
+          403.34
+        ],
+        "cleanCentroid": [
+          137.9,
+          403.43
+        ],
+        "latLon": [
+          55.752173,
+          37.619492
+        ],
+        "areaM2": 25.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S114",
+        "tile": "0_0",
+        "buildingIndex": 135,
+        "name": null,
+        "heightM": 11.4,
+        "baselineCentroid": [
+          153.73,
+          388.72
+        ],
+        "cleanCentroid": [
+          154.45,
+          388.66
+        ],
+        "latLon": [
+          55.752304,
+          37.619757
+        ],
+        "areaM2": 60.3,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S115",
+        "tile": "0_0",
+        "buildingIndex": 136,
+        "name": null,
+        "heightM": 11.1,
+        "baselineCentroid": [
+          116.98,
+          382.18
+        ],
+        "cleanCentroid": [
+          117.7,
+          382.17
+        ],
+        "latLon": [
+          55.752363,
+          37.61917
+        ],
+        "areaM2": 25.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S116",
+        "tile": "0_0",
+        "buildingIndex": 137,
+        "name": null,
+        "heightM": 12.9,
+        "baselineCentroid": [
+          226.02,
+          376.32
+        ],
+        "cleanCentroid": [
+          226.95,
+          376.1
+        ],
+        "latLon": [
+          55.752416,
+          37.620912
+        ],
+        "areaM2": 38.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S117",
+        "tile": "0_0",
+        "buildingIndex": 138,
+        "name": null,
+        "heightM": 9.5,
+        "baselineCentroid": [
+          204,
+          376.64
+        ],
+        "cleanCentroid": [
+          204.9,
+          376.15
+        ],
+        "latLon": [
+          55.752413,
+          37.62056
+        ],
+        "areaM2": 34.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S118",
+        "tile": "0_0",
+        "buildingIndex": 139,
+        "name": null,
+        "heightM": 8.9,
+        "baselineCentroid": [
+          79.44,
+          385.37
+        ],
+        "cleanCentroid": [
+          80.3,
+          385.32
+        ],
+        "latLon": [
+          55.752334,
+          37.61857
+        ],
+        "areaM2": 66.7,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S119",
+        "tile": "0_0",
+        "buildingIndex": 148,
+        "name": "Первая безымянная башня",
+        "heightM": 34.1,
+        "baselineCentroid": [
+          100.76,
+          700.24
+        ],
+        "cleanCentroid": [
+          102.18,
+          701.15
+        ],
+        "latLon": [
+          55.749503,
+          37.61891
+        ],
+        "areaM2": 141.7,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S120",
+        "tile": "0_0",
+        "buildingIndex": 149,
+        "name": "Тайницкая башня",
+        "heightM": 38.4,
+        "baselineCentroid": [
+          32.52,
+          717.74
+        ],
+        "cleanCentroid": [
+          34.92,
+          718.78
+        ],
+        "latLon": [
+          55.749345,
+          37.61782
+        ],
+        "areaM2": 334.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S121",
+        "tile": "0_0",
+        "buildingIndex": 150,
+        "name": null,
+        "heightM": 19,
+        "baselineCentroid": [
+          85.63,
+          13.39
+        ],
+        "cleanCentroid": [
+          87.09,
+          13.85
+        ],
+        "latLon": [
+          55.75568,
+          37.618669
+        ],
+        "areaM2": 840.6,
+        "zone": "exclusion:history-museum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S122",
+        "tile": "0_0",
+        "buildingIndex": 151,
+        "name": "Казанский собор",
+        "heightM": 7.4,
+        "baselineCentroid": [
+          120.71,
+          30.97
+        ],
+        "cleanCentroid": [
+          121.42,
+          30.86
+        ],
+        "latLon": [
+          55.755521,
+          37.619229
+        ],
+        "areaM2": 520.1,
+        "zone": "exclusion:history-museum",
+        "baseline": "clean-ring centroid is outside the exclusion mask, so the OSM building is rendered; the raw-centroid hit is a boundary artefact and the collider is legitimate",
+        "rendererSuppressed": false,
+        "disposition": "confirmed-real-visible-osm-building",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": "0_0",
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S123",
+        "tile": "0_0",
+        "buildingIndex": 152,
+        "name": "Исторический музей",
+        "heightM": 10.6,
+        "baselineCentroid": [
+          48.35,
+          67.63
+        ],
+        "cleanCentroid": [
+          49.45,
+          69.16
+        ],
+        "latLon": [
+          55.755192,
+          37.618073
+        ],
+        "areaM2": 4533.2,
+        "zone": "exclusion:history-museum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "history-museum",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S124",
+        "tile": "0_0",
+        "buildingIndex": 153,
+        "name": null,
+        "heightM": 8,
+        "baselineCentroid": [
+          25.5,
+          135.53
+        ],
+        "cleanCentroid": [
+          27.02,
+          134.92
+        ],
+        "latLon": [
+          55.754581,
+          37.617708
+        ],
+        "areaM2": 136.8,
+        "zone": "exclusion:history-museum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S125",
+        "tile": "0_0",
+        "buildingIndex": 180,
+        "name": null,
+        "heightM": 8.3,
+        "baselineCentroid": [
+          304.14,
+          517.16
+        ],
+        "cleanCentroid": [
+          305.13,
+          518.15
+        ],
+        "latLon": [
+          55.751149,
+          37.622161
+        ],
+        "areaM2": 64.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S126",
+        "tile": "0_0",
+        "buildingIndex": 182,
+        "name": null,
+        "heightM": 10.6,
+        "baselineCentroid": [
+          322.16,
+          14.44
+        ],
+        "cleanCentroid": [
+          323.41,
+          15.34
+        ],
+        "latLon": [
+          55.75567,
+          37.622449
+        ],
+        "areaM2": 659.9,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S127",
+        "tile": "0_0",
+        "buildingIndex": 193,
+        "name": "Мавзолей В. И. Ленина",
+        "heightM": 26,
+        "baselineCentroid": [
+          162.09,
+          225.02
+        ],
+        "cleanCentroid": [
+          163.26,
+          224.84
+        ],
+        "latLon": [
+          55.753776,
+          37.61989
+        ],
+        "areaM2": 1112,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S128",
+        "tile": "0_0",
+        "buildingIndex": 196,
+        "name": "Никольская башня",
+        "heightM": 70.4,
+        "baselineCentroid": [
+          31.39,
+          142.31
+        ],
+        "cleanCentroid": [
+          33.13,
+          141.7
+        ],
+        "latLon": [
+          55.75452,
+          37.617802
+        ],
+        "areaM2": 383.4,
+        "zone": "kremlin-hull",
+        "baseline": "clean-ring centroid is outside the exclusion mask, so the OSM building is rendered; the raw-centroid hit is a boundary artefact and the collider is legitimate",
+        "rendererSuppressed": false,
+        "disposition": "confirmed-real-visible-osm-building",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": "0_0",
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S129",
+        "tile": "0_0",
+        "buildingIndex": 197,
+        "name": "Сенатская башня",
+        "heightM": 34,
+        "baselineCentroid": [
+          140.46,
+          255.46
+        ],
+        "cleanCentroid": [
+          141.75,
+          255.5
+        ],
+        "latLon": [
+          55.753503,
+          37.619545
+        ],
+        "areaM2": 82.3,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S130",
+        "tile": "0_0",
+        "buildingIndex": 198,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          184.54,
+          301.14
+        ],
+        "cleanCentroid": [
+          194.77,
+          311.25
+        ],
+        "latLon": [
+          55.753092,
+          37.620249
+        ],
+        "areaM2": 564.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S131",
+        "tile": "0_0",
+        "buildingIndex": 199,
+        "name": "Спасская башня",
+        "heightM": 71,
+        "baselineCentroid": [
+          253.88,
+          363.97
+        ],
+        "cleanCentroid": [
+          255,
+          363.78
+        ],
+        "latLon": [
+          55.752527,
+          37.621357
+        ],
+        "areaM2": 384.8,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S132",
+        "tile": "0_0",
+        "buildingIndex": 200,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          260.24,
+          382.62
+        ],
+        "cleanCentroid": [
+          261.27,
+          384.2
+        ],
+        "latLon": [
+          55.752359,
+          37.621459
+        ],
+        "areaM2": 77.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S133",
+        "tile": "0_0",
+        "buildingIndex": 201,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          272.98,
+          414.6
+        ],
+        "cleanCentroid": [
+          275,
+          418.55
+        ],
+        "latLon": [
+          55.752071,
+          37.621663
+        ],
+        "areaM2": 176.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S134",
+        "tile": "0_0",
+        "buildingIndex": 202,
+        "name": "Царская башня",
+        "heightM": 16,
+        "baselineCentroid": [
+          265.38,
+          395.54
+        ],
+        "cleanCentroid": [
+          265.92,
+          395.85
+        ],
+        "latLon": [
+          55.752243,
+          37.621541
+        ],
+        "areaM2": 19.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S135",
+        "tile": "0_0",
+        "buildingIndex": 203,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          292.96,
+          473.07
+        ],
+        "cleanCentroid": [
+          294.82,
+          477.12
+        ],
+        "latLon": [
+          55.751546,
+          37.621982
+        ],
+        "areaM2": 318.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S136",
+        "tile": "0_0",
+        "buildingIndex": 204,
+        "name": null,
+        "heightM": 9,
+        "baselineCentroid": [
+          238.6,
+          681.13
+        ],
+        "cleanCentroid": [
+          246.17,
+          680.62
+        ],
+        "latLon": [
+          55.749674,
+          37.621113
+        ],
+        "areaM2": 498.5,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S137",
+        "tile": "0_0",
+        "buildingIndex": 205,
+        "name": null,
+        "heightM": 9,
+        "baselineCentroid": [
+          140.68,
+          695.05
+        ],
+        "cleanCentroid": [
+          145.53,
+          694.83
+        ],
+        "latLon": [
+          55.749549,
+          37.619548
+        ],
+        "areaM2": 420.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S138",
+        "tile": "0_0",
+        "buildingIndex": 206,
+        "name": null,
+        "heightM": 12,
+        "baselineCentroid": [
+          72.72,
+          194.6
+        ],
+        "cleanCentroid": [
+          83.73,
+          204.1
+        ],
+        "latLon": [
+          55.75405,
+          37.618462
+        ],
+        "areaM2": 580.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S139",
+        "tile": "0_0",
+        "buildingIndex": 207,
+        "name": "Сенатский дворец",
+        "heightM": 13.8,
+        "baselineCentroid": [
+          86.22,
+          282.8
+        ],
+        "cleanCentroid": [
+          87.04,
+          281.57
+        ],
+        "latLon": [
+          55.753257,
+          37.618678
+        ],
+        "areaM2": 11922.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S140",
+        "tile": "0_0",
+        "buildingIndex": 208,
+        "name": null,
+        "heightM": 9,
+        "baselineCentroid": [
+          64.94,
+          709.9
+        ],
+        "cleanCentroid": [
+          70.43,
+          709.28
+        ],
+        "latLon": [
+          55.749416,
+          37.618338
+        ],
+        "areaM2": 296.5,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S141",
+        "tile": "0_0",
+        "buildingIndex": 209,
+        "name": null,
+        "heightM": 17,
+        "baselineCentroid": [
+          406.82,
+          75.84
+        ],
+        "cleanCentroid": [
+          410.1,
+          74.88
+        ],
+        "latLon": [
+          55.755118,
+          37.623802
+        ],
+        "areaM2": 479,
+        "zone": "exclusion:gum",
+        "baseline": "clean-ring centroid is outside the exclusion mask, so the OSM building is rendered; the raw-centroid hit is a boundary artefact and the collider is legitimate",
+        "rendererSuppressed": false,
+        "disposition": "confirmed-real-visible-osm-building",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": "0_0",
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S142",
+        "tile": "0_0",
+        "buildingIndex": 212,
+        "name": null,
+        "heightM": 17,
+        "baselineCentroid": [
+          386.82,
+          58.2
+        ],
+        "cleanCentroid": [
+          389.6,
+          57.65
+        ],
+        "latLon": [
+          55.755277,
+          37.623482
+        ],
+        "areaM2": 384.1,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S143",
+        "tile": "0_0",
+        "buildingIndex": 213,
+        "name": "Воскресенские ворота",
+        "heightM": 8.2,
+        "baselineCentroid": [
+          48.7,
+          12.79
+        ],
+        "cleanCentroid": [
+          51.06,
+          11.8
+        ],
+        "latLon": [
+          55.755685,
+          37.618078
+        ],
+        "areaM2": 378.3,
+        "zone": "exclusion:history-museum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S144",
+        "tile": "0_0",
+        "buildingIndex": 214,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          283.17,
+          605.71
+        ],
+        "cleanCentroid": [
+          285.57,
+          605.07
+        ],
+        "latLon": [
+          55.750353,
+          37.621826
+        ],
+        "areaM2": 1248.9,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S145",
+        "tile": "0_0",
+        "buildingIndex": 215,
+        "name": null,
+        "heightM": 11.9,
+        "baselineCentroid": [
+          335.35,
+          641.52
+        ],
+        "cleanCentroid": [
+          337.66,
+          639.53
+        ],
+        "latLon": [
+          55.750031,
+          37.622659
+        ],
+        "areaM2": 1059,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S146",
+        "tile": "0_0",
+        "buildingIndex": 219,
+        "name": null,
+        "heightM": 10.6,
+        "baselineCentroid": [
+          295.64,
+          47.89
+        ],
+        "cleanCentroid": [
+          298.72,
+          46.63
+        ],
+        "latLon": [
+          55.755369,
+          37.622025
+        ],
+        "areaM2": 1229.5,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S147",
+        "tile": "0_0",
+        "buildingIndex": 220,
+        "name": "Государственный универсальный магазин (ГУМ)",
+        "heightM": 13.8,
+        "baselineCentroid": [
+          237.25,
+          143.26
+        ],
+        "cleanCentroid": [
+          238.22,
+          143.93
+        ],
+        "latLon": [
+          55.754512,
+          37.621092
+        ],
+        "areaM2": 24199.2,
+        "zone": "exclusion:gum",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S148",
+        "tile": "0_0",
+        "buildingIndex": 221,
+        "name": "Собор Василия Блаженного",
+        "heightM": 67,
+        "baselineCentroid": [
+          365.81,
+          363.93
+        ],
+        "cleanCentroid": [
+          366.59,
+          364.18
+        ],
+        "latLon": [
+          55.752527,
+          37.623146
+        ],
+        "areaM2": 1510.8,
+        "zone": "exclusion:st-basil",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "st-basil",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S149",
+        "tile": "0_0",
+        "buildingIndex": 234,
+        "name": "Собор Михаила Архангела",
+        "heightM": 13.1,
+        "baselineCentroid": [
+          33.23,
+          621.28
+        ],
+        "cleanCentroid": [
+          33.72,
+          621.46
+        ],
+        "latLon": [
+          55.750213,
+          37.617831
+        ],
+        "areaM2": 868.4,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S150",
+        "tile": "0_0",
+        "buildingIndex": 244,
+        "name": "Церковь Двенадцати Апостолов",
+        "heightM": 10.6,
+        "baselineCentroid": [
+          7.25,
+          489.58
+        ],
+        "cleanCentroid": [
+          8.29,
+          490.2
+        ],
+        "latLon": [
+          55.751397,
+          37.617416
+        ],
+        "areaM2": 344.2,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S151",
+        "tile": "0_0",
+        "buildingIndex": 245,
+        "name": "Успенская звонница",
+        "heightM": 19.8,
+        "baselineCentroid": [
+          43.17,
+          549.85
+        ],
+        "cleanCentroid": [
+          43.91,
+          549.46
+        ],
+        "latLon": [
+          55.750855,
+          37.61799
+        ],
+        "areaM2": 788.6,
+        "zone": "kremlin-hull",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "kremlin",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S152",
+        "tile": "1_-2",
+        "buildingIndex": 21,
+        "name": null,
+        "heightM": 138,
+        "baselineCentroid": [
+          2003.47,
+          -1539.99
+        ],
+        "cleanCentroid": [
+          2005.06,
+          -1540.45
+        ],
+        "latLon": [
+          55.769649,
+          37.649319
+        ],
+        "areaM2": 4516.7,
+        "zone": "exclusion:seven-redgates",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "seven-redgates",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S153",
+        "tile": "1_-2",
+        "buildingIndex": 283,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          2023.98,
+          -1576.47
+        ],
+        "cleanCentroid": [
+          2024.4,
+          -1576.52
+        ],
+        "latLon": [
+          55.769978,
+          37.649647
+        ],
+        "areaM2": 40.8,
+        "zone": "exclusion:seven-redgates",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S154",
+        "tile": "1_-8",
+        "buildingIndex": 34,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          1288.4,
+          -7912.42
+        ],
+        "cleanCentroid": [
+          1289.5,
+          -7912
+        ],
+        "latLon": [
+          55.826958,
+          37.637891
+        ],
+        "areaM2": 54.5,
+        "zone": "exclusion:vdnkh",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S155",
+        "tile": "1_-8",
+        "buildingIndex": 35,
+        "name": "Сувенирный магазин",
+        "heightM": 4.2,
+        "baselineCentroid": [
+          1190.42,
+          -7826.3
+        ],
+        "cleanCentroid": [
+          1191.5,
+          -7825.85
+        ],
+        "latLon": [
+          55.826184,
+          37.636325
+        ],
+        "areaM2": 52.3,
+        "zone": "exclusion:vdnkh",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S156",
+        "tile": "1_-8",
+        "buildingIndex": 99,
+        "name": "Главный вход ВДНХ",
+        "heightM": 32,
+        "baselineCentroid": [
+          1270.48,
+          -7836.35
+        ],
+        "cleanCentroid": [
+          1272.97,
+          -7837.28
+        ],
+        "latLon": [
+          55.826274,
+          37.637604
+        ],
+        "areaM2": 1248.8,
+        "zone": "exclusion:vdnkh",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S157",
+        "tile": "1_-8",
+        "buildingIndex": 100,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          1227.56,
+          -7765.02
+        ],
+        "cleanCentroid": [
+          1228.13,
+          -7766.58
+        ],
+        "latLon": [
+          55.825632,
+          37.636918
+        ],
+        "areaM2": 1845.8,
+        "zone": "exclusion:vdnkh",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S158",
+        "tile": "1_-8",
+        "buildingIndex": 101,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          1345.91,
+          -7870.58
+        ],
+        "cleanCentroid": [
+          1347.18,
+          -7870.71
+        ],
+        "latLon": [
+          55.826582,
+          37.63881
+        ],
+        "areaM2": 1777,
+        "zone": "exclusion:vdnkh",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S159",
+        "tile": "1_0",
+        "buildingIndex": 177,
+        "name": null,
+        "heightM": 103.4,
+        "baselineCentroid": [
+          1595.5,
+          968.35
+        ],
+        "cleanCentroid": [
+          1596.62,
+          967.99
+        ],
+        "latLon": [
+          55.747091,
+          37.642799
+        ],
+        "areaM2": 2273.8,
+        "zone": "exclusion:seven-kotelnicheskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "seven-kotelnicheskaya",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S160",
+        "tile": "1_0",
+        "buildingIndex": 406,
+        "name": null,
+        "heightM": 4.2,
+        "baselineCentroid": [
+          1641.64,
+          906.36
+        ],
+        "cleanCentroid": [
+          1645.9,
+          905.5
+        ],
+        "latLon": [
+          55.747649,
+          37.643536
+        ],
+        "areaM2": 208.9,
+        "zone": "exclusion:seven-kotelnicheskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S161",
+        "tile": "1_0",
+        "buildingIndex": 432,
+        "name": null,
+        "heightM": 11.6,
+        "baselineCentroid": [
+          1651.67,
+          1000.24
+        ],
+        "cleanCentroid": [
+          1653.45,
+          998.68
+        ],
+        "latLon": [
+          55.746805,
+          37.643696
+        ],
+        "areaM2": 509,
+        "zone": "exclusion:seven-kotelnicheskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S162",
+        "tile": "1_1",
+        "buildingIndex": 323,
+        "name": null,
+        "heightM": 8.1,
+        "baselineCentroid": [
+          1581.2,
+          1036.72
+        ],
+        "cleanCentroid": [
+          1581.8,
+          1037
+        ],
+        "latLon": [
+          55.746477,
+          37.64257
+        ],
+        "areaM2": 19.8,
+        "zone": "exclusion:seven-kotelnicheskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S163",
+        "tile": "2_-2",
+        "buildingIndex": 48,
+        "name": null,
+        "heightM": 26.6,
+        "baselineCentroid": [
+          2077.39,
+          -1993.48
+        ],
+        "cleanCentroid": [
+          2079.12,
+          -1992.35
+        ],
+        "latLon": [
+          55.773728,
+          37.6505
+        ],
+        "areaM2": 2638.5,
+        "zone": "exclusion:seven-leningradskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-free",
+        "postFix": {
+          "insideBuilding": false,
+          "blocked": false,
+          "blockedByLandmark": null,
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      },
+      {
+        "suspectId": "S164",
+        "tile": "2_-2",
+        "buildingIndex": 85,
+        "name": "Hilton Moscow Leningradskaya",
+        "heightM": 139,
+        "baselineCentroid": [
+          2125.95,
+          -2019.22
+        ],
+        "cleanCentroid": [
+          2127.49,
+          -2018.43
+        ],
+        "latLon": [
+          55.773959,
+          37.651276
+        ],
+        "areaM2": 3148,
+        "zone": "exclusion:seven-leningradskaya",
+        "baseline": "renderer suppresses this footprint (clean-ring centroid is inside the landmark exclusion mask); baseline collision.ts still ingested it (068 L1 invisible collider)",
+        "rendererSuppressed": true,
+        "disposition": "fixed-replaced-by-visible-landmark",
+        "postFix": {
+          "insideBuilding": true,
+          "blocked": true,
+          "blockedByLandmark": "seven-leningradskaya",
+          "blockedByVisibleBuildingTile": null,
+          "waterBlocked": false
+        }
+      }
+    ]
+  },
+  "postFix": {
+    "collisionTiles": 1404,
+    "buildingColliders": 198789,
+    "buildingCollidersExpected": 198789,
+    "removedInvisibleColliders": 161,
+    "suppressedCentroidStillColliding": 0,
+    "tileMismatches": [],
+    "unresolvedSuspectIndexes": []
+  },
+  "landmarks": {
+    "count": 17,
+    "bandMetres": [
+      0.5,
+      2.2
+    ],
+    "derivedMaskDigest": "a17ae400510f82c6eb1c666c6567fdba187708f8ae555eb884817a25c0b2542f",
+    "embeddedMaskDigest": "a17ae400510f82c6eb1c666c6567fdba187708f8ae555eb884817a25c0b2542f",
+    "masksMatch": "17/17",
+    "sampleAgreement": {
+      "total": 15708,
+      "agree": 15138,
+      "falsePositive": 55,
+      "falseNegative": 515
+    },
+    "centreAgreement": "17/17",
+    "centreBlockedAtRiderRadius": 16,
+    "centreFree": [
+      "vdnkh"
+    ],
+    "centreBlocked": [
+      "st-basil",
+      "kremlin",
+      "gum",
+      "history-museum",
+      "christ-saviour",
+      "bolshoi",
+      "msu",
+      "moscow-city",
+      "ostankino",
+      "luzhniki",
+      "seven-ukraina",
+      "seven-kotelnicheskaya",
+      "seven-kudrinskaya",
+      "seven-leningradskaya",
+      "seven-mid",
+      "seven-redgates"
+    ],
+    "records": [
+      {
+        "id": "st-basil",
+        "kind": "saintBasil",
+        "anchorTile": "0_0",
+        "anchorWorld": [
+          366.67,
+          370.28
+        ],
+        "mask": {
+          "x0": -16,
+          "z0": -16,
+          "nx": 33,
+          "nz": 31,
+          "solidCells": 871,
+          "bandTriangles": 286,
+          "digest": "a9ff88d405e43aaaebae86fad550897e15ea291b3b3bfbf74ae9167b6eb76557"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1023,
+          "agree": 1023,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "kremlin",
+        "kind": "kremlin",
+        "anchorTile": "0_0",
+        "anchorWorld": [
+          51.31,
+          464.8
+        ],
+        "mask": {
+          "x0": -346,
+          "z0": -400,
+          "nx": 693,
+          "nz": 801,
+          "solidCells": 284904,
+          "bandTriangles": 2520,
+          "digest": "8ad0dcb4d0cd8d842e2a68a461fe23461259723fa247407d8e431984b4138721"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1116,
+          "agree": 808,
+          "fp": 48,
+          "fn": 260
+        }
+      },
+      {
+        "id": "gum",
+        "kind": "gum",
+        "anchorTile": "0_0",
+        "anchorWorld": [
+          259.05,
+          122.31
+        ],
+        "mask": {
+          "x0": -24,
+          "z0": -119,
+          "nx": 49,
+          "nz": 239,
+          "solidCells": 10140,
+          "bandTriangles": 1632,
+          "digest": "2e2d2d715736dc8709763314649d95b6ab4b4902b81b926e6ffd09c44fc2e55e"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 720,
+          "agree": 720,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "history-museum",
+        "kind": "historicalMuseum",
+        "anchorTile": "0_0",
+        "anchorWorld": [
+          36.29,
+          53.37
+        ],
+        "mask": {
+          "x0": -51,
+          "z0": -35,
+          "nx": 103,
+          "nz": 72,
+          "solidCells": 6069,
+          "bandTriangles": 404,
+          "digest": "54774ec5b57708f768d4f2f50b80ae123dac209bbcf95a63befb7837366c13b6"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 816,
+          "agree": 737,
+          "fp": 0,
+          "fn": 79
+        }
+      },
+      {
+        "id": "christ-saviour",
+        "kind": "christSaviour",
+        "anchorTile": "-1_1",
+        "anchorWorld": [
+          -737.72,
+          1254.28
+        ],
+        "mask": {
+          "x0": -37,
+          "z0": -34,
+          "nx": 75,
+          "nz": 69,
+          "solidCells": 4930,
+          "bandTriangles": 60,
+          "digest": "f3ac30e0fc3a4d409fb24f529673ef88d81383185a60623eb9aaf9df446d3940"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 575,
+          "agree": 575,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "bolshoi",
+        "kind": "bolshoi",
+        "anchorTile": "0_-1",
+        "anchorWorld": [
+          81.97,
+          -481.47
+        ],
+        "mask": {
+          "x0": -47,
+          "z0": -32,
+          "nx": 95,
+          "nz": 65,
+          "solidCells": 5260,
+          "bandTriangles": 70,
+          "digest": "c5ed01f2cb9bb29741145050c1e09a1592cdf105b7edcdcd0e20f9c5f69aeca0"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 704,
+          "agree": 701,
+          "fp": 3,
+          "fn": 0
+        }
+      },
+      {
+        "id": "msu",
+        "kind": "msu",
+        "anchorTile": "-6_5",
+        "anchorWorld": [
+          -5427.48,
+          5864.43
+        ],
+        "mask": {
+          "x0": -90,
+          "z0": -121,
+          "nx": 181,
+          "nz": 243,
+          "solidCells": 31560,
+          "bandTriangles": 430,
+          "digest": "32d39d985508f7610e38865c6733a7ba92ccbd6c5791de56b34bad9132ef10b3"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 910,
+          "agree": 910,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "moscow-city",
+        "kind": "moscowCity",
+        "anchorTile": "-5_0",
+        "anchorWorld": [
+          -4900,
+          700.53
+        ],
+        "mask": {
+          "x0": -198,
+          "z0": -172,
+          "nx": 397,
+          "nz": 345,
+          "solidCells": 19515,
+          "bandTriangles": 1720,
+          "digest": "7eb26453de9793043aa5c50491f6e971647c2b649916f6c03e7955e3851b4ca7"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1116,
+          "agree": 1116,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "vdnkh",
+        "kind": "vdnkh",
+        "anchorTile": "1_-8",
+        "anchorWorld": [
+          1270.77,
+          -7836.58
+        ],
+        "mask": {
+          "x0": -56,
+          "z0": -67,
+          "nx": 113,
+          "nz": 129,
+          "solidCells": 5932,
+          "bandTriangles": 2188,
+          "digest": "906ff0177065759b20b538a0e7ad837c4c9c8e34f909334b2303e8c3c5f1bacd"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": false,
+          "collisionAtR0": false,
+          "blockedAtRiderRadius": false
+        },
+        "sampleAgreement": {
+          "total": 896,
+          "agree": 896,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "ostankino",
+        "kind": "ostankino",
+        "anchorTile": "-1_-7",
+        "anchorWorld": [
+          -352.28,
+          -7107.59
+        ],
+        "mask": {
+          "x0": -34,
+          "z0": -34,
+          "nx": 69,
+          "nz": 69,
+          "solidCells": 3648,
+          "bandTriangles": 64,
+          "digest": "a48dfca20c18047ff3b9a01446e9cbf85e94c3385ecf0e0bd689f718817fda01"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1156,
+          "agree": 1152,
+          "fp": 4,
+          "fn": 0
+        }
+      },
+      {
+        "id": "luzhniki",
+        "kind": "luzhniki",
+        "anchorTile": "-4_4",
+        "anchorWorld": [
+          -3975.19,
+          4454.47
+        ],
+        "mask": {
+          "x0": -151,
+          "z0": -120,
+          "nx": 303,
+          "nz": 241,
+          "solidCells": 56560,
+          "bandTriangles": 1216,
+          "digest": "1cae4aef2d12bb1f997878f59d302eb30e3f59169a328d1ce6649683975afa6f"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1140,
+          "agree": 1089,
+          "fp": 0,
+          "fn": 51
+        }
+      },
+      {
+        "id": "seven-ukraina",
+        "kind": "sevenSisters",
+        "anchorTile": "-4_0",
+        "anchorWorld": [
+          -3200.55,
+          462.57
+        ],
+        "mask": {
+          "x0": -46,
+          "z0": -26,
+          "nx": 93,
+          "nz": 53,
+          "solidCells": 3680,
+          "bandTriangles": 148,
+          "digest": "be9c8267ca9019035c7b2a9015cb1604caeedd82d171e92c7eec1c162112db2c"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 558,
+          "agree": 558,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "seven-kotelnicheskaya",
+        "kind": "sevenSisters",
+        "anchorTile": "1_0",
+        "anchorWorld": [
+          1594.33,
+          954.05
+        ],
+        "mask": {
+          "x0": -37,
+          "z0": -26,
+          "nx": 75,
+          "nz": 52,
+          "solidCells": 3104,
+          "bandTriangles": 132,
+          "digest": "3cc20ce7253e6af0e8f28965ae4925fa62f33618fe8977a123cd78db57122114"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 962,
+          "agree": 962,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "seven-kudrinskaya",
+        "kind": "sevenSisters",
+        "anchorTile": "-3_-1",
+        "anchorWorld": [
+          -2298.89,
+          -343.59
+        ],
+        "mask": {
+          "x0": -34,
+          "z0": -31,
+          "nx": 69,
+          "nz": 63,
+          "solidCells": 3026,
+          "bandTriangles": 140,
+          "digest": "7617297dab854b4557258c7d943392c4c883acdc2ee7033b212fdd98295e2bca"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1054,
+          "agree": 1054,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "seven-leningradskaya",
+        "kind": "sevenSisters",
+        "anchorTile": "2_-2",
+        "anchorWorld": [
+          2115.55,
+          -2011.52
+        ],
+        "mask": {
+          "x0": -40,
+          "z0": -23,
+          "nx": 81,
+          "nz": 47,
+          "solidCells": 2832,
+          "bandTriangles": 148,
+          "digest": "aa77ef3303fc3101b1c732b201daef90c346dafb5765997eea40952c89519fba"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 920,
+          "agree": 920,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "id": "seven-mid",
+        "kind": "sevenSisters",
+        "anchorTile": "-3_1",
+        "anchorWorld": [
+          -2073,
+          1108.61
+        ],
+        "mask": {
+          "x0": -38,
+          "z0": -26,
+          "nx": 77,
+          "nz": 53,
+          "solidCells": 3306,
+          "bandTriangles": 132,
+          "digest": "b403a1c5cb1e8ac46a272520a55f1d7c9ed58eed447e254bc071e0591fe3e74a"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 988,
+          "agree": 885,
+          "fp": 0,
+          "fn": 103
+        }
+      },
+      {
+        "id": "seven-redgates",
+        "kind": "sevenSisters",
+        "anchorTile": "1_-2",
+        "anchorWorld": [
+          2016.94,
+          -1511.47
+        ],
+        "mask": {
+          "x0": -34,
+          "z0": -31,
+          "nx": 69,
+          "nz": 63,
+          "solidCells": 3026,
+          "bandTriangles": 140,
+          "digest": "8c855400ffdcdb34534b5148e9a8a703132627071ee674186bd1f7e52a67a74e"
+        },
+        "embeddedMaskMatchesDerived": true,
+        "centre": {
+          "visibleSolid": true,
+          "collisionAtR0": true,
+          "blockedAtRiderRadius": true
+        },
+        "sampleAgreement": {
+          "total": 1054,
+          "agree": 1032,
+          "fp": 0,
+          "fn": 22
+        }
+      }
+    ]
+  },
+  "waterHoles": {
+    "holePolygons": 120,
+    "holeRings": 198,
+    "holeCentroidsInside": 192,
+    "holeCentroidsDry": 192,
+    "holeCentroidsStillWet": 0
+  },
+  "checks": [
+    {
+      "id": "baseline-164-reproduced",
+      "pass": true,
+      "detail": "raw-centroid exclusion scan: 164 (report 068: 164)"
+    },
+    {
+      "id": "baseline-zones-match-068",
+      "pass": true,
+      "detail": "kremlin-hull 77 / circles 87 (report: 77 / 87)"
+    },
+    {
+      "id": "all-164-suspects-dispositioned",
+      "pass": true,
+      "detail": "{\"fixed-free\":79,\"fixed-replaced-by-visible-landmark\":82,\"confirmed-real-visible-osm-building\":3}"
+    },
+    {
+      "id": "no-unexplained-invisible-collider-in-suspects",
+      "pass": true,
+      "detail": "unresolved=0"
+    },
+    {
+      "id": "collider-inclusion-equals-render-exclusion",
+      "pass": true,
+      "detail": "expected 198789 colliders, actual 198789, tile mismatches 0"
+    },
+    {
+      "id": "no-collider-has-a-suppressed-centroid",
+      "pass": true,
+      "detail": "colliders whose centroid is landmark-excluded: 0"
+    },
+    {
+      "id": "landmark-masks-match-rendered-geometry",
+      "pass": true,
+      "detail": "17/17 masks equal; derived sha256 a17ae400510f82c6"
+    },
+    {
+      "id": "landmark-mask-sample-agreement",
+      "pass": false,
+      "detail": "15138/15708 sampled cell centres agree (fp 55, fn 515)"
+    },
+    {
+      "id": "landmark-centres-agree-with-visible-solid",
+      "pass": true,
+      "detail": "17/17 centres agree; blocked at r=0.48: 16, free: vdnkh"
+    },
+    {
+      "id": "water-hole-islands-are-dry",
+      "pass": true,
+      "detail": "hole rings 198, centroids inside ring 192, dry 192, still wet 0"
+    }
+  ],
+  "verdict": "FAIL",
+  "durationMs": 8054
+}

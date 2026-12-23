@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+B="$HOME/Library/Application Support/BikeMoscowBoard"
+exec "$B/env/bin/python" -I "$B/client_bike.py" "$@"

@@ -1,0 +1,20 @@
+BIKE MOSCOW 2.0 — street infrastructure layer attribution
+==========================================================
+
+Данные: Портал открытых данных Правительства Москвы, data.mos.ru — наборы 62059, 752, 897; CC BY 4.0.
+
+License: Creative Commons Attribution 4.0 International (CC BY 4.0) — https://creativecommons.org/licenses/by/4.0/deed.ru
+Basis: Portal-wide statement in data.mos.ru page footer / ru-RU locale payload; no per-dataset licence field exists.
+
+Datasets (data.mos.ru open data portal, CC BY 4.0):
+  * 62059  Светофорные объекты на улично-дорожной сети — https://data.mos.ru/opendata/62059
+  * 752    Остановочные пункты — https://data.mos.ru/opendata/752
+  * 897    Дорожки велосипедные — https://data.mos.ru/opendata/897
+
+Changes made by BIKE MOSCOW 2.0:
+  Projected WGS-84 lon/lat to local-tangent world metres; coverage-filtered; dedupe/road-side/OSM checks added; no source fields altered in meaning.
+  Per-tile split (public/world-v2-infra/tiles/{tx}_{tz}.json); cycle-path polylines clipped to tile rectangles;
+  tileLengthM/tileVertices/tileParts/primaryTile added; validation summaries added. No source field values changed.
+
+D09 source: data/enrichment/mos_open_layer_preview.json (sha256 b8c294875b12c19a1cfe1369ebfcb7ab8f833e357ca236a1f558021d08563e1c).
+This attribution file must accompany any substantial use of the layer.
