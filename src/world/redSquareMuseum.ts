@@ -41,6 +41,7 @@ function mulberry32(seed: number): () => number {
 type TexSet = {
   brick: THREE.CanvasTexture | null;
   brickDark: THREE.CanvasTexture | null;
+  brickBump: THREE.CanvasTexture | null;
   white: THREE.CanvasTexture | null;
   roof: THREE.CanvasTexture | null;
   mosaic: THREE.CanvasTexture | null;
@@ -71,12 +72,12 @@ function makeBrick(dark = false): THREE.CanvasTexture | null {
   const ctx = c.getContext('2d'); if (!ctx) return null;
   const rng = mulberry32(dark ? 0x51a2b3 : 0x51a2b1);
   // 4 m x 4 m tile: 12 bricks across, 24 courses -> ~0.33 x 0.17 m bricks (readable at distance).
-  ctx.fillStyle = dark ? '#5c3a2e' : '#8f7c6a'; ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = dark ? '#8a7a6c' : '#b5a795'; ctx.fillRect(0, 0, S, S);
   const cols = 10, rows = 20;
   const bw = S / cols, bh = S / rows;
   const palette = dark
-    ? ['#62211a', '#6e271c', '#571b15', '#772c20', '#5f1f18', '#69241b']
-    : ['#8f3325', '#9c3b2a', '#7f2a1e', '#a84330', '#8a2f22', '#963726', '#b34a35'];
+    ? ['#6e2c21', '#7a3025', '#63251c', '#83382a', '#6b2a20', '#762e22']
+    : ['#a24330', '#ae4c37', '#923b2a', '#bd5b42', '#9b422e', '#ac4a35', '#c46349', '#8d3828'];
   for (let r = 0; r < rows; r++) {
     const off = (r % 2) * (bw / 2) + (rng() - 0.5) * 1.2;
     for (let i = -1; i <= cols; i++) {
@@ -86,19 +87,52 @@ function makeBrick(dark = false): THREE.CanvasTexture | null {
       ctx.fillStyle = col;
       ctx.fillRect(x + 1, y + 1, bw - 2, bh - 2);
       // Slight top highlight / bottom shade for relief.
-      ctx.fillStyle = 'rgba(255,225,200,0.16)';
+      ctx.fillStyle = 'rgba(255,228,204,0.20)';
       ctx.fillRect(x + 1, y + 1, bw - 2, 1.6);
-      ctx.fillStyle = 'rgba(30,8,4,0.30)';
-      ctx.fillRect(x + 1, y + bh - 2.8, bw - 2, 1.8);
+      ctx.fillStyle = 'rgba(30,8,4,0.34)';
+      ctx.fillRect(x + 1, y + bh - 2.8, bw - 2, 1.9);
       // Weathering speckles.
       for (let k = 0; k < 3; k++) {
         const px = x + 2 + rng() * (bw - 5), py = y + 2 + rng() * (bh - 5);
         ctx.fillStyle = rng() > 0.5 ? 'rgba(40,12,8,0.18)' : 'rgba(255,210,180,0.12)';
         ctx.fillRect(px, py, 1 + rng() * 2.5, 1 + rng() * 1.6);
       }
+      // Occasional pale fire-brick and soot-dark brick break up the field at distance.
+      if (rng() < 0.045) { ctx.fillStyle = 'rgba(228,176,128,0.32)'; ctx.fillRect(x + 2, y + 2, bw - 5, bh - 5); }
+      if (rng() < 0.045) { ctx.fillStyle = 'rgba(46,22,16,0.30)'; ctx.fillRect(x + 2, y + 2, bw - 5, bh - 5); }
     }
   }
+  // Soft rain / soot streaks (deterministic) so the tiled field reads weathered, not uniform.
+  for (let k = 0; k < 8; k++) {
+    const x = rng() * S;
+    const g = ctx.createLinearGradient(x, 0, x + 20, 0);
+    g.addColorStop(0, 'rgba(26,14,10,0)'); g.addColorStop(0.5, 'rgba(26,14,10,0.15)'); g.addColorStop(1, 'rgba(26,14,10,0)');
+    ctx.fillStyle = g; ctx.fillRect(x, 0, 22, S);
+  }
   return finishTex(c);
+}
+
+/** Greyscale mortar/brick relief for bump mapping (same layout as makeBrick; not colour-managed). */
+function makeBrickBump(): THREE.CanvasTexture | null {
+  const S = 256; const c = makeCanvas(S); if (!c) return null;
+  const ctx = c.getContext('2d'); if (!ctx) return null;
+  const rng = mulberry32(0x51a2b9);
+  ctx.fillStyle = '#e2e2e2'; ctx.fillRect(0, 0, S, S); // raised lime mortar
+  const cols = 10, rows = 20, bw = S / cols, bh = S / rows;
+  for (let r = 0; r < rows; r++) {
+    const off = (r % 2) * (bw / 2);
+    for (let i = -1; i <= cols; i++) {
+      const v = 86 + Math.floor(rng() * 42);
+      ctx.fillStyle = 'rgb(' + v + ',' + v + ',' + v + ')';
+      ctx.fillRect(i * bw + off + 1, r * bh + 1, bw - 2, bh - 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.30)';
+      ctx.fillRect(i * bw + off + 1, r * bh + 1, bw - 2, 1.6);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
 }
 
 function makeWhiteStone(): THREE.CanvasTexture | null {
@@ -184,6 +218,7 @@ function getTextures(): TexSet {
   texCache = {
     brick: makeBrick(false),
     brickDark: makeBrick(true),
+    brickBump: makeBrickBump(),
     white: makeWhiteStone(),
     roof: makeRoof(),
     mosaic: makeMosaic(),
@@ -225,10 +260,12 @@ function getMaterials(): MSet {
   // The lm_* material names opt the main masonry/glazing/roof materials into
   // applyLandmarkPhotoMaterials() (CC0 Poly Haven brick/stucco/glass/greenmetal);
   // mosaic, carved white work, gold and wood keep their bespoke procedural maps.
+  // The brick fields are intentionally kept on our own warm canvas map (hm_*) so the
+  // museum reads as red-brick next to the Kremlin wall instead of the dark photo brick.
   matCache = {
-    brick: std('brick', 0xffffff, tx.brick ? { map: tx.brick } : { color: 0x9c3b2b }, 'lm_brick'),
-    brickDark: std('brickDark', 0xffffff, tx.brickDark ? { map: tx.brickDark } : { color: 0x752a1d }, 'lm_brickDark'),
-    brickWarm: std('brickWarm', 0xf3d9ce, tx.brick ? { map: tx.brick } : { color: 0xa8432f }, 'lm_brickLight'),
+    brick: std('brick', 0xffffff, tx.brick ? { map: tx.brick, bumpMap: tx.brickBump, bumpScale: 0.05 } : { color: 0x9c3b2b }, 'hm_brick'),
+    brickDark: std('brickDark', 0xffffff, tx.brickDark ? { map: tx.brickDark, bumpMap: tx.brickBump, bumpScale: 0.05 } : { color: 0x752a1d }, 'hm_brickDark'),
+    brickWarm: std('brickWarm', 0xf2d0c0, tx.brick ? { map: tx.brick, bumpMap: tx.brickBump, bumpScale: 0.045 } : { color: 0xa8432f }, 'hm_brickWarm'),
     white: std('white', 0xf2ebdc, tx.white ? { map: tx.white } : { color: 0xe8e0cf }, 'lm_white'),
     whiteWarm: std('whiteWarm', 0xf4ecdc, { roughness: 0.84 }, 'lm_whiteWarm'),
     roof: std('roof', 0xffffff, tx.roof ? { map: tx.roof } : { color: 0x557468 }, 'lm_roofGreen'),
@@ -382,8 +419,9 @@ function addArch(b: LB, mat: Mat, w: number, h: number, x: number, y0: number, z
 }
 
 /** Arched window: pale stone surround, dark glazing, cross mullions. */
-function addArchWindow(b: LB, M: MSet, w: number, h: number, x: number, y0: number, z: number, yaw = 0, warm = false): void {
+function addArchWindow(b: LB, M: MSet, w: number, h: number, x: number, y0: number, z: number, yaw = 0, warm = false, ornate = true): void {
   const nx = Math.sin(yaw), nz = Math.cos(yaw);
+  const tx = Math.cos(yaw), tz = -Math.sin(yaw);
   addArch(b, M.white, w + 1.0, h + 0.9, x, y0 - 0.45, z + nz * 0.02, yaw, 0.30);
   // Glass sits 2 cm proud of the solid stone arch face so it is never occluded by the frame.
   addArch(b, warm ? M.glassWarm : M.glass, w, h, x + nx * 0.34, y0, z + nz * 0.34, yaw, 0.10);
@@ -395,10 +433,24 @@ function addArchWindow(b: LB, M: MSet, w: number, h: number, x: number, y0: numb
   for (let i = 1; i < bars; i++) addBox(b, M.whiteWarm, w, 0.09, 0.08, gx, y0 + (h * i) / bars, gz, 2, yaw);
   // Keystone / arch hood.
   addBox(b, M.white, w * 0.24, 0.5, 0.42, x + nx * 0.26, y0 + h + 0.16, z + nz * 0.26, 2, yaw);
+  if (ornate) {
+    // White sill slab + imposts at the springing (the museum's carved-story window dressings).
+    addBox(b, M.white, w + 1.5, 0.3, 0.58, x + nx * 0.2, y0 - 0.74, z + nz * 0.2, 2.5, yaw);
+    const springY = y0 + h - Math.min(w / 2, h) - 0.26;
+    for (const s2 of [-1, 1]) {
+      addBox(b, M.white, 0.32, 0.3, 0.46, x + nx * 0.26 + tx * s2 * (w / 2 + 0.2), springY, z + nz * 0.26 + tz * s2 * (w / 2 + 0.2), 2, yaw);
+    }
+    // Slender white colonnettes framing the larger windows.
+    if (w >= 1.7) {
+      for (const s2 of [-1, 1]) {
+        addCyl(b, M.white, 0.085, 0.115, h * 0.82, x + nx * 0.24 + tx * s2 * (w / 2 + 0.6), y0 + 0.12, z + nz * 0.24 + tz * s2 * (w / 2 + 0.6), 8, 2);
+      }
+    }
+  }
 }
 
 /** Small pointed kokoshnik gable (extruded pentagon) facing +Z. */
-function addKokoshnik(b: LB, mat: Mat, w: number, h: number, x: number, y0: number, z: number, depth = 0.4): void {
+function addKokoshnik(b: LB, mat: Mat, w: number, h: number, x: number, y0: number, z: number, depth = 0.4, yaw = 0, cheap = false): void {
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, 0);
   sh.lineTo(-w / 2, h * 0.45);
@@ -406,7 +458,10 @@ function addKokoshnik(b: LB, mat: Mat, w: number, h: number, x: number, y0: numb
   sh.quadraticCurveTo(w * 0.32, h * 0.72, w / 2, h * 0.45);
   sh.lineTo(w / 2, 0);
   sh.closePath();
-  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 1, curveSegments: 8 });
+  const g = new THREE.ExtrudeGeometry(sh, cheap
+    ? { depth, bevelEnabled: false, curveSegments: 2 }
+    : { depth, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 1, curveSegments: 8 });
+  if (yaw !== 0) g.rotateY(yaw);
   g.translate(x, y0, z);
   b.add(g, mat);
 }
@@ -481,9 +536,20 @@ function buildMuseum(b: LB, seed: number): void {
   // ---- corner pavilions and white pilasters ------------------------------
   for (const sx of [-1, 1]) {
     // Corner pilaster strips on the facade.
-    addBox(b, M.white, 1.15, 21.0, 0.5, sx * (W2 - 0.9), 1.5, FRONT + 0.22, 2.5);
-    addBox(b, M.white, 0.95, 21.0, 0.45, sx * (W2 - 6.0), 1.5, FRONT + 0.2, 2.5);
-    addBox(b, M.white, 0.85, 21.0, 0.45, sx * 21.8, 1.5, FRONT + 0.2, 2.5);
+    addBox(b, M.white, 0.82, 21.0, 0.5, sx * (W2 - 0.9), 1.5, FRONT + 0.22, 2.5);
+    addBox(b, M.white, 0.68, 21.0, 0.45, sx * (W2 - 6.0), 1.5, FRONT + 0.2, 2.5);
+    addBox(b, M.white, 0.6, 21.0, 0.45, sx * 21.8, 1.5, FRONT + 0.2, 2.5);
+    // Brick pilaster strips (liseny) between the window bays, with white capitals.
+    for (const bx of [23.15, 28.5, 32.4]) {
+      addBox(b, M.brickWarm, 0.6, 8.6, 0.26, sx * bx, 3.0, FRONT + 0.16, 3);
+      addBox(b, M.brickWarm, 0.6, 7.2, 0.26, sx * bx, 13.3, FRONT + 0.16, 3);
+      addBox(b, M.white, 0.82, 0.34, 0.4, sx * bx, 11.72, FRONT + 0.2, 2.5);
+      addBox(b, M.white, 0.82, 0.34, 0.4, sx * bx, 20.62, FRONT + 0.2, 2.5);
+    }
+    // Small blind arcature (поребрик) below the ground-tier windows.
+    for (let ax = 22.15; ax <= 32.9; ax += 0.86) {
+      addArch(b, M.white, 0.5, 0.6, sx * ax, 2.28, FRONT + 0.16, 0, 0.12);
+    }
     // Side facade corner strips (east/west).
     addBox(b, M.white, 0.55, 20.4, 1.0, sx * (W2 + 0.12), 1.5, FRONT - 1.2, 2.5);
     addBox(b, M.white, 0.55, 20.4, 1.0, sx * (W2 + 0.12), 1.5, BACK + 1.2, 2.5);
@@ -497,7 +563,12 @@ function buildMuseum(b: LB, seed: number): void {
     // Bay between wing and tower.
     addArchWindow(b, M, 2.35, 5.9, sx * 19.4, 3.7, FRONT + 0.12);
     // Small paired lower windows under the mid cornice.
-    addBox(b, M.white, 4.8, 0.35, 0.4, sx * 26.0, 10.45, FRONT + 0.22, 2.5);
+    addBox(b, M.white, 4.8, 0.3, 0.4, sx * 26.0, 10.82, FRONT + 0.22, 2.5);
+    // Kokoshnik hoods over the ground-tier windows (white outer, brick inner).
+    for (const [wx, ww, yy] of [[26.0, 2.35, 9.72], [30.8, 1.75, 8.95], [19.4, 2.35, 9.72]] as [number, number, number][]) {
+      addKokoshnik(b, M.white, ww + 1.15, 1.05, sx * wx, yy, FRONT + 0.28, 0.28, 0, true);
+      addKokoshnik(b, M.brickWarm, ww + 0.72, 0.76, sx * wx, yy + 0.1, FRONT + 0.54, 0.16, 0, true);
+    }
   }
 
   // ---- upper tier windows (y 14..20.4) -----------------------------------
@@ -544,6 +615,17 @@ function buildMuseum(b: LB, seed: number): void {
   // Upper tier: three arched windows + mosaic spandrel band.
   for (const x of [-6.4, 0, 6.4]) addArchWindow(b, M, 2.3, 4.8, x, 13.6, FRONT + 2.35, 0, x === 0);
   addBox(b, M.mosaic, 18.2, 0.62, 0.12, 0, 21.9, FRONT + 2.45, 1.6);
+  // White kokoshnik hoods over the risalit windows (both tiers).
+  for (const [wx, ww, yy] of [[-6.4, 2.3, 19.1], [0, 2.3, 19.1], [6.4, 2.3, 19.1]] as [number, number, number][]) {
+    addKokoshnik(b, M.white, ww + 1.2, 1.1, wx, yy, FRONT + 2.52, 0.3, 0, true);
+    addKokoshnik(b, M.brickWarm, ww + 0.75, 0.8, wx, yy + 0.1, FRONT + 2.78, 0.18, 0, true);
+  }
+  for (const [wx, ww, yy] of [[-7.0, 2.25, 9.62], [0, 2.6, 9.62], [7.0, 2.25, 9.62]] as [number, number, number][]) {
+    addKokoshnik(b, M.white, ww + 1.15, 1.05, wx, yy, FRONT + 2.52, 0.3, 0, true);
+    addKokoshnik(b, M.brickWarm, ww + 0.72, 0.76, wx, yy + 0.1, FRONT + 2.78, 0.18, 0, true);
+  }
+  // Blind arcature strip at the risalit base.
+  for (let ax = -9.0; ax <= 9.0; ax += 0.86) addArch(b, M.white, 0.5, 0.62, ax, 2.28, FRONT + 2.5, 0, 0.12);
   // Big central triple-arch kokoshnik gable over the risalit.
   addBox(b, M.brick, 14.4, 4.2, 1.7, 0, 27.5, FRONT + 0.8, 4);
   addKokoshnik(b, M.white, 14.8, 4.6, 0, 27.3, FRONT + 1.55, 0.55);
@@ -551,14 +633,13 @@ function buildMuseum(b: LB, seed: number): void {
   for (const sx of [-1, 1]) addArchWindow(b, M, 1.55, 3.2, sx * 4.4, 28.2, FRONT + 2.1, 0, true);
   // Icon in the gable niche.
   addArch(b, M.gold, 1.1, 1.8, 0, 29.7, FRONT + 2.3, 0, 0.16);
-  // Central steep tent roof behind the gable.
-  addBox(b, M.roofDark, 14.0, 1.0, 10.0, 0, 31.6, FRONT - 4.6, 3);
-  const tentC = new THREE.ConeGeometry(8.4, 9.5, 4, 1, false);
-  tentC.rotateY(PI / 4);
-  tentC.translate(0, 32.2 + 4.75, FRONT - 5.4);
-  b.add(tentC, M.roof);
-  addSpire(b, M, 0, 41.5, FRONT - 5.4, 3.2, 0.13);
-  addEagle(b, M, 0, 45.6, FRONT - 5.4, 0.8);
+  // Central hipped roof (weathered green metal) behind the great kokoshnik gable.
+  addBox(b, M.roofDark, 17.6, 0.9, 11.0, 0, 31.6, FRONT - 4.4, 3);
+  addGableRoof(b, M.roof, 17.6, 11.4, 6.4, 0, 31.95, FRONT - 4.4);
+  // Saw-tooth ridge cresting, gold finials (the metal roof's silhouette against the sky).
+  for (let x = -7.7; x <= 7.7; x += 0.62) addBox(b, M.whiteWarm, 0.14, 0.8, 0.14, x, 38.35, FRONT - 4.4, 1.5);
+  addBox(b, M.whiteWarm, 15.8, 0.16, 0.22, 0, 38.92, FRONT - 4.4, 2);
+  for (const fx of [-4.6, 4.6]) addSpire(b, M, fx, 38.95, FRONT - 4.4, 1.8, 0.1);
 
   // ---- two main tent towers (x = ±13.8) -----------------------------------
   for (const sx of [-1, 1]) {
@@ -578,16 +659,32 @@ function buildMuseum(b: LB, seed: number): void {
     addArchWindow(b, M, 1.25, 3.3, tx - 1.35, 14.2, tz + 4.62, 0);
     addArchWindow(b, M, 1.25, 3.3, tx + 1.35, 14.2, tz + 4.62, 0);
     addArchWindow(b, M, 1.55, 3.1, tx, 23.2, tz + 4.62, 0, true);
+    // Kokoshnik hoods over the tower windows.
+    addKokoshnik(b, M.white, 3.5, 1.1, tx, 9.65, tz + 4.72, 0.3, 0, true);
+    addKokoshnik(b, M.brickWarm, 2.95, 0.8, tx, 9.77, tz + 4.98, 0.18, 0, true);
+    for (const hx of [tx - 1.35, tx + 1.35]) addKokoshnik(b, M.white, 2.15, 0.95, hx, 17.72, tz + 4.72, 0.26, 0, true);
+    addKokoshnik(b, M.white, 2.6, 1.05, tx, 26.5, tz + 4.72, 0.28, 0, true);
+    addKokoshnik(b, M.brickWarm, 2.1, 0.76, tx, 26.6, tz + 4.98, 0.16, 0, true);
     // Side faces of the tower.
     addArchWindow(b, M, 1.3, 3.6, tx + sx * 4.62, 14.4, tz, sx * PI / 2);
-    // Upper ribbed drum transitioning to the tent.
+    // Upper octagonal belfry tier: arched openings on all eight faces + white ribs.
     addBox(b, M.white, 8.2, 0.6, 8.2, tx, 32.9, tz, 2.5);
-    addCyl(b, M.brick, 3.7, 4.35, 3.4, tx, 33.5, tz, 16, 3);
+    const drum = new THREE.CylinderGeometry(3.55, 4.3, 3.4, 8, 1, false);
+    drum.rotateY(PI / 8);
+    drum.translate(tx, 35.2, tz);
+    b.add(drum, M.brick);
     for (let k = 0; k < 8; k++) {
-      const a = (k / 8) * TAU + PI / 8;
-      addCyl(b, M.white, 0.16, 0.2, 3.0, tx + Math.sin(a) * 4.0, 33.6, tz + Math.cos(a) * 4.0, 8, 2);
+      const a = (k / 8) * TAU;
+      addArchWindow(b, M, 1.05, 2.05, tx + Math.sin(a) * 3.78, 34.05, tz + Math.cos(a) * 3.78, a, true, false);
+      const ac = a + PI / 8;
+      addCyl(b, M.white, 0.16, 0.2, 3.2, tx + Math.sin(ac) * 4.02, 33.5, tz + Math.cos(ac) * 4.02, 8, 2);
     }
-    addCyl(b, M.white, 3.9, 4.0, 0.5, tx, 36.9, tz, 20, 2.5);
+    addCyl(b, M.white, 3.85, 4.0, 0.5, tx, 36.9, tz, 20, 2.5);
+    // Crown of small white kokoshniks below the tent (one per octagon face).
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU;
+      addKokoshnik(b, M.white, 1.7, 1.25, tx + Math.sin(a) * 4.1, 36.3, tz + Math.cos(a) * 4.1, 0.26, a, true);
+    }
     // Octagonal green tent roof with gold ribs and spire.
     const tent = new THREE.ConeGeometry(4.15, 11.2, 16, 1, false);
     const uv = tent.getAttribute('uv');
@@ -618,8 +715,15 @@ function buildMuseum(b: LB, seed: number): void {
     addArcadeBand(b, M, tx - 3.1, tx + 3.1, 25.0, tz + 3.33, 1.35);
     addArchWindow(b, M, 1.75, 4.6, tx, 4.0, tz + 3.32, 0, true);
     addArchWindow(b, M, 1.35, 3.2, tx, 14.6, tz + 3.32, 0);
+    addKokoshnik(b, M.white, 2.9, 1.05, tx, 8.85, tz + 3.42, 0.28, 0, true);
+    addKokoshnik(b, M.brickWarm, 2.3, 0.76, tx, 8.96, tz + 3.68, 0.16, 0, true);
+    addKokoshnik(b, M.white, 2.4, 0.95, tx, 18.05, tz + 3.42, 0.26, 0, true);
     addCyl(b, M.brick, 2.65, 3.1, 2.4, tx, 27.0, tz, 16, 3);
     addCyl(b, M.white, 2.85, 2.9, 0.45, tx, 29.2, tz, 20, 2.5);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * TAU;
+      addKokoshnik(b, M.white, 1.4, 1.0, tx + Math.sin(a) * 2.95, 29.15, tz + Math.cos(a) * 2.95, 0.24, a, true);
+    }
     addCone(b, M.roof, 3.05, 7.4, tx, 29.5, tz, 16, 3);
     addSpire(b, M, tx, 36.7, tz, 2.6, 0.11);
     addEagle(b, M, tx, 39.9, tz, 0.6);
@@ -638,8 +742,15 @@ function buildMuseum(b: LB, seed: number): void {
   }
 
   // ---- main steep green roof ----------------------------------------------
-  addGableRoof(b, M.roof, 52, DEPTH + 2.6, 11.5, 0, 23.2, (FRONT + BACK) / 2);
-  addBox(b, M.roofDark, 52.6, 0.7, DEPTH + 3.0, 0, 23.1, (FRONT + BACK) / 2, 3);
+  addGableRoof(b, M.roof, 62, DEPTH + 2.6, 11.5, 0, 23.2, (FRONT + BACK) / 2);
+  addBox(b, M.roofDark, 62.6, 0.7, DEPTH + 3.0, 0, 23.1, (FRONT + BACK) / 2, 3);
+  // Brick kokoshnik gables breaking the wing roofline against the sky.
+  for (const sx of [-1, 1]) {
+    for (const kx of [23.0, 25.9, 28.8, 31.7]) {
+      addKokoshnik(b, M.white, 2.7, 1.75, sx * kx, 23.3, FRONT - 0.2, 0.3, 0, true);
+      addKokoshnik(b, M.brick, 2.15, 1.4, sx * kx, 23.4, FRONT + 0.06, 0.3, 0, true);
+    }
+  }
   // Roof ridge cresting.
   addBox(b, M.whiteWarm, 50, 0.35, 0.35, 0, 34.6, (FRONT + BACK) / 2, 2.5);
   // Two small tented dormers on the roof front slope.
@@ -653,9 +764,15 @@ function buildMuseum(b: LB, seed: number): void {
   for (const sx of [-1, 1]) {
     const fx = sx * (W2 + 0.12);
     const yaw = sx * PI / 2;
-    for (const z of [FRONT - 5.5, FRONT - 12.0, FRONT - 18.0, BACK + 8.5, BACK + 3.0]) {
+    for (const z of [FRONT - 4.0, FRONT - 9.4, FRONT - 14.8, FRONT - 20.2, BACK + 17.8, BACK + 12.4, BACK + 7.0, BACK + 1.8]) {
       addArchWindow(b, M, 1.75, 4.6, fx, 3.6, z, yaw, z > 0);
       addArchWindow(b, M, 1.65, 3.8, fx, 14.6, z, yaw);
+      addKokoshnik(b, M.white, 2.7, 1.05, fx + sx * 0.18, 19.05, z, 0.28, yaw, true);
+    }
+    // Brick liseny between the side bays + a white belt course.
+    for (let z = FRONT - 6.7; z >= BACK + 2; z -= 5.4) {
+      addBox(b, M.brickWarm, 0.24, 20.6, 0.62, sx * (W2 + 0.16), 1.5, z, 3.5);
+      addBox(b, M.white, 0.34, 0.3, 0.82, sx * (W2 + 0.22), 11.72, z, 2.5);
     }
     // Side arcade band + cornice already wrap the body; add white corner quoins.
     addBox(b, M.white, 0.5, 21.2, 0.85, sx * (W2 + 0.25), 1.5, FRONT - 0.6, 2.5);

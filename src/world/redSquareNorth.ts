@@ -42,9 +42,9 @@ function mat(name: string, color: number, o: PaintOpts = {}): THREE.MeshStandard
 
 /** Palette sampled from photographs of the three buildings. */
 const M = {
-  terracotta: mat('terracotta', 0xbe6144, { roughness: 0.9 }),        // Kazan walls (darksalmon brick)
-  terracottaDark: mat('terracottaDark', 0x9a4a34, { roughness: 0.92 }),
-  terracottaLight: mat('terracottaLight', 0xcf7758, { roughness: 0.88 }),
+  terracotta: mat('terracotta', 0xc96f52, { roughness: 0.9 }),        // Kazan walls (salmon-pink plaster)
+  terracottaDark: mat('terracottaDark', 0xa4573f, { roughness: 0.92 }),
+  terracottaLight: mat('terracottaLight', 0xda8b6c, { roughness: 0.88 }),
   gateBrick: mat('gateBrick', 0x9f4236, { roughness: 0.9 }),         // Resurrection Gates red brick
   gateBrickDark: mat('gateBrickDark', 0x7c3028, { roughness: 0.92 }),
   white: mat('white', 0xf0e9dc, { roughness: 0.82 }),
@@ -119,8 +119,12 @@ function addKazanWindow(b: Builder, x: number, y0: number, z: number, yaw: numbe
   addArchPanel(b, M.glassWarm, w, h, 0.10, x + nx * 0.04, y0, z + nz * 0.04, yaw);
   // green frame ring
   addArchRing(b, M.frameGreen, w + 0.26, h + 0.13, 0.17, x + nx * 0.12, y0, z + nz * 0.12, yaw, 0.16);
-  // white stone surround
-  addArchRing(b, M.white, w + 0.86, h + 0.43, 0.28, x + nx * 0.1, y0, z + nz * 0.1, yaw, 0.26);
+  // broad white stone surround (photo: thick pale arch frames are the dominant facade motif)
+  addArchRing(b, M.white, w + 0.86, h + 0.43, 0.44, x + nx * 0.1, y0, z + nz * 0.1, yaw, 0.26);
+  // white sill band + white kokoshnik hood over the arch (white shell, salmon infill)
+  addBox(b, M.white, w + 1.62, 0.26, 0.42, x + nx * 0.14, y0 - 0.36, z + nz * 0.14, yaw);
+  addArchPanel(b, M.white, w + 1.28, (w + 1.28) / 2, 0.18, x + nx * 0.05, y0 + h + 0.14, z + nz * 0.05, yaw);
+  addArchPanel(b, M.terracottaLight, w + 0.7, (w + 0.7) / 2, 0.1, x + nx * 0.15, y0 + h + 0.2, z + nz * 0.15, yaw);
   // green lattice: three vertical + two horizontal bars
   for (const off of [-w * 0.26, 0, w * 0.26]) {
     addBox(b, M.frameGreen, 0.11, h - 0.22, 0.1, x + nx * 0.17 + tx * off, y0 + 0.06, z + nz * 0.17 + tz * off, yaw);
@@ -155,11 +159,11 @@ function addRosette(b: Builder, x: number, y: number, z: number, yaw: number, r 
   b.add(g2, M.stone);
 }
 
-/** Kokoshnik gable: white outer semicircle + terracotta inner semicircle, mounted on a wall top. */
-function addKokoshnik(b: Builder, x: number, y0: number, z: number, yaw: number, w: number): void {
+/** Kokoshnik gable: white outer semicircle + coloured inner semicircle, mounted on a wall top. */
+function addKokoshnik(b: Builder, x: number, y0: number, z: number, yaw: number, w: number, inner: THREE.Material = M.terracotta): void {
   const nx = Math.sin(yaw), nz = Math.cos(yaw);
   addArchPanel(b, M.white, w + 0.38, (w + 0.38) / 2, 0.36, x, y0, z, yaw);
-  addArchPanel(b, M.terracotta, w, w / 2, 0.28, x + nx * 0.1, y0, z + nz * 0.1, yaw);
+  addArchPanel(b, inner, w, w / 2, 0.28, x + nx * 0.1, y0, z + nz * 0.1, yaw);
   // small white boss in the centre of the gable
   addSphere(b, M.white, w * 0.085, x + nx * 0.42, y0 + w * 0.26, z + nz * 0.42, 8, 5);
 }
@@ -295,7 +299,7 @@ export function buildKazanCathedral(b: Builder, _rng: Rng): void {
   addBox(b, M.terracotta, 2 * HW + 0.12, 0.5, 2 * HD + 0.12, 0, 0.95, 0);
   // white string courses
   addBox(b, M.white, 2 * HW + 0.36, 0.42, 2 * HD + 0.36, 0, WALL_TOP - 0.45, 0);
-  addBox(b, M.white, 2 * HW + 0.22, 0.24, 2 * HD + 0.22, 0, 5.15, 0);
+  // (the old mid-height white band crossed the window glazing; the per-window sills replace it)
   // corner white pilasters
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
     addBox(b, M.white, 0.85, WALL_TOP - 1.1, 0.85, sx * (HW - 0.2), 1.1, sz * (HD - 0.2));
@@ -331,8 +335,11 @@ export function buildKazanCathedral(b: Builder, _rng: Rng): void {
   // green porch gable over the door
   addBox(b, M.white, 4.4, 0.34, 1.3, DOOR_X, 5.7, zF + 0.55);
   addGableRoof(b, M.greenRoof, 3.9, 1.5, 1.35, DOOR_X, 6.05, zF + 0.55, 0);
-  addSphere(b, M.goldBright, 0.16, DOOR_X, 7.48, zF + 0.55, 8, 5);
-  addCross(b, M.goldBright, DOOR_X, 7.55, zF + 0.55, 0.9);
+  // small gold onion over the porch gable
+  addCyl(b, M.goldDim, 0.17, 0.23, 0.42, DOOR_X, 7.42, zF + 0.55, 8);
+  addOnion(b, M.gold, 0.52, 0.95, DOOR_X, 7.8, zF + 0.55, 16);
+  addSphere(b, M.goldBright, 0.13, DOOR_X, 8.79, zF + 0.55, 8, 5);
+  addCross(b, M.goldBright, DOOR_X, 8.85, zF + 0.55, 0.8);
 
   // three large arched windows right of the portal
   for (const wx of [0.7, 4.7, 8.65]) addKazanWindow(b, wx, 1.75, zF + 0.02, 0, 2.5, 4.35);
@@ -374,18 +381,23 @@ export function buildKazanCathedral(b: Builder, _rng: Rng): void {
   addFrustum4(b, M.greenRoof, 11.2, 4.4, 4.7, 0, 8.0, 0);
   // front tier 1 + tier 2
   for (const kx of [-8.0, -2.7, 2.6, 7.9]) addKokoshnik(b, kx, 8.5, zF + 0.28, 0, 3.9);
-  for (const kx of [-5.4, 0, 5.4]) addKokoshnik(b, kx, 10.3, zF + 0.02, 0, 3.2);
-  for (const kx of [-2.7, 2.7]) addKokoshnik(b, kx, 11.75, zF - 0.5, 0, 2.1);
+  for (const kx of [-5.4, 0, 5.4]) addKokoshnik(b, kx, 10.3, zF + 0.02, 0, 3.2, M.greenRoofLight);
+  for (const kx of [-2.7, 2.7]) addKokoshnik(b, kx, 11.75, zF - 0.5, 0, 2.1, M.white);
   // right side
   for (const kz of [-7.4, -2.5, 2.5, 7.4]) addKokoshnik(b, HW + 0.28, 8.5, kz, PI / 2, 3.9);
-  for (const kz of [-5.0, 0, 5.0]) addKokoshnik(b, HW + 0.02, 10.3, kz, PI / 2, 3.1);
-  for (const kz of [-2.5, 2.5]) addKokoshnik(b, HW - 0.5, 11.75, kz, PI / 2, 2.0);
+  for (const kz of [-5.0, 0, 5.0]) addKokoshnik(b, HW + 0.02, 10.3, kz, PI / 2, 3.1, M.greenRoofLight);
+  for (const kz of [-2.5, 2.5]) addKokoshnik(b, HW - 0.5, 11.75, kz, PI / 2, 2.0, M.white);
   // left side (rear part)
   for (const kz of [-7.4, -2.5]) addKokoshnik(b, -(HW + 0.28), 8.5, kz, -PI / 2, 3.9);
-  for (const kz of [-5.0]) addKokoshnik(b, -(HW + 0.02), 10.3, kz, -PI / 2, 3.1);
+  for (const kz of [-5.0]) addKokoshnik(b, -(HW + 0.02), 10.3, kz, -PI / 2, 3.1, M.greenRoofLight);
   // back side
   for (const kx of [-8.0, -2.7, 2.6, 7.9]) addKokoshnik(b, kx, 8.5, -(HD + 0.28), PI, 3.9);
-  for (const kx of [-5.4, 0, 5.4]) addKokoshnik(b, kx, 10.3, -(HD + 0.02), PI, 3.1);
+  for (const kx of [-5.4, 0, 5.4]) addKokoshnik(b, kx, 10.3, -(HD + 0.02), PI, 3.1, M.greenRoofLight);
+  // Crown of small white/green kokoshniks around the drum base.
+  for (let k = 0; k < 8; k++) {
+    const a = (k * TAU) / 8;
+    addKokoshnik(b, Math.sin(a) * 4.55, 11.5, Math.cos(a) * 4.55, a, 2.0, M.greenRoofLight);
+  }
 
   // -- drum and golden dome -------------------------------------------------
   const DRUM_Y = 12.4, DRUM_H = 5.4, DRUM_R = 4.05;
@@ -531,6 +543,15 @@ export function buildResurrectionGates(b: Builder, _rng: Rng): void {
     addBox(b, M.white, w + 0.5, 0.3, 8.9, cx, 7.62, 1.0);
     addSmallWindow(b, cx, 3.4, 5.22, 0, 0.95, 1.5);
     addSmallWindow(b, cx, 3.4, -3.22, PI, 0.95, 1.5);
+    // White hood + sill over the wing window (both faces), and a blind arcature frieze.
+    addKokoshnik(b, cx, 5.3, 5.24, 0, 1.45);
+    addKokoshnik(b, cx, 5.3, -3.24, PI, 1.45);
+    addBox(b, M.white, 1.5, 0.22, 0.3, cx, 3.05, 5.25);
+    addBox(b, M.white, 1.5, 0.22, 0.3, cx, 3.05, -3.25);
+    for (let k = 0; k < 4; k++) {
+      addArchPanel(b, M.white, 0.62, 0.6, 0.12, cx - 1.62 + k * 1.08, 1.9, 5.22, 0);
+      addArchPanel(b, M.white, 0.62, 0.6, 0.12, cx - 1.62 + k * 1.08, 1.9, -3.22, PI);
+    }
     // white corner pilaster at the outer end
     addBox(b, M.white, 0.6, 7.0, 0.28, sx * 16.8, 0.9, 5.15);
     // flat dark cap
@@ -557,6 +578,14 @@ export function buildResurrectionGates(b: Builder, _rng: Rng): void {
     for (let k = 0; k < 8; k++) {
       const wx = -10.25 + k * 2.93;
       addSmallWindow(b, wx, 8.55, zf, yaw, 0.95, 1.45);
+    }
+    // white arcature frieze (поребрик) beneath the window row
+    for (let k = 0; k < 25; k++) {
+      addArchPanel(b, M.white, 0.62, 0.62, 0.14, -11.4 + k * 0.95, 6.95, zf + sz * 0.08, yaw);
+    }
+    // dentil course below the cornice
+    for (let k = 0; k < 31; k++) {
+      addBox(b, M.white, 0.3, 0.3, 0.24, -11.55 + k * 0.77, 10.28, zf + sz * 0.13);
     }
     // icons over the central pier and side piers
     addArchPanel(b, M.iconDark, 1.15, 1.85, 0.1, 0, 4.35, zf + sz * 0.1, yaw);
@@ -621,6 +650,12 @@ export function buildResurrectionGates(b: Builder, _rng: Rng): void {
       const off = 3.28;
       addArchPanel(b, M.vaultDark, 1.25, 2.15, 0.1, TX + Math.sin(a) * off, BEL_Y + 0.35, Math.cos(a) * off, a);
       addArchRing(b, M.white, 1.5, 2.38, 0.2, TX + Math.sin(a) * (off + 0.02), BEL_Y + 0.32, Math.cos(a) * (off + 0.02), a, 0.2);
+    }
+    // white colonnettes between the belfry arches + kokoshnik crown under the tent
+    for (let k = 0; k < 8; k++) {
+      const a = (k * TAU) / 8;
+      addCyl(b, M.white, 0.13, 0.17, 2.75, TX + Math.sin(a) * 3.24, BEL_Y + 0.3, Math.cos(a) * 3.24, 8);
+      addKokoshnik(b, TX + Math.sin(a) * 3.56, BEL_Y + 2.62, Math.cos(a) * 3.56, a, 1.8);
     }
     // tall octagonal tent roof
     const TENT_Y = BEL_Y + 3.3;

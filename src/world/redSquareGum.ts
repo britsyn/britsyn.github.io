@@ -82,9 +82,17 @@ interface TexSet {
   slate: THREE.CanvasTexture | null;
   glassCool: THREE.CanvasTexture | null;
   glassWarm: THREE.CanvasTexture | null;
+  glassDark: THREE.CanvasTexture | null;
+  glassSun: THREE.CanvasTexture | null;
   shop: THREE.CanvasTexture | null;
   glassRoof: THREE.CanvasTexture | null;
   sign: THREE.CanvasTexture | null;
+  rustic: THREE.CanvasTexture | null;
+  awning: THREE.CanvasTexture | null;
+  signs: THREE.CanvasTexture | null;
+  vitrine: THREE.CanvasTexture | null;
+  banner: THREE.CanvasTexture | null;
+  grime: THREE.CanvasTexture | null;
 }
 
 let texCache: TexSet | null = null;
@@ -93,7 +101,9 @@ function getTextures(): TexSet {
   if (texCache) return texCache;
   const empty: TexSet = {
     stucco: null, stuccoBump: null, white: null, whiteBump: null, slate: null,
-    glassCool: null, glassWarm: null, shop: null, glassRoof: null, sign: null,
+    glassCool: null, glassWarm: null, glassDark: null, glassSun: null,
+    shop: null, glassRoof: null, sign: null, rustic: null, awning: null,
+    signs: null, vitrine: null, banner: null, grime: null,
   };
   if (typeof document === 'undefined') { texCache = empty; return empty; }
 
@@ -213,6 +223,10 @@ function getTextures(): TexSet {
   };
   const glassCool = makeGlass(0xc001, '#a8c9de', '#5f7f93', '#2c3c48');
   const glassWarm = makeGlass(0xc002, '#c8d3cf', '#7f8b84', '#3a3e3a');
+  // two extra glazing moods so the long 22-bay row does not read as a copy-paste grid:
+  // a dark, curtained interior and a bright, sky-reflecting pane.
+  const glassDark = makeGlass(0xc003, '#55636d', '#313c45', '#161d22');
+  const glassSun = makeGlass(0xc004, '#dfedf3', '#a9c3d2', '#678094');
 
   // --- ground-floor shop glazing: warm lit displays behind dark bronze frames
   let shop: THREE.CanvasTexture | null = null;
@@ -277,24 +291,227 @@ function getTextures(): TexSet {
   // --- gold «ГУМ» sign lettering on the central attic (transparent background)
   let sign: THREE.CanvasTexture | null = null;
   {
-    const cc = makeCanvas(512); if (cc) {
-      cc.width = 512; cc.height = 128;
+    const cc = makeCanvas(1024); if (cc) {
+      cc.width = 1024; cc.height = 256;
       const cx = cc.getContext('2d');
       if (cx) {
-        cx.clearRect(0, 0, 512, 128);
-        cx.font = 'bold 104px Georgia, "Times New Roman", serif';
+        cx.clearRect(0, 0, 1024, 256);
+        cx.font = 'bold 196px Georgia, "Times New Roman", serif';
         cx.textAlign = 'center'; cx.textBaseline = 'middle';
-        cx.lineWidth = 6; cx.strokeStyle = 'rgba(92,66,20,0.85)';
-        cx.strokeText('ГУМ', 256, 68);
-        const g = cx.createLinearGradient(0, 20, 0, 110);
-        g.addColorStop(0, '#f6dd8a'); g.addColorStop(0.55, '#d8b14c'); g.addColorStop(1, '#9d7828');
-        cx.fillStyle = g; cx.fillText('ГУМ', 256, 68);
+        // cast shadow (drawn first, offset down-right) — gives the letters real relief
+        cx.fillStyle = 'rgba(36,25,8,0.62)';
+        cx.fillText('ГУМ', 522, 148);
+        // dark bronze rim
+        cx.lineWidth = 12; cx.strokeStyle = 'rgba(74,52,16,0.95)';
+        cx.strokeText('ГУМ', 512, 140);
+        // engraved inner highlight
+        cx.lineWidth = 3; cx.strokeStyle = 'rgba(255,244,196,0.75)';
+        cx.strokeText('ГУМ', 512, 137);
+        // gold face: bright crown, warm mid-tone, deep base
+        const g = cx.createLinearGradient(0, 46, 0, 232);
+        g.addColorStop(0, '#fbeaa6'); g.addColorStop(0.34, '#e7c463');
+        g.addColorStop(0.62, '#c79a35'); g.addColorStop(1, '#8a6520');
+        cx.fillStyle = g; cx.fillText('ГУМ', 512, 140);
+        // small flanking ornaments (diamond + rules) so the plaque reads as a designed sign
+        cx.strokeStyle = 'rgba(110,82,28,0.85)'; cx.lineWidth = 5;
+        for (const sx of [-1, 1]) {
+          cx.beginPath();
+          cx.moveTo(512 + sx * 262, 138); cx.lineTo(512 + sx * 360, 138); cx.stroke();
+          cx.beginPath();
+          cx.moveTo(512 + sx * 290, 128); cx.lineTo(512 + sx * 304, 138); cx.lineTo(512 + sx * 290, 148); cx.lineTo(512 + sx * 276, 138); cx.closePath();
+          cx.fillStyle = 'rgba(150,112,36,0.9)'; cx.fill();
+        }
         sign = canvasTex(cc, true);
       }
     }
   }
 
-  texCache = { stucco, stuccoBump, white, whiteBump, slate, glassCool, glassWarm, shop, glassRoof, sign };
+  // --- rusticated ground-storey stone: warm ashlar with fine mottling; the actual
+  // block joints are geometry (projecting courses) so this map only carries grain.
+  let rustic: THREE.CanvasTexture | null = null;
+  {
+    const cc = makeCanvas(256);
+    if (cc) {
+      const cx = cc.getContext('2d');
+      if (cx) {
+        const rng = mulberry32(0x2a57);
+        const img = cx.createImageData(256, 256);
+        for (let i = 0; i < 256 * 256; i++) {
+          const n = (rng() - 0.5) * 22;
+          img.data[i * 4] = 214 + n; img.data[i * 4 + 1] = 199 + n; img.data[i * 4 + 2] = 160 + n;
+          img.data[i * 4 + 3] = 255;
+        }
+        cx.putImageData(img, 0, 0);
+        for (let k = 0; k < 26; k++) {
+          cx.fillStyle = rng() > 0.5 ? 'rgba(255,246,218,0.12)' : 'rgba(110,92,60,0.10)';
+          cx.fillRect(rng() * 256, rng() * 256, 12 + rng() * 50, 2 + rng() * 6);
+        }
+        rustic = canvasTex(cc, true);
+        if (rustic) { rustic.wrapS = rustic.wrapT = THREE.RepeatWrapping; rustic.repeat.set(0.5, 0.5); }
+      }
+    }
+  }
+
+  // --- red cloth awning with pleat shading (tiles along the fan)
+  let awning: THREE.CanvasTexture | null = null;
+  {
+    const cc = makeCanvas(128);
+    if (cc) {
+      const cx = cc.getContext('2d');
+      if (cx) {
+        cx.fillStyle = '#9b211d'; cx.fillRect(0, 0, 128, 128);
+        for (let x = 0; x < 128; x += 16) {
+          const g = cx.createLinearGradient(x, 0, x + 16, 0);
+          g.addColorStop(0, 'rgba(62,8,8,0.5)');
+          g.addColorStop(0.46, 'rgba(228,78,54,0.45)');
+          g.addColorStop(1, 'rgba(62,8,8,0.5)');
+          cx.fillStyle = g; cx.fillRect(x, 0, 16, 128);
+        }
+        cx.fillStyle = 'rgba(36,4,4,0.32)'; cx.fillRect(0, 112, 128, 16);
+        awning = canvasTex(cc, true);
+        if (awning) { awning.wrapS = THREE.RepeatWrapping; awning.wrapT = THREE.ClampToEdgeWrapping; }
+      }
+    }
+  }
+
+  // --- shop-name atlas: 22 plaques, 8 per row, 3 rows (4096x192, each slice 512x64)
+  let signs: THREE.CanvasTexture | null = null;
+  {
+    const cc = makeCanvas(4096);
+    if (cc) {
+      cc.width = 4096; cc.height = 192;
+      const cx = cc.getContext('2d');
+      if (cx) {
+        const names = ['ГАСТРОНОМ', 'КОНДИТЕР', 'ТКАНИ', 'ОБУВЬ', 'ПАРФЮМ', 'ЦВЕТЫ', 'КНИГИ', 'ЧАСЫ',
+          'ЮВЕЛИР', 'ИГРУШКИ', 'КОЖА', 'ФОТО', 'МУЗЫКА', 'СПОРТ', 'ПОДАРКИ', 'ХЛЕБ',
+          'МОЛОКО', 'ОВОЩИ', 'ФРУКТЫ', 'ПЛАТЬЯ', 'БЕЛЬЁ', 'ШЛЯПЫ'];
+        for (let i = 0; i < 22; i++) {
+          const col = i % 8, row = Math.floor(i / 8);
+          const x0 = col * 512, y0 = row * 64;
+          cx.fillStyle = '#1f2c26'; cx.fillRect(x0, y0, 512, 64);
+          cx.strokeStyle = 'rgba(201,162,74,0.9)'; cx.lineWidth = 3;
+          cx.strokeRect(x0 + 5, y0 + 5, 502, 54);
+          let fs = 42;
+          for (; fs > 14; fs -= 2) {
+            cx.font = 'bold ' + fs + 'px Georgia, "Times New Roman", serif';
+            if (cx.measureText(names[i]).width <= 448) break;
+          }
+          cx.fillStyle = '#e7c46a'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+          cx.fillText(names[i], x0 + 256, y0 + 34);
+        }
+        signs = canvasTex(cc, true);
+      }
+    }
+  }
+
+  // --- lit shop-display vitrines: four warm window displays side by side (1024x256)
+  let vitrine: THREE.CanvasTexture | null = null;
+  {
+    const cc = makeCanvas(1024);
+    if (cc) {
+      cc.width = 1024; cc.height = 256;
+      const cx = cc.getContext('2d');
+      if (cx) {
+        const rng = mulberry32(0x71a7);
+        for (let v = 0; v < 4; v++) {
+          const x0 = v * 256;
+          const g = cx.createLinearGradient(0, 0, 0, 256);
+          g.addColorStop(0, '#fff4d2'); g.addColorStop(0.42, '#e8c17a'); g.addColorStop(1, '#8b5c2c');
+          cx.fillStyle = g; cx.fillRect(x0, 0, 256, 256);
+          // glow pools from ceiling spotlights
+          for (let s = 0; s < 2; s++) {
+            const sx = x0 + 64 + s * 124, sr = 70;
+            const rg = cx.createRadialGradient(sx, 24, 2, sx, 24, sr);
+            rg.addColorStop(0, 'rgba(255,250,220,0.85)'); rg.addColorStop(1, 'rgba(255,230,170,0)');
+            cx.fillStyle = rg; cx.fillRect(sx - sr, 0, sr * 2, sr * 1.6);
+          }
+          // shelves with small product boxes
+          cx.fillStyle = 'rgba(78,52,28,0.75)';
+          for (const sy of [70, 124, 178]) cx.fillRect(x0 + 12, sy, 232, 5);
+          for (let k = 0; k < 18; k++) {
+            const bx = x0 + 16 + rng() * 210, by = [52, 104, 158][k % 3] + rng() * 8;
+            const cw = 10 + rng() * 16, ch = 9 + rng() * 13;
+            const pal = ['#b6452f', '#3e6b55', '#d3a23d', '#7a3e68', '#2f567a', '#c4703b'];
+            cx.fillStyle = pal[Math.floor(rng() * pal.length)];
+            cx.fillRect(bx, by, cw, ch);
+          }
+          // two mannequin silhouettes
+          for (let m = 0; m < 2; m++) {
+            const mx = x0 + 76 + m * 112 + (rng() - 0.5) * 16;
+            cx.fillStyle = 'rgba(44,30,22,0.82)';
+            cx.beginPath(); cx.arc(mx, 52, 13, 0, TAU); cx.fill();
+            cx.beginPath();
+            cx.moveTo(mx - 20, 72); cx.lineTo(mx + 20, 72); cx.lineTo(mx + 27, 162); cx.lineTo(mx - 27, 162);
+            cx.closePath(); cx.fill();
+            cx.fillStyle = m === 0 ? 'rgba(160,62,48,0.85)' : 'rgba(60,96,126,0.85)';
+            cx.beginPath();
+            cx.moveTo(mx - 16, 74); cx.lineTo(mx + 16, 74); cx.lineTo(mx + 22, 128); cx.lineTo(mx - 22, 128);
+            cx.closePath(); cx.fill();
+          }
+          // dark mullions framing each display
+          cx.fillStyle = 'rgba(28,22,16,0.95)';
+          cx.fillRect(x0, 0, 7, 256); cx.fillRect(x0 + 249, 0, 7, 256);
+          cx.fillRect(x0, 0, 256, 7);
+        }
+        vitrine = canvasTex(cc, true);
+      }
+    }
+  }
+
+  // --- crimson lamp-post banner (128x384)
+  let banner: THREE.CanvasTexture | null = null;
+  {
+    const cc = makeCanvas(128);
+    if (cc) {
+      cc.height = 384;
+      const cx = cc.getContext('2d');
+      if (cx) {
+        cx.fillStyle = '#981c1a'; cx.fillRect(0, 0, 128, 384);
+        const g = cx.createLinearGradient(0, 0, 128, 0);
+        g.addColorStop(0, 'rgba(50,8,8,0.5)'); g.addColorStop(0.5, 'rgba(220,60,42,0.28)'); g.addColorStop(1, 'rgba(50,8,8,0.5)');
+        cx.fillStyle = g; cx.fillRect(0, 0, 128, 384);
+        cx.strokeStyle = '#d7b55a'; cx.lineWidth = 6; cx.strokeRect(9, 9, 110, 366);
+        cx.fillStyle = '#edcf7a'; cx.textAlign = 'center'; cx.textBaseline = 'middle';
+        cx.font = 'bold 78px Georgia, "Times New Roman", serif';
+        cx.fillText('Г', 64, 92); cx.fillText('У', 64, 192); cx.fillText('М', 64, 292);
+        cx.fillStyle = '#d7b55a';
+        for (let k = 0; k < 6; k++) cx.fillRect(12 + k * 17, 372, 9, 12);
+        banner = canvasTex(cc, true);
+      }
+    }
+  }
+
+  // --- soot / rain streaks that hang from the cornice band (alpha, top-heavy)
+  let grime: THREE.CanvasTexture | null = null;
+  {
+    const cc = makeCanvas(64);
+    if (cc) {
+      cc.height = 128;
+      const cx = cc.getContext('2d');
+      if (cx) {
+        const rng = mulberry32(0x9a11);
+        const img = cx.createImageData(64, 128);
+        const colA: number[] = [];
+        for (let x = 0; x < 64; x++) colA.push(0.35 + rng() * 0.65);
+        for (let y = 0; y < 128; y++) {
+          const fade = Math.pow(1 - y / 127, 1.6);
+          for (let x = 0; x < 64; x++) {
+            const n = 0.75 + rng() * 0.25;
+            const i = (y * 64 + x) * 4;
+            img.data[i] = 70; img.data[i + 1] = 58; img.data[i + 2] = 42;
+            img.data[i + 3] = Math.round(255 * 0.34 * fade * colA[x] * n);
+          }
+        }
+        cx.putImageData(img, 0, 0);
+        grime = canvasTex(cc, true);
+      }
+    }
+  }
+
+  texCache = {
+    stucco, stuccoBump, white, whiteBump, slate, glassCool, glassWarm, glassDark, glassSun,
+    shop, glassRoof, sign, rustic, awning, signs, vitrine, banner, grime,
+  };
   return texCache;
 }
 
@@ -306,12 +523,22 @@ interface MSet {
   granite: THREE.MeshStandardMaterial;
   glassCool: THREE.MeshStandardMaterial;
   glassWarm: THREE.MeshStandardMaterial;
+  glassDark: THREE.MeshStandardMaterial;
+  glassSun: THREE.MeshStandardMaterial;
   shop: THREE.MeshStandardMaterial;
   roof: THREE.MeshStandardMaterial;
   glassRoof: THREE.MeshStandardMaterial;
   frameDark: THREE.MeshStandardMaterial;
   gold: THREE.MeshStandardMaterial;
   sign: THREE.MeshBasicMaterial;
+  rustic: THREE.MeshStandardMaterial;
+  awning: THREE.MeshStandardMaterial;
+  signs: THREE.MeshStandardMaterial;
+  vitrine: THREE.MeshStandardMaterial;
+  banner: THREE.MeshStandardMaterial;
+  blossom: THREE.MeshStandardMaterial;
+  tent: THREE.MeshStandardMaterial;
+  grime: THREE.MeshBasicMaterial;
   iron: THREE.MeshStandardMaterial;
   globe: THREE.MeshStandardMaterial;
   trunk: THREE.MeshStandardMaterial;
@@ -337,6 +564,8 @@ function getMaterials(): MSet {
     granite: std('granite', 0x77726a, { roughness: 0.82 }),
     glassCool: std('glassCool', tx.glassCool ? 0xffffff : 0xa8c9de, tx.glassCool ? { map: tx.glassCool } : {}, ),
     glassWarm: std('glassWarm', tx.glassWarm ? 0xffffff : 0xc8d3cf, tx.glassWarm ? { map: tx.glassWarm } : {}),
+    glassDark: std('glassDark', tx.glassDark ? 0xffffff : 0x35434d, tx.glassDark ? { map: tx.glassDark } : {}),
+    glassSun: std('glassSun', tx.glassSun ? 0xffffff : 0xbcd4e0, tx.glassSun ? { map: tx.glassSun, roughness: 0.42 } : { roughness: 0.42 }),
     shop: std('shop', tx.shop ? 0xffffff : 0x4a3a24, tx.shop ? { map: tx.shop, emissiveMap: tx.shop, emissive: 0xffffff, emissiveIntensity: 0.55 } : { emissive: 0x2a1c0a, emissiveIntensity: 0.4 }),
     roof: std('roof', tx.slate ? 0xffffff : 0x555c5a, tx.slate ? { map: tx.slate } : {}),
     glassRoof: std('glassRoof', tx.glassRoof ? 0xffffff : 0x9cc3dd, tx.glassRoof ? { map: tx.glassRoof, roughness: 0.2, metalness: 0.28 } : { roughness: 0.2, metalness: 0.28 }),
@@ -346,6 +575,21 @@ function getMaterials(): MSet {
       const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, color: tx.sign ? 0xffffff : 0xd9b24a });
       if (tx.sign) m.map = tx.sign;
       m.name = 'gum_sign';
+      return m;
+    })(),
+    rustic: std('rustic', tx.rustic ? 0xffffff : 0xd6c6a0, tx.rustic ? { map: tx.rustic, roughness: 0.88 } : { roughness: 0.88 }),
+    awning: std('awning', tx.awning ? 0xffffff : 0x9b211d, tx.awning ? { map: tx.awning, roughness: 0.86, side: THREE.DoubleSide } : { roughness: 0.86, side: THREE.DoubleSide }),
+    signs: std('signs', tx.signs ? 0xffffff : 0x24312b, tx.signs ? { map: tx.signs, roughness: 0.62, metalness: 0.08 } : { roughness: 0.62 }),
+    vitrine: std('vitrine', tx.vitrine ? 0xffffff : 0xf0c98d, tx.vitrine
+      ? { map: tx.vitrine, emissiveMap: tx.vitrine, emissive: 0xffffff, emissiveIntensity: 0.42, roughness: 0.35 }
+      : { emissive: 0xf0c98d, emissiveIntensity: 0.5, roughness: 0.35 }),
+    banner: std('banner', tx.banner ? 0xffffff : 0x981c1a, tx.banner ? { map: tx.banner, roughness: 0.82, side: THREE.DoubleSide } : { roughness: 0.82, side: THREE.DoubleSide }),
+    blossom: std('blossom', 0xd9576a, { roughness: 0.9 }),
+    tent: std('tent', tx.slate ? 0x8e9c86 : 0x35432f, tx.slate ? { map: tx.slate, roughness: 0.74, metalness: 0.18 } : { roughness: 0.74, metalness: 0.18 }),
+    grime: (() => {
+      const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0xffffff });
+      if (tx.grime) m.map = tx.grime;
+      m.name = 'gum_grime';
       return m;
     })(),
     iron: std('iron', 0x2b2c2a, { metalness: 0.55, roughness: 0.55 }),
@@ -495,7 +739,7 @@ function rectPath(w: number, bottom: number, h: number): THREE.Path {
 function archRingGeo(w: number, bottom: number, springY: number, thick: number, depth: number): THREE.ExtrudeGeometry {
   const outer = archShape(w + 2 * thick, bottom - thick, springY);
   outer.holes.push(archPath(w, bottom, springY));
-  return new THREE.ExtrudeGeometry(outer, { depth, bevelEnabled: false, curveSegments: 10 });
+  return new THREE.ExtrudeGeometry(outer, { depth, bevelEnabled: false, curveSegments: 6 });
 }
 
 function rectRingGeo(w: number, bottom: number, h: number, thick: number, depth: number): THREE.ExtrudeGeometry {
@@ -521,7 +765,7 @@ function makeSlab(specs: OpeningSpec[], width: number, height: number, depth: nu
     if (o.kind === 'arch') s.holes.push(archPath(o.w, o.bottom, o.springY ?? o.bottom + o.h * 0.7));
     else s.holes.push(rectPath(o.w, o.bottom, o.h));
   }
-  return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 });
+  return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 8 });
 }
 
 /** Filled glass geometry for one opening, with normalized 0..1 UVs. */
@@ -529,7 +773,7 @@ function glassGeo(o: OpeningSpec): THREE.BufferGeometry {
   let g: THREE.BufferGeometry;
   if (o.kind === 'arch') {
     const s = archShape(o.w, o.bottom, o.springY ?? o.bottom + o.h * 0.7);
-    g = new THREE.ShapeGeometry(s, 10);
+    g = new THREE.ShapeGeometry(s, 8);
   } else {
     g = new THREE.PlaneGeometry(o.w, o.h);
     g.translate(0, o.bottom + o.h / 2, 0);
@@ -558,6 +802,88 @@ function mullionBars(b: LB, mat: Mat, o: OpeningSpec, cx: number, z: number, bar
   }
 }
 
+/** Remap a PlaneGeometry's 0..1 UVs onto slice `i` of a `cols` x `rows` atlas (row 0 = top). */
+function sliceAtlasUV(g: THREE.BufferGeometry, i: number, cols: number, rows: number): void {
+  const uv = g.getAttribute('uv');
+  if (!uv) return;
+  const col = i % cols, row = Math.floor(i / cols) % rows;
+  for (let k = 0; k < uv.count; k++) {
+    uv.setX(k, (col + uv.getX(k)) / cols);
+    uv.setY(k, 1 - (row + 1) / rows + uv.getY(k) / rows);
+  }
+  uv.needsUpdate = true;
+}
+
+/** Remap a PlaneGeometry's 0..1 UVs onto one of `n` horizontal slices. */
+function sliceColumnUV(g: THREE.BufferGeometry, i: number, n: number): void {
+  const uv = g.getAttribute('uv');
+  if (!uv) return;
+  for (let k = 0; k < uv.count; k++) uv.setX(k, (i + uv.getX(k)) / n);
+  uv.needsUpdate = true;
+}
+
+/**
+ * Red awning canopy: a shallow half-cone whose apex is the crown of the arch
+ * (projecting slightly toward the square) and whose rim is the spring line.
+ */
+function awningFanGeo(w: number, springY: number, apexY: number, zApex: number, zRim: number): THREE.BufferGeometry {
+  const seg = 14;
+  const r = w / 2;
+  const pos: number[] = [0, apexY, zApex];
+  const uv: number[] = [0.5, 0];
+  for (let i = 0; i <= seg; i++) {
+    const a = PI * (1 - i / seg);
+    pos.push(Math.cos(a) * r, springY, zRim);
+    uv.push((i / seg) * 4, 1);
+  }
+  const idx: number[] = [];
+  for (let i = 1; i <= seg; i++) idx.push(0, i, i + 1);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Pleated valance strip with a zigzag / scalloped lower edge hanging below the awning rim. */
+function awningValanceGeo(w: number, yTop: number, drop: number, z: number, tabs = 12): THREE.BufferGeometry {
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (let i = 0; i <= tabs; i++) {
+    const x = -w / 2 + (w * i) / tabs;
+    const yb = yTop - drop * (i % 2 === 0 ? 0.5 : 1);
+    pos.push(x, yTop, z, x, yb, z);
+    uv.push((i / tabs) * 8, 1, (i / tabs) * 8, 0);
+    if (i < tabs) {
+      const v = i * 2;
+      idx.push(v, v + 1, v + 2, v + 1, v + 3, v + 2);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** Four-sided pyramidal tent roof (base centred at origin, apex on +Y), outward winding. */
+function tentGeo(w: number, d: number, h: number): THREE.BufferGeometry {
+  const x = w / 2, z = d / 2;
+  const pos: number[] = [
+    -x, 0, z,  x, 0, z,  0, h, 0,
+    x, 0, z,   x, 0, -z, 0, h, 0,
+    x, 0, -z, -x, 0, -z, 0, h, 0,
+    -x, 0, -z, -x, 0, z, 0, h, 0,
+  ];
+  const uv: number[] = [0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1, 0, 0, 1, 0, 0.5, 1];
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.computeVertexNormals();
+  return g;
+}
+
 // ---------------------------------------------------------------- facade constants
 
 const GROUND: OpeningSpec = { kind: 'arch', w: 6.2, bottom: 0.55, h: 8.15, springY: 5.6 }; // top 8.7
@@ -569,6 +895,9 @@ const TOP: OpeningSpec = { kind: 'rect', w: 2.9, bottom: 16.15, h: 2.4 };       
 function buildFrontFacade(b: LB, M: MSet): void {
   const slabH = WALL_H;
   const baySpecs: OpeningSpec[] = [GROUND, MID, TOP];
+  // varied glazing moods, deterministic by bay index (no two neighbours repeat the same mood)
+  const midMats = [M.glassCool, M.glassSun, M.glassCool, M.glassWarm, M.glassDark, M.glassSun, M.glassCool, M.glassWarm, M.glassDark];
+  const topMats = [M.glassCool, M.glassWarm, M.glassDark, M.glassSun, M.glassCool, M.glassCool, M.glassWarm];
 
   for (let i = 0; i < BAYS; i++) {
     const cx = -SPAN / 2 + BAY_W * (i + 0.5);
@@ -579,11 +908,16 @@ function buildFrontFacade(b: LB, M: MSet): void {
 
     // glazing planes 1.55 m behind the facade front
     const groundGlass = glassGeo(GROUND); groundGlass.translate(cx, 0, GLASS_Z);
+    // tile the shop glass map (2.2 x 2.0) so the front reads as many small panes, not one sheet
+    {
+      const uv = groundGlass.getAttribute('uv') as THREE.BufferAttribute | undefined;
+      if (uv) for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 2.2, uv.getY(k) * 2.0);
+    }
     b.add(groundGlass, M.shop);
     const midGlass = glassGeo(MID); midGlass.translate(cx, 0, GLASS_Z);
-    b.add(midGlass, (i % 4 === 1) ? M.glassWarm : M.glassCool);
+    b.add(midGlass, midMats[i % midMats.length]);
     const topGlass = glassGeo(TOP); topGlass.translate(cx, 0, GLASS_Z);
-    b.add(topGlass, (i % 5 === 2) ? M.glassWarm : M.glassCool);
+    b.add(topGlass, topMats[i % topMats.length]);
 
     // white-stone surrounds (proud of the slab front by 0.3 m)
     for (const [spec, thick] of [[MID, 0.34], [TOP, 0.28]] as [OpeningSpec, number][]) {
@@ -612,6 +946,71 @@ function buildFrontFacade(b: LB, M: MSet): void {
     for (const sx of [-1, 1]) addBox(b, M.frameDark, 0.18, GROUND.springY! - GROUND.bottom, 0.2, cx + sx * (GROUND.w / 2 - 0.1), GROUND.bottom, MULLION_Z);
     mullionBars(b, M.white, MID, cx, MULLION_Z, 0.1, 0.13);
     mullionBars(b, M.white, TOP, cx, MULLION_Z, 0.1, 0.13);
+
+    // --- second-tier triple lights: two white colonnettes split the arch into three lights
+    for (const sx of [-1, 1]) {
+      const colX = cx + sx * 0.64;
+      const cg = new THREE.CylinderGeometry(0.078, 0.1, MID.springY! - MID.bottom, 6, 1);
+      cg.translate(colX, (MID.springY! + MID.bottom) / 2, 16.5);
+      b.add(cg, M.white);
+      addBox(b, M.white, 0.34, 0.16, 0.3, colX, MID.springY! - 0.2, 16.5);
+      addBox(b, M.white, 0.3, 0.12, 0.26, colX, MID.bottom, 16.5);
+    }
+
+    // --- carved hood band following the arch head (the keystone interrupts it)
+    {
+      const hood = new THREE.RingGeometry(2.06, 2.4, 12, 1, 0.62, PI - 1.24);
+      hood.translate(cx, MID.springY!, 17.94);
+      b.add(hood, M.white);
+      const boss = new THREE.SphereGeometry(0.17, 6, 4);
+      boss.translate(cx, 15.02, 18.0);
+      b.add(boss, M.gold);
+    }
+
+    // --- rusticated ground storey: projecting ashlar courses on both piers of the bay
+    for (const sgn of [-1, 1]) {
+      for (let r = 0; r < 8; r++) {
+        const bw = r % 2 === 0 ? 1.1 : 0.95;
+        const bh = 0.78;
+        const y0 = 0.98 + r * 0.93;
+        addBox(b, M.rustic, bw, bh, r % 2 === 0 ? 0.2 : 0.13,
+          cx + sgn * (4.73 - bw / 2), y0, SLAB_Z1 + (r % 2 === 0 ? 0.1 : 0.065));
+      }
+    }
+
+    // --- shopfront: stone stall riser, three lit vitrines, name plaque, pendant lamp, awning
+    addBox(b, M.frameDark, GROUND.w - 0.3, 0.46, 0.3, cx, 0.56, 16.28);
+    addBox(b, M.white, GROUND.w - 0.12, 0.12, 0.42, cx, 1.0, 16.3);
+    for (let k = 0; k < 3; k++) {
+      const dxv = (k - 1) * 1.83;
+      const back = new THREE.PlaneGeometry(1.66, 1.66);
+      back.translate(cx + dxv, 2.26, 16.1);
+      b.add(back, M.frameDark);
+      const vg = new THREE.PlaneGeometry(1.46, 1.46);
+      sliceColumnUV(vg, (i + k) % 4, 4);
+      vg.translate(cx + dxv, 2.26, 16.15);
+      b.add(vg, M.vitrine);
+    }
+    const sgnPlane = new THREE.PlaneGeometry(4.7, 0.5);
+    sliceAtlasUV(sgnPlane, i, 8, 3);
+    sgnPlane.translate(cx, 4.93, 16.58);
+    b.add(sgnPlane, M.signs);
+    addBox(b, M.iron, 0.045, 0.24, 0.045, cx, 4.42, 16.6);
+    const pendant = new THREE.SphereGeometry(0.2, 6, 4);
+    pendant.translate(cx, 4.3, 16.6);
+    b.add(pendant, M.globe);
+
+    // red awning canopy + pleated valance (inside the arcade, behind the stone archivolt)
+    const awW = GROUND.w - 0.14;
+    b.add(awningFanGeo(awW, GROUND.springY!, GROUND.springY! + awW / 2, 16.78, 17.02).translate(cx, 0, 0), M.awning);
+    b.add(awningValanceGeo(awW, GROUND.springY! - 0.02, 0.36, 17.02).translate(cx, 0, 0), M.awning);
+
+    // soot / rain streaks under the cornice on the wall either side of the top window
+    for (const sgn of [-1, 1]) {
+      const gr = new THREE.PlaneGeometry(0.95, 3.1);
+      gr.translate(cx + sgn * 3.3, 17.2, 17.63);
+      b.add(gr, M.grime);
+    }
   }
 
   // corner wall sections x=±(114..118)
@@ -678,6 +1077,13 @@ function buildFrontFacade(b: LB, M: MSet): void {
   addBox(b, M.gold, 12.2, 0.14, 0.18, 0, 23.5, 19.08);
   addBox(b, M.gold, 12.2, 0.14, 0.18, 0, 20.46, 19.08);
   for (const sx of [-1, 1]) addBox(b, M.gold, 0.16, 3.1, 0.18, sx * 6.08, 20.46, 19.08);
+  // gold wreath roundels flanking the plaque on the attic wall
+  for (const sx of [-1, 1]) {
+    const ring = new THREE.TorusGeometry(0.68, 0.13, 4, 10);
+    ring.translate(sx * 9.6, 22.05, 19.09); b.add(ring, M.gold);
+    const boss = new THREE.SphereGeometry(0.3, 8, 5);
+    boss.translate(sx * 9.6, 22.05, 19.1); b.add(boss, M.gold);
+  }
 
   // triangular pediment
   const ped = new THREE.Shape();
@@ -693,6 +1099,15 @@ function buildFrontFacade(b: LB, M: MSet): void {
     g.rotateZ(-Math.atan2(4.15, 15.6) * sx);
     g.translate(sx * 7.8, 26.14, 18.4);
     b.add(g, M.white);
+  }
+  // coat-of-arms roundel in the pediment tympanum
+  {
+    const medRing = new THREE.TorusGeometry(0.72, 0.14, 4, 12);
+    medRing.translate(0, 25.55, 19.26); b.add(medRing, M.gold);
+    const medDisc = new THREE.CircleGeometry(0.62, 16);
+    medDisc.translate(0, 25.55, 19.25); b.add(medDisc, M.white);
+    const medBoss = new THREE.SphereGeometry(0.24, 8, 5);
+    medBoss.translate(0, 25.55, 19.38); b.add(medBoss, M.gold);
   }
   // gold finial
   addBox(b, M.white, 1.3, 0.6, 1.3, 0, 28.25, 18.3);
@@ -716,6 +1131,9 @@ function buildFrontFacade(b: LB, M: MSet): void {
   addBox(b, M.granite, 30, 0.18, 1.5, 0, 0, SLAB_Z1 + 0.55);
   addBox(b, M.granite, 27, 0.13, 1.4, 0, 0, SLAB_Z1 + 1.55);
   addBox(b, M.white, 31, 0.12, 0.4, 0, 0.18, SLAB_Z1 + 1.0);
+  // continuous low granite steps along the whole arcade base
+  addBox(b, M.granite, 233.0, 0.15, 0.9, 0, 0, SLAB_Z1 + 0.6);
+  addBox(b, M.granite, 229.0, 0.1, 0.7, 0, 0, SLAB_Z1 + 1.25);
 }
 
 // ---------------------------------------------------------------- barrel vaults
@@ -724,22 +1142,40 @@ function buildVaults(b: LB, M: MSet): void {
   // roof deck
   addBox(b, M.roof, 234, 0.32, 32.6, 0, 19.22, -1.7);
   const vaultZ = [-11.4, -1.4, 8.6];
-  const R = 4.5, LEN = 200, BASE_Y = 20.05;
+  const R = 5.2, LEN = 200, BASE_Y = 20.5;
   for (const zv of vaultZ) {
-    // glazed barrel vault
-    const g = new THREE.CylinderGeometry(R, R, LEN, 18, 1, true, 0, PI);
+    // glazed barrel vault (raised so the glass crest + ribs read over the parapet)
+    const g = new THREE.CylinderGeometry(R, R, LEN, 20, 1, true, 0, PI);
     g.rotateZ(PI / 2);
     g.translate(0, BASE_Y, zv);
     b.add(g, M.glassRoof);
     // longitudinal edge beams + ridge beam
     for (const dz of [-R, R]) addBox(b, M.white, LEN + 1.0, 0.42, 0.45, 0, BASE_Y - 0.2, zv + dz);
     addBox(b, M.white, LEN + 0.6, 0.24, 0.28, 0, BASE_Y + R - 0.05, zv);
-    // ribs
-    for (let x = -96; x <= 96; x += 8) {
-      const rib = new THREE.TorusGeometry(R + 0.07, 0.13, 4, 12, PI);
+    // ribs (denser, slightly heavier so the white arcs stand out against the glass)
+    for (let x = -96; x <= 96; x += 6.4) {
+      const rib = new THREE.TorusGeometry(R + 0.07, 0.15, 4, 12, PI);
       rib.rotateY(PI / 2);
       rib.translate(x, BASE_Y, zv);
       b.add(rib, M.white);
+    }
+    // row of round glass oculi on the front slope (as in the real GUM glazed vaults)
+    for (let k = 2; k < BAYS; k += 2) {
+      const ox = -SPAN / 2 + BAY_W * (k + 0.5);
+      const th = 0.86;
+      const oy = BASE_Y + R * Math.sin(th);
+      const oz = zv + R * Math.cos(th);
+      // tilt the disc toward the square (not just tangent to the vault) so it reads from eye level
+      const tilt = 0.56;
+      const ny = Math.sin(tilt), nz = Math.cos(tilt);
+      const disc = new THREE.CircleGeometry(0.68, 12);
+      disc.rotateX(-tilt);
+      disc.translate(ox, oy + ny * 0.3, oz + nz * 0.3);
+      b.add(disc, M.glassSun);
+      const oring = new THREE.TorusGeometry(0.78, 0.11, 4, 10);
+      oring.rotateX(-tilt);
+      oring.translate(ox, oy + ny * 0.32, oz + nz * 0.32);
+      b.add(oring, M.white);
     }
     // end half-disc glazing + arch frame
     for (const sx of [-1, 1]) {
@@ -770,6 +1206,47 @@ function buildVaults(b: LB, M: MSet): void {
   for (const sx of [-1, 1]) {
     addBox(b, M.stucco, 6.2, 4.8, 33.2, sx * 114.6, 19.2, -1.7);
     addBox(b, M.white, 6.6, 0.35, 34.0, sx * 114.6, 24.0, -1.7);
+  }
+}
+
+// ---------------------------------------------------------------- risalit attics + tent roofs
+
+/** Projecting roof-level risalit pavilion with three arched attic lights and a dark-green tent roof. */
+function buildRisalitAttic(b: LB, M: MSet, rx: number): void {
+  const W = 20.72, D = 2.5, ZC = 18.05, Y0 = 20.3, H = 3.9;
+  addBox(b, M.stucco, W, H, D, rx, Y0, ZC);
+  addBox(b, M.white, W + 0.7, 0.34, D + 0.5, rx, Y0 - 0.08, ZC + 0.1);
+  for (const dx of [-W / 2 + 0.5, -W / 6, W / 6, W / 2 - 0.5]) {
+    addBox(b, M.white, 0.95, H - 0.3, 0.4, rx + dx, Y0 + 0.26, ZC + D / 2 + 0.1);
+  }
+  // three arched attic windows: central one lit warm, outer two sky-cool
+  const ww = 2.5, wb = Y0 + 0.95, ws = wb + 1.2; // top = 24.0
+  for (const dx of [-6.9, 0, 6.9]) {
+    const wg = new THREE.ShapeGeometry(archShape(ww, wb, ws), 8);
+    normalizeUV(wg);
+    wg.translate(rx + dx, 0, ZC + D / 2 + 0.02);
+    b.add(wg, dx === 0 ? M.glassWarm : M.glassSun);
+    const rim = archRingGeo(ww, wb, ws, 0.2, 0.16);
+    rim.translate(rx + dx, 0, ZC + D / 2 - 0.02);
+    b.add(rim, M.white);
+    addBox(b, M.white, 0.1, ws - wb, 0.14, rx + dx, wb, ZC + D / 2 + 0.1);
+  }
+  // cornice blocks
+  addBox(b, M.white, W + 0.8, 0.3, D + 0.4, rx, 24.2, ZC + 0.05);
+  addBox(b, M.white, W + 1.4, 0.22, D + 0.9, rx, 24.5, ZC + 0.05);
+  // steep dark-green tent roof rising above the glass vaults
+  b.add(tentGeo(W + 1.4, 5.0, 5.2).translate(rx, 24.72, ZC + 0.05), M.tent);
+  // gold finial + orb
+  addBox(b, M.gold, 0.16, 0.9, 0.16, rx, 29.62, ZC + 0.05);
+  const orb = new THREE.SphereGeometry(0.3, 8, 6);
+  orb.translate(rx, 30.42, ZC + 0.05); b.add(orb, M.gold);
+  // white corner ribs of the tent (front hips) to catch the light
+  for (const sx of [-1, 1]) {
+    const len = Math.hypot((W + 1.4) / 2, 5.2);
+    const rib = boxGeo(0.12, len, 0.12);
+    rib.rotateZ(sx * Math.atan2((W + 1.4) / 2, 5.2));
+    rib.translate(rx + sx * (W + 1.4) / 4, 27.32, ZC + 0.05 + 1.25);
+    b.add(rib, M.white);
   }
 }
 
@@ -915,6 +1392,27 @@ function buildFrontDetails(b: LB, M: MSet): void {
       const cap = new THREE.ConeGeometry(0.3, 0.2, 8);
       cap.translate(x + sx * 0.82, 4.64, z); b.add(cap, M.iron);
     }
+    // crimson «ГУМ» banner on a bracket
+    const bx = x + 0.74;
+    addBox(b, M.iron, 1.2, 0.07, 0.07, bx - 0.52, 4.14, z);
+    const bn = new THREE.PlaneGeometry(0.72, 1.86);
+    bn.translate(bx, 3.16, z + 0.03);
+    b.add(bn, M.banner);
+    addBox(b, M.gold, 0.8, 0.05, 0.08, bx, 4.12, z + 0.03);
+    addBox(b, M.gold, 0.8, 0.05, 0.08, bx, 2.2, z + 0.03);
+    // hanging flower basket on the other side of the pole
+    const hx = x - 0.68;
+    addBox(b, M.iron, 0.05, 0.56, 0.05, hx, 3.56, z);
+    const bowl = new THREE.CylinderGeometry(0.36, 0.14, 0.34, 8);
+    bowl.translate(hx, 3.5, z); b.add(bowl, M.planter);
+    const green = new THREE.IcosahedronGeometry(0.4, 0);
+    green.scale(1.15, 0.8, 1.15);
+    green.translate(hx, 3.76, z); b.add(green, M.leaf);
+    for (let f = 0; f < 3; f++) {
+      const fl = new THREE.IcosahedronGeometry(0.2 + 0.04 * f, 0);
+      fl.translate(hx + (f - 1) * 0.25, 3.85 + (f % 2) * 0.1, z + (f === 1 ? 0.2 : -0.02));
+      b.add(fl, M.blossom);
+    }
   }
   // planter linden trees: irregular multi-cluster crowns (no smooth spheres)
   const treeX = [-90, -54, -18, 18, 54, 90];
@@ -982,6 +1480,9 @@ export function createRedSquareGum(opts: GumOptions = {}): THREE.Group {
   buildEndPavilion(b, M, -1);
   buildBackFacade(b, M);
   buildVaults(b, M);
+  const risalitX = -SPAN / 2 + BAY_W * 17;
+  buildRisalitAttic(b, M, risalitX);
+  buildRisalitAttic(b, M, -risalitX);
   buildFrontDetails(b, M);
 
   const group = b.finish('gum');

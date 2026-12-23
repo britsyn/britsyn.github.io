@@ -24,9 +24,11 @@ const GradeShader = {
   name: 'BikeMoscowGradeShader',
   uniforms: {
     tDiffuse: { value: null as THREE.Texture | null },
-    contrast: { value: 1.045 },
+    texel: { value: new THREE.Vector2(1 / 1440, 1 / 900) },
+    contrast: { value: 0.20 },
     saturation: { value: 1.09 },
-    vignette: { value: 0.20 },
+    vignette: { value: 0.16 },
+    sharpness: { value: 0.24 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -37,28 +39,53 @@ const GradeShader = {
   `,
   fragmentShader: /* glsl */ `
     uniform sampler2D tDiffuse;
+    uniform vec2 texel;
     uniform float contrast;
     uniform float saturation;
     uniform float vignette;
+    uniform float sharpness;
     varying vec2 vUv;
+
+    float gradeHash(vec2 p) {
+      return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
+    }
 
     void main() {
       vec3 col = texture2D(tDiffuse, vUv).rgb;
 
-      // Gentle S-curve contrast around mid-grey.
-      col = (col - 0.5) * contrast + 0.5;
+      // Restrained unsharp mask: restores the crispness a 0.8 DPR capture
+      // loses, clamped so facade edges never halo.
+      if (sharpness > 0.001) {
+        vec3 blur = (
+          texture2D(tDiffuse, vUv + vec2(texel.x, 0.0)).rgb +
+          texture2D(tDiffuse, vUv - vec2(texel.x, 0.0)).rgb +
+          texture2D(tDiffuse, vUv + vec2(0.0, texel.y)).rgb +
+          texture2D(tDiffuse, vUv - vec2(0.0, texel.y)).rgb
+        ) * 0.25;
+        col += clamp(col - blur, -0.08, 0.08) * sharpness;
+      }
+
+      // Filmic S-curve around mid-grey: deepens the toe, lifts the shoulder.
+      vec3 sCurve = col * col * (3.0 - 2.0 * col);
+      col = mix(col, sCurve, contrast);
 
       // Luminance-preserving saturation.
       float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
       col = mix(vec3(l), col, saturation);
 
       // Split tone: warm sunlit highlights, slightly cool shadows.
-      col += vec3(0.014, 0.005, -0.012) * smoothstep(0.55, 1.0, l);
-      col += vec3(-0.006, 0.001, 0.011) * (1.0 - smoothstep(0.0, 0.42, l));
+      col += vec3(0.018, 0.007, -0.012) * smoothstep(0.52, 1.0, l);
+      col += vec3(-0.007, 0.001, 0.010) * (1.0 - smoothstep(0.0, 0.42, l));
+
+      // Faint warm white balance for a summer-afternoon sun.
+      col *= vec3(1.012, 1.0, 0.988);
 
       // Soft optical vignette (corners only).
       vec2 q = vUv - 0.5;
       col *= 1.0 - dot(q, q) * vignette;
+
+      // Sub-LSB dither so the sky gradient cannot band on 8-bit displays.
+      col += (gradeHash(gl_FragCoord.xy) - 0.5) / 255.0;
 
       gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
     }
@@ -115,6 +142,13 @@ export class PostFX {
     this.grade = new ShaderPass(GradeShader);
     this.grade.renderToScreen = true;
     this.composer.addPass(this.grade);
+    this.updateTexel();
+  }
+
+  /** Point the sharpening kernel at the current HDR target resolution. */
+  private updateTexel(): void {
+    const texel = this.grade.uniforms.texel.value as THREE.Vector2;
+    texel.set(1 / Math.max(1, this.width * this.pixelRatio), 1 / Math.max(1, this.height * this.pixelRatio));
   }
 
   /** Resize in CSS pixels + device pixel ratio (call from the app resize handler). */
@@ -125,6 +159,7 @@ export class PostFX {
     this.pixelRatio = Math.max(0.5, pixelRatio);
     this.composer.setPixelRatio(this.pixelRatio);
     this.composer.setSize(this.width, this.height);
+    this.updateTexel();
   }
 
   /** Render one frame through the whole chain. */

@@ -27,3 +27,23 @@ test("Saint Basil's geometry is deterministic and free of NaN vertices", () => {
     for (let i = 0; i < arr.length; i++) assert.ok(Number.isFinite(arr[i]), 'non-finite vertex');
   }
 });
+
+test("Saint Basil's: red-brick tent, glazed dome patterns and kokoshnik sun rosettes", () => {
+  const g = createLandmark('saintBasil', { seed: 1 });
+  const byName = new Map<string, THREE.Mesh>();
+  for (const c of g.children) byName.set(((c as THREE.Mesh).material as THREE.Material).name, c as THREE.Mesh);
+  const topOf = (name: string): number => {
+    const m = byName.get(name); assert.ok(m, 'missing material ' + name);
+    m.geometry.computeBoundingBox();
+    return m.geometry.boundingBox!.max.y;
+  };
+  // The tall central tent is red brick (as in the photo), not the old green glaze:
+  // green glazed surfaces stay on the domes below ~35 m, brick reaches the tent top > 45 m.
+  assert.ok(topOf('lm_brickLight') > 45, 'brick tent reaches the tent top, got ' + topOf('lm_brickLight').toFixed(1));
+  assert.ok(Math.max(topOf('lm_sbGreen'), topOf('lm_sbGreenLight')) < 36, 'green glazes stay on domes below the tent');
+  // Sun rosettes (CircleGeometry medallions) decorate the kokoshnik tiers and the tent facets.
+  assert.ok(byName.has('lm_sbRosette'), 'sun rosette medallions present');
+  assert.ok(byName.get('lm_sbRosette')!.geometry.getAttribute('position').count / 3 > 800, 'rosettes on tiers + tent facets');
+  // Teal glazed kokoshnik inserts from the two-tier gable rings.
+  assert.ok(byName.has('lm_sbTeal'), 'teal kokoshnik inserts present');
+});

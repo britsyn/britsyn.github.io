@@ -2,7 +2,7 @@ name: Deploy BIKE MOSCOW 2.0 to GitHub Pages
 
 on:
   push:
-    branches: [v2-living-moscow]
+    branches: [v2-living-moscow, v3]
   workflow_dispatch:
 
 permissions:

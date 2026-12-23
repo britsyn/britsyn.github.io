@@ -240,3 +240,20 @@ Remaining polish items (minor): paving rows still form a visibly regular moiré 
 still a dark silhouette when back-lit from the NE (readable from the west/start side); a hard-edged light
 granite apron strip remains between the setts and the wall near the Senatskaya tower; crowd figures are
 blocky up close; landmark PBR materials (bike-11) still awaiting merge for brick/stucco realism.
+
+## 9. MISSION V4 wave 1 — 2026-12-23 (build `assets/index-KSvqJVFc.js`)
+
+Full report: [V4_REPORT.md](V4_REPORT.md); plan/gap analysis: [V4_PLAN.md](V4_PLAN.md).
+
+- Test suite 159/159, build green, 8-view default + low captures 0 errors, 0 m landing shift.
+- New evidence: [v4/contact.jpg](v4/contact.jpg), [v4/v4-before-after-key.jpg](v4/v4-before-after-key.jpg),
+  [v4/v4-before-after-rest.jpg](v4/v4-before-after-rest.jpg), aerial survey frames
+  [v4/aerial-satellite.png](v4/aerial-satellite.png), [v4/aerial-elevated-north.png](v4/aerial-elevated-north.png),
+  [v4/aerial-elevated-south.png](v4/aerial-elevated-south.png), [v4/aerial-cover-clean.png](v4/aerial-cover-clean.png).
+- Changes: 2048²/10 m irregular sett paving with manual mip fade (far moire greatly reduced); GUM awnings,
+  lit shopfronts, rustication, risalit attics, roof oculi; lower warm sun + rewritten cumulus/cloud shade +
+  haze + filmic grade; Kremlin brick relief/normal, white trim, chevron merlons, Spasskaya clock dials/belfry/star;
+  St Basil red-brick tent, rosette kokoshniki, patterned domes; Historical Museum/Kazan/Resurrection Gate ornament;
+  QA aerial/elevated survey camera (`window.__bikeMoscow.survey`, QA-only) and `tools/qa/v4-survey-check.mjs`.
+- Still not photographic: crowd/trees/vehicles (separate phases), generic periphery city blocks, no SSAO/GI,
+  procedural-only surface weathering, far paving fades to plain grey (anti-moire trade-off).

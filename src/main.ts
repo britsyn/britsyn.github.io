@@ -1,6 +1,6 @@
 import './style.css';
 import * as THREE from 'three';
-import { COLORS, QUALITY, WORLD_ATTRIBUTION } from './config';
+import { COLORS, QUALITY, STREAM_RADIUS, WORLD_ATTRIBUTION } from './config';
 import { latLonToWorld, worldToLatLon, haversine } from './geo/coords';
 import { START_PLACES, LANDMARKS } from './data/landmarks';
 import { loadTerrain, type TerrainSampler } from './world/terrain';
@@ -71,6 +71,10 @@ let landingFocus = { x: 0, z: 0 }; let landingDoneResolve: (() => void) | null =
 let currentPixelRatio = Math.min(window.devicePixelRatio || 1, LOW_QUALITY ? 1 : HIGH_QUALITY ? 2 : 1.75);
 let fps = 60; let framesThisSecond = 0; let fpsMark = performance.now(); let lastQualityDrop = 0; let qualityAdaptAt = 0;
 let lastFrameAt = performance.now(); let lastFocusAt = 0; let lastPlaceCheck = 0; let lastUrlWrite = 0; let lastMiniMapAt = 0;
+// QA-only aerial/elevated survey camera (MISSION V4). Overrides the ride/cover camera after the
+// phase branch; does not alter normal gameplay when null.
+let surveyPose: { x: number; z: number; height: number; yaw: number; pitch: number; fov: number } | null = null;
+let surveyPrevRadius = STREAM_RADIUS;
 let lastPointerHint = -1; let stuckSeconds = 0; let lastStuckToast = 0;
 let readyResolve!: () => void; const readyPromise = new Promise<void>(r => { readyResolve = r; });
 let atmosphereAppliedTime = 'afternoon'; let debugAdvancing = false;
@@ -248,6 +252,20 @@ function frame(now: number): void {
   } else if (phase === 'wait') {
     input.enabled = false; if (now - lastFocusAt > 500) { lastFocusAt = now; world.updateFocus(landingFocus.x, landingFocus.z); }
   }
+  if (surveyPose) {
+    // QA-only survey camera: aerial / elevated stills for the V4 Red Square review. The world keeps
+    // streaming around the survey centre; shadows are focused there too.
+    if (now - lastFocusAt > 350) { lastFocusAt = now; world.updateFocus(surveyPose.x, surveyPose.z); }
+    const sy = terrain.heightAt(surveyPose.x, surveyPose.z);
+    camera.position.set(surveyPose.x, sy + surveyPose.height, surveyPose.z);
+    camera.up.set(0, 1, 0);
+    const hp = surveyPose.pitch * Math.PI / 180;
+    const hdx = Math.sin(surveyPose.yaw), hdz = -Math.cos(surveyPose.yaw);
+    camera.lookAt(surveyPose.x + hdx * Math.cos(hp) * 100, sy + surveyPose.height - Math.sin(hp) * 100, surveyPose.z + hdz * Math.cos(hp) * 100);
+    if (Math.abs(camera.fov - surveyPose.fov) > 0.01) { camera.fov = surveyPose.fov; camera.updateProjectionMatrix(); }
+    camera.updateMatrixWorld();
+    atmosphere?.setShadowFocus(surveyPose.x, surveyPose.z, sy);
+  }
   if (traffic) traffic.update(dt); if (pedestrians) { pedestrians.setViewer(camera.position.x, camera.position.z); pedestrians.update(dt); }
   if (now - lastLifeSync > 650) { lastLifeSync = now; const ts = [...world.tiles.values()]; traffic?.syncTiles(ts); pedestrians?.syncTiles(ts); }
   if (atmosphere) atmosphere.update(dt, camera);
@@ -289,6 +307,19 @@ function installDebugApi(): void {
       } finally { debugAdvancing = false; }
       return window.__bikeMoscow.getState();
     },
+    survey: async (opts: { lat: number; lon: number; height?: number; heading?: number; pitch?: number; fov?: number; radius?: number }) => {
+      const [x, z] = latLonToWorld(opts.lat, opts.lon);
+      if (!surveyPose) surveyPrevRadius = LOW_QUALITY ? 1 : STREAM_RADIUS;
+      const r = Math.max(0, Math.min(4, Math.round(opts.radius ?? 3)));
+      world.setViewRadius(r);
+      await world.ensureLoadedAround(x, z, r);
+      world.updateFocus(x, z);
+      surveyPose = { x, z, height: opts.height ?? 190, yaw: -((opts.heading ?? 0) * Math.PI / 180), pitch: opts.pitch ?? 28, fov: opts.fov ?? 55 };
+      atmosphere?.setShadowFocus(x, z, terrain.heightAt(x, z));
+      await new Promise<void>(resolve => { let n = 0; const tick = () => { if (++n >= 3) resolve(); else requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+      return { ok: true, loadedTiles: world.tiles.size };
+    },
+    endSurvey: () => { surveyPose = null; world.setViewRadius(surveyPrevRadius); },
     shareUrl: () => location.href,
     constants: { origin: { lat: 55.7558, lon: 37.6173 }, tileSize: 1024, attribution: WORLD_ATTRIBUTION },
   };

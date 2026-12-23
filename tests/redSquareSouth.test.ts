@@ -135,6 +135,42 @@ test('Lenin Mausoleum: black labradorite cladding carries metre-scaled UVs for t
   assert.ok(checked >= 2, 'tier and column black-granite meshes inspected');
 });
 
+test('Lenin Mausoleum: labradorite and red granite are lifted and clearly separated for legibility', () => {
+  const g = createLandmark('leninMausoleum', { seed: 1 });
+  const mats = new Map<string, THREE.MeshStandardMaterial>();
+  g.traverse((o) => {
+    const m = o as THREE.Mesh; if (!m.isMesh) return;
+    const mat = m.material as THREE.MeshStandardMaterial; if (mat && mat.name) mats.set(mat.name, mat);
+  });
+  for (const n of ['rs_blackGranite', 'rs_blackGraniteSoft', 'rs_redGranite', 'rs_redGraniteDark', 'rs_redGraniteLight']) {
+    assert.ok(mats.has(n), 'missing granite material ' + n);
+  }
+  const lum = (m: THREE.MeshStandardMaterial): number => 0.2126 * m.color.r + 0.7152 * m.color.g + 0.0722 * m.color.b;
+  const black = mats.get('rs_blackGranite')!, soft = mats.get('rs_blackGraniteSoft')!;
+  const red = mats.get('rs_redGranite')!, redLight = mats.get('rs_redGraniteLight')!;
+  // Labradorite is no longer a near-black silhouette: lifted albedo, cool blue cast,
+  // a slightly softer column face and a shadow-side fill via emissive.
+  assert.ok(lum(black) > 0.06, 'labradorite albedo lifted, got ' + lum(black).toFixed(3));
+  assert.ok(black.color.b > black.color.r, 'labradorite keeps a cool blue cast');
+  assert.ok(lum(soft) > lum(black), 'column faces stay slightly lighter than the pyramid');
+  assert.ok(black.roughness < 0.5 && black.emissiveIntensity >= 0.6, 'polished look with lifted shadow side');
+  // Red granite is clearly red and reads above the black tiers, so the stepped cornices separate.
+  assert.ok(red.color.r > red.color.g * 2.5, 'red granite is saturated red');
+  assert.ok(lum(red) > lum(black) * 1.4, 'red granite reads above the black labradorite');
+  assert.ok(lum(redLight) > lum(red), 'highlight band is the lightest red granite');
+});
+
+test('Lobnoye Mesto and Minin-Pozharsky keep their white-stone and red-granite identities', () => {
+  const lob = createLandmark('lobnoyeMesto', { seed: 1 });
+  const lobMats = new Set<string>();
+  lob.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) lobMats.add((m.material as THREE.Material).name); });
+  for (const n of ['rs_whiteStone', 'rs_whiteStoneShade', 'rs_whiteStoneWarm']) assert.ok(lobMats.has(n), 'lobnoye white stone ' + n);
+  const mon = createLandmark('mininPozharsky', { seed: 1 });
+  const monMats = new Set<string>();
+  mon.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) monMats.add((m.material as THREE.Material).name); });
+  for (const n of ['rs_pedestalGranite', 'rs_pedestalTop', 'rs_bronze', 'rs_bronzeLight']) assert.ok(monMats.has(n), 'monument material ' + n);
+});
+
 test('Red Square south ensemble: terrain-fit foundation skirts cover the real rendered-ground drop at each site', () => {
   const terrain = new TerrainSampler(JSON.parse(readFileSync(new URL('../public/world/terrain.json', import.meta.url), 'utf8')));
   for (const kind of KINDS) {

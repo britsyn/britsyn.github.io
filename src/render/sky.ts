@@ -58,17 +58,17 @@ interface SkyPreset {
 
 const SKY_PRESETS: Record<SkyPresetName, SkyPreset> = {
   afternoon: {
-    zenith: 0x2d6db5,
-    horizon: 0xcfe0ee,
-    haze: 0xdbe6ee,
-    sun: 0xffedc8,
-    cloud: 0xffffff,
-    cloudShadow: 0x9db3cb,
-    sunDirection: new THREE.Vector3(-0.86, 0.42, 0.29).normalize(),
+    zenith: 0x2462ac,
+    horizon: 0xc3d4e1,
+    haze: 0xd6dfe5,
+    sun: 0xffe2b8,
+    cloud: 0xfffcf4,
+    cloudShadow: 0x637a97,
+    sunDirection: new THREE.Vector3(-0.88, 0.34, 0.26).normalize(),
     sunIntensity: 1.0,
-    cloudCoverage: 0.42,
+    cloudCoverage: 0.43,
     cloudSpeed: 0.007,
-    hazeStrength: 0.32,
+    hazeStrength: 0.26,
     starVisibility: 0.0,
   },
   golden: {
@@ -150,36 +150,35 @@ float valueNoise(vec2 p) {
   return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
 }
 
-// 2-octave detail / secondary sample (cheap).
-float fbm2(vec2 p) {
-  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  return 0.6667 * valueNoise(p) + 0.3333 * valueNoise(rot * p * 2.11 + vec2(5.3, 1.7));
-}
-
-// 3-octave detail layer for eroded cloud edges.
+// 3-octave base mass: smooth enough to leave rounded silhouettes to the billows.
 float fbm3(vec2 p) {
   float sum = 0.0;
   float amp = 0.5;
   mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
   for (int i = 0; i < 3; i++) {
     sum += amp * valueNoise(p);
-    p = rot * p * 2.07 + vec2(5.3, 1.7);
-    amp *= 0.5;
-  }
-  return sum;
-}
-
-// 5-octave base mass: enough low-frequency structure for distinct cloud towers.
-float fbm5(vec2 p) {
-  float sum = 0.0;
-  float amp = 0.5;
-  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  for (int i = 0; i < 5; i++) {
-    sum += amp * valueNoise(p);
     p = rot * p * 2.03 + vec2(17.1, 9.3);
     amp *= 0.52;
   }
   return sum;
+}
+
+// Billowy 2-octave lobes: rounded cauliflower puffs for the cloud edge.
+float billow2(vec2 p) {
+  mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  float a = 1.0 - abs(2.0 * valueNoise(p) - 1.0);
+  float b = 1.0 - abs(2.0 * valueNoise(rot * p * 2.13 + vec2(9.7, 3.1)) - 1.0);
+  return a * 0.62 + b * 0.38;
+}
+
+// Complete cumulus density field: smooth broad mass + rounded billow lobes
+// at two scales so the silhouette reads as stacked cauliflower puffs.
+float cloudField(vec2 q) {
+  float body = fbm3(q * 1.05);
+  float lumps = billow2(q * 2.4 + vec2(4.1, 8.3));
+  float puffs = billow2(q * 6.0 + vec2(2.3, 7.4));
+  float fine = valueNoise(q * 19.0 + vec2(5.5, 2.2));
+  return body + (lumps - 0.5) * 0.30 + (puffs - 0.5) * 0.085 + (fine - 0.5) * 0.02;
 }
 
 float starField(vec3 dir) {
@@ -200,8 +199,10 @@ void main() {
   float h = dir.y;
   float up = max(h, 0.0);
 
-  // Rayleigh-like gradient: pale warm band at the horizon into saturated blue zenith.
-  float zenithMix = pow(clamp(up, 0.0, 1.0), 0.42);
+  // Rayleigh-like gradient: pale horizon blue into saturated zenith blue. The
+  // 0.52 exponent keeps the mid-sky (where the street-level camera looks) blue
+  // instead of washing out a third of the frame.
+  float zenithMix = pow(clamp(up, 0.0, 1.0), 0.52);
   vec3 sky = mix(horizonColor, zenithColor, zenithMix);
 
   // Subtle brightening of the sky dome toward the sun's azimuth near the horizon.
@@ -210,56 +211,59 @@ void main() {
   vec2 dirAz = dir.xz / max(length(dir.xz), 1e-4);
   vec2 sunAz = sunDirection.xz / max(length(sunDirection.xz), 1e-4);
   float az = pow(max(dot(dirAz, sunAz), 0.0), 3.0) * (1.0 - smoothstep(0.0, 0.55, h));
-  sky = mix(sky, sunColor, az * 0.16 * sunIntensity * sunUp);
+  sky = mix(sky, sunColor, az * 0.20 * sunIntensity * sunUp);
 
   // Horizon haze band (aerial perspective base).
-  float haze = exp(-up * 7.5) * hazeStrength;
+  float haze = exp(-up * 8.5) * hazeStrength;
   sky = mix(sky, hazeColor, clamp(haze, 0.0, 1.0));
 
-  // Low sun: broad Mie glow, bright core and disc.
-  float glowWide = pow(sunDot, 8.0) * 0.10;
-  float glowMid = pow(sunDot, 40.0) * 0.18;
-  float glowTight = pow(sunDot, 240.0) * 0.45;
+  // Low sun: compact Mie glow (a wide soft halo, a brighter core, the disc)
+  // instead of one blown-out white region.
+  float glowWide = pow(sunDot, 12.0) * 0.05;
+  float glowMid = pow(sunDot, 60.0) * 0.12;
+  float glowTight = pow(sunDot, 420.0) * 0.40;
   sky += sunColor * (glowWide + glowMid + glowTight) * sunIntensity * sunUp;
   float sunDisc = smoothstep(0.99972, 0.99992, sunDot) * sunUp;
-  sky += sunColor * sunDisc * (2.6 * sunIntensity + 0.5);
+  sky += sunColor * sunDisc * (1.8 * sunIntensity + 0.4);
 
-  // Cumulus cloud deck: domain-warped billowy masses, eroded fine edges and
-  // directional self-shadowing toward the sun for sculpted, lit cloud forms.
+  // Cumulus cloud deck: domain-warped mass with billowed edge detail. A second
+  // field sample shifted toward the sun gives a directional derivative that is
+  // used for lit/shaded flank shading (not just a flat white silhouette).
   float cloudAlpha = 0.0;
   if (h > 0.002) {
     vec2 wind = vec2(time * cloudSpeed, time * cloudSpeed * 0.35);
-    vec2 plane = dir.xz / (h + 0.12);
-    plane = plane * cloudScale + wind;
+    vec2 plane = dir.xz / (h + 0.15) * cloudScale + wind;
 
-    // Domain warp breaks the lattice-like noise blobs into ragged cumulus shapes
-    // (2 cheap value-noise taps; kept within the ~12 noise-calls/pixel budget).
     vec2 warp = vec2(
       valueNoise(plane * 0.62 + vec2(4.2, 1.7)),
       valueNoise(plane * 0.62 + vec2(19.3, 7.9))
     ) - 0.5;
-    vec2 q = plane + warp * 0.55;
+    vec2 q = plane + warp * 0.60;
 
-    float base = fbm5(q);
-    float detail = fbm2(q * 3.4 + vec2(3.1, 7.7) + wind * 1.8);
-    float shape = base * 0.80 + detail * 0.20;
+    float field = cloudField(q);
+    float fieldSun = cloudField(q + sunAz * 0.14);
     float threshold = 1.0 - cloudCoverage;
-    float density = smoothstep(threshold, threshold + 0.085, shape);
+    float density = smoothstep(threshold, threshold + 0.035, field);
 
-    // Sample the cloud mass offset toward the sun to estimate sunlit vs shaded side.
-    float shapeSun = fbm3(q + sunAz * 0.30 + vec2(0.0, 0.02));
-    float lit = clamp(0.52 + (shape - shapeSun) * 2.6 + detail * 0.28, 0.0, 1.0);
+    // Directional derivative toward the sun: >0 = sun-facing flank, <0 = lee.
+    float lit = clamp(0.50 + (field - fieldSun) * 5.5, 0.0, 1.0);
+    // Dense cores sit lower in the cloud mass and read a touch darker.
+    lit = clamp(lit + (0.5 - smoothstep(threshold, threshold + 0.30, field)) * 0.35, 0.0, 1.0);
 
-    vec3 cloudTint = mix(cloudShadow, cloudColor, smoothstep(0.12, 0.86, lit));
-    cloudTint *= 0.80 + 0.26 * lit;
+    vec3 cloudTint = mix(cloudShadow, cloudColor, smoothstep(0.18, 0.82, lit));
+    cloudTint *= 0.82 + 0.22 * lit;
     // Warm sun-facing crown where the cloud looks toward the sun.
-    cloudTint = mix(cloudTint, sunColor * 1.12, 0.20 * pow(sunDot, 4.0) * lit);
+    cloudTint = mix(cloudTint, sunColor * 1.10, 0.16 * pow(sunDot, 4.0) * lit);
     // Silver lining where thin cloud edges catch the sun.
     float rim = density * (1.0 - density) * 4.0;
-    cloudTint += sunColor * rim * (0.10 + 0.50 * pow(sunDot, 5.0)) * sunIntensity;
+    cloudTint += sunColor * rim * (0.06 + 0.30 * pow(sunDot, 5.0)) * sunIntensity;
 
-    float horizonFade = smoothstep(0.0, 0.16, h);
-    cloudAlpha = density * horizonFade * 0.96;
+    // Low clouds fade into the same haze band as the horizon instead of
+    // disappearing behind a hard clear strip.
+    float horizonFade = smoothstep(0.0, 0.06, h);
+    float distanceHaze = 1.0 - smoothstep(0.05, 0.42, h);
+    cloudTint = mix(cloudTint, hazeColor, distanceHaze * 0.55);
+    cloudAlpha = density * horizonFade * 0.97;
     sky = mix(sky, cloudTint, cloudAlpha);
   }
 
@@ -271,6 +275,9 @@ void main() {
   // Below the horizon ease toward a darker haze instead of a hard seam.
   float below = 1.0 - smoothstep(-0.25, 0.0, h);
   sky = mix(sky, horizonColor * 0.82, below);
+
+  // Sub-LSB dither: hides 8-bit banding in the long, smooth sky gradient.
+  sky += (hash21(gl_FragCoord.xy) - 0.5) / 255.0;
 
   gl_FragColor = vec4(sky, 1.0);
   #include <tonemapping_fragment>
@@ -296,7 +303,7 @@ export function createSky(scene: THREE.Scene, renderer: THREE.WebGLRenderer): Sk
     cloudColor: { value: new THREE.Color(SKY_PRESETS.afternoon.cloud) },
     cloudShadow: { value: new THREE.Color(SKY_PRESETS.afternoon.cloudShadow) },
     cloudCoverage: { value: SKY_PRESETS.afternoon.cloudCoverage },
-    cloudScale: { value: 1.45 },
+    cloudScale: { value: 1.25 },
     cloudSpeed: { value: SKY_PRESETS.afternoon.cloudSpeed },
     sunIntensity: { value: SKY_PRESETS.afternoon.sunIntensity },
     hazeStrength: { value: SKY_PRESETS.afternoon.hazeStrength },

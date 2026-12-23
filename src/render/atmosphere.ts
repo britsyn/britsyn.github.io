@@ -52,11 +52,11 @@ export interface AtmosphereOptions {
 const PRESET_ORDER: readonly AtmospherePresetName[] = ['afternoon', 'golden', 'night'];
 
 /** Orthographic shadow-camera half-extent in metres, centred on the focus. */
-const SHADOW_EXTENT = 120;
+const SHADOW_EXTENT = 105;
 /** Distance from the focus to the DirectionalLight, in metres (depth range). */
-const SUN_DISTANCE = 600;
-const SHADOW_NEAR = 1;
-const SHADOW_FAR = 800;
+const SUN_DISTANCE = 320;
+const SHADOW_NEAR = 24;
+const SHADOW_FAR = 600;
 
 interface AtmospherePreset {
   /** Multiplier applied to sky.uniforms.sunIntensity for the DirectionalLight. */
@@ -71,24 +71,27 @@ interface AtmospherePreset {
   shadowMapSize: 512 | 1024 | 2048;
   shadowBias: number;
   shadowNormalBias: number;
+  /** PCF tap radius in shadow-map texels: 1 = crisp, 2-3 = soft summer penumbra. */
+  shadowRadius: number;
   /** Scale of the sky-derived IBL environment (scene.environmentIntensity). */
   envIntensity: number;
 }
 
 const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
   afternoon: {
-    sunLightScale: 3.25, // sky sunIntensity 1.0  -> 3.25
-    hemiSky: 0xa9c8ee,
-    hemiGround: 0x9a8c72,
-    hemiIntensity: 0.88,
-    ambientColor: 0xa9bdd4,
-    ambientIntensity: 0.08,
-    exposure: 1.04,
-    fogDensity: 0.00030,
+    sunLightScale: 3.9, // sky sunIntensity 1.0  -> 3.9 (warmer, lower afternoon sun)
+    hemiSky: 0xa6c2e5,
+    hemiGround: 0x9d8868,
+    hemiIntensity: 0.90,
+    ambientColor: 0xa6bcd6,
+    ambientIntensity: 0.072,
+    exposure: 1.015,
+    fogDensity: 0.00034,
     shadowMapSize: 2048,
     shadowBias: -0.0003,
     shadowNormalBias: 0.25,
-    envIntensity: 0.36,
+    shadowRadius: 2.2,
+    envIntensity: 0.44,
   },
   golden: {
     sunLightScale: 2.9, // sky sunIntensity 1.25 -> 3.6
@@ -102,6 +105,7 @@ const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
     shadowMapSize: 1024,
     shadowBias: -0.0007,
     shadowNormalBias: 0.4,
+    shadowRadius: 3.0,
     envIntensity: 0.30,
   },
   night: {
@@ -116,6 +120,7 @@ const PRESETS: Record<AtmospherePresetName, AtmospherePreset> = {
     shadowMapSize: 512,
     shadowBias: -0.0011,
     shadowNormalBias: 0.6,
+    shadowRadius: 1.8,
     envIntensity: 0.16,
   },
 };
@@ -156,7 +161,7 @@ export class AtmosphereController {
   constructor(scene: THREE.Scene, renderer: THREE.WebGLRenderer, options: AtmosphereOptions = {}) {
     this.environmentEnabled = options.environment !== false;
     this.highShadow = !!options.highShadow;
-    this.shadowExtent = this.highShadow ? 150 : SHADOW_EXTENT;
+    this.shadowExtent = this.highShadow ? 140 : SHADOW_EXTENT;
     this.scene = scene;
     this.renderer = renderer;
     this.previousFog = scene.fog ?? null;
@@ -244,6 +249,7 @@ export class AtmosphereController {
     }
     shadow.bias = p.shadowBias;
     shadow.normalBias = p.shadowNormalBias;
+    shadow.radius = p.shadowRadius;
     shadow.needsUpdate = true;
     this.renderer.shadowMap.needsUpdate = true;
 
@@ -342,4 +348,3 @@ export class AtmosphereController {
     this.sun.target.updateMatrixWorld();
   }
 }
-

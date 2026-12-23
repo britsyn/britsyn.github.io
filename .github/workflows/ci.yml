@@ -2,9 +2,9 @@ name: BIKE MOSCOW 2.0 CI
 
 on:
   push:
-    branches: [v2-living-moscow]
+    branches: [v2-living-moscow, v3]
   pull_request:
-    branches: [v2-living-moscow]
+    branches: [v2-living-moscow, v3]
   workflow_dispatch:
 
 permissions:

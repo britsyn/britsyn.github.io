@@ -6,10 +6,12 @@
  *   - polygon from OpenStreetMap relation 1577673 ("Красная площадь",
  *     area:highway=pedestrian, surface=sett, ODbL), outer ring + one inner hole,
  *     projected to world metres with the app's latLonToWorld();
- *   - 1024² granite-sett albedo/normal/roughness maps repeated every 6 m,
- *     rows aligned to the square's long axis;
- *   - non-repeating macro overlay: contact shading along the surrounding walls
- *     (GUM, Kremlin wall, Historical Museum), trodden central lane, stains.
+ *   - 2048² granite-sett albedo/normal/roughness maps repeated every 10 m,
+ *     rows aligned to the square's long axis: irregular, variable-height courses
+ *     of individually jittered setts (no running-bond brick grid), a low-contrast
+ *     warm-grey granite palette, soft bevels and periodic multi-scale wear;
+ *   - non-repeating 1024² macro overlay: 10–40 m grime fields plus 1–5 m damp /
+ *     worn patches, the trodden central lane and fine dust.
  *
  * No external assets; pure procedural textures generated once into DataTextures.
  * Hooked into WorldStream for tile 0_0 (the whole square lies inside tile 0_0).
@@ -137,12 +139,15 @@ export function inGumStrip(x: number, z: number): boolean {
 }
 
 const OVERLAY_LIFT = 0.004;
-const TILE_M = 6; // metres per cobble texture repeat
-const TEX_SIZE = 1024;
-const ROWS = 64; // 9.375 cm rows
-const COLS = 32; // 18.75 cm setts, running bond
-const ROW_H = TEX_SIZE / ROWS;
-const COL_W = TEX_SIZE / COLS;
+/** Metres covered by one paving-texture repeat. 10 m (was 6 m) hides the period. */
+export const PAVING_TILE_M = 10;
+/** Texture edge in pixels (was 1024; 2048 over 10 m = 4.88 mm/px). */
+export const PAVING_TEX_SIZE = 2048;
+const TILE_M = PAVING_TILE_M;
+const TEX_SIZE = PAVING_TEX_SIZE;
+const NROWS = 88; // variable-height courses, avg ~11.4 cm (squarer, smaller setts)
+const SETT_MIN_W = 18, SETT_MAX_W = 42; // 9–20 cm long setts at 4.88 mm/px (~1.3:1)
+const JOINT_PX = 1.1; // ~5.4 mm dirt joint
 const SUBDIVIDE_M = 12; // max triangle edge for terrain fit
 const AXIS_ANGLE = Math.atan2(170, 150); // square long axis (NW -> SE), ~48.6°
 
@@ -187,6 +192,28 @@ function fbm(x: number, y: number, salt: number, octaves = 4): number {
   return v / norm;
 }
 
+/** Periodic value noise in [0,1): wraps on an integer lattice of `period` cells. */
+function pnoise(x: number, y: number, period: number, salt: number): number {
+  const ix = Math.floor(x), iy = Math.floor(y);
+  const fx = x - ix, fy = y - iy;
+  const ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  const x0 = ((ix % period) + period) % period, x1 = (x0 + 1) % period;
+  const y0 = ((iy % period) + period) % period, y1 = (y0 + 1) % period;
+  const a = hash2(x0, y0, salt), b = hash2(x1, y0, salt);
+  const c = hash2(x0, y1, salt), d = hash2(x1, y1, salt);
+  return (a + (b - a) * ux) * (1 - uy) + (c + (d - c) * ux) * uy;
+}
+
+/** Seamless fbm over the unit tile [0,1)² with an integer base frequency. */
+function pfbm01(u: number, v: number, basePeriod: number, salt: number, octaves: number): number {
+  let sum = 0, amp = 0.5, norm = 0, p = basePeriod;
+  for (let i = 0; i < octaves; i++) {
+    sum += amp * pnoise(u * p, v * p, p, salt + i * 23);
+    norm += amp; amp *= 0.5; p *= 2;
+  }
+  return sum / norm;
+}
+
 function polyArea(ring: Ring): number {
   let a = 0;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) a += ring[j][0] * ring[i][1] - ring[i][0] * ring[j][1];
@@ -219,9 +246,56 @@ function distToSegment(px: number, pz: number, ax: number, az: number, bx: numbe
 
 interface PavingTextures { map: THREE.DataTexture; normalMap: THREE.DataTexture; roughnessMap: THREE.DataTexture; }
 
+interface MipLevel { data: Uint8Array; width: number; height: number; }
+
 /**
- * Generates the three 1024² granite-sett maps. Pure + deterministic: only uses
+ * Box-filtered mip chain with a distance contrast fade.
+ * Beyond ~20 m a sett is only a few pixels wide and the box-filtered mips still
+ * carry the joint grid into the far field (the wavy moire this pass targets).
+ * Higher levels are progressively blended toward the tile mean, so distant setts
+ * dissolve into a soft granite speckle instead of a lattice.
+ */
+function buildMipChain(base: Uint8Array, size: number, fadeStart: number, fadeStep: number, fadeMax: number): MipLevel[] {
+  const levels: MipLevel[] = [{ data: base, width: size, height: size }];
+  let prev = base, w = size;
+  while (w > 1) {
+    const nw = w >> 1;
+    const cur = new Uint8Array(nw * nw * 4);
+    for (let y = 0; y < nw; y++) {
+      for (let x = 0; x < nw; x++) {
+        const i00 = ((y * 2) * w + x * 2) * 4, i10 = i00 + 4;
+        const i01 = i00 + w * 4, i11 = i01 + 4;
+        const o = (y * nw + x) * 4;
+        for (let c = 0; c < 4; c++) cur[o + c] = (prev[i00 + c] + prev[i10 + c] + prev[i01 + c] + prev[i11 + c] + 2) >> 2;
+      }
+    }
+    levels.push({ data: cur, width: nw, height: nw });
+    prev = cur; w = nw;
+  }
+  const mean = [0, 0, 0, 0];
+  for (let i = 0; i < base.length; i += 4) for (let c = 0; c < 4; c++) mean[c] += base[i + c];
+  for (let c = 0; c < 4; c++) mean[c] /= size * size;
+  for (let li = 1; li < levels.length; li++) {
+    const f = Math.min(fadeMax, Math.max(0, (li - fadeStart) * fadeStep));
+    if (f <= 0) continue;
+    const d = levels[li].data;
+    for (let i = 0; i < d.length; i += 4) {
+      for (let c = 0; c < 4; c++) d[i + c] = Math.max(0, Math.min(255, Math.round(mean[c] + (d[i + c] - mean[c]) * (1 - f))));
+    }
+  }
+  return levels;
+}
+
+/**
+ * Generates the three 2048² granite-sett maps. Pure + deterministic: only uses
  * integer hashes, so it also runs in Node unit tests.
+ *
+ * Layout: variable-height courses with an independent per-row stone partition,
+ * a gentle periodic sine drift on row and column boundaries, and per-stone
+ * edge jitter (hand-cut setts). Tone is a narrow warm-grey granite palette
+ * modulated by a seamless multi-scale wear field; joints are soft, dark
+ * warm-grey dirt rather than near-black drawn lines, and the height field is
+ * low-contrast so the normal map stays subtle at grazing distance.
  */
 export function generatePavingTextures(): PavingTextures {
   const n = TEX_SIZE * TEX_SIZE;
@@ -229,98 +303,180 @@ export function generatePavingTextures(): PavingTextures {
   const roughData = new Uint8Array(n * 4);
   const heights = new Float32Array(n);
 
-  // Granite palette in sRGB [r,g,b] — warm-grey Moscow setts.
+  // Granite palette in sRGB [r,g,b] — warm-neutral grey Moscow setts, a touch
+  // lighter and much narrower in range than the old high-contrast brick set.
   const palette: [number, number, number][] = [
-    [120, 113, 102], [128, 121, 109], [112, 106, 97], [134, 126, 114],
-    [104, 98, 90], [124, 114, 102], [138, 130, 118], [96, 91, 86],
-    [126, 116, 104], [116, 110, 102],
+    [134, 130, 121], [142, 137, 127], [123, 120, 113], [148, 142, 131], [128, 124, 116],
+    [138, 132, 122], [117, 114, 108], [145, 139, 128], [126, 122, 114], [135, 130, 120],
+    [131, 127, 120], [143, 137, 126], [121, 117, 110], [140, 133, 122],
   ];
 
-  // Irregular running rows of granite setts: each row is partitioned into
-  // 9.4–20 cm long stones (16–34 px) with a per-row random phase, periodic in x
-  // so the 6 m tile repeats seamlessly but never reads as a brick grid.
-  const MINW = 16, MAXW = 34;
-  const colOf = new Int16Array(ROWS * TEX_SIZE);
-  const lxOf = new Uint16Array(ROWS * TEX_SIZE);
-  const bwOf = new Uint16Array(ROWS * TEX_SIZE);
-  for (let r = 0; r < ROWS; r++) {
+  // ---- course boundaries: variable-height rows (8–16 cm), periodic in v.
+  const rowEdge = new Float32Array(NROWS + 1);
+  {
+    const w = new Float32Array(NROWS);
+    let sum = 0;
+    for (let r = 0; r < NROWS; r++) { w[r] = 0.78 + hash2(r, 1, 1201) * 0.44; sum += w[r]; }
+    let acc = 0;
+    for (let r = 0; r < NROWS; r++) { acc += w[r]; rowEdge[r + 1] = Math.round(acc / sum * TEX_SIZE); }
+    rowEdge[0] = 0; rowEdge[NROWS] = TEX_SIZE;
+  }
+
+  // ---- per-row irregular stone partition; lookups are indexed by x after a
+  // gentle per-row sine drift, so vertical joints are not ruler-straight.
+  const rowStart: number[] = [];
+  const colOf = new Uint16Array(n);
+  const lxOf = new Uint16Array(n);
+  const bwOf = new Uint16Array(n);
+  const rawCol = new Uint16Array(TEX_SIZE), rawLx = new Uint16Array(TEX_SIZE), rawBw = new Uint16Array(TEX_SIZE);
+  let nStones = 0;
+  for (let r = 0; r < NROWS; r++) {
+    rowStart.push(nStones);
     const widths: number[] = [];
     let x = 0, k = 0;
-    while (TEX_SIZE - x > MAXW + MINW) {
-      let w = MINW + Math.floor(hash2(r, k, 401) * (MAXW - MINW + 1));
-      if (TEX_SIZE - (x + w) < MINW) w = TEX_SIZE - x - MINW;
-      if (w < MINW) w = MINW;
+    while (x < TEX_SIZE) {
+      let w = SETT_MIN_W + Math.floor(hash2(r, k, 401) * (SETT_MAX_W - SETT_MIN_W + 1));
+      const rem = TEX_SIZE - x;
+      if (w >= rem || rem - w < SETT_MIN_W) w = rem;
       widths.push(w); x += w; k++;
     }
-    widths.push(TEX_SIZE - x);
-    const offset = Math.floor(hash2(r, 3, 211) * TEX_SIZE);
+    nStones += widths.length;
+    const off = Math.floor(hash2(r, 3, 211) * TEX_SIZE);
     let cx = 0;
     for (let b = 0; b < widths.length; b++) {
       const w = widths[b];
       for (let i = 0; i < w; i++) {
-        const xa = (offset + cx + i) % TEX_SIZE;
-        const idx = r * TEX_SIZE + xa;
-        colOf[idx] = b; lxOf[idx] = i; bwOf[idx] = w;
+        const p = (off + cx + i) % TEX_SIZE;
+        rawCol[p] = b; rawLx[p] = Math.min(TEX_SIZE - 1, i); rawBw[p] = w;
       }
       cx += w;
     }
-  }
-
-  for (let y = 0; y < TEX_SIZE; y++) {
-    const row = Math.floor(y / ROW_H);
-    const ly = y - row * ROW_H;
-    // Slight row-to-row tonal drift (real setts came from different batches).
-    const rowDrift = (hash2(row, 7, 91) - 0.5) * 8;
-    for (let x = 0; x < TEX_SIZE; x++) {
-      const ridx = row * TEX_SIZE + x;
-      const col = colOf[ridx];
-      const lx = lxOf[ridx];
-      const bw = bwOf[ridx];
-      const idx = y * TEX_SIZE + x;
-
-      // Slight raggedness of the hand-cut joints.
-      const ragged = (hash2(col * 131 + row, 71, 409) - 0.5) * 1.4;
-      const edge = Math.min(lx, bw - 1 - lx, ly, ROW_H - 1 - ly) + ragged; // px from block boundary
-      const jointW = 1.0;
-      const joint = smoothstep(jointW - 0.55, jointW + 0.55, edge); // 0 in joint, 1 on stone
-      const bevel = smoothstep(0.8, 3.6, edge);
-
-      const h1 = hash2(col + row * 131, row, 11), h2 = hash2(col + row * 131, row, 23), h3 = hash2(col + row * 131, row, 37), h4 = hash2(col + row * 131, row, 53);
-      const pal = palette[Math.floor(h1 * palette.length) % palette.length];
-      const tone = 0.95 + h2 * 0.10;
-
-      // Per-pixel granite grain + a medium mottle so stones are not flat fills.
-      const grain = (hash2(x, y, 5) - 0.5) * 8;
-      const mottle = (valueNoise(x / 7.5, y / 7.5, 71 + ((col * 31 + row * 17) & 1023)) - 0.5) * 11;
-      const crystal = hash2(x, y, 97) > 0.972 ? 14 : 0;
-
-      let r = pal[0] * tone + rowDrift + grain + mottle + crystal;
-      let g = pal[1] * tone + rowDrift + grain + mottle + crystal;
-      let b = pal[2] * tone + rowDrift + grain + mottle + crystal - 3;
-      // Joints: dark, damp mortar/dirt.
-      const jr = 57 + grain * 0.35, jg = 53 + grain * 0.35, jb = 48 + grain * 0.35;
-      r = jr + (r - jr) * joint; g = jg + (g - jg) * joint; b = jb + (b - jb) * joint;
-      mapData[idx * 4] = Math.max(0, Math.min(255, r));
-      mapData[idx * 4 + 1] = Math.max(0, Math.min(255, g));
-      mapData[idx * 4 + 2] = Math.max(0, Math.min(255, b));
-      mapData[idx * 4 + 3] = 255;
-
-      // Photoreal roughness: mostly rough granite, a few rain-polished setts, rough joints.
-      const polished = h3 > 0.90 ? 0.5 : 0.74 + h4 * 0.18;
-      const rough = 0.96 + (polished - 0.96) * bevel;
-      const rv = Math.round(Math.max(0, Math.min(1, rough)) * 255);
-      roughData[idx * 4] = rv; roughData[idx * 4 + 1] = rv; roughData[idx * 4 + 2] = rv; roughData[idx * 4 + 3] = 255;
-
-      // Relief: flat-ish rounded stone tops, bevels down to the joints.
-      const top = 0.72 + h4 * 0.28;
-      const micro = (hash2(x, y, 61) - 0.5) * 0.05;
-      heights[idx] = 0.18 + joint * bevel * top + micro;
+    const ax = 0.6 + hash2(r, 9, 267) * 0.9;
+    const kx = 1 + Math.floor(hash2(r, 11, 281) * 2);
+    const phx = hash2(r, 13, 293) * Math.PI * 2;
+    const base = r * TEX_SIZE;
+    for (let xx = 0; xx < TEX_SIZE; xx++) {
+      const w = ((xx + Math.round(ax * Math.sin(Math.PI * 2 * (kx * xx / TEX_SIZE + phx)))) % TEX_SIZE + TEX_SIZE) % TEX_SIZE;
+      colOf[base + xx] = rawCol[w]; lxOf[base + xx] = rawLx[w]; bwOf[base + xx] = rawBw[w];
     }
   }
 
-  // Normal map from finite differences of the height field.
+  // ---- per-stone properties (tone, hue, hand-cut edge jitter, relief, polish).
+  const sPal = new Uint8Array(nStones), sTone = new Float32Array(nStones), sHue = new Float32Array(nStones);
+  const sJl = new Float32Array(nStones), sJr = new Float32Array(nStones), sJt = new Float32Array(nStones), sJb = new Float32Array(nStones);
+  const sTop = new Float32Array(nStones), sRough = new Float32Array(nStones);
+  const sTx = new Float32Array(nStones), sTy = new Float32Array(nStones);
+  for (let s = 0; s < nStones; s++) {
+    sPal[s] = Math.floor(hash2(s, 1, 501) * palette.length) % palette.length;
+    // ~3.5 % pale blocks: the occasional lighter granite sett seen in the photos.
+    sTone[s] = 0.92 + hash2(s, 2, 503) * 0.14 + (hash2(s, 7, 521) > 0.965 ? 0.10 : 0);
+    sHue[s] = (hash2(s, 3, 507) - 0.5) * 2;
+    sJl[s] = (hash2(s, 4, 511) - 0.5) * 2.0;
+    sJr[s] = (hash2(s, 5, 513) - 0.5) * 2.0;
+    sJt[s] = (hash2(s, 6, 517) - 0.5) * 1.6;
+    sJb[s] = (hash2(s, 8, 523) - 0.5) * 1.6;
+    sTop[s] = 0.62 + hash2(s, 9, 527) * 0.38;
+    sRough[s] = hash2(s, 10, 733) > 0.95 ? 0.68 : 0.80 + hash2(s, 11, 541) * 0.13;
+    // subtle non-level setts: a small tilt across each stone top adds directional shading.
+    sTx[s] = (hash2(s, 12, 547) - 0.5) * 0.55;
+    sTy[s] = (hash2(s, 13, 557) - 0.5) * 0.45;
+  }
+
+  // ---- seamless multi-scale tone field (0.5–3 m wear / damp patches), 512² and
+  // sampled bilinearly: cheap, periodic, and breaks the uniform carpet look.
+  const MOD_N = 512;
+  const modField = new Float32Array(MOD_N * MOD_N);
+  for (let j = 0; j < MOD_N; j++) {
+    for (let i = 0; i < MOD_N; i++) {
+      const u = (i + 0.5) / MOD_N, v = (j + 0.5) / MOD_N;
+      const a = pfbm01(u, v, 3, 911, 3);
+      const b = pfbm01(u, v, 11, 733, 2);
+      modField[j * MOD_N + i] = Math.max(-1, Math.min(1, (a - 0.5) * 2.6 + (b - 0.5) * 1.3));
+    }
+  }
+  const sampleMod = (x: number, y: number): number => {
+    const fx = x / TEX_SIZE * MOD_N, fy = y / TEX_SIZE * MOD_N;
+    const i0 = Math.floor(fx), j0 = Math.floor(fy);
+    const tx = fx - i0, ty = fy - j0;
+    const i1 = (i0 + 1) % MOD_N, j1 = (j0 + 1) % MOD_N;
+    const a = modField[j0 * MOD_N + i0], b = modField[j0 * MOD_N + i1];
+    const c = modField[j1 * MOD_N + i0], d = modField[j1 * MOD_N + i1];
+    return (a + (b - a) * tx) * (1 - ty) + (c + (d - c) * tx) * ty;
+  };
+
+  // ---- row-boundary drift: slow sine warp so no joint runs dead straight.
+  const bAmp = new Float32Array(NROWS + 1), bPh = new Float32Array(NROWS + 1);
+  const bK = new Uint8Array(NROWS + 1);
+  for (let b = 1; b < NROWS; b++) {
+    bAmp[b] = 0.8 + hash2(b, 21, 601) * 1.4;
+    bK[b] = 1 + Math.floor(hash2(b, 22, 603) * 3);
+    bPh[b] = hash2(b, 23, 607) * Math.PI * 2;
+  }
+  const offs = new Float32Array(NROWS + 1);
+  const rowDriftOf = new Float32Array(NROWS);
+  for (let r = 0; r < NROWS; r++) rowDriftOf[r] = (hash2(r, 7, 91) - 0.5) * 4;
+
+  for (let x = 0; x < TEX_SIZE; x++) {
+    for (let b = 1; b < NROWS; b++) {
+      offs[b] = bAmp[b] * Math.sin(Math.PI * 2 * (bK[b] * x / TEX_SIZE + bPh[b]));
+    }
+    offs[0] = 0; offs[NROWS] = 0;
+
+    let r = 0;
+    for (let y = 0; y < TEX_SIZE; y++) {
+      while (r < NROWS - 1 && y >= rowEdge[r + 1] + offs[r + 1]) r++;
+      const top = rowEdge[r] + offs[r];
+      const bot = r < NROWS - 1 ? rowEdge[r + 1] + offs[r + 1] : TEX_SIZE;
+      const ly = y - top;
+      const rh = bot - top;
+
+      const ridx = r * TEX_SIZE + x;
+      const col = colOf[ridx], lx = lxOf[ridx], bw = bwOf[ridx];
+      const sid = rowStart[r] + col;
+      const idx = y * TEX_SIZE + x;
+
+      // Ragged, hand-cut joints: each stone edge is jittered independently.
+      const dx = Math.min(lx + sJl[sid], bw - 1 - lx + sJr[sid]);
+      const dy = Math.min(ly + sJt[sid], rh - 1 - ly + sJb[sid]);
+      const edge = dx < dy ? dx : dy;
+      const joint = smoothstep(JOINT_PX - 0.8, JOINT_PX + 0.8, edge); // 0 joint, 1 stone
+      const bevel = smoothstep(JOINT_PX + 0.2, JOINT_PX + 3.2, edge);
+
+      const mod = sampleMod(x, y);
+      const pal = palette[sPal[sid]];
+      const tone = sTone[sid] * (1 + mod * 0.09);
+      const tint = sHue[sid];
+      const gh = hash2(x, y, 5);
+      const grain = (gh - 0.5) * 5.5;
+      const crystal = gh > 0.991 ? 7 : 0;
+      const rowDrift = rowDriftOf[r];
+
+      let rr = (pal[0] + tint * 4) * tone + grain + crystal + rowDrift;
+      let gg = (pal[1] + tint * 1.5) * tone + grain + crystal + rowDrift;
+      let bb = (pal[2] - tint * 4) * tone + grain + crystal + rowDrift;
+      // Dirt joints: dark warm grey, not the near-black lines of the old set.
+      const jr = 79 + grain * 0.45, jg = 76 + grain * 0.45, jb = 68 + grain * 0.45;
+      rr = jr + (rr - jr) * joint; gg = jg + (gg - jg) * joint; bb = jb + (bb - jb) * joint;
+      mapData[idx * 4] = Math.max(0, Math.min(255, rr));
+      mapData[idx * 4 + 1] = Math.max(0, Math.min(255, gg));
+      mapData[idx * 4 + 2] = Math.max(0, Math.min(255, bb));
+      mapData[idx * 4 + 3] = 255;
+
+      // Roughness: rough granite, a few rain-polished setts, rough dirt joints.
+      const rv = Math.round(Math.max(0, Math.min(1, 0.97 + (sRough[sid] - 0.97) * bevel + mod * 0.04)) * 255);
+      roughData[idx * 4] = rv; roughData[idx * 4 + 1] = rv; roughData[idx * 4 + 2] = rv; roughData[idx * 4 + 3] = 255;
+
+      // Low-contrast relief: rounded stone tops, soft bevels into the joints.
+      const micro = (hash2(x, y, 61) - 0.5) * 0.04;
+      const tilt = sTx[sid] * (lx / bw - 0.5) + sTy[sid] * (ly / rh - 0.5);
+      heights[idx] = 0.14 + joint * bevel * (sTop[sid] + tilt) + micro;
+    }
+  }
+
+  // Normal map from finite differences of the height field (softer than before:
+  // 1.25 vs 1.7, width-5 bevel) so stone tops do not sparkle or moire at distance.
   const normData = new Uint8Array(n * 4);
-  const strength = 1.7;
+  const strength = 1.15;
   for (let y = 0; y < TEX_SIZE; y++) {
     const y0 = (y + TEX_SIZE - 1) % TEX_SIZE, y1 = (y + 1) % TEX_SIZE;
     for (let x = 0; x < TEX_SIZE; x++) {
@@ -342,7 +498,12 @@ export function generatePavingTextures(): PavingTextures {
     const t = new THREE.DataTexture(data, TEX_SIZE, TEX_SIZE, THREE.RGBAFormat, THREE.UnsignedByteType);
     t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-    t.generateMipmaps = true; t.anisotropy = 16;
+    t.generateMipmaps = false;
+    // Measured far-field strides (y=520–650 in the start view) sample mip ~1.5–2.6.
+    // Fade starts at mip 0.3 and is nearly flat by mip 2 (0.97), so the repetitive
+    // joint grid cannot survive into the distance; near mips (0–1) keep the setts.
+    t.mipmaps = buildMipChain(data, TEX_SIZE, 0.3, 0.6, 0.97);
+    t.anisotropy = 16;
     if (srgb) t.colorSpace = THREE.SRGBColorSpace;
     t.needsUpdate = true;
     return t;
@@ -352,7 +513,7 @@ export function generatePavingTextures(): PavingTextures {
 
 // ------------------------------------------------------------- macro overlay
 
-const OVERLAY_SIZE = 512;
+const OVERLAY_SIZE = 1024;
 interface OverlayData { data: Uint8Array; width: number; height: number; }
 
 /** Non-repeating contact shading, trodden lane and stains over the square bbox. */
@@ -374,11 +535,14 @@ export function generateMacroOverlay(outsideOnly: boolean = false): OverlayData 
       // mask for the apron strips (GUM arcade / wall strip / St Basil) so overlays never stack.
       if (outsideOnly ? inside : !inside) { data[idx + 3] = 0; continue; }
 
-      // Subtle large-scale weathering only. Deliberately NO contact-AO band along the
-      // OSM polygon boundary: paving continues beyond it (GUM arcade strip, St Basil
-      // apron, Kremlin-wall strip), so an edge band reads as an artificial dark stripe.
+      // Multi-scale non-repeating weathering: 10–40 m damp/grime fields, 2–5 m
+      // worn / stained patches and 0.5–1.5 m dust mottling. Deliberately NO
+      // contact-AO band along the OSM polygon boundary: paving continues beyond
+      // it (GUM arcade strip, St Basil apron, Kremlin-wall strip), so an edge
+      // band reads as an artificial dark stripe.
       const grime = fbm(x / 34, z / 34, 301, 3);
-      const patch = fbm(x / 9, z / 9, 419, 2);
+      const wear = fbm(x / 5.4, z / 5.4, 419, 3);
+      const dust = fbm(x / 1.7, z / 1.7, 617, 2);
 
       // Trodden lane along the square axis: very slight wear, never enough to wash out setts.
       const t = Math.max(0, Math.min(1, ((x - ax0x) * alx + (z - ax0z) * alz) / al2));
@@ -386,13 +550,22 @@ export function generateMacroOverlay(outsideOnly: boolean = false): OverlayData 
       const laneDist = Math.hypot(x - qx, z - qz);
       const lane = (1 - smoothstep(8, 34, laneDist)) * smoothstep(0, 0.12, t) * (1 - smoothstep(0.88, 1, t));
 
-      // Slate-dark grime patches and a faint pale wear; low alpha keeps setts continuous.
-      const dark = grime > 0.58 ? (grime - 0.58) * 0.42 + (patch > 0.64 ? (patch - 0.64) * 0.22 : 0) : 0;
-      const light = lane * 0.035 + (patch < 0.35 ? (0.35 - patch) * 0.09 : 0);
+      // Slate-dark grime/damp patches and a faint pale worn stone; low alpha keeps setts continuous.
+      const dark = smoothstep(0.58, 0.78, grime) * 0.11
+        + smoothstep(0.60, 0.80, wear) * 0.075
+        + smoothstep(0.66, 0.86, dust) * 0.035;
+      // Pale granite apron: the reference square frames its dark sett field with lighter,
+      // larger-slab granite along the GUM arcade and around St Basil's podium terrace.
+      let apron = 0;
+      if (inGumStrip(x, z)) apron = 0.13;
+      else if (x > 280 && z > 278 && inStBasilApron(x, z)) apron = 0.07;
+      const light = lane * 0.045 + apron
+        + smoothstep(0.42, 0.24, wear) * 0.05
+        + smoothstep(0.42, 0.26, dust) * 0.028;
 
-      let r = 46, g = 42, b = 37, a = Math.min(0.16, dark);
+      let r = 46, g = 42, b = 37, a = Math.min(0.165, dark);
       if (light > 0 && light >= dark * 0.5) {
-        r = 170; g = 162; b = 148; a = Math.min(0.06, light);
+        r = 170; g = 162; b = 148; a = Math.min(0.165, light);
       }
       data[idx] = r; data[idx + 1] = g; data[idx + 2] = b; data[idx + 3] = Math.round(a * 255);
     }
@@ -520,7 +693,7 @@ function pavingMaterial(): THREE.MeshStandardMaterial {
     sharedPaving = new THREE.MeshStandardMaterial({
       map: sharedTextures.map,
       normalMap: sharedTextures.normalMap,
-      normalScale: new THREE.Vector2(0.8, 0.8),
+      normalScale: new THREE.Vector2(0.6, 0.6),
       roughnessMap: sharedTextures.roughnessMap,
       roughness: 1.0,
       metalness: 0.0,

@@ -48,3 +48,23 @@ test('GUM landmark is georeferenced to the OSM footprint with its facade on Red 
   assert.ok(fx < -0.6 && fz > 0.6, 'facade normal (' + fx.toFixed(2) + ',' + fz.toFixed(2) + ')');
   assert.ok(isLandmarkExcluded(237, 143), 'OSM GUM footprint must stay excluded by its box');
 });
+
+test('V4 GUM detail layers: awnings, shop signs, lit vitrines, rustication, tent risalits, banners', () => {
+  const g = createRedSquareGum({ seed: 3 });
+  const names = new Set(g.children.map((c) => c.name));
+  for (const key of [
+    'gum_awning', 'gum_signs', 'gum_vitrine', 'gum_rustic', 'gum_tent', 'gum_banner',
+    'gum_blossom', 'gum_glassDark', 'gum_glassSun', 'gum_glassWarm', 'gum_glassCool',
+  ]) {
+    assert.ok(names.has('gum:' + key), 'missing detail layer ' + key);
+  }
+  assert.ok(g.userData.triangles <= 75000, 'triangles within 75k budget: ' + g.userData.triangles);
+  assert.ok(g.userData.triangles >= 60000, 'detail pass kept substantive geometry: ' + g.userData.triangles);
+  // all new layer geometries are finite, indexed-free and carry UVs so the browser can texture them
+  for (const child of g.children) {
+    const geo = (child as import('three').Mesh).geometry as import('three').BufferGeometry;
+    assert.ok(geo.getAttribute('uv'), child.name + ' missing uv');
+    const pos = geo.getAttribute('position');
+    for (let k = 0; k < pos.count; k++) assert.ok(Number.isFinite(pos.getX(k)) && Number.isFinite(pos.getY(k)) && Number.isFinite(pos.getZ(k)));
+  }
+});

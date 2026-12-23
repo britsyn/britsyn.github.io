@@ -177,11 +177,11 @@ function paint(name: string, color: number, o: PaintOpts = {}): THREE.MeshStanda
 // whole building read as a black silhouette; these values keep polished-granite character while
 // remaining legible under ambient + hemisphere light.
 const M = {
-  blackGranite: paint('blackGranite', 0x4d4b55, { roughness: 0.5, metalness: 0.07, emissive: 0x222226, emissiveIntensity: 0.6, tex: 'granite-black', tile: 1.8 }),
-  blackGraniteSoft: paint('blackGraniteSoft', 0x5e5c68, { roughness: 0.56, metalness: 0.05, emissive: 0x212125, emissiveIntensity: 0.55, tex: 'granite-black', tile: 1.8 }),
-  redGranite: paint('redGranite', 0x963a3c, { roughness: 0.5, metalness: 0.05, emissive: 0x2c0b0c, emissiveIntensity: 0.55, tex: 'granite-red', tile: 1.6 }),
-  redGraniteDark: paint('redGraniteDark', 0x742b2d, { roughness: 0.54, metalness: 0.04, emissive: 0x200809, emissiveIntensity: 0.5, tex: 'granite-red', tile: 1.6 }),
-  redGraniteLight: paint('redGraniteLight', 0xba4844, { roughness: 0.48, metalness: 0.05, emissive: 0x341011, emissiveIntensity: 0.55, tex: 'granite-red', tile: 1.6 }),
+  blackGranite: paint('blackGranite', 0x4d4b55, { roughness: 0.42, metalness: 0.08, emissive: 0x2a2f3a, emissiveIntensity: 0.7, tex: 'granite-black', tile: 1.8 }),
+  blackGraniteSoft: paint('blackGraniteSoft', 0x5e5c68, { roughness: 0.48, metalness: 0.06, emissive: 0x282b35, emissiveIntensity: 0.65, tex: 'granite-black', tile: 1.8 }),
+  redGranite: paint('redGranite', 0xb04442, { roughness: 0.46, metalness: 0.05, emissive: 0x341012, emissiveIntensity: 0.55, tex: 'granite-red', tile: 1.6 }),
+  redGraniteDark: paint('redGraniteDark', 0x8c3437, { roughness: 0.5, metalness: 0.04, emissive: 0x270d0e, emissiveIntensity: 0.5, tex: 'granite-red', tile: 1.6 }),
+  redGraniteLight: paint('redGraniteLight', 0xd05a52, { roughness: 0.44, metalness: 0.05, emissive: 0x3c1414, emissiveIntensity: 0.55, tex: 'granite-red', tile: 1.6 }),
   letterRed: paint('letterRed', 0xb8342c, { roughness: 0.46, metalness: 0.04, emissive: 0x4a0d09, emissiveIntensity: 0.19 }),
   whiteStone: paint('whiteStone', 0xe2dccb, { roughness: 0.88, tex: 'stone-white', tile: 2.2 }),
   whiteStoneShade: paint('whiteStoneShade', 0xcac3b0, { roughness: 0.9, tex: 'stone-white', tile: 2.2 }),
@@ -189,8 +189,8 @@ const M = {
   bronze: paint('bronze', 0x55695b, { roughness: 0.52, metalness: 0.32, tex: 'bronze', tile: 1.0 }),
   bronzeLight: paint('bronzeLight', 0x78906f, { roughness: 0.48, metalness: 0.3, tex: 'bronze', tile: 1.0 }),
   bronzeDark: paint('bronzeDark', 0x37453c, { roughness: 0.58, metalness: 0.28, tex: 'bronze', tile: 1.0 }),
-  pedestalGranite: paint('pedestalGranite', 0x92605b, { roughness: 0.5, metalness: 0.05, emissive: 0x240c0c, emissiveIntensity: 0.45, tex: 'granite-red', tile: 1.5 }),
-  pedestalTop: paint('pedestalTop', 0xa16c66, { roughness: 0.48, metalness: 0.05, emissive: 0x280d0d, emissiveIntensity: 0.45, tex: 'granite-red', tile: 1.5 }),
+  pedestalGranite: paint('pedestalGranite', 0xa36a64, { roughness: 0.48, metalness: 0.05, emissive: 0x280e0e, emissiveIntensity: 0.45, tex: 'granite-red', tile: 1.5 }),
+  pedestalTop: paint('pedestalTop', 0xb87e76, { roughness: 0.46, metalness: 0.05, emissive: 0x2c1010, emissiveIntensity: 0.45, tex: 'granite-red', tile: 1.5 }),
   gold: paint('gold', 0xe0b858, { roughness: 0.36, metalness: 0.45 }),
   door: paint('door', 0x1a1f24, { roughness: 0.48, metalness: 0.1 }),
   plaque: paint('plaque', 0x242229, { roughness: 0.45, metalness: 0.1 }),
@@ -214,14 +214,22 @@ function labradoriteMap(baseCss: string, seed: number): THREE.CanvasTexture | nu
   g.fillStyle = baseCss; g.fillRect(0, 0, 256, 256);
   let s = (Math.imul(seed, 0x9e3779b1) + 0x1234567) >>> 0;
   const rnd = (): number => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
-  const cols = ['#4f6f95', '#3f7a80', '#8c7a45', '#6f7392', '#9aa6b8'];
-  for (let k = 0; k < 6; k++) {
+  const cols = ['#5d7ea6', '#3f8f96', '#a39152', '#7c80ad', '#b0bccc'];
+  for (let k = 0; k < 7; k++) {
     const cx = rnd() * 256, cy = rnd() * 256, r = 36 + rnd() * 64, col = cols[k % cols.length];
     const grd = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-    grd.addColorStop(0, col + '55'); grd.addColorStop(1, col + '00');
+    grd.addColorStop(0, col + '70'); grd.addColorStop(1, col + '00');
     g.fillStyle = grd; g.fillRect(0, 0, 256, 256);
   }
-  for (let i = 0; i < 900; i++) {
+  // Long, low labradorescence streaks: the polished face catches bands of sky light.
+  for (let k = 0; k < 5; k++) {
+    const cx = rnd() * 256, cy = rnd() * 256;
+    g.save(); g.translate(cx, cy); g.rotate((rnd() - 0.5) * 0.24); g.scale(2.6, 0.55);
+    const grd = g.createRadialGradient(0, 0, 0, 0, 0, 44);
+    grd.addColorStop(0, 'rgba(158,186,218,0.30)'); grd.addColorStop(1, 'rgba(158,186,218,0)');
+    g.fillStyle = grd; g.fillRect(-44, -44, 88, 88); g.restore();
+  }
+  for (let i = 0; i < 1100; i++) {
     const x = rnd() * 256, y = rnd() * 256, b = rnd();
     g.fillStyle = b < 0.5 ? 'rgba(160,175,195,0.32)' : (b < 0.8 ? 'rgba(80,120,150,0.28)' : 'rgba(170,150,95,0.26)');
     g.fillRect(x, y, 1 + rnd() * 2, 1 + rnd() * 2);
@@ -242,9 +250,9 @@ function labradoriteMap(baseCss: string, seed: number): THREE.CanvasTexture | nu
 }
 
 (function applyLabradoriteMaterials(): void {
-  const t1 = labradoriteMap('#4d4b55', 11);
+  const t1 = labradoriteMap('#5c5b6e', 11);
   if (t1) { M.blackGranite.map = t1; M.blackGranite.color.set(0xffffff); M.blackGranite.needsUpdate = true; }
-  const t2 = labradoriteMap('#5e5c68', 23);
+  const t2 = labradoriteMap('#6c6a80', 23);
   if (t2) { M.blackGraniteSoft.map = t2; M.blackGraniteSoft.color.set(0xffffff); M.blackGraniteSoft.needsUpdate = true; }
 })();
 
